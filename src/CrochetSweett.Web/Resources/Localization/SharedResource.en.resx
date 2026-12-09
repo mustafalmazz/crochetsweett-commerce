@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Common.Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="Nav.Preferences" xml:space="preserve"><value>Language and currency</value></data>
+  <data name="Nav.OtherLanguage" xml:space="preserve"><value>Türkçe</value></data>
+  <data name="Nav.Currency" xml:space="preserve"><value>Currency</value></data>
+  <data name="Home.Title" xml:space="preserve"><value>Handmade crochet</value></data>
+  <data name="Home.Heading" xml:space="preserve"><value>Handmade crochet, stitched just for you</value></data>
+  <data name="Home.Lead" xml:space="preserve"><value>Bags, cardigans and little companions, crocheted by hand and shipped worldwide.</value></data>
+  <data name="Error.Title" xml:space="preserve"><value>Something went wrong</value></data>
+  <data name="Error.NotFound" xml:space="preserve"><value>We couldn't find that page.</value></data>
+  <data name="Error.Generic" xml:space="preserve"><value>Something went wrong on our side. Please try again in a moment.</value></data>
+  <data name="Error.BackHome" xml:space="preserve"><value>Back to the shop</value></data>
+</root>

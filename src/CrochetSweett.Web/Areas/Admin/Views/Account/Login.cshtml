@@ -1,0 +1,24 @@
+@model LoginInput
+@{
+    ViewData["Title"] = "Giriş";
+}
+
+<section class="auth-card">
+    <h1>Yönetim paneline giriş</h1>
+    <form method="post" asp-area="Admin" asp-controller="Account" asp-action="Login" novalidate>
+        <div asp-validation-summary="ModelOnly" class="form-errors" role="alert"></div>
+        <input type="hidden" asp-for="ReturnUrl" />
+
+        <label asp-for="Email"></label>
+        <input asp-for="Email" autocomplete="username" autofocus />
+        <span asp-validation-for="Email" class="field-error"></span>
+
+        <label asp-for="Password"></label>
+        <input asp-for="Password" autocomplete="current-password" />
+        <span asp-validation-for="Password" class="field-error"></span>
+
+        <label class="checkbox"><input asp-for="RememberMe" /> @Html.DisplayNameFor(m => m.RememberMe)</label>
+
+        <button type="submit">Giriş yap</button>
+    </form>
+</section>

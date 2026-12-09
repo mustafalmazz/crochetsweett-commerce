@@ -1,0 +1,21 @@
+<Project>
+  <!-- Tüm projeler için ortak derleme kuralları. Bir projede gevşetmek gerekiyorsa gerekçesini yazarak orada override et. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+
+    <!-- Kalite kapısı: uyarı = hata. Analizörler ve kod stili derlemede denetlenir. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- IDE0005 (kullanılmayan using) derlemede çalışsın diye gerekli; XML yorum zorunluluğu (CS1591) kapalı. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+
+    <!-- Türkçe kültürde "i/İ" gibi tuzaklar yüzünden globalization kapatılmaz. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+</Project>

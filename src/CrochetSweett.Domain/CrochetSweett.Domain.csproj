@@ -1,0 +1,3 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Domain hiçbir projeye ve pakete bağımlı olmaz. -->
+</Project>

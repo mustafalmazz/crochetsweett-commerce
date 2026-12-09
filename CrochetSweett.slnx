@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CrochetSweett.Application/CrochetSweett.Application.csproj" />
+    <Project Path="src/CrochetSweett.Domain/CrochetSweett.Domain.csproj" />
+    <Project Path="src/CrochetSweett.Infrastructure/CrochetSweett.Infrastructure.csproj" />
+    <Project Path="src/CrochetSweett.Web/CrochetSweett.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CrochetSweett.IntegrationTests/CrochetSweett.IntegrationTests.csproj" />
+    <Project Path="tests/CrochetSweett.UnitTests/CrochetSweett.UnitTests.csproj" />
+  </Folder>
+</Solution>

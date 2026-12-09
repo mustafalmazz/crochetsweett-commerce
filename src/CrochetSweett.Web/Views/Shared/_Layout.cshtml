@@ -1,0 +1,47 @@
+﻿@using System.Globalization
+@using CrochetSweett.Web.Pricing
+@inject ICurrencyContext Currencies
+@{
+    var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var otherLang = lang == SiteCultures.Turkish ? SiteCultures.English : SiteCultures.Turkish;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<!DOCTYPE html>
+<html lang="@lang">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(ViewData["Title"] is string title ? $"{title} · CrochetSweett" : "CrochetSweett")</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @* Faz 0 iskelet düzeni. Gerçek tasarım, tasarım konsepti onaylandıktan sonra uygulanacak. *@
+    <header class="site-header">
+        <a class="brand" asp-controller="Home" asp-action="Index">CrochetSweett</a>
+        <nav class="site-tools" aria-label="@T["Nav.Preferences"]">
+            <a asp-controller="Home" asp-action="Index" asp-route-culture="@otherLang" hreflang="@otherLang">@T["Nav.OtherLanguage"]</a>
+            <form method="post" asp-controller="Currency" asp-action="Set">
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <label for="currency">@T["Nav.Currency"]</label>
+                <select id="currency" name="currency">
+                    @foreach (var currency in CurrencyContext.Offered)
+                    {
+                        <option value="@currency" selected="@(currency == Currencies.Current)">@currency</option>
+                    }
+                </select>
+                <button type="submit">@T["Common.Apply"]</button>
+            </form>
+        </nav>
+    </header>
+
+    <main id="main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; @DateTime.UtcNow.Year CrochetSweett</p>
+    </footer>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

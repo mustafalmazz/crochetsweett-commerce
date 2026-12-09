@@ -484,3 +484,7 @@ $RECYCLE.BIN/
 # Claude Code local settings
 .claude/settings.local.json
 
+
+# Uygulama logları
+**/App_Data/logs/
+

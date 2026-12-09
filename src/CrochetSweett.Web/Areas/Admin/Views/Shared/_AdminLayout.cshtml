@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>@ViewData["Title"] · Yönetim</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="admin">
+    <header class="site-header">
+        <a class="brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">CrochetSweett · Yönetim</a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form method="post" asp-area="Admin" asp-controller="Account" asp-action="Logout">
+                <button type="submit">Çıkış yap</button>
+            </form>
+        }
+    </header>
+    <main id="main">
+        @RenderBody()
+    </main>
+</body>
+</html>

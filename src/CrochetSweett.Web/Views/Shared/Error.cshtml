@@ -1,0 +1,22 @@
+﻿@model int
+@{
+    ViewData["Title"] = T["Error.Title"];
+    Layout = null; // Hata sayfası bağımsızdır: layout'taki bir hata sonsuz döngü yaratmasın.
+    var message = Model == 404 ? T["Error.NotFound"] : T["Error.Generic"];
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] · CrochetSweett</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <main class="error-page">
+        <p class="error-code">@Model</p>
+        <h1>@message</h1>
+        <a href="/">@T["Error.BackHome"]</a>
+    </main>
+</body>
+</html>

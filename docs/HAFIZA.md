@@ -51,7 +51,13 @@ Son güncelleme: 2026-12-09
 | 2026-12-09 | Ödeme: **iyzico**, Checkout Form (kart bilgisi bize gelmez) | Türk şirketi için uygun; Multi Currency ile USD/EUR/GBP destekliyor |
 | 2026-12-09 | Barındırma: **Windows (Plesk) paylaşımlı hosting** (henüz seçilmedi) | Sunucu yönetimi yükü yok, MSSQL dahil. VPS + Docker fikri bunun yerine bırakıldı |
 | 2026-12-09 | Fiyatlar her para birimi için admin panelinden elle girilir | Anlık kur dönüşümünden basit; müşteri yuvarlak fiyat görür |
-| 2026-12-09 | GitHub: `mustafalmazz/crochetsweett-commerce`, varsayılan dal `main`; düzenli push yapılır | Kullanıcı repoyu oluşturdu |
+| 2026-12-09 | GitHub: `mustafalmazz/crochetsweett-commerce`, varsayılan dal `main`; düzenli push yapılır. Kullanıcı ayrı dal istemiyor, doğrudan `main`'de çalışılır | Kullanıcı repoyu oluşturdu |
+| 2026-12-09 | İlk sürümde müşteri üyeliği yok, **sadece misafir alışverişi**. Sipariş takibi e-postadaki link + sipariş no ile. Veri modeli ileride üyelik eklenebilecek şekilde | Sipariş az, müşteri çoğunlukla tek seferlik; üyelik ek iş ve KVKK riski getirir |
+| 2026-12-09 | **Varsayılan dil İngilizce**, URL'de dil öneki (`/en`, `/tr`). Tarayıcısı Türkçe olan ziyaretçi `/tr`'ye yönlendirilir. Para birimi dilden bağımsız: TR ziyaretçiye TL, diğerlerine USD varsayılan; müşteri değiştirebilir | Müşterilerin çoğu yurt dışından |
+| 2026-12-09 | Mimari: Clean Architecture, 4 proje (Domain, Application, Infrastructure, Web) + UnitTests + IntegrationTests. Katman bağımlılıkları testle denetlenir | Sınırlar net olunca alt ajan hataları azalır |
+| 2026-12-09 | MediatR ve AutoMapper **kullanılmaz** (2025'te ticari lisansa geçtiler); düz servis sınıfları ve elle mapping | Lisans riski yok, kod daha okunur |
+| 2026-12-09 | Admin girişi: ASP.NET Core Identity, tek admin, 2FA destekli | |
+| 2026-12-09 | Geliştirmede veritabanı: LocalDB | Makinede kurulu, Docker yok |
 
 ### Mimari kısıtlar (hosting yüzünden)
 

@@ -1,0 +1,13 @@
+/* Faz 0 iskelet stili. Tasarım sistemi (renkler, tipografi, bileşenler) tasarım konsepti onaylanınca bu dosyanın yerini alacak. */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.5; color: #2b2622; background: #fbf8f4; }
+.site-header, .site-footer, main { padding: 1rem 1.5rem; }
+.site-header { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; border-bottom: 1px solid #e8e0d6; }
+.site-tools { display: flex; gap: 1rem; align-items: center; }
+.site-tools form { display: flex; gap: .5rem; align-items: center; }
+.brand { font-weight: 700; text-decoration: none; color: inherit; }
+.auth-card { max-width: 24rem; margin: 3rem auto; display: grid; gap: .5rem; }
+.auth-card form { display: grid; gap: .5rem; }
+.field-error, .form-errors { color: #a32020; }
+.error-page { text-align: center; padding: 4rem 1rem; }
+.error-code { font-size: 3rem; margin: 0; }
