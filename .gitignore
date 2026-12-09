@@ -489,6 +489,9 @@ $RECYCLE.BIN/
 **/App_Data/logs/
 
 
+# Alt ajan çalışma ağaçları (Claude Code)
+.claude/worktrees/
+
 # Geliştirme görselleri (LocalImageService)
 **/wwwroot/uploads-dev/
 
