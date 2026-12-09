@@ -38,6 +38,21 @@
   <data name="Home.Step3Title" xml:space="preserve"><value>Shipped to your door</value></data>
   <data name="Home.Step3Text" xml:space="preserve"><value>Tracked shipping to Türkiye and worldwide. Follow your order with the link in your email.</value></data>
   <data name="Catalog.Empty" xml:space="preserve"><value>New pieces are on the hook. Check back soon.</value></data>
+  <data name="Home.Featured" xml:space="preserve"><value>Fresh off the hook</value></data>
+  <data name="Product.MadeToOrder" xml:space="preserve"><value>Made to order</value></data>
+  <data name="Product.ShipsRange" xml:space="preserve"><value>Made to order · ships in {0}–{1} days</value></data>
+  <data name="Product.ShipsDays" xml:space="preserve"><value>Made to order · ships in {0} days</value></data>
+  <data name="Product.ShipsOneDay" xml:space="preserve"><value>Made to order · ships in 1 day</value></data>
+  <data name="Product.Gallery" xml:space="preserve"><value>Product photos</value></data>
+  <data name="Product.ShowPhoto" xml:space="preserve"><value>Show photo {0}</value></data>
+  <data name="Product.OptionNone" xml:space="preserve"><value>None</value></data>
+  <data name="Product.AddToCart" xml:space="preserve"><value>Add to cart</value></data>
+  <data name="Product.OrderingSoon" xml:space="preserve"><value>Online ordering opens soon.</value></data>
+  <data name="Product.Details" xml:space="preserve"><value>Details</value></data>
+  <data name="Product.DetailsText" xml:space="preserve"><value>Crocheted by hand and made to order. Because every piece is made stitch by stitch, small variations make yours one of a kind.</value></data>
+  <data name="Product.Care" xml:space="preserve"><value>Care</value></data>
+  <data name="Product.Shipping" xml:space="preserve"><value>Shipping</value></data>
+  <data name="Product.ShippingText" xml:space="preserve"><value>We ship worldwide with tracking. The shipping cost is shown at checkout, before you pay.</value></data>
   <data name="Error.Title" xml:space="preserve"><value>Something went wrong</value></data>
   <data name="Error.NotFound" xml:space="preserve"><value>We couldn't find that page.</value></data>
   <data name="Error.Generic" xml:space="preserve"><value>Something went wrong on our side. Please try again in a moment.</value></data>

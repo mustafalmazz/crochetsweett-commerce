@@ -468,6 +468,22 @@
     .accordion details[open] summary::after { transform: rotate(45deg); }
     .accordion details > :not(summary) { margin-top: var(--cs-space-3); color: var(--cs-text-body); line-height: 1.7; }
 
+    /* Ürün sayfası */
+    .product-layout { display: flex; flex-wrap: wrap; gap: var(--cs-space-7); align-items: flex-start; }
+    .product-layout > * { flex: 1 1 420px; min-width: 0; }
+    .product-gallery { display: flex; flex-direction: column; gap: var(--cs-space-3); }
+    .gallery__strip {
+        display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+        gap: var(--cs-space-3); border-radius: var(--cs-radius-xl); overscroll-behavior-x: contain;
+    }
+    .gallery__slide { flex: 0 0 100%; scroll-snap-align: start; border-radius: var(--cs-radius-xl); }
+    .gallery__thumbs { display: flex; flex-wrap: wrap; gap: var(--cs-space-2); }
+    .gallery__thumb { display: block; width: 72px; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--cs-radius-sm); background: var(--cs-linen); }
+    .gallery__thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .gallery__thumb:hover { box-shadow: 0 0 0 2px var(--cs-ink); }
+    .product-price { font-size: var(--cs-fs-h3); font-weight: 700; font-family: var(--cs-font-display); }
+    .prose-lines { white-space: pre-line; color: var(--cs-text-body); }
+
     /* Gezinti izi */
     .breadcrumb { font-size: var(--cs-fs-sm); color: var(--cs-text-muted); }
     .breadcrumb ol { display: flex; flex-wrap: wrap; gap: var(--cs-space-2); list-style: none; padding: 0; }

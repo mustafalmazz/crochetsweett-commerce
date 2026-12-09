@@ -1,0 +1,22 @@
+@model CrochetSweett.Application.Catalog.ProductCard
+@using CrochetSweett.Web.Pricing
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+<a class="product-card" asp-controller="Catalog" asp-action="Product" asp-route-culture="@lang" asp-route-slug="@Model.Slug">
+    <div class="frame">
+        @if (Model.Cover is { } cover)
+        {
+            <img src="@cover.Url" alt="@cover.Alt" width="@cover.Width" height="@cover.Height" loading="lazy" decoding="async" />
+        }
+        <span class="badge badge--sm badge--paper frame__badge">@T["Product.MadeToOrder"]</span>
+    </div>
+    <span class="product-card__name">@Model.Name</span>
+    <span class="product-card__price">
+        @MoneyFormatter.Format(Model.Price)
+        @if (Model.CompareAtPrice is { } compareAt)
+        {
+            <span class="price-old">@MoneyFormatter.Format(compareAt)</span>
+        }
+    </span>
+</a>

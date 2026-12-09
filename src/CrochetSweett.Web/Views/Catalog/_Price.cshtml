@@ -1,0 +1,7 @@
+@model CrochetSweett.Web.Controllers.PriceModel
+@using CrochetSweett.Web.Pricing
+<span class="price">@MoneyFormatter.Format(Model.Price)</span>
+@if (Model.CompareAt is { } compareAt)
+{
+    <span class="price-old">@MoneyFormatter.Format(compareAt)</span>
+}

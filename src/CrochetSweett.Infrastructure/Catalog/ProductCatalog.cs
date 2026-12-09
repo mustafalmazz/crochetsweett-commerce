@@ -1,17 +1,213 @@
 using CrochetSweett.Application.Catalog;
+using CrochetSweett.Application.Images;
+using CrochetSweett.Domain.Catalog;
 using CrochetSweett.Domain.Common;
+using CrochetSweett.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 namespace CrochetSweett.Infrastructure.Catalog;
 
-// GÖREV: developer ajanı dolduracak. Kalıp: CategoryCatalog.
-// Bağımlılıklar: (AppDbContext db, ICategoryCatalog categories, IImageService images) — birincil kurucuya eklenecek.
-internal sealed class ProductCatalog : IProductCatalog
+/// <summary>Vitrin ürün okuma. Sadece yayındaki ürünler ve görünür kategoriler; tüm okumalar izlemesiz.</summary>
+internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categories, IImageService images) : IProductCatalog
 {
-    public Task<IReadOnlyList<ProductCard>> ListByCategoryAsync(string culture, int categoryId, Currency currency, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+    public async Task<IReadOnlyList<ProductCard>> ListByCategoryAsync(string culture, int categoryId, Currency currency, CancellationToken cancellationToken = default)
+    {
+        var visible = await categories.ListVisibleAsync(culture, cancellationToken);
+        if (!visible.Any(c => c.Id == categoryId))
+        {
+            return [];
+        }
 
-    public Task<IReadOnlyList<ProductCard>> ListFeaturedAsync(string culture, Currency currency, int take, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        var turkish = CategoryCatalog.IsTurkish(culture);
+        var rows = await Project(
+                Published(currency).Where(p => p.CategoryId == categoryId).OrderBy(p => p.SortOrder).ThenBy(p => p.Id),
+                turkish,
+                currency)
+            .ToListAsync(cancellationToken);
 
-    public Task<ProductDetail?> FindBySlugAsync(string culture, string slug, Currency currency, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        return [.. rows.Select(r => ToCard(r, currency))];
+    }
 
-    public Task<Money?> QuoteAsync(int productId, Currency currency, IReadOnlyCollection<int> selectedValueIds, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+    public async Task<IReadOnlyList<ProductCard>> ListFeaturedAsync(string culture, Currency currency, int take, CancellationToken cancellationToken = default)
+    {
+        if (take <= 0)
+        {
+            return [];
+        }
+
+        var visible = await categories.ListVisibleAsync(culture, cancellationToken);
+        var visibleIds = visible.Select(c => c.Id).ToList();
+        if (visibleIds.Count == 0)
+        {
+            return [];
+        }
+
+        var turkish = CategoryCatalog.IsTurkish(culture);
+        var baseQuery = Published(currency).Where(p => visibleIds.Contains(p.CategoryId));
+
+        var featured = await Project(
+                baseQuery.Where(p => p.IsFeatured).OrderBy(p => p.SortOrder).ThenBy(p => p.Id).Take(take),
+                turkish,
+                currency)
+            .ToListAsync(cancellationToken);
+
+        var rows = featured;
+        if (rows.Count < take)
+        {
+            var remaining = take - rows.Count;
+            var newest = await Project(
+                    baseQuery.Where(p => !p.IsFeatured).OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id).Take(remaining),
+                    turkish,
+                    currency)
+                .ToListAsync(cancellationToken);
+            rows = [.. rows, .. newest];
+        }
+
+        return [.. rows.Select(r => ToCard(r, currency))];
+    }
+
+    public async Task<ProductDetail?> FindBySlugAsync(string culture, string slug, Currency currency, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(slug))
+        {
+            return null;
+        }
+
+        var turkish = CategoryCatalog.IsTurkish(culture);
+        var query = Published(currency);
+        query = turkish ? query.Where(p => p.Slug.Tr == slug) : query.Where(p => p.Slug.En == slug);
+
+        var product = await query
+            .Include(p => p.Images)
+            .Include(p => p.OptionGroups).ThenInclude(g => g.Values)
+            .AsSplitQuery()
+            .AsNoTracking()
+            .FirstOrDefaultAsync(cancellationToken);
+        if (product is null)
+        {
+            return null;
+        }
+
+        var visible = await categories.ListVisibleAsync(culture, cancellationToken);
+        var category = visible.FirstOrDefault(c => c.Id == product.CategoryId);
+        var basePrice = product.Prices.FirstOrDefault(p => p.Currency == currency);
+        if (category is null || basePrice is null)
+        {
+            return null;
+        }
+
+        var name = Pick(product.Name, turkish);
+        var imageViews = product.Images
+            .Select(i => new ProductImageView(
+                images.GetUrl(i.PublicId, ImageSize.Detail),
+                images.GetUrl(i.PublicId, ImageSize.Thumb),
+                i.Width,
+                i.Height,
+                AltOrName(Pick(i.Alt, turkish), name)))
+            .ToList();
+
+        var options = product.OptionGroups
+            .Where(g => g.Values.Any(v => v.IsAvailable))
+            .Select(g => new OptionGroupView(
+                g.Id,
+                Pick(g.Name, turkish),
+                g.Display,
+                g.IsRequired,
+                [.. g.Values.Select(v => new OptionValueView(v.Id, Pick(v.Label, turkish), v.SwatchHex, v.IsAvailable, v.AdjustmentIn(currency)))]))
+            .ToList();
+
+        return new ProductDetail(
+            product.Id,
+            name,
+            Pick(product.Slug, turkish),
+            Pick(product.Slug, !turkish),
+            Pick(product.Description, turkish),
+            Pick(product.CareNotes, turkish),
+            category,
+            basePrice.Price,
+            basePrice.CompareAtAmount is { } compare ? new Money(compare, currency) : null,
+            product.ProductionDaysMin,
+            product.ProductionDaysMax,
+            imageViews,
+            options);
+    }
+
+    public async Task<Money?> QuoteAsync(int productId, Currency currency, IReadOnlyCollection<int> selectedValueIds, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(selectedValueIds);
+
+        var product = await db.Products
+            .Include(p => p.OptionGroups).ThenInclude(g => g.Values)
+            .AsSplitQuery()
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Id == productId && p.Status == ProductStatus.Published, cancellationToken);
+        if (product is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            return product.CalculateUnitPrice(currency, selectedValueIds);
+        }
+        catch (DomainException)
+        {
+            return null;
+        }
+    }
+
+    private IQueryable<Product> Published(Currency currency) =>
+        db.Products.AsNoTracking().Where(p => p.Status == ProductStatus.Published && p.Prices.Any(x => x.Currency == currency));
+
+    private static IQueryable<CardRow> Project(IQueryable<Product> query, bool turkish, Currency currency) =>
+        query.Select(p => new CardRow(
+            p.Id,
+            turkish ? p.Name.Tr : p.Name.En,
+            turkish ? p.Slug.Tr : p.Slug.En,
+            p.Prices.Where(x => x.Currency == currency).Select(x => x.Amount).FirstOrDefault(),
+            p.Prices.Where(x => x.Currency == currency).Select(x => x.CompareAtAmount).FirstOrDefault(),
+            p.Images.OrderBy(i => i.SortOrder).Select(i => i.PublicId).FirstOrDefault(),
+            p.Images.OrderBy(i => i.SortOrder).Select(i => (int?)i.Width).FirstOrDefault(),
+            p.Images.OrderBy(i => i.SortOrder).Select(i => (int?)i.Height).FirstOrDefault(),
+            p.Images.OrderBy(i => i.SortOrder).Select(i => turkish ? i.Alt.Tr : i.Alt.En).FirstOrDefault(),
+            p.ProductionDaysMax));
+
+    private ProductCard ToCard(CardRow row, Currency currency)
+    {
+        ProductImageView? cover = null;
+        if (row.CoverPublicId is not null && row.CoverWidth is { } width && row.CoverHeight is { } height)
+        {
+            cover = new ProductImageView(
+                images.GetUrl(row.CoverPublicId, ImageSize.Card),
+                images.GetUrl(row.CoverPublicId, ImageSize.Thumb),
+                width,
+                height,
+                AltOrName(row.CoverAlt, row.Name));
+        }
+
+        return new ProductCard(
+            row.Id,
+            row.Name,
+            row.Slug,
+            new Money(row.Amount, currency),
+            row.CompareAtAmount is { } compare ? new Money(compare, currency) : null,
+            cover,
+            row.ProductionDaysMax);
+    }
+
+    private static string Pick(LocalizedText text, bool turkish) => turkish ? text.Tr : text.En;
+
+    private static string AltOrName(string? alt, string name) => string.IsNullOrWhiteSpace(alt) ? name : alt;
+
+    private sealed record CardRow(
+        int Id,
+        string Name,
+        string Slug,
+        decimal Amount,
+        decimal? CompareAtAmount,
+        string? CoverPublicId,
+        int? CoverWidth,
+        int? CoverHeight,
+        string? CoverAlt,
+        int ProductionDaysMax);
 }

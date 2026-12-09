@@ -38,6 +38,21 @@
   <data name="Home.Step3Title" xml:space="preserve"><value>Kapınıza gelsin</value></data>
   <data name="Home.Step3Text" xml:space="preserve"><value>Türkiye'ye ve tüm dünyaya takipli kargo. Siparişinizi e-postadaki bağlantıdan izleyebilirsiniz.</value></data>
   <data name="Catalog.Empty" xml:space="preserve"><value>Yeni ürünler tığda. Çok yakında burada.</value></data>
+  <data name="Home.Featured" xml:space="preserve"><value>Yeni tığdan çıkanlar</value></data>
+  <data name="Product.MadeToOrder" xml:space="preserve"><value>Siparişe özel</value></data>
+  <data name="Product.ShipsRange" xml:space="preserve"><value>Siparişe özel · {0}–{1} günde kargoda</value></data>
+  <data name="Product.ShipsDays" xml:space="preserve"><value>Siparişe özel · {0} günde kargoda</value></data>
+  <data name="Product.ShipsOneDay" xml:space="preserve"><value>Siparişe özel · 1 günde kargoda</value></data>
+  <data name="Product.Gallery" xml:space="preserve"><value>Ürün fotoğrafları</value></data>
+  <data name="Product.ShowPhoto" xml:space="preserve"><value>{0}. fotoğrafı göster</value></data>
+  <data name="Product.OptionNone" xml:space="preserve"><value>Yok</value></data>
+  <data name="Product.AddToCart" xml:space="preserve"><value>Sepete ekle</value></data>
+  <data name="Product.OrderingSoon" xml:space="preserve"><value>Online sipariş çok yakında açılıyor.</value></data>
+  <data name="Product.Details" xml:space="preserve"><value>Ürün detayları</value></data>
+  <data name="Product.DetailsText" xml:space="preserve"><value>El yapımı tığ işi, siparişe özel örülür. Her parça ilmek ilmek elde işlendiği için küçük farklılıklar ürününüzü tek yapar.</value></data>
+  <data name="Product.Care" xml:space="preserve"><value>Bakım</value></data>
+  <data name="Product.Shipping" xml:space="preserve"><value>Kargo</value></data>
+  <data name="Product.ShippingText" xml:space="preserve"><value>Dünya genelinde takipli gönderim yapıyoruz. Kargo ücreti, ödeme yapmadan önce ödeme adımında gösterilir.</value></data>
   <data name="Error.Title" xml:space="preserve"><value>Bir sorun oluştu</value></data>
   <data name="Error.NotFound" xml:space="preserve"><value>Aradığınız sayfayı bulamadık.</value></data>
   <data name="Error.Generic" xml:space="preserve"><value>Bizim tarafımızda bir sorun oluştu. Lütfen biraz sonra tekrar deneyin.</value></data>

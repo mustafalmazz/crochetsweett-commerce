@@ -1,4 +1,4 @@
-@model CrochetSweett.Application.Catalog.CategoryView
+@model CrochetSweett.Web.Controllers.CategoryPageModel
 @{
     var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 }
@@ -8,10 +8,22 @@
         <nav class="breadcrumb" aria-label="Breadcrumb">
             <ol>
                 <li><a asp-controller="Home" asp-action="Index" asp-route-culture="@lang">@T["Nav.Home"]</a></li>
-                <li aria-current="page">@Model.Name</li>
+                <li aria-current="page">@Model.Category.Name</li>
             </ol>
         </nav>
-        <h1>@Model.Name</h1>
-        <p class="empty">@T["Catalog.Empty"]</p>
+        <h1>@Model.Category.Name</h1>
+        @if (Model.Products.Count == 0)
+        {
+            <p class="empty">@T["Catalog.Empty"]</p>
+        }
+        else
+        {
+            <div class="grid-auto">
+                @foreach (var product in Model.Products)
+                {
+                    <partial name="_ProductCard" model="product" />
+                }
+            </div>
+        }
     </div>
 </section>

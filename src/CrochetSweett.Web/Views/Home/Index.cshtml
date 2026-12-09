@@ -1,9 +1,13 @@
 ﻿@using CrochetSweett.Application.Catalog
+@using CrochetSweett.Web.Pricing
 @inject ICategoryCatalog Catalog
+@inject IProductCatalog Products
+@inject ICurrencyContext Currencies
 @{
     ViewData["Title"] = T["Home.Title"];
     var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     var categories = await Catalog.ListVisibleAsync(lang, Context.RequestAborted);
+    var featured = await Products.ListFeaturedAsync(lang, Currencies.Current, 8, Context.RequestAborted);
 }
 
 <section class="hero">
@@ -44,6 +48,21 @@
                         <span class="tile__title">@category.Name</span>
                         <span class="tile__more">@T["Home.CategoryMore"]</span>
                     </a>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@if (featured.Count > 0)
+{
+    <section class="section mt-0" aria-labelledby="featured-title">
+        <div class="container stack stack--lg">
+            <h2 id="featured-title">@T["Home.Featured"]</h2>
+            <div class="grid-auto">
+                @foreach (var product in featured)
+                {
+                    <partial name="~/Views/Catalog/_ProductCard.cshtml" model="product" />
                 }
             </div>
         </div>
