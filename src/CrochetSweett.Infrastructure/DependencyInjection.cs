@@ -1,4 +1,8 @@
+using CrochetSweett.Application.Catalog;
+using CrochetSweett.Application.Images;
+using CrochetSweett.Infrastructure.Catalog;
 using CrochetSweett.Infrastructure.Identity;
+using CrochetSweett.Infrastructure.Images;
 using CrochetSweett.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -18,8 +22,10 @@ public static class DependencyInjection
         var connectionString = configuration.GetConnectionString(ConnectionStringName)
             ?? throw new InvalidOperationException($"ConnectionStrings:{ConnectionStringName} ayarlanmamış.");
 
-        services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure(maxRetryCount: 3)));
+        services.AddSingleton<AuditInterceptor>();
+        services.AddDbContext<AppDbContext>((sp, options) => options
+            .UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure(maxRetryCount: 3))
+            .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
 
         services
             .AddIdentity<IdentityUser, IdentityRole>(options =>
@@ -41,6 +47,29 @@ public static class DependencyInjection
         services.AddScoped<AdminSeeder>();
 
         services.AddSingleton(TimeProvider.System);
+
+        // Görseller: Cloudinary ayarlıysa o, değilse (sadece izin verilen ortamlarda) yerel klasör.
+        var imageSection = configuration.GetSection(ImageOptions.SectionName);
+        services.Configure<ImageOptions>(imageSection);
+        var imageOptions = imageSection.Get<ImageOptions>() ?? new ImageOptions();
+        if (imageOptions.CloudinaryConfigured)
+        {
+            services.AddSingleton<IImageService, CloudinaryImageService>();
+        }
+        else if (imageOptions.AllowLocalFallback)
+        {
+            services.AddSingleton<IImageService, LocalImageService>();
+        }
+        else
+        {
+            // Başlangıçta değil kullanımda hata ver: EF araçları ve sağlık kontrolü görsel ayarı olmadan da çalışabilsin.
+            services.AddSingleton<IImageService>(_ =>
+                throw new InvalidOperationException("Images:CloudName/ApiKey/ApiSecret ayarlanmamış (Cloudinary)."));
+        }
+
+        // Katalog
+        services.AddScoped<ICategoryAdminService, CategoryAdminService>();
+        services.AddScoped<ICategoryCatalog, CategoryCatalog>();
 
         return services;
     }

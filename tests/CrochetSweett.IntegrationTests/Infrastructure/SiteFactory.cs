@@ -25,6 +25,7 @@ public sealed class SiteFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Database:MigrateOnStartup", "true");
         builder.UseSetting("Admin:Email", AdminEmail);
         builder.UseSetting("Admin:InitialPassword", AdminPassword);
+        builder.UseSetting("Images:AllowLocalFallback", "true");
     }
 
     public HttpClient CreateBrowser() => CreateClient(new WebApplicationFactoryClientOptions

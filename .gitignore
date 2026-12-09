@@ -488,3 +488,7 @@ $RECYCLE.BIN/
 # Uygulama logları
 **/App_Data/logs/
 
+
+# Geliştirme görselleri (LocalImageService)
+**/wwwroot/uploads-dev/
+

@@ -1,0 +1,392 @@
+using CrochetSweett.Domain.Common;
+
+namespace CrochetSweett.Domain.Catalog;
+
+/// <summary>
+/// Katalog ürünü (aggregate root). Fiyatlar, görseller ve seçenekler sadece bu sınıfın metotlarıyla değişir.
+/// Ürünler silinmez; <see cref="Archive"/> ile arşivlenir (eski siparişler bozulmasın).
+/// </summary>
+public sealed class Product : Entity, IAuditable
+{
+    public const int MaxProductionDays = 120;
+
+    private readonly List<ProductPrice> _prices = [];
+    private readonly List<ProductImage> _images = [];
+    private readonly List<OptionGroup> _optionGroups = [];
+
+    private Product()
+    {
+        Name = LocalizedText.Empty;
+        Slug = LocalizedText.Empty;
+        Description = LocalizedText.Empty;
+        CareNotes = LocalizedText.Empty;
+    }
+
+    public int CategoryId { get; private set; }
+
+    public LocalizedText Name { get; private set; }
+
+    public LocalizedText Slug { get; private set; }
+
+    public LocalizedText Description { get; private set; }
+
+    public LocalizedText CareNotes { get; private set; }
+
+    public ProductStatus Status { get; private set; }
+
+    public int ProductionDaysMin { get; private set; }
+
+    public int ProductionDaysMax { get; private set; }
+
+    public bool IsFeatured { get; private set; }
+
+    public int SortOrder { get; private set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public DateTimeOffset UpdatedAt { get; set; }
+
+    public IReadOnlyList<ProductPrice> Prices => _prices;
+
+    /// <summary>Görseller sıralı (ilk görsel kapak). Veritabanından gelen sıra garanti olmadığı için her erişimde sıralanır.</summary>
+    public IReadOnlyList<ProductImage> Images => [.. _images.OrderBy(i => i.SortOrder)];
+
+    public IReadOnlyList<OptionGroup> OptionGroups => [.. _optionGroups.OrderBy(g => g.SortOrder)];
+
+    public static Product CreateDraft(int categoryId, LocalizedText name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        if (name.IsEmpty)
+        {
+            throw new DomainException("Ürün adı en az bir dilde girilmelidir.");
+        }
+
+        return new Product
+        {
+            CategoryId = categoryId,
+            Name = name,
+            Slug = new LocalizedText(Common.Slug.From(name.En), Common.Slug.From(name.Tr)),
+            Status = ProductStatus.Draft,
+            ProductionDaysMin = 1,
+            ProductionDaysMax = 1,
+        };
+    }
+
+    public void UpdateDetails(
+        int categoryId,
+        LocalizedText name,
+        LocalizedText slug,
+        LocalizedText description,
+        LocalizedText careNotes,
+        int productionDaysMin,
+        int productionDaysMax,
+        bool isFeatured,
+        int sortOrder)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(slug);
+        ArgumentNullException.ThrowIfNull(description);
+        ArgumentNullException.ThrowIfNull(careNotes);
+
+        if (name.IsEmpty)
+        {
+            throw new DomainException("Ürün adı en az bir dilde girilmelidir.");
+        }
+
+        CatalogRules.EnsureValidOrEmptySlugs(slug);
+
+        if (productionDaysMin < 1 || productionDaysMax < productionDaysMin || productionDaysMax > MaxProductionDays)
+        {
+            throw new DomainException($"Üretim süresi 1-{MaxProductionDays} gün arasında olmalı ve en az, en çoktan büyük olmamalı.");
+        }
+
+        RejectIfPublished(
+            !name.IsComplete || !Common.Slug.IsValid(slug.En) || !Common.Slug.IsValid(slug.Tr) || !description.IsComplete,
+            "ad, adres ve açıklama iki dilde de dolu olmalı.");
+
+        CategoryId = categoryId;
+        Name = name;
+        Slug = slug;
+        Description = description;
+        CareNotes = careNotes;
+        ProductionDaysMin = productionDaysMin;
+        ProductionDaysMax = productionDaysMax;
+        IsFeatured = isFeatured;
+        SortOrder = sortOrder;
+    }
+
+    // ---- Fiyatlar
+
+    public void SetPrice(Currency currency, decimal amount, decimal? compareAtAmount = null)
+    {
+        var existing = _prices.FirstOrDefault(p => p.Currency == currency);
+        if (existing is null)
+        {
+            _prices.Add(new ProductPrice(currency, amount, compareAtAmount));
+        }
+        else
+        {
+            existing.Set(amount, compareAtAmount);
+        }
+    }
+
+    public void RemovePrice(Currency currency)
+    {
+        RejectIfPublished(_prices.Any(p => p.Currency == currency), "her para biriminde fiyat olmalı.");
+        _prices.RemoveAll(p => p.Currency == currency);
+    }
+
+    public Money? BasePriceIn(Currency currency) => _prices.FirstOrDefault(p => p.Currency == currency)?.Price;
+
+    // ---- Görseller
+
+    public ProductImage AddImage(string publicId, int width, int height, LocalizedText? alt = null)
+    {
+        if (_images.Count >= ProductImage.MaxPerProduct)
+        {
+            throw new DomainException($"Bir ürüne en fazla {ProductImage.MaxPerProduct} görsel eklenebilir.");
+        }
+
+        var image = new ProductImage(publicId, width, height, alt ?? LocalizedText.Empty, _images.Count);
+        _images.Add(image);
+        return image;
+    }
+
+    public void RemoveImage(int imageId)
+    {
+        var image = _images.FirstOrDefault(i => i.Id == imageId)
+            ?? throw new DomainException("Görsel bulunamadı.");
+        RejectIfPublished(_images.Count == 1, "en az bir görsel olmalı.");
+        _images.Remove(image);
+        Renumber(_images);
+    }
+
+    /// <summary>Görselleri verilen sırayla dizer. Liste ürünün tüm görsellerini tam bir kez içermeli.</summary>
+    public void ReorderImages(IReadOnlyList<int> imageIdsInOrder)
+    {
+        ArgumentNullException.ThrowIfNull(imageIdsInOrder);
+        if (imageIdsInOrder.Count != _images.Count || !imageIdsInOrder.Order().SequenceEqual(_images.Select(i => i.Id).Order()))
+        {
+            throw new DomainException("Sıralama listesi ürünün görselleriyle eşleşmiyor.");
+        }
+
+        for (var i = 0; i < imageIdsInOrder.Count; i++)
+        {
+            _images.First(img => img.Id == imageIdsInOrder[i]).SortOrder = i;
+        }
+
+        _images.Sort((a, b) => a.SortOrder.CompareTo(b.SortOrder));
+    }
+
+    public void SetImageAlt(int imageId, LocalizedText alt)
+    {
+        var image = _images.FirstOrDefault(i => i.Id == imageId) ?? throw new DomainException("Görsel bulunamadı.");
+        image.SetAlt(alt);
+    }
+
+    // ---- Seçenekler
+
+    public OptionGroup AddOptionGroup(LocalizedText name, OptionDisplay display, bool isRequired)
+    {
+        // Yayındaki ürüne zorunlu grup değersiz eklenemez: önce opsiyonel ekleyip değer girin, sonra zorunlu yapın.
+        RejectIfPublished(isRequired, "zorunlu seçenek grubu değerleriyle birlikte olmalı; önce opsiyonel olarak ekleyin.");
+        var group = new OptionGroup(name, display, isRequired, _optionGroups.Count);
+        _optionGroups.Add(group);
+        return group;
+    }
+
+    public void UpdateOptionGroup(int groupId, LocalizedText name, OptionDisplay display, bool isRequired, int sortOrder)
+    {
+        var group = FindGroup(groupId);
+        RejectIfPublished(isRequired && !group.Values.Any(v => v.IsAvailable), "zorunlu grupta en az bir aktif değer olmalı.");
+        group.Update(name, display, isRequired, sortOrder);
+    }
+
+    public void RemoveOptionGroup(int groupId) => _optionGroups.Remove(FindGroup(groupId));
+
+    public OptionValue AddOptionValue(int groupId, LocalizedText label, string? swatchHex, IReadOnlyCollection<Money> adjustments)
+    {
+        ArgumentNullException.ThrowIfNull(adjustments);
+        var group = FindGroup(groupId);
+        RejectIfPublished(!OptionValue.AdjustmentsCoverAllOrNone(adjustments.Count), "fiyat farkı tüm para birimlerinde girilmeli.");
+        return group.AddValue(label, swatchHex, group.Values.Count, adjustments);
+    }
+
+    public void UpdateOptionValue(int groupId, int valueId, LocalizedText label, string? swatchHex, int sortOrder, bool isAvailable, IReadOnlyCollection<Money> adjustments)
+    {
+        ArgumentNullException.ThrowIfNull(adjustments);
+        var group = FindGroup(groupId);
+        var value = FindValue(group, valueId);
+        RejectIfPublished(!OptionValue.AdjustmentsCoverAllOrNone(adjustments.Count), "fiyat farkı tüm para birimlerinde girilmeli.");
+        RejectIfPublished(
+            group.IsRequired && !isAvailable && !group.Values.Any(v => v.Id != valueId && v.IsAvailable),
+            "zorunlu grupta en az bir aktif değer kalmalı.");
+        value.Update(label, swatchHex, sortOrder, isAvailable, adjustments);
+    }
+
+    public void RemoveOptionValue(int groupId, int valueId)
+    {
+        var group = FindGroup(groupId);
+        var value = FindValue(group, valueId);
+        RejectIfPublished(
+            group.IsRequired && !group.Values.Any(v => v.Id != valueId && v.IsAvailable),
+            "zorunlu grupta en az bir aktif değer kalmalı.");
+        group.RemoveValue(value);
+    }
+
+    // ---- Durum
+
+    /// <summary>
+    /// Yayınlanmaya engel olan eksikler (admin'e kontrol listesi olarak gösterilir). Boşsa yayınlanabilir.
+    /// </summary>
+    public IReadOnlyList<string> GetPublishProblems()
+    {
+        var problems = new List<string>();
+
+        if (!Name.IsComplete)
+        {
+            problems.Add("Ürün adı iki dilde de girilmeli.");
+        }
+
+        if (!Common.Slug.IsValid(Slug.En) || !Common.Slug.IsValid(Slug.Tr))
+        {
+            problems.Add("Adres (slug) iki dilde de girilmeli.");
+        }
+
+        if (!Description.IsComplete)
+        {
+            problems.Add("Açıklama iki dilde de girilmeli.");
+        }
+
+        foreach (var currency in Enum.GetValues<Currency>())
+        {
+            if (BasePriceIn(currency) is null)
+            {
+                problems.Add($"{currency} fiyatı girilmeli.");
+            }
+        }
+
+        if (_images.Count == 0)
+        {
+            problems.Add("En az bir görsel eklenmeli.");
+        }
+
+        foreach (var group in _optionGroups)
+        {
+            if (group.IsRequired && !group.Values.Any(v => v.IsAvailable))
+            {
+                problems.Add($"Zorunlu \"{group.Name.Tr}\" seçeneğinde en az bir aktif değer olmalı.");
+            }
+
+            foreach (var value in group.Values)
+            {
+                // Bir para biriminde fark varsa hepsinde olmalı; yoksa o para biriminde fark yanlışlıkla 0 olur.
+                if (!OptionValue.AdjustmentsCoverAllOrNone(value.Prices.Count))
+                {
+                    problems.Add($"\"{group.Name.Tr} / {value.Label.Tr}\" fiyat farkı tüm para birimlerinde girilmeli.");
+                }
+            }
+        }
+
+        return problems;
+    }
+
+    public bool IsPurchasable => Status == ProductStatus.Published;
+
+    public void Publish()
+    {
+        var problems = GetPublishProblems();
+        if (problems.Count > 0)
+        {
+            throw new DomainException("Ürün yayınlanamaz: " + string.Join(" ", problems));
+        }
+
+        Status = ProductStatus.Published;
+    }
+
+    public void Unpublish() => Status = ProductStatus.Draft;
+
+    public void Archive() => Status = ProductStatus.Archived;
+
+    // ---- Fiyat hesabı
+
+    /// <summary>
+    /// Seçilen değerlerle birim fiyatı hesaplar: temel fiyat + seçilen değerlerin farkları.
+    /// Her zorunlu gruptan tam bir, opsiyonel gruptan en fazla bir değer seçilmeli; değerler aktif olmalı.
+    /// </summary>
+    public Money CalculateUnitPrice(Currency currency, IReadOnlyCollection<int> selectedValueIds)
+    {
+        ArgumentNullException.ThrowIfNull(selectedValueIds);
+
+        var price = BasePriceIn(currency) ?? throw new DomainException($"Ürünün {currency} fiyatı yok.");
+        var remaining = selectedValueIds.ToHashSet();
+        if (remaining.Count != selectedValueIds.Count)
+        {
+            throw new DomainException("Aynı seçenek birden fazla kez seçilmiş.");
+        }
+
+        foreach (var group in _optionGroups)
+        {
+            var chosen = group.Values.Where(v => remaining.Contains(v.Id)).ToList();
+            if (chosen.Count > 1)
+            {
+                throw new DomainException($"\"{group.Name.Tr}\" için tek değer seçilebilir.");
+            }
+
+            if (chosen.Count == 0)
+            {
+                if (group.IsRequired)
+                {
+                    throw new DomainException($"\"{group.Name.Tr}\" seçilmeli.");
+                }
+
+                continue;
+            }
+
+            var value = chosen[0];
+            if (!value.IsAvailable)
+            {
+                throw new DomainException($"\"{value.Label.Tr}\" şu an sunulmuyor.");
+            }
+
+            price += value.AdjustmentIn(currency);
+            remaining.Remove(value.Id);
+        }
+
+        if (remaining.Count > 0)
+        {
+            throw new DomainException("Seçilen seçeneklerden bazıları bu ürüne ait değil.");
+        }
+
+        return price;
+    }
+
+    // ---- Yardımcılar
+
+    /// <summary>
+    /// Yayındaki ürün eksik hale getirilemez. Denetim değişiklikten ÖNCE yapılır: istisna atıldığında nesne değişmemiş kalır.
+    /// Her mutasyon metodu, GetPublishProblems'taki hangi kuralı bozabileceğini burada sorar.
+    /// </summary>
+    private void RejectIfPublished(bool wouldBreakPublishRules, string rule)
+    {
+        if (Status == ProductStatus.Published && wouldBreakPublishRules)
+        {
+            throw new DomainException("Yayındaki ürün eksik kalamaz: " + rule + " Gerekirse önce yayından kaldırın.");
+        }
+    }
+
+    private OptionGroup FindGroup(int groupId) =>
+        _optionGroups.FirstOrDefault(g => g.Id == groupId) ?? throw new DomainException("Seçenek grubu bulunamadı.");
+
+    private static OptionValue FindValue(OptionGroup group, int valueId) =>
+        group.Values.FirstOrDefault(v => v.Id == valueId) ?? throw new DomainException("Seçenek değeri bulunamadı.");
+
+    private static void Renumber(List<ProductImage> images)
+    {
+        images.Sort((a, b) => a.SortOrder.CompareTo(b.SortOrder));
+        for (var i = 0; i < images.Count; i++)
+        {
+            images[i].SortOrder = i;
+        }
+    }
+}
