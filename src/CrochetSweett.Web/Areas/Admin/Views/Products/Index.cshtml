@@ -90,7 +90,7 @@ else
             </td>
             <td>@item.CategoryNameTr</td>
             <td><partial name="_StatusBadge" model="item.Status" /></td>
-            <td>@(item.PriceTry is { } price ? price.ToString("N2", tr) + " ₺" : "—")</td>
+            <td class="nowrap">@(item.PriceTry is { } price ? CrochetSweett.Web.Pricing.MoneyFormatter.Format(new CrochetSweett.Domain.Common.Money(price, CrochetSweett.Domain.Common.Currency.TRY), tr) : "—")</td>
             <td class="table__actions"><a asp-action="Edit" asp-route-id="@item.Id">Düzenle</a></td>
           </tr>
         }

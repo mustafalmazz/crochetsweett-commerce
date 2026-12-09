@@ -1,6 +1,7 @@
 ﻿@using System.Globalization
 @using CrochetSweett.Application.Catalog
 @using CrochetSweett.Web.Pricing
+@using CrochetSweett.Web.Seo
 @using Microsoft.AspNetCore.Antiforgery
 @inject ICurrencyContext Currencies
 @inject ICategoryCatalog Catalog
@@ -15,6 +16,15 @@
     var categories = await Catalog.ListVisibleAsync(lang, Context.RequestAborted);
     var currentCategory = ViewData["CategorySlug"] as string;
     var csrf = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+    var shopAllCurrent = ViewData["NavShopAll"] is true;
+
+    // SEO: canonical sayfa kendi adresini verebilir; yoksa isteğin mutlak yolu. hreflang adresleri mutlak olmalı.
+    var explicitCanonical = ViewData["Canonical"] as string;
+    var selfUrl = explicitCanonical ?? CrochetSweett.Web.Seo.PublicUrl.CurrentPath(Context);
+    var otherUrl = Context.Absolute(alternateUrl);
+    var englishUrl = lang == SiteCultures.English ? selfUrl : otherUrl;
+    var turkishUrl = lang == SiteCultures.Turkish ? selfUrl : otherUrl;
+    var ogImage = ViewData["OgImage"] as string;
 }
 <!DOCTYPE html>
 <html lang="@lang">
@@ -26,7 +36,31 @@
     {
         <meta name="description" content="@description" />
     }
-    <link rel="alternate" hreflang="@otherLang" href="@alternateUrl" />
+    @if (explicitCanonical is not null)
+    {
+        <link rel="canonical" href="@explicitCanonical" />
+    }
+    <link rel="alternate" hreflang="en" href="@englishUrl" />
+    <link rel="alternate" hreflang="tr" href="@turkishUrl" />
+    <link rel="alternate" hreflang="x-default" href="@englishUrl" />
+    @if (ViewData["NoIndex"] is true)
+    {
+        <meta name="robots" content="noindex" />
+    }
+    <meta property="og:site_name" content="CrochetSweett" />
+    <meta property="og:title" content="@(ViewData["Title"] as string ?? "CrochetSweett")" />
+    @if (ViewData["Description"] is string ogDescription)
+    {
+        <meta property="og:description" content="@ogDescription" />
+    }
+    <meta property="og:type" content="@(ViewData["OgType"] as string ?? "website")" />
+    <meta property="og:url" content="@selfUrl" />
+    <meta property="og:locale" content="@(lang == SiteCultures.Turkish ? "tr_TR" : "en_US")" />
+    @if (ogImage is not null)
+    {
+        <meta property="og:image" content="@ogImage" />
+    }
+    <meta name="twitter:card" content="@(ogImage is not null ? "summary_large_image" : "summary")" />
     <meta name="theme-color" content="#FBF7F2" />
     <meta name="csrf-token" content="@csrf" />
     <meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false,"selfRequestsOnly":true}' />
@@ -49,6 +83,8 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
                 </summary>
                 <nav class="disclosure__panel mobile-nav" aria-label="@T["Nav.Main"]">
+                    <a asp-controller="Catalog" asp-action="All" asp-route-culture="@lang"
+                       aria-current="@(shopAllCurrent ? "page" : null)">@T["Nav.ShopAll"]</a>
                     @foreach (var category in categories)
                     {
                         <a asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@category.Slug"
@@ -60,6 +96,8 @@
             <a class="brand" asp-controller="Home" asp-action="Index" asp-route-culture="@lang">CrochetSweett</a>
 
             <nav class="main-nav" aria-label="@T["Nav.Main"]">
+                <a asp-controller="Catalog" asp-action="All" asp-route-culture="@lang"
+                   aria-current="@(shopAllCurrent ? "page" : null)">@T["Nav.ShopAll"]</a>
                 @foreach (var category in categories)
                 {
                     <a asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@category.Slug"
@@ -115,6 +153,7 @@
                 {
                     <nav aria-label="@T["Nav.Shop"]">
                         <strong>@T["Nav.Shop"]</strong>
+                        <a asp-controller="Catalog" asp-action="All" asp-route-culture="@lang">@T["Nav.ShopAll"]</a>
                         @foreach (var category in categories)
                         {
                             <a asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@category.Slug">@category.Name</a>

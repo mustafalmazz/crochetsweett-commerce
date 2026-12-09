@@ -264,6 +264,66 @@ public sealed class AdminProductsTests(SiteFactory factory) : IClassFixture<Site
         Assert.Null(view.Prices.Single(p => p.Currency == Currency.USD).Amount);
     }
 
+    [Fact]
+    public async Task Draft_preview_renders_storefront_view_for_admin_only()
+    {
+        var productId = await NewProductAsync(); // taslak, fiyatsız, görselsiz
+        var view = await GetViewAsync(productId);
+
+        using (var anonymous = await factory.CreateBrowser().GetAsync($"/admin/products/preview/{productId}"))
+        {
+            Assert.Equal(HttpStatusCode.Redirect, anonymous.StatusCode);
+        }
+
+        var client = await LoggedInAsync();
+        using var tr = await client.GetAsync($"/admin/products/preview/{productId}");
+        var trHtml = await tr.Content.ReadAsStringAsync();
+        Assert.Equal(HttpStatusCode.OK, tr.StatusCode);
+        Assert.True(tr.Headers.CacheControl?.NoStore);
+        Assert.Contains("class=\"preview-bar\"", trHtml, StringComparison.Ordinal);
+        Assert.Contains("<meta name=\"robots\" content=\"noindex\"", trHtml, StringComparison.Ordinal);
+        Assert.Contains(view.Details.NameTr, System.Net.WebUtility.HtmlDecode(trHtml), StringComparison.Ordinal);
+        Assert.DoesNotContain("hx-get", trHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("application/ld+json", trHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain(" style=\"", trHtml, StringComparison.Ordinal);
+
+        var enHtml = await client.GetStringAsync($"/admin/products/preview/{productId}?lang=en");
+        Assert.Contains("<html lang=\"en\"", enHtml, StringComparison.Ordinal);
+        Assert.Contains(view.Details.NameEn, System.Net.WebUtility.HtmlDecode(enHtml), StringComparison.Ordinal);
+
+        using var missing = await client.GetAsync("/admin/products/preview/999999");
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+
+        // Fiyatı ve görseli olan taslak: fiyat parçası admin bölgesinden çizilirken de bulunmalı.
+        await CompleteProductAsync(productId);
+        using var priced = await client.GetAsync($"/admin/products/preview/{productId}");
+        Assert.Equal(HttpStatusCode.OK, priced.StatusCode);
+        Assert.Contains("₺2.000", System.Net.WebUtility.HtmlDecode(await priced.Content.ReadAsStringAsync()), StringComparison.Ordinal);
+
+        var pricedEn = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync($"/admin/products/preview/{productId}?lang=en"));
+        Assert.Contains("$60", pricedEn, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Admin_pages_have_no_inline_styles()
+    {
+        // CSP style-src 'self': style="" engellenir. asp-validation-summary="All" hata yokken bunu basıyordu.
+        var productId = await NewProductAsync();
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var service = scope.ServiceProvider.GetRequiredService<IProductAdminService>();
+            var version = (await service.GetAsync(productId))!.Version;
+            Assert.True((await service.AddOptionGroupAsync(productId, new OptionGroupInput { NameTr = "Renk", NameEn = "Color", Display = OptionDisplay.Swatch, Version = version })).Succeeded);
+        }
+
+        var client = await LoggedInAsync();
+        foreach (var page in new[] { "/admin", "/admin/products", "/admin/products/create", $"/admin/products/edit/{productId}", "/admin/categories", "/admin/categories/create", "/admin/security" })
+        {
+            var html = await client.GetStringAsync(page);
+            Assert.DoesNotContain(" style=\"", html, StringComparison.Ordinal);
+        }
+    }
+
     // ---- Yardımcılar
 
     private static string Unique() => Guid.NewGuid().ToString("N")[..8];

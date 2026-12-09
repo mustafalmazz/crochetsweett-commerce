@@ -224,6 +224,16 @@
         padding: 0.625rem var(--cs-gutter);
     }
 
+    /* Admin önizleme uyarı şeridi (yayında olmayan ürün) */
+    .preview-bar {
+        position: sticky; top: 0; z-index: 50;
+        background: var(--cs-sun-soft); color: var(--cs-sun-on);
+        border-bottom: 2px solid var(--cs-sunflower);
+        padding: 0.625rem var(--cs-gutter);
+        font-size: var(--cs-fs-sm); font-weight: 600; text-align: center;
+    }
+    .preview-bar p + p { margin-top: var(--cs-space-1); font-weight: 400; }
+
     /* Üst bar */
     .site-header { border-bottom: 1px solid transparent; }
     .site-header--rule { border-bottom-color: var(--cs-line); }

@@ -37,7 +37,7 @@ public sealed class AdminCategoriesTests(SiteFactory factory) : IClassFixture<Si
         var storefront = factory.CreateBrowser();
         var tr = await storefront.GetStringAsync("/tr/c/sapkalar");
         Assert.Contains("<h1>Şapkalar</h1>", tr, StringComparison.Ordinal);
-        Assert.Contains("hreflang=\"en\" href=\"/en/c/hats\"", tr, StringComparison.Ordinal);
+        Assert.Contains("hreflang=\"en\" href=\"https://localhost/en/c/hats\"", tr, StringComparison.Ordinal);
 
         var home = await storefront.GetStringAsync("/en");
         Assert.Contains("href=\"/en/c/hats\"", home, StringComparison.Ordinal);

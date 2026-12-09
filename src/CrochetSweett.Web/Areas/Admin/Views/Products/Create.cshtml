@@ -18,7 +18,11 @@
 else
 {
   <form method="post" asp-action="Create" class="panel stack stack--lg" novalidate>
-    <div asp-validation-summary="All" class="alert alert--error" role="alert"></div>
+    @* "All" hata yokken style="display:none" basar (CSP); sadece hata varken çiz. *@
+    @if (!ViewData.ModelState.IsValid)
+    {
+      <div asp-validation-summary="All" class="alert alert--error" role="alert"></div>
+    }
 
     <div class="form-grid">
       <div class="field">

@@ -1,6 +1,9 @@
 using CrochetSweett.Application.Catalog;
 using CrochetSweett.Application.Common;
 using CrochetSweett.Domain.Catalog;
+using CrochetSweett.Domain.Common;
+using CrochetSweett.Web.Controllers;
+using CrochetSweett.Web.Localization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CrochetSweett.Web.Areas.Admin.Controllers;
@@ -46,6 +49,35 @@ public sealed class ProductsController(IProductAdminService products, ICategoryA
 
     [HttpGet]
     public Task<IActionResult> Edit(int id, CancellationToken cancellationToken) => EditPageAsync(id, null, null, cancellationToken);
+
+    /// <summary>
+    /// Ürünü (taslak da olsa) vitrin görünümüyle gösterir: /admin/products/preview/5?lang=en.
+    /// View'ın dili <see cref="PreviewCultureAttribute"/> ile ayarlanır.
+    /// </summary>
+    [HttpGet]
+    [PreviewCulture]
+    public async Task<IActionResult> Preview(int id, string? lang, [FromServices] IProductCatalog catalog, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        var english = PreviewCultureAttribute.IsEnglish(lang);
+        var culture = english ? SiteCultures.English : SiteCultures.Turkish;
+        var preview = await catalog.FindForPreviewAsync(id, culture, english ? Currency.USD : Currency.TRY, cancellationToken);
+        if (preview is null)
+        {
+            return NotFound();
+        }
+
+        var detail = preview.Detail;
+        ViewData["Title"] = string.IsNullOrWhiteSpace(detail.Name) ? "Önizleme" : detail.Name;
+        ViewData["Preview"] = true;
+        ViewData["PreviewNoPrice"] = !preview.HasPrice;
+        ViewData["NoIndex"] = true;
+        ViewData["HeaderRule"] = true;
+        ViewData["AlternateUrl"] = Url.Action(nameof(Preview), new { id, lang = english ? SiteCultures.Turkish : SiteCultures.English });
+        ViewData["InitialPrice"] = new PriceModel(detail.Price, detail.CompareAtPrice);
+        Response.Headers.CacheControl = "no-store";
+        return View("~/Views/Catalog/Product.cshtml", detail);
+    }
 
     [HttpPost]
     public Task<IActionResult> Details(int id, ProductDetailsInput input, CancellationToken cancellationToken) =>

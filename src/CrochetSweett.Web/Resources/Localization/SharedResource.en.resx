@@ -15,6 +15,11 @@
   <data name="Nav.OtherLanguage" xml:space="preserve"><value>Türkçe</value></data>
   <data name="Nav.Currency" xml:space="preserve"><value>Currency</value></data>
   <data name="Nav.Shop" xml:space="preserve"><value>Shop</value></data>
+  <data name="Nav.ShopAll" xml:space="preserve"><value>Shop all</value></data>
+  <data name="Shop.Title" xml:space="preserve"><value>Shop all</value></data>
+  <data name="Shop.Lead" xml:space="preserve"><value>Every handmade crochet piece, in one place. Each one is made to order just for you.</value></data>
+  <data name="Product.PreviewNotice" xml:space="preserve"><value>Preview: this product is not published yet</value></data>
+  <data name="Product.PreviewNoPrice" xml:space="preserve"><value>There is no price in the selected currency yet, so no price is shown.</value></data>
   <data name="Footer.Tagline" xml:space="preserve"><value>Handmade crochet, made to order in Türkiye.</value></data>
   <data name="Footer.Follow" xml:space="preserve"><value>Follow along</value></data>
   <data name="Footer.Payments" xml:space="preserve"><value>Secure payments by iyzico · Visa · Mastercard</value></data>

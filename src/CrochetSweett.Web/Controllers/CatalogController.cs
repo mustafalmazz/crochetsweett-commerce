@@ -3,7 +3,9 @@ using CrochetSweett.Application.Catalog;
 using CrochetSweett.Domain.Common;
 using CrochetSweett.Web.Localization;
 using CrochetSweett.Web.Pricing;
+using CrochetSweett.Web.Seo;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Localization;
 
 namespace CrochetSweett.Web.Controllers;
 
@@ -15,9 +17,29 @@ public sealed record PriceModel(Money Price, Money? CompareAt);
 
 /// <summary>Vitrin kataloğu. Adresler dile göre: /en/c/bags, /tr/c/cantalar, /en/p/sunburst-bag, /tr/p/gunes-canta.</summary>
 [Route("{" + SiteCultures.RouteKey + ":" + SiteCultures.RouteConstraint + "}")]
-public sealed class CatalogController(ICategoryCatalog categories, IProductCatalog products, ICurrencyContext currencies) : Controller
+public sealed class CatalogController(
+    ICategoryCatalog categories,
+    IProductCatalog products,
+    ICurrencyContext currencies,
+    IStringLocalizer<SharedResource> localizer) : Controller
 {
     private const int DescriptionLength = 155;
+
+    /// <summary>"Tüm ürünler": /en/shop, /tr/shop.</summary>
+    [HttpGet("shop")]
+    public async Task<IActionResult> All(CancellationToken cancellationToken)
+    {
+        var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        ViewData["Title"] = localizer["Shop.Title"].Value;
+        ViewData["Description"] = localizer["Shop.Lead"].Value;
+        ViewData["NavShopAll"] = true;
+        ViewData["HeaderRule"] = true;
+        ViewData["AlternateUrl"] = Url.Action(nameof(All), new { culture = OtherCulture(culture) });
+        ViewData["Canonical"] = HttpContext.Absolute(Url.Action(nameof(All), new { culture }));
+
+        var cards = await products.ListAllAsync(culture, currencies.Current, cancellationToken);
+        return View(cards);
+    }
 
     [HttpGet("c/{slug}")]
     public async Task<IActionResult> Category(string slug, CancellationToken cancellationToken)
@@ -34,6 +56,7 @@ public sealed class CatalogController(ICategoryCatalog categories, IProductCatal
         ViewData["CategorySlug"] = category.Slug;
         ViewData["HeaderRule"] = true;
         ViewData["AlternateUrl"] = Url.Action(nameof(Category), new { culture = otherCulture, slug = category.AlternateSlug });
+        ViewData["Canonical"] = HttpContext.Absolute(Url.Action(nameof(Category), new { culture, slug = category.Slug }));
 
         var cards = await products.ListByCategoryAsync(culture, category.Id, currencies.Current, cancellationToken);
         return View(new CategoryPageModel(category, cards));
@@ -55,6 +78,12 @@ public sealed class CatalogController(ICategoryCatalog categories, IProductCatal
         ViewData["CategorySlug"] = product.Category.Slug;
         ViewData["HeaderRule"] = true;
         ViewData["AlternateUrl"] = Url.Action(nameof(Product), new { culture = OtherCulture(culture), slug = product.AlternateSlug });
+        ViewData["Canonical"] = HttpContext.Absolute(Url.Action(nameof(Product), new { culture, slug = product.Slug }));
+        ViewData["OgType"] = "product";
+        if (product.Images.Count > 0)
+        {
+            ViewData["OgImage"] = HttpContext.Absolute(product.Images[0].Url);
+        }
 
         // Sayfa, zorunlu gruplarda ilk aktif değer seçili açılır; fiyat da buna göre başlar.
         var defaults = product.Options

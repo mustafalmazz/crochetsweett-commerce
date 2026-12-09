@@ -15,6 +15,11 @@
   <data name="Nav.OtherLanguage" xml:space="preserve"><value>English</value></data>
   <data name="Nav.Currency" xml:space="preserve"><value>Para birimi</value></data>
   <data name="Nav.Shop" xml:space="preserve"><value>Mağaza</value></data>
+  <data name="Nav.ShopAll" xml:space="preserve"><value>Tüm ürünler</value></data>
+  <data name="Shop.Title" xml:space="preserve"><value>Tüm ürünler</value></data>
+  <data name="Shop.Lead" xml:space="preserve"><value>Tüm el yapımı tığ işi ürünler tek sayfada. Her biri sadece sizin için, siparişe özel örülür.</value></data>
+  <data name="Product.PreviewNotice" xml:space="preserve"><value>Önizleme: bu ürün henüz yayında değil</value></data>
+  <data name="Product.PreviewNoPrice" xml:space="preserve"><value>Seçili para biriminde henüz fiyat yok, bu yüzden fiyat gösterilmiyor.</value></data>
   <data name="Footer.Tagline" xml:space="preserve"><value>Türkiye'de siparişe özel örülen el yapımı ürünler.</value></data>
   <data name="Footer.Follow" xml:space="preserve"><value>Bizi takip edin</value></data>
   <data name="Footer.Payments" xml:space="preserve"><value>iyzico ile güvenli ödeme · Visa · Mastercard</value></data>

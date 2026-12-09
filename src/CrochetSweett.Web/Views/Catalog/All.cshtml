@@ -1,0 +1,32 @@
+@model IReadOnlyList<CrochetSweett.Application.Catalog.ProductCard>
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+
+<section class="section section--tight">
+    <div class="container stack stack--xl">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+                <li><a asp-controller="Home" asp-action="Index" asp-route-culture="@lang">@T["Nav.Home"]</a></li>
+                <li aria-current="page">@T["Shop.Title"]</li>
+            </ol>
+        </nav>
+        <div class="stack stack--sm">
+            <h1>@T["Shop.Title"]</h1>
+            <p class="muted">@T["Shop.Lead"]</p>
+        </div>
+        @if (Model.Count == 0)
+        {
+            <p class="empty">@T["Catalog.Empty"]</p>
+        }
+        else
+        {
+            <div class="grid-auto">
+                @foreach (var product in Model)
+                {
+                    <partial name="_ProductCard" model="product" />
+                }
+            </div>
+        }
+    </div>
+</section>

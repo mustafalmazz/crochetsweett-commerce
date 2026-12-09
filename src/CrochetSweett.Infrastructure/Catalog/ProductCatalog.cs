@@ -96,6 +96,11 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
             return null;
         }
 
+        return BuildDetail(product, turkish, currency, category, basePrice.Price, basePrice.CompareAtAmount is { } compare ? new Money(compare, currency) : null);
+    }
+
+    private ProductDetail BuildDetail(Product product, bool turkish, Currency currency, CategoryView category, Money price, Money? compareAt)
+    {
         var name = Pick(product.Name, turkish);
         var imageViews = product.Images
             .Select(i => new ProductImageView(
@@ -124,8 +129,8 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
             Pick(product.Description, turkish),
             Pick(product.CareNotes, turkish),
             category,
-            basePrice.Price,
-            basePrice.CompareAtAmount is { } compare ? new Money(compare, currency) : null,
+            price,
+            compareAt,
             product.ProductionDaysMin,
             product.ProductionDaysMax,
             imageViews,
@@ -156,15 +161,92 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         }
     }
 
-    // TODO (developer ajanı): sözleşmedeki açıklamalara göre doldurulacak.
-    public Task<IReadOnlyList<ProductCard>> ListAllAsync(string culture, Currency currency, CancellationToken cancellationToken = default) =>
-        throw new NotImplementedException();
+    public async Task<IReadOnlyList<ProductCard>> ListAllAsync(string culture, Currency currency, CancellationToken cancellationToken = default)
+    {
+        var visible = await categories.ListVisibleAsync(culture, cancellationToken);
+        var visibleIds = visible.Select(c => c.Id).ToList();
+        if (visibleIds.Count == 0)
+        {
+            return [];
+        }
 
-    public Task<IReadOnlyList<ProductSitemapEntry>> ListForSitemapAsync(CancellationToken cancellationToken = default) =>
-        throw new NotImplementedException();
+        var categoryOrder = visible.Select((c, index) => (c.Id, index)).ToDictionary(x => x.Id, x => x.index);
+        var keys = await Published(currency)
+            .Where(p => visibleIds.Contains(p.CategoryId))
+            .Select(p => new { p.Id, p.CategoryId, p.IsFeatured, p.SortOrder })
+            .ToListAsync(cancellationToken);
+        var orderedIds = keys
+            .OrderByDescending(k => k.IsFeatured)
+            .ThenBy(k => categoryOrder[k.CategoryId])
+            .ThenBy(k => k.SortOrder)
+            .ThenBy(k => k.Id)
+            .Select(k => k.Id)
+            .ToList();
+        if (orderedIds.Count == 0)
+        {
+            return [];
+        }
 
-    public Task<ProductPreview?> FindForPreviewAsync(int productId, string culture, Currency currency, CancellationToken cancellationToken = default) =>
-        throw new NotImplementedException();
+        var turkish = CategoryCatalog.IsTurkish(culture);
+        var rows = await Project(Published(currency).Where(p => orderedIds.Contains(p.Id)), turkish, currency)
+            .ToListAsync(cancellationToken);
+        var byId = rows.ToDictionary(r => r.Id);
+
+        return [.. orderedIds.Where(byId.ContainsKey).Select(id => ToCard(byId[id], currency))];
+    }
+
+    public async Task<IReadOnlyList<ProductSitemapEntry>> ListForSitemapAsync(CancellationToken cancellationToken = default)
+    {
+        var visible = await categories.ListVisibleAsync("en", cancellationToken);
+        var visibleIds = visible.Select(c => c.Id).ToList();
+        if (visibleIds.Count == 0)
+        {
+            return [];
+        }
+
+        var rows = await db.Products
+            .AsNoTracking()
+            .Where(p => p.Status == ProductStatus.Published && visibleIds.Contains(p.CategoryId))
+            .OrderBy(p => p.Id)
+            .Select(p => new ProductSitemapEntry(p.Slug.En, p.Slug.Tr, p.UpdatedAt))
+            .ToListAsync(cancellationToken);
+        return rows;
+    }
+
+    public async Task<ProductPreview?> FindForPreviewAsync(int productId, string culture, Currency currency, CancellationToken cancellationToken = default)
+    {
+        var turkish = CategoryCatalog.IsTurkish(culture);
+        var product = await db.Products
+            .AsNoTracking()
+            .Include(p => p.Images)
+            .Include(p => p.OptionGroups).ThenInclude(g => g.Values)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(p => p.Id == productId, cancellationToken);
+        if (product is null)
+        {
+            return null;
+        }
+
+        var categoryRow = await db.Categories
+            .AsNoTracking()
+            .Where(c => c.Id == product.CategoryId)
+            .Select(c => new CategoryView(
+                c.Id,
+                turkish ? c.Name.Tr : c.Name.En,
+                turkish ? c.Slug.Tr : c.Slug.En,
+                turkish ? c.Slug.En : c.Slug.Tr))
+            .FirstOrDefaultAsync(cancellationToken);
+        if (categoryRow is null)
+        {
+            return null;
+        }
+
+        var basePrice = product.Prices.FirstOrDefault(p => p.Currency == currency);
+        var price = basePrice?.Price ?? new Money(0m, currency);
+        Money? compareAt = basePrice?.CompareAtAmount is { } compare ? new Money(compare, currency) : null;
+
+        return new ProductPreview(BuildDetail(product, turkish, currency, categoryRow, price, compareAt), basePrice is not null);
+    }
 
     private IQueryable<Product> Published(Currency currency) =>
         db.Products.AsNoTracking().Where(p => p.Status == ProductStatus.Published && p.Prices.Any(x => x.Currency == currency));

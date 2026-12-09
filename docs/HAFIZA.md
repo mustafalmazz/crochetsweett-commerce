@@ -4,7 +4,7 @@ Bu dosya projenin kalıcı hafızasıdır. Kararlar, gereksinimler, açık konul
 Her oturumun başında okunur, önemli bir karar ya da ilerleme olduğunda güncellenir.
 Kural: bir karar değişirse eskisini silme, üstünü çiz ve tarihli yeni kararı yaz.
 
-Son güncelleme: 2026-12-09
+Son güncelleme: 2026-12-10
 
 ---
 
@@ -90,9 +90,8 @@ Kurallar: Küçük ya da kritik işler devredilmez. Devredilen her iş build, te
 ## 5. Faz planı
 
 - **Faz 0:** Git, proje iskeleti, CLAUDE.md, ajan tanımları, tasarım konsepti ← TAMAMLANDI (2026-12-09)
-- **Faz 1:** ← SIRADAKİ
-- **Faz 1:** Katalog (kategori, ürün, seçenekler, çoklu dil/para birimi) ve admin paneli
-- **Faz 2:** Sepet, sipariş, iyzico ile ödeme
+- **Faz 1:** Katalog (kategori, ürün, seçenekler, çoklu dil/para birimi), admin paneli, admin 2FA, SEO, taslak önizleme ← KOD TAMAMLANDI (2026-12-10)
+- **Faz 2:** Sepet, sipariş, iyzico ile ödeme ← SIRADAKİ
 - **Faz 3:** Yasal sayfalar, hosting'e yayın
 
 Sonraki fazlar (fikir): özel sipariş talep ve teklif akışı (satıcının asıl farkı olabilir), stoğa girince haber ver, yorumlar, kargo entegrasyonu, e-fatura otomasyonu.
@@ -130,6 +129,10 @@ Sonraki fazlar (fikir): özel sipariş talep ve teklif akışı (satıcının as
 - **Ondalık girişi:** Admin tr-TR çalışır; `FlexibleDecimalModelBinder` "12,50" ve "12.50"yi aynı okur, belirsiz girişi reddeder. Fiyat alanları `type="text" inputmode="decimal"`.
 - **Ürün seçenek formu (vitrin):** Radyo adları grup başına `g{grupId}` (tek ad olursa tarayıcı farklı grupları tek grup sayar). Fiyat uç noktası `/{dil}/p/{slug}/price` hem `g{id}=` hem `v=` kabul eder. Faz 2'deki sepete ekle formu aynı adlandırmayı kullanmalı.
 - **Admin ürün düzenleme:** Tek sayfada birden çok form, alanlar `asp-for` yerine elle (`name`/`value`), çünkü `asp-for` aynı addaki alanlara ModelState değeri sızdırır. Başarısız POST'ta sayfa yeniden çizilirken `GetAsync` DbContext takibini temizler; kaydedilmemiş değişiklik ekrana sızmaz. Çakışmada kullanıcı girdisi değil güncel veri gösterilir.
+- **SEO:** `/robots.txt`, `/sitemap.xml` (iki dil + hreflang), canonical, Open Graph/Twitter, ürün sayfasında schema.org Product JSON-LD (`availability: MadeToOrder`). JSON-LD `<script type="application/ld+json">` çalıştırılmayan bir veri bloğu; inline script yasağına tek bilinçli istisna. **Canlıda `Site:PublicBaseUrl` ayarlanmalı** (ör. https://alanadi.com); yoksa mutlak adresler isteğin Host başlığından üretilir.
+- **Admin önizleme:** `/admin/products/preview/{id}?lang=en` taslağı vitrin görünümüyle çizer (noindex, no-store, fiyat htmx'i kapalı). Admin istekleri tr kültüründe; önizleme dili `PreviewCultureAttribute` (result filter) ile ayarlanır. Kültür AsyncLocal olduğu için action içinde değiştirmek view'a taşınmaz. Vitrin view'ı admin'den de çizildiğinden partial'lar tam yolla çağrılır.
+- **`asp-validation-summary="All"`** hata yokken `style="display:none"` basar (CSP ihlali). Ya `ModelOnly` kullan ya da `@if (!ViewData.ModelState.IsValid)` içine al. `Admin_pages_have_no_inline_styles` testi denetler.
+- **Admin görsel kontrolü için önizleme ortamı:** LocalDB'de `CrochetSweett_Preview` veritabanı + test admini (`admin@test.local`, şifre oturumda üretilir, repoya girmez). Uygulama ortam değişkenleriyle bu DB'ye yönlendirilir; kullanıcının gerçek admin şifresi kullanılmaz. Sıfırlamak için DB silinir, ilk açılışta admin yeniden oluşur.
 - **Alt ajan çalışma ağaçları:** `.claude/worktrees/` (gitignore'da). Ajanlar commit atmaz; orkestratör diff'i okuyup dosyaları ana ağaca kopyalar.
 - **CSP `form-action 'self'`:** Faz 2'de iyzico ödeme sayfasına yönlendirme için bilinçli olarak genişletilecek.
 - **PowerShell 5.1 UTF-8 tuzağı:** `Get-Content`/`Set-Content` Türkçe karakterleri bozuyor; dosya düzenlemeleri Edit/Write ile.
@@ -148,3 +151,4 @@ Sonraki fazlar (fikir): özel sipariş talep ve teklif akışı (satıcının as
 - **2026-12-09 (Faz 1, ara):** htmx 2.0.11, Alpine CSP 3.17.6 ve fontlar self-host edildi. CloudinaryDotNet 1.29.3 eklendi. Katalog domain'i (Category, Product + fiyat/görsel/seçenek, yayınlama kuralları, birim fiyat hesabı), EF eşlemeleri + `Catalog` migration'ı, denetim interceptor'ı, görsel servisi (Cloudinary + yerel), kategori servisleri. 82 test geçiyor. Sırada: CSS tasarım sistemi, kategori admin ekranları (örnek modül), sonra alt ajanlara ürün admin + vitrin.
 - **2026-12-09 (Faz 1, ara 2):** "Yarn & Ink" tasarım sistemi `site.css`'e (token'lar, katmanlar, bileşenler) ve `admin.css`'e aktarıldı. Vitrin düzeni (duyuru şeridi, kategori menüsü, mobil menü ve dil/para birimi paneli `<details>` ile JS'siz, alt bilgi), yeni ana sayfa, kategori sayfası (`/{dil}/c/{slug}`, dil değiştirici karşı slug'a gider). Kategori admin CRUD (örnek modül: `AdminControllerBase.Apply/Flash`, PRG). Örtük required kapatıldı + model binding mesajları TR/EN. 87 test geçiyor. **Görsel kontrol bekliyor:** geliştirme HTTPS sertifikası bu makinede güvenilir değil (`dotnet dev-certs https --trust` kullanıcı onayıyla).
 - **2026-12-09/10 (Faz 1, ara 3):** Kullanıcı dev sertifikasına güvendi; vitrin masaüstü ve mobilde görsel olarak kontrol edildi (3 küçük CSS düzeltmesi). Admin 2FA eklendi. Ürün sözleşmeleri yazılıp iki developer ajanına paralel devredildi: ürün admin ekranları ve vitrin (ürün kartı, ürün sayfası, htmx fiyat, öne çıkanlar). Diff'ler okundu; admin'de başarısız kayıttan sonra kaydedilmemiş verinin ekrana sızması düzeltildi (regresyon testiyle). Ürün sayfası örnek verilerle tarayıcıda kontrol edildi (fiyat güncellemesi, mobil, CSP). 126 test geçiyor. Sırada: Faz 1'in kalanı (bkz. faz planı), satıcı içerikleri, Cloudinary hesabı.
+- **2026-12-10 (Faz 1, kapanış):** 2FA kurulumuna QR (QRCoder). SEO (robots, sitemap, canonical, OG, JSON-LD) ve "Tüm ürünler" sayfası (`/{dil}/shop`) bir developer ajanıyla yapıldı, diff okunup alındı. Admin taslak önizlemesi. Admin ekranları ilk kez tarayıcıda (önizleme DB'si + test admini) kontrol edildi: CSP ihlali (validation summary), renk için tarayıcı renk seçicisi (sadece renk kutucuğu gruplarında), sık seçenek ızgarası, yayılan düğmeler, liste fiyat biçimi düzeltildi; önizlemede fiyatlı üründe 500 hatası görsel kontrolde yakalanıp düzeltildi (test eklendi). 136 test geçiyor. **Faz 1 kod tarafı tamam**; eksik olan satıcı içerikleri (gerçek ürünler, fotoğraflar) ve Cloudinary hesabı. Sırada Faz 2: sepet, sipariş, iyzico.

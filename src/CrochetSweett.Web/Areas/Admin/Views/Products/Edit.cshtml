@@ -8,6 +8,7 @@
     var details = Model.Details;
     var currencies = Enum.GetValues<Currency>();
     var tr = CultureInfo.GetCultureInfo("tr-TR");
+    const string DefaultSwatch = "#B8336A"; // renk seçicinin başlangıç değeri (marka rengi)
     ViewData["Title"] = string.IsNullOrWhiteSpace(product.Details.NameTr) ? "Ürünü düzenle" : product.Details.NameTr;
 
     // Başarısız POST'ta kullanıcının yazdığı ham metin korunur; yoksa değer tr kültüründe "0.##" ile yazılır.
@@ -22,13 +23,20 @@
     <a class="small" asp-action="Index">← Ürünler</a>
     <h1>@ViewData["Title"]</h1>
   </div>
-  @if (product.Status == ProductStatus.Published && !string.IsNullOrEmpty(product.Details.SlugTr))
-  {
-    <a class="btn btn--outline btn--sm" href="/tr/p/@product.Details.SlugTr" target="_blank" rel="noopener">Vitrinde gör ↗</a>
-  }
+  <div class="cluster">
+    <a class="btn btn--outline btn--sm" asp-action="Preview" asp-route-id="@product.Id" target="_blank" rel="noopener">Önizle ↗</a>
+    @if (product.Status == ProductStatus.Published && !string.IsNullOrEmpty(product.Details.SlugTr))
+    {
+      <a class="btn btn--outline btn--sm" asp-area="" asp-controller="Catalog" asp-action="Product" asp-route-culture="tr" asp-route-slug="@product.Details.SlugTr" target="_blank" rel="noopener">Vitrinde gör ↗</a>
+    }
+  </div>
 </div>
 
-<div asp-validation-summary="All" class="alert alert--error" role="alert"></div>
+@* "All" hata yokken style="display:none" basar (CSP); sadece hata varken çiz. *@
+@if (!ViewData.ModelState.IsValid)
+{
+    <div asp-validation-summary="All" class="alert alert--error" role="alert"></div>
+}
 
 @* a) Durum *@
 <section class="panel stack" aria-labelledby="status-title">
@@ -312,15 +320,11 @@
         @foreach (var value in group.Values)
         {
           <div class="option-value">
-            @if (value.SwatchHex is not null)
-            {
-              <svg width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="@value.SwatchHex" /></svg>
-            }
             <form method="post" asp-action="UpdateValue" asp-route-id="@product.Id" class="stack" novalidate>
               <input type="hidden" name="Version" value="@product.Version" />
               <input type="hidden" name="groupId" value="@group.Id" />
               <input type="hidden" name="valueId" value="@value.Id" />
-              <div class="form-grid">
+              <div class="form-grid form-grid--dense">
                 <label class="field">
                   <span class="field__label">Etiket (Türkçe)</span>
                   <input class="input" name="LabelTr" value="@value.LabelTr" maxlength="80" />
@@ -329,10 +333,14 @@
                   <span class="field__label">Etiket (İngilizce)</span>
                   <input class="input" name="LabelEn" value="@value.LabelEn" maxlength="80" />
                 </label>
-                <label class="field">
-                  <span class="field__label">Renk (#RRGGBB)</span>
-                  <input class="input" name="SwatchHex" value="@value.SwatchHex" maxlength="7" placeholder="#B8336A" />
-                </label>
+                @if (group.Display == OptionDisplay.Swatch)
+                {
+                  @* Renk sadece renk kutucuğu gruplarında; diğerlerinde alan gönderilmez (renk yok). *@
+                  <label class="field">
+                    <span class="field__label">Renk</span>
+                    <input class="input input--color" type="color" name="SwatchHex" value="@(value.SwatchHex ?? DefaultSwatch)" />
+                  </label>
+                }
                 <label class="field">
                   <span class="field__label">Sıra</span>
                   <input class="input" type="number" name="SortOrder" value="@value.SortOrder" min="0" max="999" />
@@ -363,7 +371,7 @@
           <input type="hidden" name="Version" value="@product.Version" />
           <input type="hidden" name="groupId" value="@group.Id" />
           <h4 class="field__label">Değer ekle</h4>
-          <div class="form-grid">
+          <div class="form-grid form-grid--dense">
             <label class="field">
               <span class="field__label">Etiket (Türkçe)</span>
               <input class="input" name="LabelTr" maxlength="80" />
@@ -372,10 +380,13 @@
               <span class="field__label">Etiket (İngilizce)</span>
               <input class="input" name="LabelEn" maxlength="80" />
             </label>
-            <label class="field">
-              <span class="field__label">Renk (#RRGGBB)</span>
-              <input class="input" name="SwatchHex" maxlength="7" placeholder="#B8336A" />
-            </label>
+            @if (group.Display == OptionDisplay.Swatch)
+            {
+              <label class="field">
+                <span class="field__label">Renk</span>
+                <input class="input input--color" type="color" name="SwatchHex" value="@DefaultSwatch" />
+              </label>
+            }
             @for (var j = 0; j < currencies.Length; j++)
             {
               <input type="hidden" name="Adjustments[@j].Currency" value="@currencies[j]" />

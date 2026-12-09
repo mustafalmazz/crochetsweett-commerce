@@ -1,14 +1,64 @@
 @model CrochetSweett.Application.Catalog.ProductDetail
 @using CrochetSweett.Domain.Catalog
 @using CrochetSweett.Web.Pricing
+@using CrochetSweett.Web.Seo
 @{
     var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-    var initialPrice = (CrochetSweett.Web.Controllers.PriceModel)ViewData["InitialPrice"]!;
+    var preview = ViewData["Preview"] is true;
+    var previewNoPrice = ViewData["PreviewNoPrice"] is true;
+    var initialPrice = ViewData["InitialPrice"] as CrochetSweett.Web.Controllers.PriceModel;
+
+    // schema.org Product (JSON-LD): çalıştırılmayan veri bloğu. Varsayılan JSON kodlayıcısı '<' ve '>' karakterlerini
+    // < biçiminde kaçırır; bu yüzden </script> enjeksiyonu mümkün değildir.
+    string? jsonLd = null;
+    if (!preview)
+    {
+        var offer = new Dictionary<string, object?>
+        {
+            ["@type"] = "Offer",
+            ["price"] = Model.Price.Amount.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture),
+            ["priceCurrency"] = Model.Price.Currency.ToString(),
+            ["availability"] = "https://schema.org/MadeToOrder",
+            ["url"] = ViewData["Canonical"] as string,
+        };
+        var product = new Dictionary<string, object?>
+        {
+            ["@context"] = "https://schema.org",
+            ["@type"] = "Product",
+            ["name"] = Model.Name,
+            ["description"] = Model.Description,
+            ["image"] = Model.Images.Select(i => Context.Absolute(i.Url)).ToArray(),
+            ["sku"] = Model.Id.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["brand"] = new Dictionary<string, object?> { ["@type"] = "Brand", ["name"] = "CrochetSweett" },
+            ["offers"] = offer,
+            ["url"] = ViewData["Canonical"] as string,
+        };
+        jsonLd = System.Text.Json.JsonSerializer.Serialize(product);
+    }
+
     var ships = Model.ProductionDaysMax == 1
         ? T["Product.ShipsOneDay"]
         : Model.ProductionDaysMin == Model.ProductionDaysMax
             ? T["Product.ShipsDays", Model.ProductionDaysMax]
             : T["Product.ShipsRange", Model.ProductionDaysMin, Model.ProductionDaysMax];
+}
+
+@section Scripts {
+    @if (jsonLd is not null)
+    {
+        <script type="application/ld+json">@Html.Raw(jsonLd)</script>
+    }
+}
+
+@if (preview)
+{
+    <div class="preview-bar" role="status">
+        <p>@T["Product.PreviewNotice"]</p>
+        @if (previewNoPrice)
+        {
+            <p>@T["Product.PreviewNoPrice"]</p>
+        }
+    </div>
 }
 
 <section class="section section--tight">
@@ -55,7 +105,14 @@
             <nav class="breadcrumb" aria-label="Breadcrumb">
                 <ol>
                     <li><a asp-controller="Home" asp-action="Index" asp-route-culture="@lang">@T["Nav.Home"]</a></li>
-                    <li><a asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@Model.Category.Slug">@Model.Category.Name</a></li>
+                    @if (preview)
+                    {
+                        <li>@Model.Category.Name</li>
+                    }
+                    else
+                    {
+                        <li><a asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@Model.Category.Slug">@Model.Category.Name</a></li>
+                    }
                     <li aria-current="page">@Model.Name</li>
                 </ol>
             </nav>
@@ -63,7 +120,11 @@
             <h1>@Model.Name</h1>
 
             <div id="price" class="product-price" aria-live="polite">
-                <partial name="_Price" model="initialPrice" />
+                @if (initialPrice is not null && !previewNoPrice)
+                {
+                    @* Tam yol: bu view admin önizlemesinden de çizilir (orada "_Price" admin bölgesinde aranır). *@
+                    <partial name="~/Views/Catalog/_Price.cshtml" model="initialPrice" />
+                }
             </div>
 
             <span class="badge badge--sage badge--dot">@ships</span>
@@ -73,8 +134,8 @@
             @if (Model.Options.Count > 0)
             {
                 <form id="product-options" class="stack stack--lg"
-                      hx-get="@Url.Action("Price", "Catalog", new { culture = lang, slug = Model.Slug })"
-                      hx-trigger="change" hx-target="#price" hx-swap="innerHTML">
+                      hx-get="@(preview ? null : Url.Action("Price", "Catalog", new { culture = lang, slug = Model.Slug }))"
+                      hx-trigger="@(preview ? null : "change")" hx-target="@(preview ? null : "#price")" hx-swap="@(preview ? null : "innerHTML")">
                     @foreach (var group in Model.Options)
                     {
                         var firstActive = group.Values.FirstOrDefault(v => v.IsAvailable)?.Id;

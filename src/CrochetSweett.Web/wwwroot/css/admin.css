@@ -54,6 +54,12 @@
     .image-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--cs-radius-sm); background: var(--cs-linen); }
     .option-value { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--cs-space-3); padding-top: var(--cs-space-4); border-top: 1px solid var(--cs-line); }
     .option-value > form { flex: 1 1 360px; }
+    .form-grid--dense { gap: var(--cs-space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
+    .input--color { padding: var(--cs-space-1); cursor: pointer; }
+
+    /* Yığın içindeki düğme ve bağlantı düğmeler tüm satıra yayılmasın */
+    .stack > .btn { align-self: flex-start; }
+    .nowrap { white-space: nowrap; }
 
     /* İki adımlı doğrulama */
     .qr-box { width: min(100%, 232px); padding: var(--cs-space-3); background: #fff; border: 1px solid var(--cs-line); border-radius: var(--cs-radius-md); }
