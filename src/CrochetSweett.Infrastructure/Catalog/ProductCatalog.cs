@@ -156,6 +156,16 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         }
     }
 
+    // TODO (developer ajanı): sözleşmedeki açıklamalara göre doldurulacak.
+    public Task<IReadOnlyList<ProductCard>> ListAllAsync(string culture, Currency currency, CancellationToken cancellationToken = default) =>
+        throw new NotImplementedException();
+
+    public Task<IReadOnlyList<ProductSitemapEntry>> ListForSitemapAsync(CancellationToken cancellationToken = default) =>
+        throw new NotImplementedException();
+
+    public Task<ProductPreview?> FindForPreviewAsync(int productId, string culture, Currency currency, CancellationToken cancellationToken = default) =>
+        throw new NotImplementedException();
+
     private IQueryable<Product> Published(Currency currency) =>
         db.Products.AsNoTracking().Where(p => p.Status == ProductStatus.Published && p.Prices.Any(x => x.Currency == currency));
 

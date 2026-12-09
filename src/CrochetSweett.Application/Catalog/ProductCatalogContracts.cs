@@ -22,7 +22,23 @@ public interface IProductCatalog
     /// (eksik zorunlu seçim dahil) null: vitrin o durumda taban fiyatı gösterir.
     /// </summary>
     Task<Money?> QuoteAsync(int productId, Currency currency, IReadOnlyCollection<int> selectedValueIds, CancellationToken cancellationToken = default);
+
+    /// <summary>"Tüm ürünler" sayfası: görünür kategorilerdeki yayındaki ürünler; önce IsFeatured, sonra kategori sırası, ürün sırası, Id.</summary>
+    Task<IReadOnlyList<ProductCard>> ListAllAsync(string culture, Currency currency, CancellationToken cancellationToken = default);
+
+    /// <summary>sitemap.xml: görünür kategorilerdeki yayındaki ürünlerin iki dildeki adresi.</summary>
+    Task<IReadOnlyList<ProductSitemapEntry>> ListForSitemapAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// SADECE admin önizlemesi: durumdan ve kategori görünürlüğünden bağımsız, Id ile. Taslakta eksik olabilenler:
+    /// boş metinler boş string kalır; o para biriminde fiyat yoksa Price = 0 ve <see cref="ProductPreview.HasPrice"/> false.
+    /// </summary>
+    Task<ProductPreview?> FindForPreviewAsync(int productId, string culture, Currency currency, CancellationToken cancellationToken = default);
 }
+
+public sealed record ProductSitemapEntry(string SlugEn, string SlugTr, DateTimeOffset UpdatedAt);
+
+public sealed record ProductPreview(ProductDetail Detail, bool HasPrice);
 
 public sealed record ProductCard(
     int Id,
