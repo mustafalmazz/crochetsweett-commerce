@@ -37,7 +37,7 @@
     <section class="section mt-0" aria-labelledby="categories-title">
         <div class="container stack stack--lg">
             <h2 id="categories-title">@T["Home.Categories"]</h2>
-            <div class="grid-auto grid-auto--sm tile-list">
+            <div class="grid-auto grid-auto--sm grid-auto--fit tile-list">
                 @foreach (var category in categories)
                 {
                     <a class="tile" asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@category.Slug">

@@ -70,6 +70,8 @@ public static class DependencyInjection
         // Katalog
         services.AddScoped<ICategoryAdminService, CategoryAdminService>();
         services.AddScoped<ICategoryCatalog, CategoryCatalog>();
+        services.AddScoped<IProductAdminService, ProductAdminService>();
+        services.AddScoped<IProductCatalog, ProductCatalog>();
 
         return services;
     }

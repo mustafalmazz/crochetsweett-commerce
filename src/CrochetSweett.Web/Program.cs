@@ -6,6 +6,7 @@ using CrochetSweett.Infrastructure.Identity;
 using CrochetSweett.Infrastructure.Persistence;
 using CrochetSweett.Web.Areas.Admin.Controllers;
 using CrochetSweett.Web.Localization;
+using CrochetSweett.Web.ModelBinding;
 using CrochetSweett.Web.Pricing;
 using CrochetSweett.Web.Security;
 using Microsoft.AspNetCore.Mvc;
@@ -36,6 +37,9 @@ builder.Services
         // Örtük "non-nullable = required" kuralı İngilizce mesaj üretip admin formlarında servis mesajlarını gölgeliyordu.
         options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
         ModelBindingMessages.Configure(options.ModelBindingMessageProvider);
+
+        // Para tutarları: "12.50" ve "12,50" ikisi de 12,50 (tr-TR'de varsayılan binder "12.50"yi 1250 okur).
+        options.ModelBinderProviders.Insert(0, new FlexibleDecimalModelBinderProvider());
     })
     .AddViewLocalization()
     .AddDataAnnotationsLocalization();

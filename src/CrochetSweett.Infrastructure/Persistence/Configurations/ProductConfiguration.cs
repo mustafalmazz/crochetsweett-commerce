@@ -7,13 +7,11 @@ namespace CrochetSweett.Infrastructure.Persistence.Configurations;
 
 internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
 {
-    public const string RowVersion = "RowVersion";
-
     public void Configure(EntityTypeBuilder<Product> builder)
     {
         builder.ToTable("Products");
 
-        builder.Property<byte[]>(RowVersion).IsRowVersion();
+        builder.Property<byte[]>(RowVersions.PropertyName).IsRowVersion();
 
         builder.HasOne<Category>().WithMany().HasForeignKey(p => p.CategoryId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(p => new { p.Status, p.CategoryId, p.SortOrder });

@@ -27,7 +27,8 @@
         padding: var(--cs-space-6) clamp(1rem, 3vw, 3rem);
         display: flex; flex-direction: column; gap: var(--cs-space-5);
     }
-    body.admin--guest .admin-main { flex: 0 1 440px; }
+    body.admin--guest .admin-main { flex: 0 1 460px; }
+    body.admin--guest h1 { font-size: 1.5rem; }
     .admin-main h1 { font-size: 2rem; }
 
     .admin-page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--cs-space-4); }
