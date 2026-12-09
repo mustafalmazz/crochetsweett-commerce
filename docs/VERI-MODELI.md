@@ -1,6 +1,6 @@
 # Veri Modeli Taslağı (Faz 0, onay bekliyor)
 
-Durum: **TASLAK**. Onaylanınca Faz 1'de (katalog) ve Faz 2'de (sepet, sipariş, ödeme) koda dökülecek.
+Durum: **ONAYLANDI (2026-12-09)**, 6 karar dahil. Faz 1'de (katalog) ve Faz 2'de (sepet, sipariş, ödeme) koda dökülecek. Değişiklik gerekirse kullanıcıya danışılır.
 Tarih: 2026-12-09
 
 ## Genel ilkeler

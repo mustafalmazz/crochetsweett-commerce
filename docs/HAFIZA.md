@@ -58,6 +58,8 @@ Son güncelleme: 2026-12-09
 | 2026-12-09 | MediatR ve AutoMapper **kullanılmaz** (2025'te ticari lisansa geçtiler); düz servis sınıfları ve elle mapping | Lisans riski yok, kod daha okunur |
 | 2026-12-09 | Admin girişi: ASP.NET Core Identity, tek admin, 2FA destekli | |
 | 2026-12-09 | Geliştirmede veritabanı: LocalDB | Makinede kurulu, Docker yok |
+| 2026-12-09 | **Veri modeli onaylandı** (docs/VERI-MODELI.md): seçenek + fiyat farkı modeli (kombinasyon varyantı yok); çeviriler `_En/_Tr` kolonlarında; yayın için 3 para biriminde fiyat + 2 dilde ad/slug zorunlu; ürün başına tek kategori; sepet DB'de; kargo bölge bazlı (geçici) | Siparişe göre üretim, stok yok; basitlik |
+| 2026-12-09 | **Tasarım konsepti "Yarn & Ink" onaylandı** (artifact linki 6b'de) | |
 
 ### Mimari kısıtlar (hosting yüzünden)
 
@@ -86,7 +88,8 @@ Kurallar: Küçük ya da kritik işler devredilmez. Devredilen her iş build, te
 
 ## 5. Faz planı
 
-- **Faz 0:** Git, proje iskeleti, CLAUDE.md, ajan tanımları, tasarım konsepti ← kod tarafı TAMAM; veri modeli (docs/VERI-MODELI.md) ve tasarım konsepti kullanıcı onayı bekliyor
+- **Faz 0:** Git, proje iskeleti, CLAUDE.md, ajan tanımları, tasarım konsepti ← TAMAMLANDI (2026-12-09)
+- **Faz 1:** ← SIRADAKİ
 - **Faz 1:** Katalog (kategori, ürün, seçenekler, çoklu dil/para birimi) ve admin paneli
 - **Faz 2:** Sepet, sipariş, iyzico ile ödeme
 - **Faz 3:** Yasal sayfalar, hosting'e yayın
@@ -120,7 +123,7 @@ Sonraki fazlar (fikir): özel sipariş talep ve teklif akışı (satıcının as
 
 ## 6b. Teknik notlar ve Faz 1'e devredilenler
 
-- **Tasarım konsepti ("Yarn & Ink"):** https://claude.ai/artifact/KUSsUpYBXdCfWQDobPFsGR — renkler Ink #1F2A44, Berry #B8336A (birincil aksiyon), Sunflower #F2B33D, Sage #4E6E58, Paper #FBF7F2, Linen #F1E9DE; yazı tipleri Bricolage Grotesque (başlık) + Figtree (gövde). Onay bekliyor.
+- **Tasarım konsepti ("Yarn & Ink"):** https://claude.ai/artifact/KUSsUpYBXdCfWQDobPFsGR — renkler Ink #1F2A44, Berry #B8336A (birincil aksiyon), Sunflower #F2B33D, Sage #4E6E58, Paper #FBF7F2, Linen #F1E9DE; yazı tipleri Bricolage Grotesque (başlık) + Figtree (gövde). Onaylandı.
 - **Fontlar ve JS kütüphaneleri sitede self-host edilecek** (CSP `font-src/script-src 'self'`, ayrıca KVKK: Google Fonts'a ziyaretçi IP'si gitmesin). htmx ve Alpine **CSP build** sürümleri `wwwroot/lib`'e sabit sürümle konacak (Faz 1 başı).
 - **Admin 2FA:** Giriş akışı hazır; 2FA kurulum ekranı (authenticator + QR) ve 2FA'lı giriş adımı Faz 1'de.
 - **CSP `form-action 'self'`:** Faz 2'de iyzico ödeme sayfasına yönlendirme için bilinçli olarak genişletilecek.
@@ -131,4 +134,4 @@ Sonraki fazlar (fikir): özel sipariş talep ve teklif akışı (satıcının as
 ## 7. İlerleme günlüğü
 
 - **2026-12-09:** Gereksinimler toplandı, teknoloji kararları verildi, proje klasörü oluşturuldu, .NET 10 SDK kuruldu, bu hafıza dosyası oluşturuldu. Git deposu kuruldu ve GitHub'a (crochetsweett-commerce) bağlandı.
-- **2026-12-09 (Faz 0):** Solution iskeleti (4 katman + 2 test projesi), sıkı derleme kuralları, merkezi paketler, Money tipi, TR/EN rotalar, para birimi seçimi, güvenlik başlıkları, admin girişi (Identity, kilitleme, hız sınırı), sağlık kontrolü, Serilog, ilk migration, 42 test (birim + gerçek SQL Server ile entegrasyon + mimari), GitHub Actions CI, alt ajan tanımları. Veri modeli taslağı ve tasarım konsepti onaya sunuldu.
+- **2026-12-09 (Faz 0):** Solution iskeleti (4 katman + 2 test projesi), sıkı derleme kuralları, merkezi paketler, Money tipi, TR/EN rotalar, para birimi seçimi, güvenlik başlıkları, admin girişi (Identity, kilitleme, hız sınırı), sağlık kontrolü, Serilog, ilk migration, 42 test (birim + gerçek SQL Server ile entegrasyon + mimari), GitHub Actions CI, alt ajan tanımları. Veri modeli taslağı ve tasarım konsepti onaya sunuldu ve onaylandı. GitHub CI ilk çalışmada geçti. Not: repo herkese açık (public); kullanıcıya gizli yapma önerildi.
