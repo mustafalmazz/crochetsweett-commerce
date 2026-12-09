@@ -2,5 +2,15 @@
     ViewData["Title"] = "Panel";
 }
 
-<h1>Hoş geldiniz</h1>
-<p>Ürün, sipariş ve kampanya yönetimi Faz 1 ve Faz 2'de buraya eklenecek.</p>
+<div class="admin-page-head">
+    <div>
+        <h1>Hoş geldiniz</h1>
+        <p class="muted">Siparişler ve özet bilgiler burada görünecek. Şimdilik kataloğu hazırlayabilirsiniz.</p>
+    </div>
+</div>
+
+<div class="panel stack">
+    <h2 class="small eyebrow">Başlangıç</h2>
+    <p>1. Kategorileri oluşturun (ör. Çantalar, Giyim, Amigurumi).</p>
+    <a class="btn btn--primary btn--sm" asp-controller="Categories" asp-action="Index">Kategorilere git</a>
+</div>

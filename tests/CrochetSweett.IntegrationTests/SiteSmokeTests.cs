@@ -22,8 +22,8 @@ public sealed class SiteSmokeTests(SiteFactory factory) : IClassFixture<SiteFact
     }
 
     [Theory]
-    [InlineData("/en", "lang=\"en\"", "Handmade crochet, stitched just for you")]
-    [InlineData("/tr", "lang=\"tr\"", "Sizin için ilmek ilmek örülen el yapımı ürünler")]
+    [InlineData("/en", "lang=\"en\"", "Crocheted by hand.")]
+    [InlineData("/tr", "lang=\"tr\"", "El emeği, ilmek ilmek.")]
     public async Task Home_renders_in_url_language(string url, string langAttribute, string heading)
     {
         var html = await factory.CreateBrowser().GetStringAsync(url);
@@ -39,7 +39,7 @@ public sealed class SiteSmokeTests(SiteFactory factory) : IClassFixture<SiteFact
     {
         var html = await factory.CreateBrowser().GetStringAsync(url);
 
-        Assert.Contains($"<option value=\"{currency}\" selected=\"selected\">", html, StringComparison.Ordinal);
+        Assert.Contains($"name=\"currency\" value=\"{currency}\" checked=\"checked\"", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -60,7 +60,7 @@ public sealed class SiteSmokeTests(SiteFactory factory) : IClassFixture<SiteFact
         Assert.DoesNotContain("evil.example", response.Headers.Location?.OriginalString ?? string.Empty, StringComparison.Ordinal);
 
         var html = await client.GetStringAsync("/tr");
-        Assert.Contains("<option value=\"EUR\" selected=\"selected\">", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"currency\" value=\"EUR\" checked=\"checked\"", html, StringComparison.Ordinal);
     }
 
     [Fact]

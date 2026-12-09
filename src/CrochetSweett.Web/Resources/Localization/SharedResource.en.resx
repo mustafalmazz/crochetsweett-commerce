@@ -5,12 +5,39 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Common.Apply" xml:space="preserve"><value>Apply</value></data>
+  <data name="Announce.Text" xml:space="preserve"><value>Handmade in Türkiye · Shipping worldwide · Secure checkout</value></data>
+  <data name="Nav.Skip" xml:space="preserve"><value>Skip to content</value></data>
+  <data name="Nav.Main" xml:space="preserve"><value>Main</value></data>
+  <data name="Nav.Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="Nav.Home" xml:space="preserve"><value>Home</value></data>
   <data name="Nav.Preferences" xml:space="preserve"><value>Language and currency</value></data>
+  <data name="Nav.Language" xml:space="preserve"><value>Language</value></data>
   <data name="Nav.OtherLanguage" xml:space="preserve"><value>Türkçe</value></data>
   <data name="Nav.Currency" xml:space="preserve"><value>Currency</value></data>
-  <data name="Home.Title" xml:space="preserve"><value>Handmade crochet</value></data>
-  <data name="Home.Heading" xml:space="preserve"><value>Handmade crochet, stitched just for you</value></data>
-  <data name="Home.Lead" xml:space="preserve"><value>Bags, cardigans and little companions, crocheted by hand and shipped worldwide.</value></data>
+  <data name="Nav.Shop" xml:space="preserve"><value>Shop</value></data>
+  <data name="Footer.Tagline" xml:space="preserve"><value>Handmade crochet, made to order in Türkiye.</value></data>
+  <data name="Footer.Follow" xml:space="preserve"><value>Follow along</value></data>
+  <data name="Footer.Payments" xml:space="preserve"><value>Secure payments by iyzico · Visa · Mastercard</value></data>
+  <data name="Home.Title" xml:space="preserve"><value>Handmade crochet, made to order</value></data>
+  <data name="Home.Badge" xml:space="preserve"><value>Every piece made to order</value></data>
+  <data name="Home.HeroLine1" xml:space="preserve"><value>Crocheted by hand.</value></data>
+  <data name="Home.HeroLine2" xml:space="preserve"><value>Made for</value></data>
+  <data name="Home.HeroAccent" xml:space="preserve"><value>you.</value></data>
+  <data name="Home.Lead" xml:space="preserve"><value>Granny square bags, colourful vests and little amigurumi friends. Pick a design and your colours; we crochet it stitch by stitch and send it anywhere in the world.</value></data>
+  <data name="Home.ShopCta" xml:space="preserve"><value>Shop the collection</value></data>
+  <data name="Home.HowCta" xml:space="preserve"><value>How made-to-order works</value></data>
+  <data name="Home.NoteTitle" xml:space="preserve"><value>Any colour you like</value></data>
+  <data name="Home.NoteText" xml:space="preserve"><value>Choose from our yarn palette on every product.</value></data>
+  <data name="Home.Categories" xml:space="preserve"><value>Shop by category</value></data>
+  <data name="Home.CategoryMore" xml:space="preserve"><value>Browse</value></data>
+  <data name="Home.HowTitle" xml:space="preserve"><value>Made to order, start to finish</value></data>
+  <data name="Home.Step1Title" xml:space="preserve"><value>Pick a design and colours</value></data>
+  <data name="Home.Step1Text" xml:space="preserve"><value>Choose a piece and the yarn colours you love. You pay once, securely.</value></data>
+  <data name="Home.Step2Title" xml:space="preserve"><value>We crochet it by hand</value></data>
+  <data name="Home.Step2Text" xml:space="preserve"><value>Your piece is made just for you, stitch by stitch. We email you when it is on its way.</value></data>
+  <data name="Home.Step3Title" xml:space="preserve"><value>Shipped to your door</value></data>
+  <data name="Home.Step3Text" xml:space="preserve"><value>Tracked shipping to Türkiye and worldwide. Follow your order with the link in your email.</value></data>
+  <data name="Catalog.Empty" xml:space="preserve"><value>New pieces are on the hook. Check back soon.</value></data>
   <data name="Error.Title" xml:space="preserve"><value>Something went wrong</value></data>
   <data name="Error.NotFound" xml:space="preserve"><value>We couldn't find that page.</value></data>
   <data name="Error.Generic" xml:space="preserve"><value>Something went wrong on our side. Please try again in a moment.</value></data>

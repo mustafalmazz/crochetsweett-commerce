@@ -1,0 +1,60 @@
+@model CrochetSweett.Application.Catalog.CategoryInput
+@{
+    var id = ViewData["Id"] as int?;
+    var isNew = id is null;
+    ViewData["Title"] = isNew ? "Yeni kategori" : "Kategoriyi düzenle";
+}
+
+<div class="admin-page-head">
+    <div>
+        <a class="small" asp-action="Index">← Kategoriler</a>
+        <h1>@ViewData["Title"]</h1>
+    </div>
+</div>
+
+<form method="post" asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@id" class="panel stack stack--lg" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert--error" role="alert"></div>
+
+    <div class="form-grid">
+        <div class="field">
+            <label class="field__label" asp-for="NameTr">Ad (Türkçe)</label>
+            <input class="input" asp-for="NameTr" maxlength="160" required />
+            <span class="field__error" asp-validation-for="NameTr"></span>
+        </div>
+        <div class="field">
+            <label class="field__label" asp-for="NameEn">Ad (İngilizce)</label>
+            <input class="input" asp-for="NameEn" maxlength="160" required />
+            <span class="field__error" asp-validation-for="NameEn"></span>
+        </div>
+        <div class="field">
+            <label class="field__label" asp-for="SlugTr">Adres (Türkçe)</label>
+            <input class="input" asp-for="SlugTr" maxlength="80" placeholder="ör. cantalar" />
+            <span class="field__hint">Boş bırakırsanız addan üretilir. Sadece küçük harf, rakam ve tire.</span>
+            <span class="field__error" asp-validation-for="SlugTr"></span>
+        </div>
+        <div class="field">
+            <label class="field__label" asp-for="SlugEn">Adres (İngilizce)</label>
+            <input class="input" asp-for="SlugEn" maxlength="80" placeholder="e.g. bags" />
+            <span class="field__hint">Vitrinde /en/c/<em>adres</em> olarak görünür.</span>
+            <span class="field__error" asp-validation-for="SlugEn"></span>
+        </div>
+        <div class="field">
+            <label class="field__label" asp-for="SortOrder">Sıra</label>
+            <input class="input" asp-for="SortOrder" type="number" min="0" max="999" />
+            <span class="field__hint">Küçük sayı önce gelir.</span>
+        </div>
+        <div class="field field--end">
+            <label class="check"><input asp-for="IsVisible" /> Vitrinde göster</label>
+        </div>
+    </div>
+
+    @if (!isNew)
+    {
+        <p class="field__hint">Adresi değiştirmek, bu kategoriye verilmiş eski bağlantıları (ör. Instagram'da paylaşılan) bozar.</p>
+    }
+
+    <div class="cluster">
+        <button type="submit" class="btn btn--primary">Kaydet</button>
+        <a class="btn btn--outline" asp-action="Index">Vazgeç</a>
+    </div>
+</form>

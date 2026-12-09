@@ -5,12 +5,39 @@
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <data name="Common.Apply" xml:space="preserve"><value>Uygula</value></data>
+  <data name="Announce.Text" xml:space="preserve"><value>Türkiye'de el yapımı · Dünyanın her yerine kargo · Güvenli ödeme</value></data>
+  <data name="Nav.Skip" xml:space="preserve"><value>İçeriğe geç</value></data>
+  <data name="Nav.Main" xml:space="preserve"><value>Ana menü</value></data>
+  <data name="Nav.Menu" xml:space="preserve"><value>Menü</value></data>
+  <data name="Nav.Home" xml:space="preserve"><value>Ana sayfa</value></data>
   <data name="Nav.Preferences" xml:space="preserve"><value>Dil ve para birimi</value></data>
+  <data name="Nav.Language" xml:space="preserve"><value>Dil</value></data>
   <data name="Nav.OtherLanguage" xml:space="preserve"><value>English</value></data>
   <data name="Nav.Currency" xml:space="preserve"><value>Para birimi</value></data>
-  <data name="Home.Title" xml:space="preserve"><value>El yapımı tığ işi</value></data>
-  <data name="Home.Heading" xml:space="preserve"><value>Sizin için ilmek ilmek örülen el yapımı ürünler</value></data>
-  <data name="Home.Lead" xml:space="preserve"><value>Çantalar, hırkalar ve küçük dostlar; elde örülür, dünyanın her yerine gönderilir.</value></data>
+  <data name="Nav.Shop" xml:space="preserve"><value>Mağaza</value></data>
+  <data name="Footer.Tagline" xml:space="preserve"><value>Türkiye'de siparişe özel örülen el yapımı ürünler.</value></data>
+  <data name="Footer.Follow" xml:space="preserve"><value>Bizi takip edin</value></data>
+  <data name="Footer.Payments" xml:space="preserve"><value>iyzico ile güvenli ödeme · Visa · Mastercard</value></data>
+  <data name="Home.Title" xml:space="preserve"><value>Siparişe özel el yapımı tığ işi</value></data>
+  <data name="Home.Badge" xml:space="preserve"><value>Her ürün siparişe özel örülür</value></data>
+  <data name="Home.HeroLine1" xml:space="preserve"><value>El emeği, ilmek ilmek.</value></data>
+  <data name="Home.HeroLine2" xml:space="preserve"><value>Tamamen</value></data>
+  <data name="Home.HeroAccent" xml:space="preserve"><value>size özel.</value></data>
+  <data name="Home.Lead" xml:space="preserve"><value>Granny square çantalar, rengârenk yelekler ve minik amigurumi dostlar. Modeli ve renklerinizi seçin; biz ilmek ilmek örelim, dünyanın her yerine gönderelim.</value></data>
+  <data name="Home.ShopCta" xml:space="preserve"><value>Koleksiyonu keşfet</value></data>
+  <data name="Home.HowCta" xml:space="preserve"><value>Siparişe özel üretim nasıl işler?</value></data>
+  <data name="Home.NoteTitle" xml:space="preserve"><value>Dilediğiniz renkte</value></data>
+  <data name="Home.NoteText" xml:space="preserve"><value>Her üründe ip paletimizden renk seçebilirsiniz.</value></data>
+  <data name="Home.Categories" xml:space="preserve"><value>Kategoriler</value></data>
+  <data name="Home.CategoryMore" xml:space="preserve"><value>İncele</value></data>
+  <data name="Home.HowTitle" xml:space="preserve"><value>Baştan sona siparişe özel</value></data>
+  <data name="Home.Step1Title" xml:space="preserve"><value>Modeli ve renkleri seçin</value></data>
+  <data name="Home.Step1Text" xml:space="preserve"><value>Bir ürün ve sevdiğiniz ip renklerini seçin. Ödemeyi bir kez, güvenle yaparsınız.</value></data>
+  <data name="Home.Step2Title" xml:space="preserve"><value>Elde örüyoruz</value></data>
+  <data name="Home.Step2Text" xml:space="preserve"><value>Ürününüz sadece sizin için, ilmek ilmek örülür. Yola çıktığında size e-posta göndeririz.</value></data>
+  <data name="Home.Step3Title" xml:space="preserve"><value>Kapınıza gelsin</value></data>
+  <data name="Home.Step3Text" xml:space="preserve"><value>Türkiye'ye ve tüm dünyaya takipli kargo. Siparişinizi e-postadaki bağlantıdan izleyebilirsiniz.</value></data>
+  <data name="Catalog.Empty" xml:space="preserve"><value>Yeni ürünler tığda. Çok yakında burada.</value></data>
   <data name="Error.Title" xml:space="preserve"><value>Bir sorun oluştu</value></data>
   <data name="Error.NotFound" xml:space="preserve"><value>Aradığınız sayfayı bulamadık.</value></data>
   <data name="Error.Generic" xml:space="preserve"><value>Bizim tarafımızda bir sorun oluştu. Lütfen biraz sonra tekrar deneyin.</value></data>

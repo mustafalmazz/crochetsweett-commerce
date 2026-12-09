@@ -1,0 +1,55 @@
+/* Yönetim paneli. site.css token'larını ve bileşenlerini kullanır; sadece panel yerleşimini ekler. */
+
+@layer components {
+    body.admin { flex-direction: row; min-height: 100dvh; background: var(--cs-paper); }
+    body.admin--guest { justify-content: center; align-items: center; }
+
+    .admin-side {
+        position: sticky; top: 0; height: 100dvh; flex: 0 0 240px;
+        display: flex; flex-direction: column; gap: var(--cs-space-6);
+        padding: var(--cs-space-5); background: var(--cs-ink); color: var(--cs-text-on-ink);
+    }
+    .admin-side .brand { color: var(--cs-paper); font-size: 1.375rem; }
+    .admin-nav { display: flex; flex-direction: column; gap: var(--cs-space-1); }
+    .admin-nav a {
+        padding: 0.625rem var(--cs-space-3); border-radius: var(--cs-radius-sm);
+        color: var(--cs-text-on-ink-muted); text-decoration: none; font-weight: 600;
+    }
+    .admin-nav a:hover { color: var(--cs-paper); background: rgb(255 255 255 / 0.06); }
+    .admin-nav a[aria-current="page"] { color: var(--cs-ink); background: var(--cs-paper); }
+    .admin-side__foot { margin-top: auto; display: flex; flex-direction: column; gap: var(--cs-space-3); }
+    .admin-side__foot a { color: var(--cs-text-on-ink-muted); font-size: var(--cs-fs-sm); }
+    .admin-side__foot .btn--outline { border-color: var(--cs-text-on-ink-muted); color: var(--cs-paper); }
+    .admin-side__foot .btn--outline:hover { background: var(--cs-paper); color: var(--cs-ink); }
+
+    .admin-main {
+        flex: 1 1 auto; min-width: 0; max-width: 1100px;
+        padding: var(--cs-space-6) clamp(1rem, 3vw, 3rem);
+        display: flex; flex-direction: column; gap: var(--cs-space-5);
+    }
+    body.admin--guest .admin-main { flex: 0 1 440px; }
+    .admin-main h1 { font-size: 2rem; }
+
+    .admin-page-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--cs-space-4); }
+    .admin-page-head > div { display: flex; flex-direction: column; gap: var(--cs-space-2); }
+
+    .panel { padding: var(--cs-space-6); background: var(--cs-white); border: 1px solid var(--cs-line); border-radius: var(--cs-radius-lg); }
+
+    .form-grid { display: grid; gap: var(--cs-space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+    .field--end { justify-content: flex-end; min-height: 48px; }
+
+    .table-wrap { overflow-x: auto; background: var(--cs-white); border: 1px solid var(--cs-line); border-radius: var(--cs-radius-lg); }
+    .table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+    .table th { text-align: left; font-size: var(--cs-fs-sm); color: var(--cs-text-muted); font-weight: 600; background: var(--cs-linen); }
+    .table th, .table td { padding: 0.875rem var(--cs-space-4); border-bottom: 1px solid var(--cs-line); vertical-align: middle; }
+    .table tbody tr:last-child td { border-bottom: 0; }
+    .table tbody tr:hover { background: var(--cs-paper); }
+    .table__actions { text-align: right; white-space: nowrap; }
+
+    @media (max-width: 760px) {
+        body.admin { flex-direction: column; }
+        .admin-side { position: static; height: auto; flex-basis: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--cs-space-4); }
+        .admin-nav { flex-direction: row; flex-wrap: wrap; }
+        .admin-side__foot { margin-top: 0; margin-left: auto; flex-direction: row; align-items: center; }
+    }
+}

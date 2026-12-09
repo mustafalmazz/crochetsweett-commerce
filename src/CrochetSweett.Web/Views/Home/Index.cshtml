@@ -1,8 +1,62 @@
-﻿@{
+﻿@using CrochetSweett.Application.Catalog
+@inject ICategoryCatalog Catalog
+@{
     ViewData["Title"] = T["Home.Title"];
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var categories = await Catalog.ListVisibleAsync(lang, Context.RequestAborted);
 }
 
 <section class="hero">
-    <h1>@T["Home.Heading"]</h1>
-    <p>@T["Home.Lead"]</p>
+    <div class="container split">
+        <div class="stack stack--lg">
+            <span class="badge badge--sage badge--dot">@T["Home.Badge"]</span>
+            <h1 class="hero__title">@T["Home.HeroLine1"]<br />@T["Home.HeroLine2"] <span class="accent">@T["Home.HeroAccent"]</span></h1>
+            <p class="lead">@T["Home.Lead"]</p>
+            <div class="cluster">
+                @if (categories.Count > 0)
+                {
+                    <a class="btn btn--primary" asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@categories[0].Slug">@T["Home.ShopCta"]</a>
+                }
+                <a class="btn btn--outline" href="#how">@T["Home.HowCta"]</a>
+            </div>
+        </div>
+        @* Görseller: satıcı fotoğrafları gelince öne çıkan ürünlerden beslenecek. Şimdilik renkli çerçeveler. *@
+        <div class="hero__media" aria-hidden="true">
+            <div class="frame frame--xl frame--tall"></div>
+            <div class="frame frame--xl frame--square frame--berry"></div>
+            <div class="hero__note">
+                <strong>@T["Home.NoteTitle"]</strong>
+                <span>@T["Home.NoteText"]</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (categories.Count > 0)
+{
+    <section class="section mt-0" aria-labelledby="categories-title">
+        <div class="container stack stack--lg">
+            <h2 id="categories-title">@T["Home.Categories"]</h2>
+            <div class="grid-auto grid-auto--sm tile-list">
+                @foreach (var category in categories)
+                {
+                    <a class="tile" asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@category.Slug">
+                        <span class="tile__title">@category.Name</span>
+                        <span class="tile__more">@T["Home.CategoryMore"]</span>
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+<section id="how" class="section section--ink" aria-labelledby="how-title">
+    <div class="container stack stack--xl">
+        <h2 id="how-title">@T["Home.HowTitle"]</h2>
+        <ol class="steps">
+            <li><strong>@T["Home.Step1Title"]</strong><span>@T["Home.Step1Text"]</span></li>
+            <li><strong>@T["Home.Step2Title"]</strong><span>@T["Home.Step2Text"]</span></li>
+            <li><strong>@T["Home.Step3Title"]</strong><span>@T["Home.Step3Text"]</span></li>
+        </ol>
+    </div>
 </section>

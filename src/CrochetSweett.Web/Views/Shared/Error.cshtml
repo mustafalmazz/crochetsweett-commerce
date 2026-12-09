@@ -5,18 +5,20 @@
     var message = Model == 404 ? T["Error.NotFound"] : T["Error.Generic"];
 }
 <!DOCTYPE html>
-<html>
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
     <title>@ViewData["Title"] · CrochetSweett</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
     <main class="error-page">
-        <p class="error-code">@Model</p>
+        <a class="brand" href="/">CrochetSweett</a>
+        <p class="error-page__code">@Model</p>
         <h1>@message</h1>
-        <a href="/">@T["Error.BackHome"]</a>
+        <p><a class="btn btn--primary" href="/">@T["Error.BackHome"]</a></p>
     </main>
 </body>
 </html>

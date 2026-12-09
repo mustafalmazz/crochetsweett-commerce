@@ -1,0 +1,56 @@
+@model IReadOnlyList<CrochetSweett.Application.Catalog.CategoryListItem>
+@{
+    ViewData["Title"] = "Kategoriler";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Kategoriler</h1>
+        <p class="muted">Vitrindeki menü bu sırayla görünür. Gizli kategoriler ve ürünleri vitrinde görünmez.</p>
+    </div>
+    <a class="btn btn--primary btn--sm" asp-action="Create">+ Yeni kategori</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="empty">Henüz kategori yok. İlk kategoriyi ekleyerek başlayın (ör. Çantalar).</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">Sıra</th>
+                    <th scope="col">Ad (TR)</th>
+                    <th scope="col">Ad (EN)</th>
+                    <th scope="col">Ürün</th>
+                    <th scope="col">Durum</th>
+                    <th scope="col"><span class="visually-hidden">İşlem</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var category in Model)
+                {
+                    <tr>
+                        <td>@category.SortOrder</td>
+                        <td><strong>@category.NameTr</strong></td>
+                        <td>@category.NameEn</td>
+                        <td>@category.ProductCount</td>
+                        <td>
+                            @if (category.IsVisible)
+                            {
+                                <span class="badge badge--sm badge--sage">Görünür</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge--sm badge--sun">Gizli</span>
+                            }
+                        </td>
+                        <td class="table__actions"><a asp-action="Edit" asp-route-id="@category.Id">Düzenle</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

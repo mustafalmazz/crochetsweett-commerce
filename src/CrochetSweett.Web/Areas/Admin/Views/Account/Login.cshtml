@@ -3,22 +3,29 @@
     ViewData["Title"] = "Giriş";
 }
 
-<section class="auth-card">
-    <h1>Yönetim paneline giriş</h1>
-    <form method="post" asp-area="Admin" asp-controller="Account" asp-action="Login" novalidate>
-        <div asp-validation-summary="ModelOnly" class="form-errors" role="alert"></div>
+<section class="panel stack stack--lg">
+    <div class="stack stack--sm">
+        <span class="brand">CrochetSweett</span>
+        <h1>Yönetim paneline giriş</h1>
+    </div>
+    <form method="post" asp-area="Admin" asp-controller="Account" asp-action="Login" class="stack" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert--error" role="alert"></div>
         <input type="hidden" asp-for="ReturnUrl" />
 
-        <label asp-for="Email"></label>
-        <input asp-for="Email" autocomplete="username" autofocus />
-        <span asp-validation-for="Email" class="field-error"></span>
+        <div class="field">
+            <label class="field__label" asp-for="Email"></label>
+            <input class="input" asp-for="Email" autocomplete="username" autofocus />
+            <span class="field__error" asp-validation-for="Email"></span>
+        </div>
 
-        <label asp-for="Password"></label>
-        <input asp-for="Password" autocomplete="current-password" />
-        <span asp-validation-for="Password" class="field-error"></span>
+        <div class="field">
+            <label class="field__label" asp-for="Password"></label>
+            <input class="input" asp-for="Password" autocomplete="current-password" />
+            <span class="field__error" asp-validation-for="Password"></span>
+        </div>
 
-        <label class="checkbox"><input asp-for="RememberMe" /> @Html.DisplayNameFor(m => m.RememberMe)</label>
+        <label class="check"><input asp-for="RememberMe" /> @Html.DisplayNameFor(m => m.RememberMe)</label>
 
-        <button type="submit">Giriş yap</button>
+        <button type="submit" class="btn btn--primary btn--block">Giriş yap</button>
     </form>
 </section>

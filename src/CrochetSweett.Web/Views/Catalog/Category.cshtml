@@ -1,0 +1,17 @@
+@model CrochetSweett.Application.Catalog.CategoryView
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+
+<section class="section section--tight">
+    <div class="container stack stack--xl">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <ol>
+                <li><a asp-controller="Home" asp-action="Index" asp-route-culture="@lang">@T["Nav.Home"]</a></li>
+                <li aria-current="page">@Model.Name</li>
+            </ol>
+        </nav>
+        <h1>@Model.Name</h1>
+        <p class="empty">@T["Catalog.Empty"]</p>
+    </div>
+</section>

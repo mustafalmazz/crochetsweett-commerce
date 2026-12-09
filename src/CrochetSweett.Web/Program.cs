@@ -10,6 +10,7 @@ using CrochetSweett.Web.Pricing;
 using CrochetSweett.Web.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.WebEncoders;
 using Serilog;
 
@@ -27,7 +28,15 @@ builder.Services.AddInfrastructure(builder.Configuration);
 // --- Web
 builder.Services.AddSiteLocalization();
 builder.Services
-    .AddControllersWithViews(options => options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()))
+    .AddControllersWithViews(options =>
+    {
+        options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+
+        // Zorunlu alanlar açıkça [Required] (yerelleştirilmiş mesajla) ya da servis/domain'de doğrulanır.
+        // Örtük "non-nullable = required" kuralı İngilizce mesaj üretip admin formlarında servis mesajlarını gölgeliyordu.
+        options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+        ModelBindingMessages.Configure(options.ModelBindingMessageProvider);
+    })
     .AddViewLocalization()
     .AddDataAnnotationsLocalization();
 
@@ -54,6 +63,14 @@ builder.Services.AddAntiforgery(options =>
 {
     options.Cookie.Name = "cs_af";
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+});
+
+// Admin "kaydedildi" mesajları (TempData) için çerez.
+builder.Services.Configure<CookieTempDataProviderOptions>(options =>
+{
+    options.Cookie.Name = "cs_tmp";
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Strict;
 });
 
 builder.Services.AddRateLimiter(options =>
@@ -100,6 +117,19 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// Geliştirme görselleri (Cloudinary yokken LocalImageService buraya yazar). MapStaticAssets çalışma anında
+// eklenen dosyaları bilmez; bu klasör ayrıca sunulur. Canlıda AllowLocalFallback kapalı, bu blok çalışmaz.
+if (app.Configuration.GetValue("Images:AllowLocalFallback", defaultValue: false))
+{
+    var uploads = Path.Combine(app.Environment.WebRootPath, "uploads-dev");
+    Directory.CreateDirectory(uploads);
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(uploads),
+        RequestPath = "/uploads-dev",
+    });
+}
 app.MapHealthChecks("/health");
 
 // Kök adres: tarayıcı diline göre /en veya /tr.

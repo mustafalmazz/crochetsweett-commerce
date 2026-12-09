@@ -1,3 +1,8 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"] as string;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    string? Current(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+}
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -6,18 +11,30 @@
     <meta name="robots" content="noindex, nofollow" />
     <title>@ViewData["Title"] · Yönetim</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
 </head>
-<body class="admin">
-    <header class="site-header">
-        <a class="brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">CrochetSweett · Yönetim</a>
-        @if (User.Identity?.IsAuthenticated == true)
+<body class="admin @(signedIn ? null : "admin--guest")">
+    @if (signedIn)
+    {
+        <aside class="admin-side">
+            <a class="brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">CrochetSweett</a>
+            <nav class="admin-nav" aria-label="Yönetim menüsü">
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" aria-current="@Current("Dashboard")">Panel</a>
+                <a asp-area="Admin" asp-controller="Categories" asp-action="Index" aria-current="@Current("Categories")">Kategoriler</a>
+            </nav>
+            <div class="admin-side__foot">
+                <a asp-area="" asp-controller="Home" asp-action="Index" asp-route-culture="tr" target="_blank" rel="noopener">Siteyi aç ↗</a>
+                <form method="post" asp-area="Admin" asp-controller="Account" asp-action="Logout">
+                    <button type="submit" class="btn btn--outline btn--sm">Çıkış yap</button>
+                </form>
+            </div>
+        </aside>
+    }
+    <main id="main" class="admin-main">
+        @if (TempData[AdminControllerBase.FlashKey] is string flash)
         {
-            <form method="post" asp-area="Admin" asp-controller="Account" asp-action="Logout">
-                <button type="submit">Çıkış yap</button>
-            </form>
+            <p class="alert alert--success" role="status">@flash</p>
         }
-    </header>
-    <main id="main">
         @RenderBody()
     </main>
 </body>
