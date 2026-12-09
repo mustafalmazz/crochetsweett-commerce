@@ -1,0 +1,13 @@
+@model CrochetSweett.Domain.Catalog.ProductStatus
+@switch (Model)
+{
+    case CrochetSweett.Domain.Catalog.ProductStatus.Published:
+        <span class="badge badge--sm badge--sage">Yayında</span>
+        break;
+    case CrochetSweett.Domain.Catalog.ProductStatus.Archived:
+        <span class="badge badge--sm badge--berry">Arşivde</span>
+        break;
+    default:
+        <span class="badge badge--sm badge--sun">Taslak</span>
+        break;
+}

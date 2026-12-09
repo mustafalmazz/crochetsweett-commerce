@@ -1,0 +1,100 @@
+@using System.Globalization
+@using CrochetSweett.Domain.Catalog
+@model ProductIndexPage
+@{
+    ViewData["Title"] = "Ürünler";
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+    var filtered = Model.CategoryId is not null || Model.Status is not null;
+}
+
+<div class="admin-page-head">
+  <div>
+    <h1>Ürünler</h1>
+    <p class="muted">Taslaklar vitrinde görünmez. Bir ürünü yayınlamak için tüm eksikleri tamamlayın.</p>
+  </div>
+  <a class="btn btn--primary btn--sm" asp-action="Create">+ Yeni ürün</a>
+</div>
+
+<form method="get" asp-action="Index" class="panel cluster">
+  <div class="field">
+    <label class="field__label" for="filter-category">Kategori</label>
+    <select class="select" id="filter-category" name="categoryId">
+      <option value="">Tümü</option>
+      @foreach (var category in Model.Categories)
+      {
+        <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.NameTr</option>
+      }
+    </select>
+  </div>
+  <div class="field">
+    <label class="field__label" for="filter-status">Durum</label>
+    <select class="select" id="filter-status" name="status">
+      <option value="">Tümü</option>
+      <option value="@nameof(ProductStatus.Draft)" selected="@(Model.Status == ProductStatus.Draft)">Taslak</option>
+      <option value="@nameof(ProductStatus.Published)" selected="@(Model.Status == ProductStatus.Published)">Yayında</option>
+      <option value="@nameof(ProductStatus.Archived)" selected="@(Model.Status == ProductStatus.Archived)">Arşivde</option>
+    </select>
+  </div>
+  <div class="field field--end">
+    <div class="cluster">
+      <button type="submit" class="btn btn--outline btn--sm">Filtrele</button>
+      @if (filtered)
+      {
+        <a class="small" asp-action="Index">Temizle</a>
+      }
+    </div>
+  </div>
+</form>
+
+@if (Model.Items.Count == 0)
+{
+  if (filtered)
+  {
+    <p class="empty">Bu filtreye uyan ürün yok.</p>
+  }
+  else
+  {
+    <p class="empty">Henüz ürün yok. "Yeni ürün" ile ilk taslağı oluşturun; fiyat, görsel ve açıklamayı sonra tamamlarsınız.</p>
+  }
+}
+else
+{
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr>
+          <th scope="col"><span class="visually-hidden">Görsel</span></th>
+          <th scope="col">Ad</th>
+          <th scope="col">Kategori</th>
+          <th scope="col">Durum</th>
+          <th scope="col">Fiyat (TRY)</th>
+          <th scope="col"><span class="visually-hidden">İşlem</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @foreach (var item in Model.Items)
+        {
+          <tr>
+            <td>
+              @if (item.ThumbUrl is not null)
+              {
+                <img class="thumb" src="@item.ThumbUrl" alt="" width="48" height="48" loading="lazy" />
+              }
+            </td>
+            <td>
+              <strong>@item.NameTr</strong>
+              @if (item.IsFeatured)
+              {
+                <span class="badge badge--sm badge--paper">Öne çıkan</span>
+              }
+            </td>
+            <td>@item.CategoryNameTr</td>
+            <td><partial name="_StatusBadge" model="item.Status" /></td>
+            <td>@(item.PriceTry is { } price ? price.ToString("N2", tr) + " ₺" : "—")</td>
+            <td class="table__actions"><a asp-action="Edit" asp-route-id="@item.Id">Düzenle</a></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

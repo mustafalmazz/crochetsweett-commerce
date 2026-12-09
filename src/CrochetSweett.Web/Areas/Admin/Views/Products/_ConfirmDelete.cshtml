@@ -1,0 +1,23 @@
+@model ConfirmDeleteModel
+<details class="disclosure">
+  <summary class="btn btn--outline btn--sm">@Model.Label</summary>
+  <div class="disclosure__panel stack">
+    <p>Emin misiniz?</p>
+    <form method="post" asp-action="@Model.Action" asp-route-id="@Model.ProductId">
+      <input type="hidden" name="Version" value="@Model.Version" />
+      @if (Model.ImageId is { } imageId)
+      {
+        <input type="hidden" name="imageId" value="@imageId" />
+      }
+      @if (Model.GroupId is { } groupId)
+      {
+        <input type="hidden" name="groupId" value="@groupId" />
+      }
+      @if (Model.ValueId is { } valueId)
+      {
+        <input type="hidden" name="valueId" value="@valueId" />
+      }
+      <button type="submit" class="btn btn--primary btn--sm">Evet, sil</button>
+    </form>
+  </div>
+</details>

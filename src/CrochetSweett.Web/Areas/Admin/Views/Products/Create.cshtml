@@ -1,0 +1,49 @@
+@model ProductCreatePage
+@{
+    ViewData["Title"] = "Yeni ürün";
+}
+
+<div class="admin-page-head">
+  <div>
+    <a class="small" asp-action="Index">← Ürünler</a>
+    <h1>Yeni ürün</h1>
+    <p class="muted">Önce kategori ve ad ile bir taslak oluşturulur; fiyat, görsel ve açıklamayı sonraki ekranda girersiniz.</p>
+  </div>
+</div>
+
+@if (Model.Categories.Count == 0)
+{
+  <p class="empty">Ürün eklemek için önce bir kategori oluşturun. <a asp-controller="Categories" asp-action="Create">Kategori ekle</a></p>
+}
+else
+{
+  <form method="post" asp-action="Create" class="panel stack stack--lg" novalidate>
+    <div asp-validation-summary="All" class="alert alert--error" role="alert"></div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label class="field__label" for="CategoryId">Kategori</label>
+        <select class="select" id="CategoryId" name="CategoryId" required>
+          <option value="">Seçin</option>
+          @foreach (var category in Model.Categories)
+          {
+            <option value="@category.Id" selected="@(Model.Input.CategoryId == category.Id)">@category.NameTr</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label class="field__label" for="NameTr">Ad (Türkçe)</label>
+        <input class="input" id="NameTr" name="NameTr" value="@Model.Input.NameTr" maxlength="160" required />
+      </div>
+      <div class="field">
+        <label class="field__label" for="NameEn">Ad (İngilizce)</label>
+        <input class="input" id="NameEn" name="NameEn" value="@Model.Input.NameEn" maxlength="160" required />
+      </div>
+    </div>
+
+    <div class="cluster">
+      <button type="submit" class="btn btn--primary">Taslağı oluştur</button>
+      <a class="btn btn--outline" asp-action="Index">Vazgeç</a>
+    </div>
+  </form>
+}

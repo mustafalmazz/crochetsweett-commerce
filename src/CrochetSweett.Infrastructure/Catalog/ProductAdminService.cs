@@ -1,41 +1,683 @@
 using CrochetSweett.Application.Catalog;
 using CrochetSweett.Application.Common;
+using CrochetSweett.Application.Images;
+using CrochetSweett.Domain.Catalog;
+using CrochetSweett.Domain.Common;
+using CrochetSweett.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
 namespace CrochetSweett.Infrastructure.Catalog;
 
-// GÖREV: developer ajanı dolduracak. Kalıp: CategoryAdminService + RowVersions.
-// Bağımlılıklar: (AppDbContext db, IImageService images, ILogger<ProductAdminService> logger) — birincil kurucuya eklenecek.
-internal sealed partial class ProductAdminService : IProductAdminService
+/// <summary>
+/// Admin ürün yönetimi. Kalıp CategoryAdminService ile aynı; ek olarak her değiştiren metot
+/// önce ürünü yükler, formdaki sürümü (<see cref="RowVersions"/>) doğrular, domain metodunu çağırır ve kaydeder.
+/// İş kuralları domain'dedir; burada sadece yükleme, veritabanı gerektiren denetimler ve hata çevirisi vardır.
+/// </summary>
+internal sealed partial class ProductAdminService(AppDbContext db, IImageService images, ILogger<ProductAdminService> logger) : IProductAdminService
 {
-    public Task<IReadOnlyList<ProductListItem>> ListAsync(ProductListFilter filter, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+    /// <summary>Fiyat alanlarının makul üst sınırı (veritabanı kolonunu taşırmasın).</summary>
+    private const decimal MaxAmount = 99_999_999m;
 
-    public Task<ProductEditView?> GetAsync(int id, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+    // ---- Okuma
 
-    public Task<OperationResult> CreateDraftAsync(ProductCreateInput input, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+    public async Task<IReadOnlyList<ProductListItem>> ListAsync(ProductListFilter filter, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
 
-    public Task<OperationResult> UpdateDetailsAsync(int id, ProductDetailsInput input, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        var query = db.Products.AsNoTracking();
+        if (filter.CategoryId is { } categoryId)
+        {
+            query = query.Where(p => p.CategoryId == categoryId);
+        }
 
-    public Task<OperationResult> SetPricesAsync(int id, ProductPricesInput input, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        if (filter.Status is { } status)
+        {
+            query = query.Where(p => p.Status == status);
+        }
 
-    public Task<OperationResult> AddImageAsync(int id, Stream content, string fileName, string version, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        var rows = await query
+            .OrderByDescending(p => p.UpdatedAt).ThenByDescending(p => p.Id)
+            .Select(p => new
+            {
+                p.Id,
+                NameTr = p.Name.Tr,
+                NameEn = p.Name.En,
+                CategoryNameTr = db.Categories.Where(c => c.Id == p.CategoryId).Select(c => c.Name.Tr).FirstOrDefault(),
+                p.Status,
+                Cover = p.Images.OrderBy(i => i.SortOrder).Select(i => i.PublicId).FirstOrDefault(),
+                PriceTry = p.Prices.Where(x => x.Currency == Currency.TRY).Select(x => (decimal?)x.Amount).FirstOrDefault(),
+                p.IsFeatured,
+                p.UpdatedAt,
+            })
+            .ToListAsync(cancellationToken);
 
-    public Task<OperationResult> UpdateImageAltAsync(int id, int imageId, ImageAltInput input, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        return [.. rows.Select(r => new ProductListItem(
+            r.Id,
+            string.IsNullOrEmpty(r.NameTr) ? r.NameEn : r.NameTr,
+            r.CategoryNameTr ?? string.Empty,
+            r.Status,
+            r.Cover is null ? null : images.GetUrl(r.Cover, ImageSize.Thumb),
+            r.PriceTry,
+            r.IsFeatured,
+            r.UpdatedAt))];
+    }
 
-    public Task<OperationResult> RemoveImageAsync(int id, int imageId, string version, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+    public async Task<ProductEditView?> GetAsync(int id, CancellationToken cancellationToken = default)
+    {
+        // Başarısız bir işlemden sonra aynı istekte çağrılabilir (form hatasıyla sayfa yeniden çizilir).
+        // Takip edilen nesne kaydedilmemiş değişiklik taşıyabilir; ekranda veritabanındaki hali görünsün.
+        db.ChangeTracker.Clear();
 
-    public Task<OperationResult> MoveImageAsync(int id, int imageId, MoveDirection direction, string version, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        var product = await LoadAsync(id, cancellationToken);
+        if (product is null)
+        {
+            return null;
+        }
 
-    public Task<OperationResult> AddOptionGroupAsync(int id, OptionGroupInput input, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        var version = RowVersions.Encode(db.Entry(product));
 
-    public Task<OperationResult> UpdateOptionGroupAsync(int id, int groupId, OptionGroupInput input, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        var details = new ProductDetailsInput
+        {
+            CategoryId = product.CategoryId,
+            NameTr = product.Name.Tr,
+            NameEn = product.Name.En,
+            SlugTr = product.Slug.Tr,
+            SlugEn = product.Slug.En,
+            DescriptionTr = product.Description.Tr,
+            DescriptionEn = product.Description.En,
+            CareNotesTr = product.CareNotes.Tr,
+            CareNotesEn = product.CareNotes.En,
+            ProductionDaysMin = product.ProductionDaysMin,
+            ProductionDaysMax = product.ProductionDaysMax,
+            IsFeatured = product.IsFeatured,
+            SortOrder = product.SortOrder,
+            Version = version,
+        };
 
-    public Task<OperationResult> RemoveOptionGroupAsync(int id, int groupId, string version, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        var prices = Enum.GetValues<Currency>()
+            .Select(currency =>
+            {
+                var price = product.Prices.FirstOrDefault(p => p.Currency == currency);
+                return new PriceRow(currency, price?.Amount, price?.CompareAtAmount);
+            })
+            .ToList();
 
-    public Task<OperationResult> AddOptionValueAsync(int id, int groupId, OptionValueInput input, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        var imageRows = product.Images
+            .Select(i => new ImageRow(i.Id, images.GetUrl(i.PublicId, ImageSize.Thumb), i.Width, i.Height, i.Alt.Tr, i.Alt.En))
+            .ToList();
 
-    public Task<OperationResult> UpdateOptionValueAsync(int id, int groupId, int valueId, OptionValueInput input, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        var groups = product.OptionGroups
+            .Select(g => new OptionGroupRow(
+                g.Id,
+                g.Name.Tr,
+                g.Name.En,
+                g.Display,
+                g.IsRequired,
+                g.SortOrder,
+                [.. g.Values.Select(v => new OptionValueRow(
+                    v.Id,
+                    v.Label.Tr,
+                    v.Label.En,
+                    v.SwatchHex,
+                    v.SortOrder,
+                    v.IsAvailable,
+                    [.. v.Prices.Select(p => new AdjustmentInput { Currency = p.Currency, Amount = p.Amount })]))]))
+            .ToList();
 
-    public Task<OperationResult> RemoveOptionValueAsync(int id, int groupId, int valueId, string version, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        return new ProductEditView(product.Id, version, product.Status, details, prices, imageRows, groups, product.GetPublishProblems());
+    }
 
-    public Task<OperationResult> ChangeStatusAsync(int id, ProductStatusChange change, string version, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+    // ---- Oluşturma ve bilgiler
+
+    public async Task<OperationResult> CreateDraftAsync(ProductCreateInput input, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        if (!await db.Categories.AnyAsync(c => c.Id == input.CategoryId, cancellationToken))
+        {
+            return OperationResult.Fail(nameof(ProductCreateInput.CategoryId), "Bir kategori seçin.");
+        }
+
+        try
+        {
+            var product = Product.CreateDraft(input.CategoryId, new LocalizedText(input.NameEn, input.NameTr));
+
+            // Adres addan üretildiği için çakışma ad alanında bildirilir.
+            if (await FindSlugConflictAsync(product.Slug, excludeId: null, fromName: true, cancellationToken) is { } conflict)
+            {
+                return conflict;
+            }
+
+            db.Products.Add(product);
+            await db.SaveChangesAsync(cancellationToken);
+            return OperationResult.Success(product.Id);
+        }
+        catch (DomainException ex)
+        {
+            return OperationResult.Fail(ex.Message);
+        }
+    }
+
+    public async Task<OperationResult> UpdateDetailsAsync(int id, ProductDetailsInput input, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        var product = await LoadAsync(id, cancellationToken);
+        if (product is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        if (!RowVersions.TryExpect(db.Entry(product), input.Version))
+        {
+            return OperationResult.Conflict();
+        }
+
+        if (!await db.Categories.AnyAsync(c => c.Id == input.CategoryId, cancellationToken))
+        {
+            return OperationResult.Fail(nameof(ProductDetailsInput.CategoryId), "Bir kategori seçin.");
+        }
+
+        var name = new LocalizedText(input.NameEn, input.NameTr);
+        var slug = new LocalizedText(
+            string.IsNullOrWhiteSpace(input.SlugEn) ? Slug.From(name.En) : input.SlugEn.Trim(),
+            string.IsNullOrWhiteSpace(input.SlugTr) ? Slug.From(name.Tr) : input.SlugTr.Trim());
+
+        if (await FindSlugConflictAsync(slug, excludeId: id, fromName: false, cancellationToken) is { } conflict)
+        {
+            return conflict;
+        }
+
+        return await ApplyAsync(
+            product,
+            () => product.UpdateDetails(
+                input.CategoryId,
+                name,
+                slug,
+                new LocalizedText(input.DescriptionEn, input.DescriptionTr),
+                new LocalizedText(input.CareNotesEn, input.CareNotesTr),
+                input.ProductionDaysMin,
+                input.ProductionDaysMax,
+                input.IsFeatured,
+                input.SortOrder),
+            cancellationToken);
+    }
+
+    public async Task<OperationResult> SetPricesAsync(int id, ProductPricesInput input, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        var product = await LoadAsync(id, cancellationToken);
+        if (product is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        if (!RowVersions.TryExpect(db.Entry(product), input.Version))
+        {
+            return OperationResult.Conflict();
+        }
+
+        for (var i = 0; i < input.Prices.Count; i++)
+        {
+            var row = input.Prices[i];
+            var amountField = $"Prices[{i}].Amount";
+
+            if (row.Amount is null)
+            {
+                try
+                {
+                    product.RemovePrice(row.Currency);
+                }
+                catch (DomainException ex)
+                {
+                    return OperationResult.Fail(amountField, ex.Message);
+                }
+
+                continue;
+            }
+
+            if (AmountProblem(row.Amount.Value, row.Currency) is { } amountProblem)
+            {
+                return OperationResult.Fail(amountField, amountProblem);
+            }
+
+            if (row.CompareAtAmount is { } compare && AmountProblem(compare, row.Currency) is { } compareProblem)
+            {
+                return OperationResult.Fail($"Prices[{i}].CompareAtAmount", compareProblem);
+            }
+
+            try
+            {
+                product.SetPrice(row.Currency, row.Amount.Value, row.CompareAtAmount);
+            }
+            catch (DomainException ex)
+            {
+                return OperationResult.Fail(amountField, ex.Message);
+            }
+        }
+
+        return await SaveAsync(product, cancellationToken);
+    }
+
+    // ---- Görseller
+
+    public async Task<OperationResult> AddImageAsync(int id, Stream content, string fileName, string version, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(content);
+
+        var product = await LoadAsync(id, cancellationToken);
+        if (product is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        if (!RowVersions.TryExpect(db.Entry(product), version))
+        {
+            return OperationResult.Conflict();
+        }
+
+        // Gereksiz yükleme olmasın: sınır aşıldıysa depoya hiç gidilmez.
+        if (product.Images.Count >= ProductImage.MaxPerProduct)
+        {
+            return OperationResult.Fail("Image", $"Bir ürüne en fazla {ProductImage.MaxPerProduct} görsel eklenebilir.");
+        }
+
+        UploadedImage uploaded;
+        try
+        {
+            uploaded = await UploadSeekableAsync(content, fileName, cancellationToken);
+        }
+        catch (InvalidImageException ex)
+        {
+            return OperationResult.Fail("Image", ex.Message);
+        }
+
+        try
+        {
+            product.AddImage(uploaded.PublicId, uploaded.Width, uploaded.Height);
+            await db.SaveChangesAsync(cancellationToken);
+            return OperationResult.Success(product.Id);
+        }
+        catch (DomainException ex)
+        {
+            await TryDeleteImageAsync(uploaded.PublicId);
+            return OperationResult.Fail("Image", ex.Message);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            await TryDeleteImageAsync(uploaded.PublicId);
+            return OperationResult.Conflict();
+        }
+        catch
+        {
+            // Kayıt başarısız oldu; yüklenen dosya sahipsiz kalmasın.
+            await TryDeleteImageAsync(uploaded.PublicId);
+            throw;
+        }
+    }
+
+    public async Task<OperationResult> UpdateImageAltAsync(int id, int imageId, ImageAltInput input, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        var product = await LoadAsync(id, cancellationToken);
+        if (product is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        if (!RowVersions.TryExpect(db.Entry(product), input.Version))
+        {
+            return OperationResult.Conflict();
+        }
+
+        return await ApplyAsync(product, () => product.SetImageAlt(imageId, new LocalizedText(input.AltEn, input.AltTr)), cancellationToken);
+    }
+
+    public async Task<OperationResult> RemoveImageAsync(int id, int imageId, string version, CancellationToken cancellationToken = default)
+    {
+        var product = await LoadAsync(id, cancellationToken);
+        if (product is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        if (!RowVersions.TryExpect(db.Entry(product), version))
+        {
+            return OperationResult.Conflict();
+        }
+
+        var publicId = product.Images.FirstOrDefault(i => i.Id == imageId)?.PublicId;
+
+        var result = await ApplyAsync(product, () => product.RemoveImage(imageId), cancellationToken);
+        if (result.Succeeded && publicId is not null)
+        {
+            await TryDeleteImageAsync(publicId);
+        }
+
+        return result;
+    }
+
+    public async Task<OperationResult> MoveImageAsync(int id, int imageId, MoveDirection direction, string version, CancellationToken cancellationToken = default)
+    {
+        var product = await LoadAsync(id, cancellationToken);
+        if (product is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        if (!RowVersions.TryExpect(db.Entry(product), version))
+        {
+            return OperationResult.Conflict();
+        }
+
+        var order = product.Images.Select(i => i.Id).ToList();
+        var index = order.IndexOf(imageId);
+        if (index < 0)
+        {
+            return OperationResult.Fail("Görsel bulunamadı.");
+        }
+
+        var target = direction == MoveDirection.Up ? index - 1 : index + 1;
+        if (target < 0 || target >= order.Count)
+        {
+            return OperationResult.Success(product.Id); // zaten ilk/son
+        }
+
+        (order[index], order[target]) = (order[target], order[index]);
+        return await ApplyAsync(product, () => product.ReorderImages(order), cancellationToken);
+    }
+
+    // ---- Seçenek grupları ve değerleri
+
+    public async Task<OperationResult> AddOptionGroupAsync(int id, OptionGroupInput input, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        var product = await LoadAsync(id, cancellationToken);
+        if (product is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        if (!RowVersions.TryExpect(db.Entry(product), input.Version))
+        {
+            return OperationResult.Conflict();
+        }
+
+        // Sıra domain tarafından sona eklenerek verilir; form sırası yalnızca güncellemede kullanılır.
+        return await ApplyAsync(product, () => product.AddOptionGroup(new LocalizedText(input.NameEn, input.NameTr), input.Display, input.IsRequired), cancellationToken);
+    }
+
+    public async Task<OperationResult> UpdateOptionGroupAsync(int id, int groupId, OptionGroupInput input, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        var product = await LoadAsync(id, cancellationToken);
+        if (product is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        if (!RowVersions.TryExpect(db.Entry(product), input.Version))
+        {
+            return OperationResult.Conflict();
+        }
+
+        return await ApplyAsync(
+            product,
+            () => product.UpdateOptionGroup(groupId, new LocalizedText(input.NameEn, input.NameTr), input.Display, input.IsRequired, input.SortOrder),
+            cancellationToken);
+    }
+
+    public async Task<OperationResult> RemoveOptionGroupAsync(int id, int groupId, string version, CancellationToken cancellationToken = default)
+    {
+        var product = await LoadAsync(id, cancellationToken);
+        if (product is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        if (!RowVersions.TryExpect(db.Entry(product), version))
+        {
+            return OperationResult.Conflict();
+        }
+
+        return await ApplyAsync(product, () => product.RemoveOptionGroup(groupId), cancellationToken);
+    }
+
+    public async Task<OperationResult> AddOptionValueAsync(int id, int groupId, OptionValueInput input, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        var product = await LoadAsync(id, cancellationToken);
+        if (product is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        if (!RowVersions.TryExpect(db.Entry(product), input.Version))
+        {
+            return OperationResult.Conflict();
+        }
+
+        if (!TryBuildAdjustments(input, out var adjustments, out var error))
+        {
+            return error!;
+        }
+
+        var swatch = NormalizeSwatch(input.SwatchHex);
+        return await ApplyAsync(
+            product,
+            () => product.AddOptionValue(groupId, new LocalizedText(input.LabelEn, input.LabelTr), swatch, adjustments),
+            cancellationToken);
+    }
+
+    public async Task<OperationResult> UpdateOptionValueAsync(int id, int groupId, int valueId, OptionValueInput input, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        var product = await LoadAsync(id, cancellationToken);
+        if (product is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        if (!RowVersions.TryExpect(db.Entry(product), input.Version))
+        {
+            return OperationResult.Conflict();
+        }
+
+        if (!TryBuildAdjustments(input, out var adjustments, out var error))
+        {
+            return error!;
+        }
+
+        var swatch = NormalizeSwatch(input.SwatchHex);
+        return await ApplyAsync(
+            product,
+            () => product.UpdateOptionValue(groupId, valueId, new LocalizedText(input.LabelEn, input.LabelTr), swatch, input.SortOrder, input.IsAvailable, adjustments),
+            cancellationToken);
+    }
+
+    public async Task<OperationResult> RemoveOptionValueAsync(int id, int groupId, int valueId, string version, CancellationToken cancellationToken = default)
+    {
+        var product = await LoadAsync(id, cancellationToken);
+        if (product is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        if (!RowVersions.TryExpect(db.Entry(product), version))
+        {
+            return OperationResult.Conflict();
+        }
+
+        return await ApplyAsync(product, () => product.RemoveOptionValue(groupId, valueId), cancellationToken);
+    }
+
+    // ---- Durum
+
+    public async Task<OperationResult> ChangeStatusAsync(int id, ProductStatusChange change, string version, CancellationToken cancellationToken = default)
+    {
+        var product = await LoadAsync(id, cancellationToken);
+        if (product is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        if (!RowVersions.TryExpect(db.Entry(product), version))
+        {
+            return OperationResult.Conflict();
+        }
+
+        return await ApplyAsync(
+            product,
+            () =>
+            {
+                switch (change)
+                {
+                    case ProductStatusChange.Publish:
+                        product.Publish();
+                        break;
+                    case ProductStatusChange.Unpublish:
+                        product.Unpublish();
+                        break;
+                    case ProductStatusChange.Archive:
+                        product.Archive();
+                        break;
+                    default:
+                        throw new DomainException("Bilinmeyen durum değişikliği.");
+                }
+            },
+            cancellationToken);
+    }
+
+    // ---- Yardımcılar
+
+    private Task<Product?> LoadAsync(int id, CancellationToken cancellationToken) =>
+        db.Products
+            .Include(p => p.Images)
+            .Include(p => p.OptionGroups).ThenInclude(g => g.Values)
+            .AsSplitQuery()
+            .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+
+    /// <summary>Domain işlemini çalıştırır (DomainException → form hatası), sonra kaydeder.</summary>
+    private async Task<OperationResult> ApplyAsync(Product product, Action mutation, CancellationToken cancellationToken)
+    {
+        try
+        {
+            mutation();
+        }
+        catch (DomainException ex)
+        {
+            return OperationResult.Fail(ex.Message);
+        }
+
+        return await SaveAsync(product, cancellationToken);
+    }
+
+    private async Task<OperationResult> SaveAsync(Product product, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+            return OperationResult.Success(product.Id);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return OperationResult.Conflict();
+        }
+    }
+
+    private async Task<OperationResult?> FindSlugConflictAsync(LocalizedText slug, int? excludeId, bool fromName, CancellationToken cancellationToken)
+    {
+        var others = db.Products.Where(p => excludeId == null || p.Id != excludeId);
+
+        if (slug.En.Length > 0 && await others.AnyAsync(p => p.Slug.En == slug.En, cancellationToken))
+        {
+            return fromName
+                ? OperationResult.Fail(nameof(ProductCreateInput.NameEn), "Bu adla bir ürün zaten var.")
+                : OperationResult.Fail(nameof(ProductDetailsInput.SlugEn), "Bu İngilizce adres başka bir üründe kullanılıyor.");
+        }
+
+        if (slug.Tr.Length > 0 && await others.AnyAsync(p => p.Slug.Tr == slug.Tr, cancellationToken))
+        {
+            return fromName
+                ? OperationResult.Fail(nameof(ProductCreateInput.NameTr), "Bu adla bir ürün zaten var.")
+                : OperationResult.Fail(nameof(ProductDetailsInput.SlugTr), "Bu Türkçe adres başka bir üründe kullanılıyor.");
+        }
+
+        return null;
+    }
+
+    private async Task<UploadedImage> UploadSeekableAsync(Stream content, string fileName, CancellationToken cancellationToken)
+    {
+        if (content.CanSeek)
+        {
+            return await images.UploadAsync(content, fileName, cancellationToken);
+        }
+
+        await using var buffer = new MemoryStream();
+        await content.CopyToAsync(buffer, cancellationToken);
+        buffer.Position = 0;
+        return await images.UploadAsync(buffer, fileName, cancellationToken);
+    }
+
+    private async Task TryDeleteImageAsync(string publicId)
+    {
+        try
+        {
+            await images.DeleteAsync(publicId, CancellationToken.None);
+        }
+#pragma warning disable CA1031 // Depo temizliği ana işlemin sonucunu bozmamalı; hata sadece loglanır.
+        catch (Exception ex)
+#pragma warning restore CA1031
+        {
+            LogImageDeleteFailed(ex, publicId);
+        }
+    }
+
+    private static string? AmountProblem(decimal amount, Currency currency)
+    {
+        if (decimal.Round(amount, Money.Decimals) != amount)
+        {
+            return $"{currency} tutarı en fazla {Money.Decimals} ondalık basamak içerebilir.";
+        }
+
+        return amount is < -MaxAmount or > MaxAmount ? $"{currency} tutarı çok büyük." : null;
+    }
+
+    private static string? NormalizeSwatch(string? swatchHex) =>
+        string.IsNullOrWhiteSpace(swatchHex) ? null : swatchHex.Trim();
+
+    private static bool TryBuildAdjustments(OptionValueInput input, out List<Money> adjustments, out OperationResult? error)
+    {
+        adjustments = [];
+        error = null;
+
+        for (var i = 0; i < input.Adjustments.Count; i++)
+        {
+            var row = input.Adjustments[i];
+            if (row.Amount is not { } amount)
+            {
+                continue;
+            }
+
+            if (AmountProblem(amount, row.Currency) is { } problem)
+            {
+                error = OperationResult.Fail($"Adjustments[{i}].Amount", problem);
+                return false;
+            }
+
+            adjustments.Add(new Money(amount, row.Currency));
+        }
+
+        return true;
+    }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Görsel depodan silinemedi (kayıt yine de güncellendi): {PublicId}")]
+    private partial void LogImageDeleteFailed(Exception exception, string publicId);
 }
