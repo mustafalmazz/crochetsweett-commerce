@@ -1,0 +1,117 @@
+# CrochetSweett — Proje Hafızası
+
+Bu dosya projenin kalıcı hafızasıdır. Kararlar, gereksinimler, açık konular ve ilerleme burada tutulur.
+Her oturumun başında okunur, önemli bir karar ya da ilerleme olduğunda güncellenir.
+Kural: bir karar değişirse eskisini silme, üstünü çiz ve tarihli yeni kararı yaz.
+
+Son güncelleme: 2026-12-09
+
+---
+
+## 1. Proje özeti
+
+- **Müşteri:** El yapımı tığ işi ürünler satan bir satıcı. Instagram: @crochetsweett. Şu an ağırlıkla Etsy'de, ayrıca eBay ve Instagram DM üzerinden satıyor.
+- **İlişki:** Satıcı geliştiricinin arkadaşı, iş ücretsiz yapılıyor.
+- **Amaç:** Etsy'den bağımsız, komisyonsuz, kendi markasıyla satış yapan bir e-ticaret sitesi. Etsy'den ayrılma sebebi yüksek komisyon.
+- **Örnek alınan site:** hobium.com (Shopify üzerinde kurulu bir hobi malzemesi mağazası). Sadece ilham kaynağı; iş modeli farklı.
+- **Çalışma şekli:** Claude orkestratör. Mimari ve kritik kodu Claude yazar; rutin işleri daha ucuz modellerle çalışan alt ajanlara devreder ve onların işini kontrol eder. Geri dönüşü zor kararlarda kullanıcıya danışılır.
+- **Öncelik:** Kaliteden ödün vermeden düşük maliyet. Tasarıma özel önem verilecek; tasarım Claude'un yaratıcılığına bırakıldı.
+
+## 2. İş gereksinimleri
+
+| Konu | Durum |
+|---|---|
+| Satıcının konumu | Türkiye, şirketi var |
+| Sipariş hacmi | Şu an nadir |
+| Müşteriler | Dünyanın her yerinden, ağırlıkla yurt dışı; Türkiye'ye de satılacak |
+| Dil | İngilizce + Türkçe |
+| Para birimi | TL + USD (EUR açık konu) |
+| İş modeli | Müşteri bir modeli (taslak) seçip peşin öder, ürün üretilip gönderilir. Faz 1'de modeller hazır ürün gibi satılır. |
+| Stok | Bir modelden birden çok satılabilir, karmaşık stok takibi gerekmiyor |
+| Ürün seçenekleri | Var (renk, beden vb.), ayrıntısı açık konu |
+| Katalog büyüklüğü | Instagram'daki kadar (birkaç düzine ürün) |
+| Fotoğraflar | Satıcı çekiyor |
+| İade | Kabul ediliyor, koşulları açık konu |
+| Siteyi yönetecek kişi | Satıcı, teknik bilgisi yok → admin paneli çok sade olmalı |
+| Bakım | Geliştirici (kullanıcı) |
+| Alan adı | Yok, alınacak. Marka adı "CrochetSweett" olarak kalacak |
+| Bütçe | Birlikte hesaplanacak; aylık sabit gider minimum tutulacak |
+| Teslim tarihi | Yok |
+
+## 3. Kararlar
+
+| Tarih | Karar | Gerekçe |
+|---|---|---|
+| 2026-12-09 | Sıfırdan yazılacak, Shopify kullanılmayacak | Satış az olduğu için SaaS ücretleri gelire oranla pahalı; kodu Claude yazıyor; özel tasarım isteniyor |
+| 2026-12-09 | Backend: **.NET 10 (LTS)** | .NET 8 ve 9'un desteği Kasım 2026'da bitti. .NET 10'un desteği Kasım 2028'e kadar sürüyor |
+| 2026-12-09 | Ön yüz: **ASP.NET Core MVC + htmx + Alpine.js**, kendi CSS tasarım sistemi | Tek dil ve tek uygulama, bakımı kolay, SEO dostu. Kullanıcı MVC'yi biliyor |
+| 2026-12-09 | Admin paneli aynı uygulamada, aynı teknolojiyle | Tek deploy |
+| 2026-12-09 | Veritabanı: **SQL Server** (EF Core) | Kullanıcının tercihi. Görseller DB'de tutulmadığı için Express sürümünün 10 GB sınırı sorun değil |
+| 2026-12-09 | Görseller: **Cloudinary** | Otomatik küçültme ve format dönüşümü; ücretsiz kota bu ölçeğe yeter. DB'de sadece public_id saklanır, servis `IImageService` arkasında |
+| 2026-12-09 | Ödeme: **iyzico**, Checkout Form (kart bilgisi bize gelmez) | Türk şirketi için uygun; Multi Currency ile USD/EUR/GBP destekliyor |
+| 2026-12-09 | Barındırma: **Windows (Plesk) paylaşımlı hosting** (henüz seçilmedi) | Sunucu yönetimi yükü yok, MSSQL dahil. VPS + Docker fikri bunun yerine bırakıldı |
+| 2026-12-09 | Fiyatlar her para birimi için admin panelinden elle girilir | Anlık kur dönüşümünden basit; müşteri yuvarlak fiyat görür |
+| 2026-12-09 | GitHub: `mustafalmazz/crochetsweett-commerce`, varsayılan dal `main`; düzenli push yapılır | Kullanıcı repoyu oluşturdu |
+
+### Mimari kısıtlar (hosting yüzünden)
+
+- Sürekli çalışan arka plan servislerine güvenilmez (uygulama havuzu uykuya geçebilir).
+- Ödeme sonucu iyzico callback'i ile işlenir; zamanlanmış işler hostingin cron'u ile bir endpoint çağırarak tetiklenir.
+- Yayın gerekirse self-contained publish ile yapılır.
+- Kod taşınabilir kalmalı (ileride VPS'e veya buluta geçiş kolay olsun).
+
+### iyzico notları
+
+- Döviz ile ödeme için **Multi Currency eklentisi** satıcının iyzico panelinden açtırılmalı.
+- Döviz ile ödemede sadece Visa ve Mastercard kabul ediliyor; Amex reddedilebilir.
+- Taksit sadece TL ödemelerde var.
+- Komisyon oranları satıcı başvururken iyzico'dan teyit edilecek.
+
+## 4. Ajan stratejisi
+
+| Rol | Model | İş |
+|---|---|---|
+| Orkestratör | Opus (ana oturum) | Mimari, veri modeli, ödeme ve sipariş, güvenlik, tasarım sistemi, ilk örnek modül, tüm kontroller |
+| Geliştirici | Sonnet | Örnek modülü takip ederek CRUD ekranları ve sayfalar |
+| Test | Sonnet | Birim ve entegrasyon testleri |
+| Yardımcı | Haiku | Çeviri dosyaları, örnek veri, doküman okuma |
+
+Kurallar: Küçük ya da kritik işler devredilmez. Devredilen her iş build, test ve diff okuması ile kontrol edilir. Paralel çalışan ajanlar farklı dosyalarda çalışır. Ajanlar ödeme kodunu ve migration'ları değiştiremez.
+
+## 5. Faz planı
+
+- **Faz 0:** Git, proje iskeleti, CLAUDE.md, ajan tanımları, tasarım konsepti ← SIRADAKİ
+- **Faz 1:** Katalog (kategori, ürün, seçenekler, çoklu dil/para birimi) ve admin paneli
+- **Faz 2:** Sepet, sipariş, iyzico ile ödeme
+- **Faz 3:** Yasal sayfalar, hosting'e yayın
+
+Sonraki fazlar (fikir): özel sipariş talep ve teklif akışı (satıcının asıl farkı olabilir), stoğa girince haber ver, yorumlar, kargo entegrasyonu, e-fatura otomasyonu.
+
+## 6. Açık konular
+
+**Satıcıya sorulacaklar**
+- [ ] Fiyat aralığı
+- [ ] Ürün seçenekleri tam olarak neler, fiyatı değiştiriyor mu
+- [ ] Ürün başına üretim süresi
+- [ ] Para birimleri: EUR da olacak mı
+- [ ] Kargo firması ve ücret hesabı (Türkiye / yurt dışı)
+- [ ] İade koşulları (süre, kargo ücretini kim öder)
+- [ ] Etsy kazancının hangi hesaba çekildiği
+
+**Satıcının başlatacağı işler**
+- [ ] iyzico üye işyeri başvurusu + Multi Currency eklentisi
+- [ ] Yasal metinler (mesafeli satış sözleşmesi, ön bilgilendirme formu, KVKK, çerez politikası); mali müşavir veya avukatla
+- [ ] e-Arşiv fatura ve e-ihracat süreci; başta elle, mali müşavir sistemiyle
+
+**Kullanıcının yapacakları**
+- [x] .NET 10 SDK kurulumu (10.0.405, 2026-12-09)
+- [ ] Hosting firması seçimi (kriterler aşağıda)
+- [ ] Alan adı
+- [ ] Cloudinary hesabı, iyzico sandbox hesabı (anahtarlar user-secrets'a; asla repoya değil)
+- [ ] Satıcıdan gerçek ürün fotoğrafları ve açıklamaları
+
+**Hosting seçim kriterleri:** ASP.NET Core Hosting Bundle kurulu; MSSQL dahil (≥1 GB); uygulama havuzunun uyku süresi ayarlanabilir; ücretsiz SSL; günlük yedekleme; Web Deploy/FTP; cron; sunucu TR/AB'de (KVKK).
+
+## 7. İlerleme günlüğü
+
+- **2026-12-09:** Gereksinimler toplandı, teknoloji kararları verildi, proje klasörü oluşturuldu, .NET 10 SDK kuruldu, bu hafıza dosyası oluşturuldu. Git deposu kuruldu ve GitHub'a (crochetsweett-commerce) bağlandı.
