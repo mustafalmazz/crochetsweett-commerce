@@ -86,7 +86,7 @@ Kurallar: Küçük ya da kritik işler devredilmez. Devredilen her iş build, te
 
 ## 5. Faz planı
 
-- **Faz 0:** Git, proje iskeleti, CLAUDE.md, ajan tanımları, tasarım konsepti ← SIRADAKİ
+- **Faz 0:** Git, proje iskeleti, CLAUDE.md, ajan tanımları, tasarım konsepti ← kod tarafı TAMAM; veri modeli (docs/VERI-MODELI.md) ve tasarım konsepti kullanıcı onayı bekliyor
 - **Faz 1:** Katalog (kategori, ürün, seçenekler, çoklu dil/para birimi) ve admin paneli
 - **Faz 2:** Sepet, sipariş, iyzico ile ödeme
 - **Faz 3:** Yasal sayfalar, hosting'e yayın
@@ -118,6 +118,17 @@ Sonraki fazlar (fikir): özel sipariş talep ve teklif akışı (satıcının as
 
 **Hosting seçim kriterleri:** ASP.NET Core Hosting Bundle kurulu; MSSQL dahil (≥1 GB); uygulama havuzunun uyku süresi ayarlanabilir; ücretsiz SSL; günlük yedekleme; Web Deploy/FTP; cron; sunucu TR/AB'de (KVKK).
 
+## 6b. Teknik notlar ve Faz 1'e devredilenler
+
+- **Tasarım konsepti ("Yarn & Ink"):** https://claude.ai/artifact/KUSsUpYBXdCfWQDobPFsGR — renkler Ink #1F2A44, Berry #B8336A (birincil aksiyon), Sunflower #F2B33D, Sage #4E6E58, Paper #FBF7F2, Linen #F1E9DE; yazı tipleri Bricolage Grotesque (başlık) + Figtree (gövde). Onay bekliyor.
+- **Fontlar ve JS kütüphaneleri sitede self-host edilecek** (CSP `font-src/script-src 'self'`, ayrıca KVKK: Google Fonts'a ziyaretçi IP'si gitmesin). htmx ve Alpine **CSP build** sürümleri `wwwroot/lib`'e sabit sürümle konacak (Faz 1 başı).
+- **Admin 2FA:** Giriş akışı hazır; 2FA kurulum ekranı (authenticator + QR) ve 2FA'lı giriş adımı Faz 1'de.
+- **CSP `form-action 'self'`:** Faz 2'de iyzico ödeme sayfasına yönlendirme için bilinçli olarak genişletilecek.
+- **PowerShell 5.1 UTF-8 tuzağı:** `Get-Content`/`Set-Content` Türkçe karakterleri bozuyor; dosya düzenlemeleri Edit/Write ile.
+- **Paket sürümleri:** Microsoft.* paketlerinde 10.0.x'te kal (NuGet'te 11.x var ama net11 içindir).
+- Geliştirme makinesinde: .NET SDK 10.0.405, runtime 10.0.16, LocalDB, SQL Express; Docker ve `gh` CLI yok.
+
 ## 7. İlerleme günlüğü
 
 - **2026-12-09:** Gereksinimler toplandı, teknoloji kararları verildi, proje klasörü oluşturuldu, .NET 10 SDK kuruldu, bu hafıza dosyası oluşturuldu. Git deposu kuruldu ve GitHub'a (crochetsweett-commerce) bağlandı.
+- **2026-12-09 (Faz 0):** Solution iskeleti (4 katman + 2 test projesi), sıkı derleme kuralları, merkezi paketler, Money tipi, TR/EN rotalar, para birimi seçimi, güvenlik başlıkları, admin girişi (Identity, kilitleme, hız sınırı), sağlık kontrolü, Serilog, ilk migration, 42 test (birim + gerçek SQL Server ile entegrasyon + mimari), GitHub Actions CI, alt ajan tanımları. Veri modeli taslağı ve tasarım konsepti onaya sunuldu.
