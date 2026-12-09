@@ -1,0 +1,44 @@
+@model SecurityStatus
+@{
+    ViewData["Title"] = "Güvenlik";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Güvenlik</h1>
+        <p class="muted">Panele girişte şifreye ek olarak telefondaki doğrulama uygulamasından kod istenir. Şifre çalınsa bile panele girilemez.</p>
+    </div>
+</div>
+
+@if (!Model.TwoFactorEnabled)
+{
+    <div class="panel stack">
+        <span class="badge badge--sun">İki adımlı doğrulama kapalı</span>
+        <p>Önerilir: ödeme ve sipariş bilgileri bu panelde olacak. Kurulum yaklaşık 2 dakika sürer.</p>
+        <a class="btn btn--primary btn--sm" asp-action="Setup">Kurulumu başlat</a>
+    </div>
+}
+else
+{
+    <div class="panel stack stack--lg">
+        <span class="badge badge--sage badge--dot">İki adımlı doğrulama açık</span>
+        <p>Kalan kurtarma kodu: <strong>@Model.RecoveryCodesLeft</strong>@(Model.RecoveryCodesLeft <= 3 ? " — azaldı, yenilerini oluşturun." : "")</p>
+
+        <form method="post" asp-action="RegenerateCodes" class="stack stack--sm">
+            <label class="field__label" for="regen-code">Yeni kurtarma kodları (eskileri geçersiz olur)</label>
+            <div class="cluster">
+                <input class="input" id="regen-code" name="Code" autocomplete="one-time-code" inputmode="numeric" placeholder="Uygulamadaki kod" />
+                <button type="submit" class="btn btn--outline btn--sm">Yeni kodlar oluştur</button>
+            </div>
+        </form>
+
+        <details class="disclosure">
+            <summary class="btn btn--outline btn--sm">İki adımlı doğrulamayı kapat</summary>
+            <form method="post" asp-action="Disable" class="disclosure__panel stack stack--sm">
+                <label class="field__label" for="disable-code">Emin misiniz? Onay için uygulamadaki kodu girin.</label>
+                <input class="input" id="disable-code" name="Code" autocomplete="one-time-code" inputmode="numeric" />
+                <button type="submit" class="btn btn--ink btn--sm">Kapat</button>
+            </form>
+        </details>
+    </div>
+}

@@ -9,6 +9,8 @@ using CrochetSweett.Web.Localization;
 using CrochetSweett.Web.ModelBinding;
 using CrochetSweett.Web.Pricing;
 using CrochetSweett.Web.Security;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
@@ -61,6 +63,21 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/admin/account/login";
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
     options.SlidingExpiration = true;
+});
+
+// 2FA çerezleri: "şifre doğru, kod bekleniyor" (5 dk) ve "bu tarayıcıyı hatırla" (30 gün).
+builder.Services.Configure<CookieAuthenticationOptions>(IdentityConstants.TwoFactorUserIdScheme, options =>
+{
+    options.Cookie.Name = "cs_2fa";
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Strict;
+    options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
+});
+builder.Services.Configure<CookieAuthenticationOptions>(IdentityConstants.TwoFactorRememberMeScheme, options =>
+{
+    options.Cookie.Name = "cs_2fa_rm";
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Strict;
 });
 
 builder.Services.AddAntiforgery(options =>

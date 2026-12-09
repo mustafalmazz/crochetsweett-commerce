@@ -1,0 +1,33 @@
+@model TwoFactorLoginInput
+@{
+    ViewData["Title"] = "Doğrulama kodu";
+}
+
+<section class="panel stack stack--lg">
+    <div class="stack stack--sm">
+        <span class="brand">CrochetSweett</span>
+        <h1>Doğrulama kodu</h1>
+        <p class="muted small">Telefonunuzdaki doğrulama uygulamasında görünen 6 haneli kodu girin.</p>
+    </div>
+    <form method="post" asp-area="Admin" asp-controller="Account" asp-action="LoginTwoFactor" class="stack" novalidate>
+        <div asp-validation-summary="ModelOnly" class="alert alert--error" role="alert"></div>
+        <input type="hidden" asp-for="ReturnUrl" />
+        <input type="hidden" asp-for="RememberMe" />
+
+        <div class="field">
+            <label class="field__label" asp-for="Code"></label>
+            <input class="input" asp-for="Code" autocomplete="one-time-code" inputmode="numeric" autofocus />
+            <span class="field__error" asp-validation-for="Code"></span>
+        </div>
+
+        <label class="check"><input asp-for="RememberMachine" /> @Html.DisplayNameFor(m => m.RememberMachine)</label>
+
+        <details class="small">
+            <summary>Telefonuma ulaşamıyorum</summary>
+            <p class="muted mt-4">Kurulumda kaydettiğiniz kurtarma kodlarından birini yukarıya yazıp aşağıyı işaretleyin. Her kod bir kez kullanılabilir.</p>
+            <label class="check mt-4"><input asp-for="UseRecoveryCode" /> @Html.DisplayNameFor(m => m.UseRecoveryCode)</label>
+        </details>
+
+        <button type="submit" class="btn btn--primary btn--block">Doğrula ve giriş yap</button>
+    </form>
+</section>

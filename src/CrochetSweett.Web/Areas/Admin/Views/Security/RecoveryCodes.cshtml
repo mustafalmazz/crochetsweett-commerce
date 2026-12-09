@@ -1,0 +1,22 @@
+@model IReadOnlyList<string>
+@{
+    ViewData["Title"] = "Kurtarma kodları";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Kurtarma kodları</h1>
+        <p class="muted">Telefonunuz kaybolursa panele bu kodlarla girebilirsiniz. Her kod bir kez kullanılır.</p>
+    </div>
+</div>
+
+<div class="panel stack stack--lg">
+    <p class="alert alert--error">Bu kodlar sadece şimdi gösteriliyor. Yazdırın ya da güvenli bir yere not edin (telefonun dışında bir yere).</p>
+    <ul class="recovery-codes" role="list">
+        @foreach (var code in Model)
+        {
+            <li><kbd>@code</kbd></li>
+        }
+    </ul>
+    <a class="btn btn--primary btn--sm" asp-action="Index">Kaydettim, devam et</a>
+</div>
