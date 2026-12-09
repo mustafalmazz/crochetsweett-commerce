@@ -17,9 +17,15 @@ public sealed partial class AdminTwoFactorTests(SiteFactory factory) : IClassFix
             Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
         }
 
-        var setupHtml = await client.GetStringAsync("/admin/security/setup");
+        using var setupPage = await client.GetAsync("/admin/security/setup");
+        Assert.True(setupPage.Headers.CacheControl?.NoStore, "Gizli anahtarı içeren sayfa önbelleğe alınmamalı.");
+        var setupHtml = await setupPage.Content.ReadAsStringAsync();
         var key = SecretKeyRegex().Match(setupHtml).Groups["key"].Value;
         Assert.False(string.IsNullOrWhiteSpace(key), "Kurulum anahtarı sayfada bulunamadı.");
+
+        // QR kodu satır içi SVG; CSP gereği style niteliği yok.
+        Assert.Contains("<svg class=\"qr\"", setupHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain(" style=\"", setupHtml, StringComparison.Ordinal);
 
         // 2) Yanlış kod reddedilir, 2FA açılmaz
         using (var wrong = await PostAsync(client, "/admin/security/setup", "/admin/security/setup", new() { ["Code"] = "000000" }))

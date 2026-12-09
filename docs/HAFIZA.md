@@ -57,6 +57,7 @@ Son güncelleme: 2026-12-09
 | 2026-12-09 | Mimari: Clean Architecture, 4 proje (Domain, Application, Infrastructure, Web) + UnitTests + IntegrationTests. Katman bağımlılıkları testle denetlenir | Sınırlar net olunca alt ajan hataları azalır |
 | 2026-12-09 | MediatR ve AutoMapper **kullanılmaz** (2025'te ticari lisansa geçtiler); düz servis sınıfları ve elle mapping | Lisans riski yok, kod daha okunur |
 | 2026-12-09 | Admin girişi: ASP.NET Core Identity, tek admin, 2FA destekli | |
+| 2026-12-10 | 2FA kurulumunda QR için QRCoder (MIT) paketi | Kullanıcı onayladı |
 | 2026-12-09 | Geliştirmede veritabanı: LocalDB | Makinede kurulu, Docker yok |
 | 2026-12-09 | **Veri modeli onaylandı** (docs/VERI-MODELI.md): seçenek + fiyat farkı modeli (kombinasyon varyantı yok); çeviriler `_En/_Tr` kolonlarında; yayın için 3 para biriminde fiyat + 2 dilde ad/slug zorunlu; ürün başına tek kategori; sepet DB'de; kargo bölge bazlı (geçici) | Siparişe göre üretim, stok yok; basitlik |
 | 2026-12-09 | **Tasarım konsepti "Yarn & Ink" onaylandı** (artifact linki 6b'de) | |
@@ -125,7 +126,7 @@ Sonraki fazlar (fikir): özel sipariş talep ve teklif akışı (satıcının as
 
 - **Tasarım konsepti ("Yarn & Ink"):** https://claude.ai/artifact/KUSsUpYBXdCfWQDobPFsGR — renkler Ink #1F2A44, Berry #B8336A (birincil aksiyon), Sunflower #F2B33D, Sage #4E6E58, Paper #FBF7F2, Linen #F1E9DE; yazı tipleri Bricolage Grotesque (başlık) + Figtree (gövde). Onaylandı.
 - **Fontlar ve JS kütüphaneleri sitede self-host edilecek** (CSP `font-src/script-src 'self'`, ayrıca KVKK: Google Fonts'a ziyaretçi IP'si gitmesin). htmx ve Alpine **CSP build** sürümleri `wwwroot/lib`'e sabit sürümle konacak (Faz 1 başı).
-- **Admin 2FA:** Hazır (authenticator + 10 tek kullanımlık kurtarma kodu, "bu tarayıcıyı 30 gün hatırla", kapatma kodla onaylı). Kurulumda anahtar elle yazılıyor + otpauth bağlantısı; QR için QRCoder paketi kullanıcıya soruldu (onay bekliyor). Canlıya çıkmadan önce satıcının hesabında açılmalı.
+- **Admin 2FA:** Hazır (authenticator + 10 tek kullanımlık kurtarma kodu, "bu tarayıcıyı 30 gün hatırla", kapatma kodla onaylı). Kurulumda QR kodu (QRCoder 1.9.0, kullanıcı onayladı; matristen kendi SVG'miz üretilir, çünkü kütüphanenin hazır çıktıları style/data: gerektirir), yedek olarak elle anahtar + otpauth bağlantısı. Kurulum ve kurtarma kodu sayfaları `no-store`. Canlıya çıkmadan önce satıcının hesabında açılmalı.
 - **Ondalık girişi:** Admin tr-TR çalışır; `FlexibleDecimalModelBinder` "12,50" ve "12.50"yi aynı okur, belirsiz girişi reddeder. Fiyat alanları `type="text" inputmode="decimal"`.
 - **Ürün seçenek formu (vitrin):** Radyo adları grup başına `g{grupId}` (tek ad olursa tarayıcı farklı grupları tek grup sayar). Fiyat uç noktası `/{dil}/p/{slug}/price` hem `g{id}=` hem `v=` kabul eder. Faz 2'deki sepete ekle formu aynı adlandırmayı kullanmalı.
 - **Admin ürün düzenleme:** Tek sayfada birden çok form, alanlar `asp-for` yerine elle (`name`/`value`), çünkü `asp-for` aynı addaki alanlara ModelState değeri sızdırır. Başarısız POST'ta sayfa yeniden çizilirken `GetAsync` DbContext takibini temizler; kaydedilmemiş değişiklik ekrana sızmaz. Çakışmada kullanıcı girdisi değil güncel veri gösterilir.

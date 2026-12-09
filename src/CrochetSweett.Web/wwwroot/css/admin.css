@@ -55,6 +55,16 @@
     .option-value { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--cs-space-3); padding-top: var(--cs-space-4); border-top: 1px solid var(--cs-line); }
     .option-value > form { flex: 1 1 360px; }
 
+    /* İki adımlı doğrulama */
+    .qr-box { width: min(100%, 232px); padding: var(--cs-space-3); background: #fff; border: 1px solid var(--cs-line); border-radius: var(--cs-radius-md); }
+    .qr { display: block; width: 100%; height: auto; }
+    .secret-key, .recovery-codes kbd {
+        font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 1.05rem; letter-spacing: .06em;
+        padding: var(--cs-space-1) var(--cs-space-2); background: var(--cs-linen); border-radius: var(--cs-radius-sm);
+    }
+    .secret-key { overflow-wrap: anywhere; }
+    .recovery-codes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--cs-space-3); list-style: none; padding: 0; }
+
     @media (max-width: 760px) {
         body.admin { flex-direction: column; }
         .admin-side { position: static; height: auto; flex-basis: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--cs-space-4); }

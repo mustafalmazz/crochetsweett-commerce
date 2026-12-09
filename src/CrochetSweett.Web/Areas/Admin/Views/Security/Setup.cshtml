@@ -14,10 +14,14 @@
     <ol class="stack">
         <li>Telefonunuza bir doğrulama uygulaması kurun (Google Authenticator veya Microsoft Authenticator).</li>
         <li>
-            Uygulamada "hesap ekle" → "kurulum anahtarı gir" seçin ve aşağıdaki anahtarı yazın
-            (hesap adı: CrochetSweett, tür: zamana dayalı).
-            <p class="mt-4"><kbd class="secret-key">@Model.FormattedKey</kbd></p>
-            <p class="small muted">Bu sayfayı telefondan açtıysanız: <a href="@Model.AuthenticatorUri">uygulamaya doğrudan ekle</a>.</p>
+            Uygulamada "hesap ekle" → "QR kodu tara" seçin ve bu kodu okutun.
+            <div class="qr-box mt-4">@CrochetSweett.Web.Security.QrSvg.Render(Model.AuthenticatorUri, "Doğrulama uygulaması için QR kodu")</div>
+            <details class="small mt-4">
+                <summary>QR okutamıyorum</summary>
+                <p class="mt-4">"Kurulum anahtarı gir" seçip şu anahtarı yazın (hesap adı: CrochetSweett, tür: zamana dayalı):</p>
+                <p class="mt-4"><kbd class="secret-key">@Model.FormattedKey</kbd></p>
+                <p class="muted mt-4">Bu sayfayı telefondan açtıysanız: <a href="@Model.AuthenticatorUri">uygulamaya doğrudan ekle</a>.</p>
+            </details>
         </li>
         <li>Uygulamanın gösterdiği 6 haneli kodu girin.</li>
     </ol>

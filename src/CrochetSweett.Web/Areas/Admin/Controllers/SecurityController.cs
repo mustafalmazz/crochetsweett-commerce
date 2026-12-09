@@ -109,6 +109,8 @@ public sealed class SecurityController(UserManager<IdentityUser> users, SignInMa
             key = await users.GetAuthenticatorKeyAsync(user) ?? throw new InvalidOperationException("Doğrulama anahtarı üretilemedi.");
         }
 
+        Response.Headers.CacheControl = "no-store"; // sayfa gizli anahtarı içeriyor
+
         var email = await users.GetEmailAsync(user) ?? string.Empty;
         var uri = string.Create(
             CultureInfo.InvariantCulture,
