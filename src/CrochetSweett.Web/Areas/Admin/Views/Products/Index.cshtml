@@ -60,7 +60,7 @@
 else
 {
   <div class="table-wrap">
-    <table class="table">
+    <table class="table table--stack">
       <thead>
         <tr>
           <th scope="col"><span class="visually-hidden">Görsel</span></th>
@@ -75,7 +75,7 @@ else
         @foreach (var item in Model.Items)
         {
           <tr>
-            <td>
+            <td class="table__media">
               @if (item.ThumbUrl is not null)
               {
                 <img class="thumb" src="@item.ThumbUrl" alt="" width="48" height="48" loading="lazy" />
@@ -88,9 +88,9 @@ else
                 <span class="badge badge--sm badge--paper">Öne çıkan</span>
               }
             </td>
-            <td>@item.CategoryNameTr</td>
-            <td><partial name="_StatusBadge" model="item.Status" /></td>
-            <td class="nowrap">@(item.PriceTry is { } price ? CrochetSweett.Web.Pricing.MoneyFormatter.Format(new CrochetSweett.Domain.Common.Money(price, CrochetSweett.Domain.Common.Currency.TRY), tr) : "—")</td>
+            <td data-label="Kategori">@item.CategoryNameTr</td>
+            <td data-label="Durum"><partial name="_StatusBadge" model="item.Status" /></td>
+            <td class="nowrap" data-label="Fiyat">@(item.PriceTry is { } price ? CrochetSweett.Web.Pricing.MoneyFormatter.Format(new CrochetSweett.Domain.Common.Money(price, CrochetSweett.Domain.Common.Currency.TRY), tr) : "—")</td>
             <td class="table__actions"><a asp-action="Edit" asp-route-id="@item.Id">Düzenle</a></td>
           </tr>
         }

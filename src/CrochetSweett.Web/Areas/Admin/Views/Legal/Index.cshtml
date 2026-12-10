@@ -21,7 +21,7 @@
 </div>
 
 <div class="table-wrap">
-    <table class="table">
+    <table class="table table--stack">
         <thead>
             <tr>
                 <th scope="col">Metin</th>
@@ -35,7 +35,7 @@
                 var info = LegalPages.For(document.Kind);
                 <tr>
                     <td><a asp-action="Edit" asp-route-id="@document.Kind"><strong>@info.AdminTitle</strong></a></td>
-                    <td>
+                    <td data-label="Durum">
                         @if (document.IsComplete)
                         {
                             <span class="badge badge--sm badge--sage">Tamam</span>
@@ -45,7 +45,7 @@
                             <span class="badge badge--sm badge--sun">Eksik: @Missing(document)</span>
                         }
                     </td>
-                    <td class="nowrap">@(document.UpdatedAt is { } updated ? updated.ToOffset(TimeSpan.FromHours(3)).ToString("d MMM yyyy HH:mm", tr) : "—")</td>
+                    <td class="nowrap" data-label="Son güncelleme">@(document.UpdatedAt is { } updated ? updated.ToOffset(TimeSpan.FromHours(3)).ToString("d MMM yyyy HH:mm", tr) : "—")</td>
                 </tr>
             }
         </tbody>

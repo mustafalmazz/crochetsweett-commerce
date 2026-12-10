@@ -18,7 +18,7 @@
 else
 {
     <div class="table-wrap">
-        <table class="table">
+        <table class="table table--stack">
             <thead>
                 <tr>
                     <th scope="col">Sıra</th>
@@ -33,11 +33,11 @@ else
                 @foreach (var category in Model)
                 {
                     <tr>
-                        <td>@category.SortOrder</td>
+                        <td data-label="Sıra">@category.SortOrder</td>
                         <td><strong>@category.NameTr</strong></td>
-                        <td>@category.NameEn</td>
-                        <td>@category.ProductCount</td>
-                        <td>
+                        <td data-label="Ad (EN)">@category.NameEn</td>
+                        <td data-label="Ürün">@category.ProductCount</td>
+                        <td data-label="Durum">
                             @if (category.IsVisible)
                             {
                                 <span class="badge badge--sm badge--sage">Görünür</span>
