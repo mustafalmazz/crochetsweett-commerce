@@ -47,6 +47,23 @@ public sealed partial class AdminOrdersTests : IClassFixture<PaymentSiteFactory>
     }
 
     [Fact]
+    public async Task Dashboard_lists_what_is_left_before_going_live()
+    {
+        var admin = await LoggedInAsync();
+
+        var html = await GetHtmlAsync(admin, "/admin");
+
+        Assert.Contains("Yayına hazırlık", html, StringComparison.Ordinal);
+        Assert.Contains("Test modunda (sandbox)", html, StringComparison.Ordinal); // test ortamı sandbox adresinde
+        Assert.Contains("Cloudinary ayarlı değil", html, StringComparison.Ordinal);
+        Assert.Contains("Eksik: Ön Bilgilendirme Formu", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"/admin/Legal\"", html, StringComparison.Ordinal);
+        Assert.Contains("Site:PublicBaseUrl", html, StringComparison.Ordinal);
+        Assert.Contains("/jobs/maintenance adresini saatte bir", html, StringComparison.Ordinal); // anahtar test ayarında var
+        Assert.DoesNotContain(" style=\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Seller_moves_an_order_through_production_and_shipping()
     {
         var seed = await StorefrontSeed.ProductAsync(_factory);

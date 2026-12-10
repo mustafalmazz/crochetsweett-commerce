@@ -115,7 +115,8 @@
   <data name="Checkout.PostalCode" xml:space="preserve"><value>Postal code</value></data>
   <data name="Checkout.NoteTitle" xml:space="preserve"><value>Order note</value></data>
   <data name="Checkout.NoteHint" xml:space="preserve"><value>A gift message or a wish about your order.</value></data>
-  <data name="Checkout.AcceptTerms" xml:space="preserve"><value>I have read and accept the Pre-Information Form and the Distance Sales Agreement.</value></data>
+  <data name="Checkout.AcceptTerms" xml:space="preserve"><value>I have read and accept the {0} and the {1}.</value></data>
+  <data name="Checkout.PrivacyNote" xml:space="preserve"><value>We use your details only to make and deliver your order. Details: {0}.</value></data>
   <data name="Checkout.PlaceOrder" xml:space="preserve"><value>Continue to payment</value></data>
   <data name="Checkout.CardNote" xml:space="preserve"><value>Your card details are entered on iyzico's secure page and never stored by us.</value></data>
   <data name="Checkout.EditCart" xml:space="preserve"><value>Edit cart</value></data>

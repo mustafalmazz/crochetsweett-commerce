@@ -1,6 +1,6 @@
 using CrochetSweett.Application.Maintenance;
 using CrochetSweett.Application.Ordering;
-using CrochetSweett.Domain.Content;
+using CrochetSweett.Web.Content;
 using CrochetSweett.Web.Controllers;
 using CrochetSweett.Web.Seo;
 using Microsoft.AspNetCore.Identity;
@@ -67,7 +67,7 @@ public static class ReadinessChecklist
                 report.MissingLegal.Count == 0,
                 report.MissingLegal.Count == 0
                     ? "Beş metnin de Türkçe ve İngilizcesi dolu."
-                    : "Eksik: " + string.Join(", ", report.MissingLegal.Select(LegalTitle)) + ". Avukat ya da mali müşavirin onayladığı metinleri girin.",
+                    : "Eksik: " + string.Join(", ", report.MissingLegal.Select(k => LegalPages.For(k).AdminTitle)) + ". Avukat ya da mali müşavirin onayladığı metinleri girin.",
                 "Legal",
                 "Yasal metinlere git"),
             new(
@@ -106,14 +106,4 @@ public static class ReadinessChecklist
                     : "Hosting'de \"Jobs:Key\" ayarlanmamış: yarım kalan ödemeler tekrar sorulmaz, ödenmeyen siparişler iptal edilmez, eski sepetler silinmez."),
         ];
     }
-
-    private static string LegalTitle(LegalDocumentKind kind) => kind switch
-    {
-        LegalDocumentKind.PreInformation => "Ön Bilgilendirme Formu",
-        LegalDocumentKind.DistanceSales => "Mesafeli Satış Sözleşmesi",
-        LegalDocumentKind.Returns => "İade ve Değişim",
-        LegalDocumentKind.Privacy => "KVKK Aydınlatma Metni",
-        LegalDocumentKind.Cookies => "Çerez Politikası",
-        _ => kind.ToString(),
-    };
 }

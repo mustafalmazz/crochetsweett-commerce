@@ -71,11 +71,23 @@ public sealed class LegalTextTests
     }
 
     [Fact]
-    public void Dash_without_space_and_mixed_block_stay_paragraphs()
+    public void Dash_without_space_stays_a_paragraph()
     {
-        var html = Html("-not a list\n\nintro\n- item");
+        var html = Html("-not a list");
 
         Assert.DoesNotContain("<ul>", html, StringComparison.Ordinal);
         Assert.Contains("<p>-not a list</p>", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Headings_and_items_are_recognised_without_blank_lines()
+    {
+        // Avukattan gelen metinler genelde başlıktan sonra boş satır bırakmadan yapıştırılır.
+        var html = Html("# 1. Taraflar\nSeller: CrochetSweett\nBuyer: customer\n## Teslimat\nThese:\n- kargo\n- ambalaj\nSon not");
+
+        Assert.Equal(
+            "<div class=\"legal-text\"><h2>1. Taraflar</h2><p>Seller: CrochetSweett<br />Buyer: customer</p><h3>Teslimat</h3>"
+            + "<p>These:</p><ul><li>kargo</li><li>ambalaj</li></ul><p>Son not</p></div>",
+            html);
     }
 }

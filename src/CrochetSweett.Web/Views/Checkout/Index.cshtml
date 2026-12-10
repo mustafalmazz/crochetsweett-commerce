@@ -1,12 +1,24 @@
 @model CrochetSweett.Web.Controllers.CheckoutPageModel
 @using CrochetSweett.Application.Shopping
+@using CrochetSweett.Domain.Content
+@using CrochetSweett.Web.Content
 @using CrochetSweett.Web.Pricing
+@inject System.Text.Encodings.Web.HtmlEncoder Encoder
 @{
     var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     var turkish = lang == "tr";
     var comparer = StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo(turkish ? "tr-TR" : "en-US"), ignoreCase: true);
     var countries = Countries.All.OrderBy(c => c.Name(turkish), comparer).ToList();
     var cart = Model.Summary.Cart;
+    var culture = System.Globalization.CultureInfo.CurrentCulture;
+
+    // Onay metnindeki sözleşmeler yeni sekmede açılır (form doldurulurken sayfa kaybolmasın). Başlık kodlanır; resx metni bizim.
+    string LegalLink(LegalDocumentKind kind)
+    {
+        var page = LegalPages.For(kind);
+        var url = Url.Action("Show", "Legal", new { culture = lang, slug = page.SlugIn(lang) });
+        return $"<a href=\"{Encoder.Encode(url ?? string.Empty)}\" target=\"_blank\" rel=\"noopener\">{Encoder.Encode(T[page.TitleKey].Value)}</a>";
+    }
 }
 
 <section class="section section--tight">
@@ -104,9 +116,10 @@
                 <div class="stack stack--sm">
                     <label class="check check--top">
                         <input asp-for="Form.AcceptTerms" required />
-                        <span>@T["Checkout.AcceptTerms"]</span>
+                        <span>@Html.Raw(string.Format(culture, T["Checkout.AcceptTerms"].Value, LegalLink(LegalDocumentKind.PreInformation), LegalLink(LegalDocumentKind.DistanceSales)))</span>
                     </label>
                     <span class="field__error" asp-validation-for="Form.AcceptTerms"></span>
+                    <p class="small muted">@Html.Raw(string.Format(culture, T["Checkout.PrivacyNote"].Value, LegalLink(LegalDocumentKind.Privacy)))</p>
                 </div>
 
                 <div class="stack stack--sm">

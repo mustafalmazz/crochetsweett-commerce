@@ -10,6 +10,7 @@ using CrochetSweett.Web.ModelBinding;
 using CrochetSweett.Web.Pricing;
 using CrochetSweett.Web.Security;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -107,6 +108,18 @@ builder.Services.AddRateLimiter(options =>
 });
 
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("database");
+
+// Çerez/antiforgery/2FA şifreleme anahtarları: paylaşımlı hostingde uygulama havuzu kullanıcı profili olmadan çalışır ve
+// anahtarlar bellekte kalır; her yeniden başlatmada admin oturumu, "bu tarayıcıyı hatırla" ve açık formlar geçersiz olurdu.
+// Canlıda App_Data/keys altında saklanır (wwwroot dışında, dışarıdan erişilemez).
+if (builder.Environment.IsProduction())
+{
+    var keysPath = builder.Configuration["DataProtection:KeysPath"]
+        ?? Path.Combine(builder.Environment.ContentRootPath, "App_Data", "keys");
+    builder.Services.AddDataProtection()
+        .SetApplicationName("CrochetSweett")
+        .PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+}
 
 var app = builder.Build();
 

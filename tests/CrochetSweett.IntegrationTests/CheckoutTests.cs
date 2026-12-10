@@ -22,6 +22,22 @@ public sealed partial class CheckoutTests(SiteFactory factory) : IClassFixture<S
     }
 
     [Fact]
+    public async Task Consent_links_open_the_contracts_and_privacy_notice_in_a_new_tab()
+    {
+        var seed = await StorefrontSeed.ProductAsync(factory);
+        var client = factory.CreateBrowser();
+        await AddToCartAsync(client, seed);
+
+        var en = await GetHtmlAsync(client, "/en/checkout");
+        var tr = await GetHtmlAsync(client, "/tr/checkout");
+
+        Assert.Contains("I have read and accept the <a href=\"/en/legal/pre-information-form\" target=\"_blank\" rel=\"noopener\">Pre-Information Form</a> and the <a href=\"/en/legal/distance-sales-agreement\"", en, StringComparison.Ordinal);
+        Assert.Contains("href=\"/en/legal/privacy-notice\"", en, StringComparison.Ordinal);
+        Assert.Contains(">Ön Bilgilendirme Formu</a>'nu ve <a href=\"/tr/legal/mesafeli-satis-sozlesmesi\"", tr, StringComparison.Ordinal);
+        Assert.Contains("href=\"/tr/legal/kvkk-aydinlatma-metni\"", tr, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Checkout_page_shows_summary_and_turkish_default_shipping()
     {
         var seed = await StorefrontSeed.ProductAsync(factory);

@@ -115,7 +115,8 @@
   <data name="Checkout.PostalCode" xml:space="preserve"><value>Posta kodu</value></data>
   <data name="Checkout.NoteTitle" xml:space="preserve"><value>Sipariş notu</value></data>
   <data name="Checkout.NoteHint" xml:space="preserve"><value>Hediye notu ya da siparişinizle ilgili bir isteğiniz.</value></data>
-  <data name="Checkout.AcceptTerms" xml:space="preserve"><value>Ön Bilgilendirme Formu'nu ve Mesafeli Satış Sözleşmesi'ni okudum, kabul ediyorum.</value></data>
+  <data name="Checkout.AcceptTerms" xml:space="preserve"><value>{0}'nu ve {1}'ni okudum, kabul ediyorum.</value></data>
+  <data name="Checkout.PrivacyNote" xml:space="preserve"><value>Bilgilerinizi yalnızca siparişinizi hazırlamak ve teslim etmek için kullanırız. Ayrıntılar: {0}.</value></data>
   <data name="Checkout.PlaceOrder" xml:space="preserve"><value>Ödemeye geç</value></data>
   <data name="Checkout.CardNote" xml:space="preserve"><value>Kart bilgileriniz iyzico'nun güvenli sayfasında alınır, bizde saklanmaz.</value></data>
   <data name="Checkout.EditCart" xml:space="preserve"><value>Sepeti düzenle</value></data>
