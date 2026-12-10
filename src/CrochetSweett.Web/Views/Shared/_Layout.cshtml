@@ -1,5 +1,6 @@
 ﻿@using System.Globalization
 @using CrochetSweett.Application.Catalog
+@using CrochetSweett.Web.Content
 @using CrochetSweett.Web.Pricing
 @using CrochetSweett.Web.Seo
 @using Microsoft.AspNetCore.Antiforgery
@@ -160,6 +161,13 @@
                         }
                     </nav>
                 }
+                <nav aria-label="@T["Footer.Legal"]">
+                    <strong>@T["Footer.Legal"]</strong>
+                    @foreach (var legalPage in LegalPages.All)
+                    {
+                        <a asp-controller="Legal" asp-action="Show" asp-route-culture="@lang" asp-route-slug="@legalPage.SlugIn(lang)">@T[legalPage.TitleKey]</a>
+                    }
+                </nav>
                 <nav aria-label="@T["Footer.Follow"]">
                     <strong>@T["Footer.Follow"]</strong>
                     <a href="https://www.instagram.com/crochetsweett/" rel="noopener" target="_blank">Instagram</a>
