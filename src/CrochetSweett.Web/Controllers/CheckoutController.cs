@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using CrochetSweett.Application.Payments;
 using CrochetSweett.Application.Shopping;
 using CrochetSweett.Domain.Ordering;
 using CrochetSweett.Web.Localization;
@@ -12,11 +13,13 @@ namespace CrochetSweett.Web.Controllers;
 
 /// <summary>
 /// Ödeme adımı (/en/checkout): iletişim + teslimat adresi + yasal onay. Fiyat ve kargo sunucuda yeniden hesaplanır;
-/// formdan tutar alınmaz. Sipariş "ödeme bekleniyor" olarak açılır ve müşteri sipariş sayfasına yönlenir.
+/// formdan tutar alınmaz. Sipariş "ödeme bekleniyor" olarak açılır ve müşteri hemen iyzico'nun ödeme sayfasına yönlenir
+/// (ödeme başlatılamazsa sipariş sayfasına, oradan tekrar denenebilir).
 /// </summary>
 [Route("{" + SiteCultures.RouteKey + ":" + SiteCultures.RouteConstraint + "}/checkout")]
 public sealed class CheckoutController(
     ICheckoutService checkout,
+    IPaymentService payments,
     ICurrencyContext currencies,
     IStringLocalizer<SharedResource> localizer) : Controller
 {
@@ -62,7 +65,7 @@ public sealed class CheckoutController(
         switch (result.Problem)
         {
             case CheckoutProblem.None:
-                return RedirectToAction(nameof(OrdersController.Show), "Orders", new { culture = CurrentCulture, number = result.OrderNumber, key = result.AccessToken });
+                return await PaymentFlow.StartAsync(this, payments, CurrentCulture, result.OrderNumber!, result.AccessToken!, cancellationToken);
             case CheckoutProblem.CountryNotShipped:
                 ModelState.AddModelError(FormPrefix + "." + nameof(CheckoutForm.CountryCode), T("Checkout.NoShipping"));
                 return Page(form, await SummarizeAsync(form.CountryCode, cancellationToken));

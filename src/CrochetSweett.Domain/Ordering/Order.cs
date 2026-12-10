@@ -104,6 +104,9 @@ public sealed class Order : Entity, IAuditable
 
     public DateTimeOffset UpdatedAt { get; set; }
 
+    /// <summary>Siparişin oluşturulduğu sepet: ödeme onaylanınca bu sepet boşaltılır (yabancı anahtar yok, sepet silinmiş olabilir).</summary>
+    public Guid? CartId { get; private set; }
+
     /// <summary>
     /// "Ödeme bekleniyor" durumunda sipariş açar. Dönen erişim anahtarı sadece bu an bilinir (müşteriye bağlantıyla verilir);
     /// siparişte yalnızca özeti saklanır.
@@ -115,7 +118,8 @@ public sealed class Order : Entity, IAuditable
         IReadOnlyCollection<OrderLine> lines,
         Money shipping,
         string? customerNote,
-        DateTimeOffset now)
+        DateTimeOffset now,
+        Guid? cartId = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(culture);
         ArgumentException.ThrowIfNullOrWhiteSpace(email);
@@ -154,6 +158,7 @@ public sealed class Order : Entity, IAuditable
             Total = (subtotal + shipping).Amount,
             CustomerNote = note,
             TermsAcceptedAt = now,
+            CartId = cartId,
         };
         order._lines.AddRange(lines);
         return (order, token);

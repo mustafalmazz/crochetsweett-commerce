@@ -1,0 +1,200 @@
+@using System.Globalization
+@using CrochetSweett.Application.Ordering
+@using CrochetSweett.Application.Shopping
+@using CrochetSweett.Domain.Ordering
+@using CrochetSweett.Web.Areas.Admin.Controllers
+@using CrochetSweett.Web.Pricing
+@model OrderAdminDetail
+@{
+    ViewData["Title"] = "Sipariş " + Model.Number;
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+    string Local(DateTimeOffset at) => at.ToOffset(TimeSpan.FromHours(3)).ToString("d MMMM yyyy HH:mm", tr);
+    var address = Model.ShippingAddress;
+    var country = Countries.Find(address.CountryCode);
+    var canShip = Model.NextStatuses.Contains(OrderStatus.Shipped);
+    var buttons = Model.NextStatuses.Where(s => s is not OrderStatus.Shipped and not OrderStatus.Paid).ToList();
+    var shipBy = Model.PlacedAt.AddDays(Model.ProductionDaysMax);
+}
+
+<div class="admin-page-head">
+    <div>
+        <a class="small" asp-action="Index">← Siparişler</a>
+        <h1>@Model.Number</h1>
+        <p class="cluster">
+            <span class="badge @OrderStatusLabels.Badge(Model.Status)">@OrderStatusLabels.Of(Model.Status)</span>
+            <span class="muted">@Local(Model.PlacedAt) · @(Model.Culture == "tr" ? "Türkçe" : "İngilizce") sipariş</span>
+        </p>
+    </div>
+</div>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert--error" role="alert">
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <p>@(error.ErrorMessage)</p>
+        }
+    </div>
+}
+
+@if (Model.Status == OrderStatus.PendingPayment)
+{
+    <p class="alert alert--error">Bu siparişin ödemesi henüz alınmadı. Üretime başlamayın.</p>
+}
+
+<div class="admin-columns">
+    <div class="stack stack--lg">
+        @if (canShip || buttons.Count > 0)
+        {
+            <section class="panel stack" aria-labelledby="next-title">
+                <h2 id="next-title" class="small eyebrow">Sonraki adım</h2>
+                @if (Model.Status is OrderStatus.Paid or OrderStatus.InProduction && Model.ProductionDaysMax > 0)
+                {
+                    <p class="field__hint">Söz verilen kargoya veriliş: en geç <strong>@shipBy.ToOffset(TimeSpan.FromHours(3)).ToString("d MMMM", tr)</strong> (@Model.ProductionDaysMax gün).</p>
+                }
+                @if (canShip)
+                {
+                    <form method="post" asp-action="Ship" asp-route-id="@Model.Id" class="stack" novalidate>
+                        <input type="hidden" name="version" value="@Model.Version" />
+                        <div class="form-grid">
+                            <label class="field">
+                                <span class="field__label">Kargo firması</span>
+                                <input class="input" name="carrier" list="carriers" maxlength="100" autocomplete="off" />
+                                <datalist id="carriers">
+                                    <option value="PTT Kargo"></option>
+                                    <option value="Yurtiçi Kargo"></option>
+                                    <option value="Aras Kargo"></option>
+                                    <option value="MNG Kargo"></option>
+                                    <option value="DHL"></option>
+                                    <option value="UPS"></option>
+                                    <option value="FedEx"></option>
+                                </datalist>
+                            </label>
+                            <label class="field">
+                                <span class="field__label">Takip numarası</span>
+                                <input class="input" name="trackingNumber" maxlength="100" autocomplete="off" />
+                            </label>
+                        </div>
+                        <div class="cluster">
+                            <button type="submit" class="btn btn--primary">Kargoya verdim</button>
+                        </div>
+                    </form>
+                }
+                @if (buttons.Count > 0)
+                {
+                    <div class="cluster">
+                        @foreach (var next in buttons)
+                        {
+                            var danger = next is OrderStatus.Cancelled or OrderStatus.Refunded;
+                            <form method="post" asp-action="Status" asp-route-id="@Model.Id">
+                                <input type="hidden" name="version" value="@Model.Version" />
+                                <input type="hidden" name="to" value="@next" />
+                                <button type="submit" class="btn btn--sm @(danger ? "btn--outline" : "btn--ink")">@OrderStatusLabels.Action(next)</button>
+                            </form>
+                        }
+                    </div>
+                    @if (buttons.Contains(OrderStatus.Refunded) || buttons.Contains(OrderStatus.Cancelled))
+                    {
+                        <p class="field__hint">İptal ve iade burada sadece kayıt içindir; para iadesini iyzico panelinden yapın.</p>
+                    }
+                }
+            </section>
+        }
+
+        <section class="panel stack" aria-labelledby="lines-title">
+            <h2 id="lines-title" class="small eyebrow">Ürünler</h2>
+            <div class="table-wrap">
+                <table class="table">
+                    <tbody>
+                        @foreach (var line in Model.Lines)
+                        {
+                            <tr>
+                                <td>
+                                    @if (line.ImageUrl is not null)
+                                    {
+                                        <img class="thumb" src="@line.ImageUrl" alt="" />
+                                    }
+                                </td>
+                                <td>
+                                    <strong>@line.Name</strong>
+                                    @if (line.Options.Length > 0)
+                                    {
+                                        <br /><span class="small">@line.Options</span>
+                                    }
+                                </td>
+                                <td class="nowrap">@line.Quantity × @MoneyFormatter.Format(line.UnitPrice, tr)</td>
+                                <td class="nowrap"><strong>@MoneyFormatter.Format(line.LineTotal, tr)</strong></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <dl class="summary-rows">
+                <div><dt>Ara toplam</dt><dd>@MoneyFormatter.Format(Model.Subtotal, tr)</dd></div>
+                <div><dt>Kargo</dt><dd>@MoneyFormatter.Format(Model.Shipping, tr)</dd></div>
+                <div class="summary-rows__total"><dt>Toplam</dt><dd>@MoneyFormatter.Format(Model.Total, tr)</dd></div>
+            </dl>
+        </section>
+
+        @if (Model.CustomerNote is not null)
+        {
+            <section class="panel stack" aria-labelledby="note-title">
+                <h2 id="note-title" class="small eyebrow">Müşteri notu</h2>
+                <p class="prose-lines">@Model.CustomerNote</p>
+            </section>
+        }
+    </div>
+
+    <div class="stack stack--lg">
+        <section class="panel stack" aria-labelledby="ship-title">
+            <h2 id="ship-title" class="small eyebrow">Teslimat</h2>
+            <address class="prose-lines">@address.FullName
+@address.Line1@(address.Line2 is null ? null : "\n" + address.Line2)
+@address.PostalCode @address.City@(address.Region is null ? null : ", " + address.Region)
+@(country?.Tr ?? address.CountryCode) (@(country?.En ?? address.CountryCode))</address>
+            <p><a href="tel:@address.Phone">@address.Phone</a><br /><a href="mailto:@Model.Email">@Model.Email</a></p>
+            @if (Model.TrackingNumber is not null)
+            {
+                <p><strong>Kargo:</strong> @Model.Carrier · @Model.TrackingNumber</p>
+            }
+        </section>
+
+        <section class="panel stack" aria-labelledby="history-title">
+            <h2 id="history-title" class="small eyebrow">Geçmiş</h2>
+            <ol class="timeline">
+                <li><span class="muted small">@Local(Model.PlacedAt)</span> Sipariş oluşturuldu</li>
+                @foreach (var change in Model.History)
+                {
+                    <li>
+                        <span class="muted small">@Local(change.At)</span> @OrderStatusLabels.Of(change.To)
+                        @if (change.Note is not null)
+                        {
+                            <br /><span class="small">@change.Note</span>
+                        }
+                    </li>
+                }
+            </ol>
+        </section>
+
+        @if (Model.Payments.Count > 0)
+        {
+            <section class="panel stack" aria-labelledby="payments-title">
+                <h2 id="payments-title" class="small eyebrow">Ödeme denemeleri</h2>
+                <ul class="timeline">
+                    @foreach (var payment in Model.Payments)
+                    {
+                        <li>
+                            <span class="muted small">@Local(payment.CreatedAt)</span>
+                            @payment.Provider · @MoneyFormatter.Format(payment.Amount, tr) ·
+                            <strong>@(payment.Status switch { PaymentStatus.Succeeded => "Başarılı", PaymentStatus.Failed => "Başarısız", _ => "Tamamlanmadı" })</strong>
+                            @if (payment.ProviderPaymentId is not null)
+                            {
+                                <br /><span class="small">iyzico ödeme no: @payment.ProviderPaymentId</span>
+                            }
+                        </li>
+                    }
+                </ul>
+            </section>
+        }
+    </div>
+</div>

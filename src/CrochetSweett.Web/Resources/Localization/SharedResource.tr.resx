@@ -143,4 +143,8 @@
   <data name="Order.Lead.Delivered" xml:space="preserve"><value>Siparişiniz teslim edildi. Umarız çok seversiniz!</value></data>
   <data name="Order.Lead.Cancelled" xml:space="preserve"><value>Bu sipariş iptal edildi.</value></data>
   <data name="Order.Lead.Refunded" xml:space="preserve"><value>Bu siparişin ücreti iade edildi.</value></data>
+  <data name="Order.PayNow" xml:space="preserve"><value>Şimdi öde</value></data>
+  <data name="Order.Payment.failed" xml:space="preserve"><value>Ödeme tamamlanamadı, kartınızdan para çekilmedi. Tekrar deneyebilirsiniz.</value></data>
+  <data name="Order.Payment.pending" xml:space="preserve"><value>Ödemeniz henüz doğrulanamadı. Tekrar ödemeyi denemeden önce birkaç dakika sonra bu sayfaya tekrar bakın.</value></data>
+  <data name="Order.Payment.unavailable" xml:space="preserve"><value>Çevrim içi ödeme şu an kullanılamıyor. Siparişiniz kaydedildi; lütfen birkaç dakika sonra tekrar deneyin.</value></data>
 </root>

@@ -12,6 +12,12 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next, IWebHostEnvi
 {
     private const string CloudinaryHost = "https://res.cloudinary.com";
 
+    /// <summary>
+    /// Ödeme: form gönderimi (ödeme sayfası / "Şimdi öde") iyzico'nun barındırılan ödeme sayfasına yönlenir; form-action
+    /// yönlendirmeleri de denetlediği için iyzico alan adı bilinçli olarak eklenir. Sunucu da yönlendirme adresinin bu alan adında olduğunu denetler.
+    /// </summary>
+    private const string IyzicoPaymentPages = "https://*.iyzipay.com";
+
     private readonly string _contentSecurityPolicy = string.Join("; ",
         "default-src 'self'",
         $"img-src 'self' data: {CloudinaryHost}",
@@ -20,7 +26,7 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next, IWebHostEnvi
         "font-src 'self'",
         // Geliştirmede dotnet watch'ın tarayıcı yenileme websocket'i farklı portta çalışır.
         environment.IsDevelopment() ? "connect-src 'self' ws: wss:" : "connect-src 'self'",
-        "form-action 'self'",
+        $"form-action 'self' {IyzicoPaymentPages}",
         "frame-ancestors 'none'",
         "base-uri 'self'",
         "object-src 'none'");

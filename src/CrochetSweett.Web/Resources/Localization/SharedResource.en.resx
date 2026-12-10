@@ -143,4 +143,8 @@
   <data name="Order.Lead.Delivered" xml:space="preserve"><value>Your order has been delivered. We hope you love it!</value></data>
   <data name="Order.Lead.Cancelled" xml:space="preserve"><value>This order was cancelled.</value></data>
   <data name="Order.Lead.Refunded" xml:space="preserve"><value>This order was refunded.</value></data>
+  <data name="Order.PayNow" xml:space="preserve"><value>Pay now</value></data>
+  <data name="Order.Payment.failed" xml:space="preserve"><value>The payment didn't go through and no money was taken. You can try again.</value></data>
+  <data name="Order.Payment.pending" xml:space="preserve"><value>We're still confirming your payment. Please check this page again in a few minutes before trying to pay again.</value></data>
+  <data name="Order.Payment.unavailable" xml:space="preserve"><value>Online payment is temporarily unavailable. Your order is saved; please try again in a few minutes.</value></data>
 </root>

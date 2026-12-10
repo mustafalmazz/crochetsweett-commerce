@@ -365,6 +365,7 @@
     .alert { padding: var(--cs-space-4) var(--cs-space-5); border-radius: var(--cs-radius-md); font-weight: 500; }
     .alert--error, .validation-summary-errors { background: var(--cs-danger-soft); color: var(--cs-danger); }
     .alert--success { background: var(--cs-success-soft); color: var(--cs-sage-on); }
+    .alert--info { background: var(--cs-sun-soft); color: var(--cs-sun-on); }
     .validation-summary-errors ul { margin: 0; padding-left: 1.25rem; }
     .validation-summary-valid { display: none; }
 

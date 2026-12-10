@@ -93,7 +93,7 @@ internal sealed class CheckoutService(AppDbContext db, CartService carts, IShipp
             country.Code);
 
         var now = time.GetUtcNow();
-        var (order, token) = Order.Place(turkish ? "tr" : "en", input.Email, address, lines, fee, input.Note, now);
+        var (order, token) = Order.Place(turkish ? "tr" : "en", input.Email, address, lines, fee, input.Note, now, cartId);
         db.Orders.Add(order);
 
         // Sipariş numarası rastgele; çakışma (benzersiz index) çok düşük olasılık, olursa yeni numarayla tekrar dene.

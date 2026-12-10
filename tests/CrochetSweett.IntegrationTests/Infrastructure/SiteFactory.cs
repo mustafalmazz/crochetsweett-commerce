@@ -1,6 +1,7 @@
 using CrochetSweett.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace CrochetSweett.IntegrationTests.Infrastructure;
@@ -9,7 +10,7 @@ namespace CrochetSweett.IntegrationTests.Infrastructure;
 /// Uygulamayı gerçek SQL Server ile ayağa kaldırır. Her test sınıfı için ayrı, geçici bir veritabanı açılır ve sonunda silinir.
 /// Sunucu: CS_TEST_SQL ortam değişkeni (CI'da SQL Server konteyneri), yoksa yerel LocalDB.
 /// </summary>
-public sealed class SiteFactory : WebApplicationFactory<Program>, IAsyncLifetime
+public class SiteFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string AdminEmail = "admin@test.local";
 
@@ -26,6 +27,12 @@ public sealed class SiteFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Admin:Email", AdminEmail);
         builder.UseSetting("Admin:InitialPassword", AdminPassword);
         builder.UseSetting("Images:AllowLocalFallback", "true");
+        builder.ConfigureTestServices(ConfigureServices);
+    }
+
+    /// <summary>Türeyen fixture'lar servisleri sahteleriyle değiştirir (ör. ödeme sağlayıcısı).</summary>
+    protected virtual void ConfigureServices(IServiceCollection services)
+    {
     }
 
     public HttpClient CreateBrowser() => CreateClient(new WebApplicationFactoryClientOptions

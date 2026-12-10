@@ -1,10 +1,14 @@
 using CrochetSweett.Application.Catalog;
 using CrochetSweett.Application.Images;
+using CrochetSweett.Application.Ordering;
+using CrochetSweett.Application.Payments;
 using CrochetSweett.Application.Shopping;
 using CrochetSweett.Infrastructure.Catalog;
 using CrochetSweett.Infrastructure.Shopping;
 using CrochetSweett.Infrastructure.Identity;
 using CrochetSweett.Infrastructure.Images;
+using CrochetSweett.Infrastructure.Ordering;
+using CrochetSweett.Infrastructure.Payments;
 using CrochetSweett.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -80,6 +84,18 @@ public static class DependencyInjection
         services.AddScoped<ICheckoutService, CheckoutService>();
         services.AddScoped<IOrderTracking, OrderTracking>();
         services.AddScoped<IShippingAdminService, ShippingAdminService>();
+        services.AddScoped<IOrderAdminService, OrderAdminService>();
+
+        // Ödeme: iyzico (anahtarlar user-secrets / ortam değişkeni). Ayarlı değilse ödeme başlatılamaz, sipariş "ödeme bekleniyor"da kalır.
+        var iyzicoSection = configuration.GetSection(IyzicoOptions.SectionName);
+        services.Configure<IyzicoOptions>(iyzicoSection);
+        var iyzicoBaseUrl = iyzicoSection.Get<IyzicoOptions>()?.BaseUrl ?? IyzicoOptions.SandboxBaseUrl;
+        services.AddHttpClient<IPaymentGateway, IyzicoGateway>(client =>
+        {
+            client.BaseAddress = new Uri(iyzicoBaseUrl);
+            client.Timeout = TimeSpan.FromSeconds(30);
+        });
+        services.AddScoped<IPaymentService, PaymentService>();
 
         return services;
     }

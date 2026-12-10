@@ -16,6 +16,8 @@
     };
     var address = Model.ShippingAddress;
     var country = Countries.Find(address.CountryCode)?.Name(turkish) ?? address.CountryCode;
+    var notice = ViewData["PaymentNotice"] as string;
+    var pending = Model.Status == OrderStatus.PendingPayment;
 }
 
 <section class="section section--tight">
@@ -25,6 +27,11 @@
             <h1>@T["Order.Heading." + (Model.Status == OrderStatus.PendingPayment ? "Pending" : "Placed")]</h1>
             <p class="lead">@T[leadKey]</p>
         </div>
+
+        @if (notice is not null && pending)
+        {
+            <p class="alert @(notice == "pending" ? "alert--info" : "alert--error")" role="alert">@T["Order.Payment." + notice]</p>
+        }
 
         <div class="cart-layout">
             <div class="stack stack--lg">
@@ -110,6 +117,13 @@
                 @if (Model.ProductionDaysMax > 0)
                 {
                     <p class="badge badge--sage badge--dot">@T["Cart.ProductionNote", Model.ProductionDaysMax]</p>
+                }
+                @if (pending)
+                {
+                    <form method="post" asp-action="Pay" asp-route-number="@Model.Number" asp-route-key="@(ViewData["AccessKey"] as string)" class="stack stack--sm">
+                        <button type="submit" class="btn btn--primary btn--block">@T["Order.PayNow"]</button>
+                        <p class="small muted">@T["Checkout.CardNote"]</p>
+                    </form>
                 }
                 <p class="small muted">@T["Order.KeepLink"]</p>
             </aside>

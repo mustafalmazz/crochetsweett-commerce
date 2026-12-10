@@ -1,3 +1,5 @@
+@using CrochetSweett.Application.Ordering
+@model OrderCounts
 @{
     ViewData["Title"] = "Panel";
 }
@@ -5,14 +7,30 @@
 <div class="admin-page-head">
     <div>
         <h1>Hoş geldiniz</h1>
-        <p class="muted">Siparişler ve özet bilgiler burada görünecek. Şimdilik kataloğu hazırlayabilirsiniz.</p>
+        <p class="muted">@(Model.ToPrepare > 0 ? $"Hazırlanacak {Model.ToPrepare} sipariş var." : "Hazırlanacak sipariş yok.")</p>
     </div>
 </div>
 
-<div class="panel stack">
-    <h2 class="small eyebrow">Başlangıç</h2>
-    <p>1. Kategorileri oluşturun (ör. Çantalar, Giyim, Amigurumi).</p>
-    <a class="btn btn--primary btn--sm" asp-controller="Categories" asp-action="Index">Kategorilere git</a>
-    <p>2. Ürün ekleyin: önce taslak oluşturun, sonra fiyat, görsel ve açıklamayı tamamlayıp yayınlayın.</p>
-    <a class="btn btn--primary btn--sm" asp-controller="Products" asp-action="Index">Ürünlere git</a>
+<div class="stat-grid">
+    <a class="panel stat" asp-controller="Orders" asp-action="Index" asp-route-filter="@OrderFilter.ToPrepare">
+        <span class="stat__value">@Model.ToPrepare</span>
+        <span>Hazırlanacak sipariş</span>
+    </a>
+    <a class="panel stat" asp-controller="Orders" asp-action="Index" asp-route-filter="@OrderFilter.Shipped">
+        <span class="stat__value">@Model.Shipped</span>
+        <span>Kargoda</span>
+    </a>
+    <a class="panel stat" asp-controller="Orders" asp-action="Index" asp-route-filter="@OrderFilter.PendingPayment">
+        <span class="stat__value">@Model.PendingPayment</span>
+        <span>Ödeme bekleyen</span>
+    </a>
+</div>
+
+<div class="panel stack mt-6">
+    <h2 class="small eyebrow">Kısayollar</h2>
+    <div class="cluster">
+        <a class="btn btn--primary btn--sm" asp-controller="Orders" asp-action="Index">Siparişler</a>
+        <a class="btn btn--ink btn--sm" asp-controller="Products" asp-action="Index">Ürünler</a>
+        <a class="btn btn--ink btn--sm" asp-controller="Shipping" asp-action="Index">Kargo ücretleri</a>
+    </div>
 </div>

@@ -1,0 +1,80 @@
+@using System.Globalization
+@using CrochetSweett.Application.Ordering
+@using CrochetSweett.Application.Shopping
+@using CrochetSweett.Web.Areas.Admin.Controllers
+@using CrochetSweett.Web.Pricing
+@model OrderListPage
+@{
+    ViewData["Title"] = "Siparişler";
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+    var tabs = new (OrderFilter Filter, string Label, int? Count)[]
+    {
+        (OrderFilter.ToPrepare, "Hazırlanacak", Model.Counts.ToPrepare),
+        (OrderFilter.Shipped, "Kargoda", Model.Counts.Shipped),
+        (OrderFilter.PendingPayment, "Ödeme bekleyen", Model.Counts.PendingPayment),
+        (OrderFilter.Closed, "Tamamlanan / iptal", null),
+        (OrderFilter.All, "Tümü", null),
+    };
+    var empty = Model.Filter switch
+    {
+        OrderFilter.ToPrepare => "Hazırlanacak sipariş yok. Yeni ödenen siparişler burada görünür.",
+        OrderFilter.Shipped => "Kargoda sipariş yok.",
+        OrderFilter.PendingPayment => "Ödeme bekleyen sipariş yok.",
+        _ => "Henüz sipariş yok.",
+    };
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Siparişler</h1>
+        <p class="muted">Ödenen siparişler "Hazırlanacak" listesine düşer; en eski sipariş en üstte. Ödeme bekleyenler, müşterinin ödemeyi tamamlamadığı siparişlerdir: üretime başlamayın.</p>
+    </div>
+</div>
+
+<nav class="tabs" aria-label="Sipariş filtreleri">
+    @foreach (var tab in tabs)
+    {
+        <a asp-action="Index" asp-route-filter="@tab.Filter" aria-current="@(tab.Filter == Model.Filter ? "page" : null)">
+            @tab.Label
+            @if (tab.Count is > 0)
+            {
+                <span class="tabs__count">@tab.Count</span>
+            }
+        </a>
+    }
+</nav>
+
+@if (Model.Orders.Count == 0)
+{
+    <p class="empty">@empty</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th scope="col">Sipariş</th>
+                    <th scope="col">Tarih</th>
+                    <th scope="col">Müşteri</th>
+                    <th scope="col">Ürün</th>
+                    <th scope="col">Tutar</th>
+                    <th scope="col">Durum</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model.Orders)
+                {
+                    <tr>
+                        <td><a class="nowrap" asp-action="Detail" asp-route-id="@order.Id"><strong>@order.Number</strong></a></td>
+                        <td class="nowrap">@order.PlacedAt.ToOffset(TimeSpan.FromHours(3)).ToString("d MMM yyyy HH:mm", tr)</td>
+                        <td>@order.CustomerName <span class="muted small">(@(Countries.Find(order.CountryCode)?.Tr ?? order.CountryCode))</span></td>
+                        <td>@order.ItemCount adet</td>
+                        <td class="nowrap">@MoneyFormatter.Format(order.Total, tr)</td>
+                        <td><span class="badge badge--sm @OrderStatusLabels.Badge(order.Status)">@OrderStatusLabels.Of(order.Status)</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

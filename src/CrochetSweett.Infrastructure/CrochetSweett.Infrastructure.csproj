@@ -8,6 +8,9 @@
     <PackageReference Include="CloudinaryDotNet" />
   </ItemGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="CrochetSweett.UnitTests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\CrochetSweett.Application\CrochetSweett.Application.csproj" />
   </ItemGroup>
 </Project>

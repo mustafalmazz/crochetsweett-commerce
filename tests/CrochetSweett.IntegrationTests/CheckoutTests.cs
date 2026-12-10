@@ -236,6 +236,7 @@ public sealed partial class CheckoutTests(SiteFactory factory) : IClassFixture<S
         return await ShopClient.PostAsync(client, $"/{culture}/checkout", token, form);
     }
 
-    [GeneratedRegex(@"^/en/orders/(?<number>CS-\d{4}-[2-9A-Z]{5})\?key=(?<key>[A-Za-z0-9_-]{43})$")]
+    // Testte ödeme sağlayıcısı ayarlı değil: sipariş kaydedilir, müşteri "ödeme şu an kullanılamıyor" notuyla sipariş sayfasına döner.
+    [GeneratedRegex(@"^/en/orders/(?<number>CS-\d{4}-[2-9A-Z]{5})\?key=(?<key>[A-Za-z0-9_-]{43})&payment=unavailable$")]
     private static partial Regex OrderUrlRegex();
 }
