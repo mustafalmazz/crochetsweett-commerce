@@ -52,7 +52,6 @@
   <data name="Product.ShowPhoto" xml:space="preserve"><value>Show photo {0}</value></data>
   <data name="Product.OptionNone" xml:space="preserve"><value>None</value></data>
   <data name="Product.AddToCart" xml:space="preserve"><value>Add to cart</value></data>
-  <data name="Product.OrderingSoon" xml:space="preserve"><value>Online ordering opens soon.</value></data>
   <data name="Product.Details" xml:space="preserve"><value>Details</value></data>
   <data name="Product.DetailsText" xml:space="preserve"><value>Crocheted by hand and made to order. Because every piece is made stitch by stitch, small variations make yours one of a kind.</value></data>
   <data name="Product.Care" xml:space="preserve"><value>Care</value></data>
@@ -88,4 +87,60 @@
   <data name="Cart.ShippingAtCheckout" xml:space="preserve"><value>Calculated at checkout</value></data>
   <data name="Cart.ProductionNote" xml:space="preserve"><value>Made to order: ships within {0} days.</value></data>
   <data name="Cart.Checkout" xml:space="preserve"><value>Go to checkout</value></data>
+  <data name="Cart.RemoveUnavailableFirst" xml:space="preserve"><value>Remove the unavailable items to continue.</value></data>
+  <data name="Checkout.Title" xml:space="preserve"><value>Checkout</value></data>
+  <data name="Checkout.FixErrors" xml:space="preserve"><value>Please check the highlighted fields.</value></data>
+  <data name="Checkout.Contact" xml:space="preserve"><value>Contact</value></data>
+  <data name="Checkout.Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Checkout.EmailHint" xml:space="preserve"><value>We'll send your order confirmation and tracking link here.</value></data>
+  <data name="Checkout.Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="Checkout.PhoneHint" xml:space="preserve"><value>For the courier, in case they need to reach you.</value></data>
+  <data name="Checkout.Address" xml:space="preserve"><value>Shipping address</value></data>
+  <data name="Checkout.Country" xml:space="preserve"><value>Country</value></data>
+  <data name="Checkout.CountryPrompt" xml:space="preserve"><value>Select your country</value></data>
+  <data name="Checkout.FullName" xml:space="preserve"><value>Full name</value></data>
+  <data name="Checkout.Line1" xml:space="preserve"><value>Address</value></data>
+  <data name="Checkout.Line2" xml:space="preserve"><value>Apartment, suite, etc.</value></data>
+  <data name="Checkout.Optional" xml:space="preserve"><value>optional</value></data>
+  <data name="Checkout.City" xml:space="preserve"><value>City</value></data>
+  <data name="Checkout.Region" xml:space="preserve"><value>State / Province</value></data>
+  <data name="Checkout.PostalCode" xml:space="preserve"><value>Postal code</value></data>
+  <data name="Checkout.NoteTitle" xml:space="preserve"><value>Order note</value></data>
+  <data name="Checkout.NoteHint" xml:space="preserve"><value>A gift message or a wish about your order.</value></data>
+  <data name="Checkout.AcceptTerms" xml:space="preserve"><value>I have read and accept the Pre-Information Form and the Distance Sales Agreement.</value></data>
+  <data name="Checkout.PlaceOrder" xml:space="preserve"><value>Continue to payment</value></data>
+  <data name="Checkout.CardNote" xml:space="preserve"><value>Your card details are entered on iyzico's secure page and never stored by us.</value></data>
+  <data name="Checkout.EditCart" xml:space="preserve"><value>Edit cart</value></data>
+  <data name="Checkout.FreeShipping" xml:space="preserve"><value>Free</value></data>
+  <data name="Checkout.ChooseCountry" xml:space="preserve"><value>Select a country</value></data>
+  <data name="Checkout.NoShippingShort" xml:space="preserve"><value>Not available</value></data>
+  <data name="Checkout.NoShipping" xml:space="preserve"><value>Sorry, we can't ship to this country yet.</value></data>
+  <data name="Checkout.Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Validation.Required" xml:space="preserve"><value>This field is required.</value></data>
+  <data name="Validation.Email" xml:space="preserve"><value>Please enter a valid email address.</value></data>
+  <data name="Validation.TooLong" xml:space="preserve"><value>This is too long.</value></data>
+  <data name="Validation.Phone" xml:space="preserve"><value>Please enter a valid phone number, with country code if outside Türkiye.</value></data>
+  <data name="Validation.Country" xml:space="preserve"><value>Please select your country.</value></data>
+  <data name="Validation.AcceptTerms" xml:space="preserve"><value>Please accept the agreements to continue.</value></data>
+  <data name="Order.Title" xml:space="preserve"><value>Order {0}</value></data>
+  <data name="Order.Number" xml:space="preserve"><value>Order number</value></data>
+  <data name="Order.Date" xml:space="preserve"><value>Order date</value></data>
+  <data name="Order.Tracking" xml:space="preserve"><value>Tracking</value></data>
+  <data name="Order.KeepLink" xml:space="preserve"><value>Keep the link to this page: you can follow your order here anytime.</value></data>
+  <data name="Order.Heading.Pending" xml:space="preserve"><value>Your order is saved</value></data>
+  <data name="Order.Heading.Placed" xml:space="preserve"><value>Thank you for your order!</value></data>
+  <data name="Order.Status.PendingPayment" xml:space="preserve"><value>Awaiting payment</value></data>
+  <data name="Order.Status.Paid" xml:space="preserve"><value>Paid</value></data>
+  <data name="Order.Status.InProduction" xml:space="preserve"><value>Being crocheted</value></data>
+  <data name="Order.Status.Shipped" xml:space="preserve"><value>Shipped</value></data>
+  <data name="Order.Status.Delivered" xml:space="preserve"><value>Delivered</value></data>
+  <data name="Order.Status.Cancelled" xml:space="preserve"><value>Cancelled</value></data>
+  <data name="Order.Status.Refunded" xml:space="preserve"><value>Refunded</value></data>
+  <data name="Order.Lead.PendingPayment" xml:space="preserve"><value>We'll start making your order as soon as the payment is complete.</value></data>
+  <data name="Order.Lead.Paid" xml:space="preserve"><value>Payment received. Your piece will be crocheted by hand, just for you.</value></data>
+  <data name="Order.Lead.InProduction" xml:space="preserve"><value>Your order is on the hook right now.</value></data>
+  <data name="Order.Lead.Shipped" xml:space="preserve"><value>Your order is on its way.</value></data>
+  <data name="Order.Lead.Delivered" xml:space="preserve"><value>Your order has been delivered. We hope you love it!</value></data>
+  <data name="Order.Lead.Cancelled" xml:space="preserve"><value>This order was cancelled.</value></data>
+  <data name="Order.Lead.Refunded" xml:space="preserve"><value>This order was refunded.</value></data>
 </root>

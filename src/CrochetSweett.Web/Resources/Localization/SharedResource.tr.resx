@@ -52,7 +52,6 @@
   <data name="Product.ShowPhoto" xml:space="preserve"><value>{0}. fotoğrafı göster</value></data>
   <data name="Product.OptionNone" xml:space="preserve"><value>Yok</value></data>
   <data name="Product.AddToCart" xml:space="preserve"><value>Sepete ekle</value></data>
-  <data name="Product.OrderingSoon" xml:space="preserve"><value>Online sipariş çok yakında açılıyor.</value></data>
   <data name="Product.Details" xml:space="preserve"><value>Ürün detayları</value></data>
   <data name="Product.DetailsText" xml:space="preserve"><value>El yapımı tığ işi, siparişe özel örülür. Her parça ilmek ilmek elde işlendiği için küçük farklılıklar ürününüzü tek yapar.</value></data>
   <data name="Product.Care" xml:space="preserve"><value>Bakım</value></data>
@@ -88,4 +87,60 @@
   <data name="Cart.ShippingAtCheckout" xml:space="preserve"><value>Ödeme adımında hesaplanır</value></data>
   <data name="Cart.ProductionNote" xml:space="preserve"><value>Siparişe özel üretilir: {0} gün içinde kargoda.</value></data>
   <data name="Cart.Checkout" xml:space="preserve"><value>Ödemeye geç</value></data>
+  <data name="Cart.RemoveUnavailableFirst" xml:space="preserve"><value>Devam etmek için mevcut olmayan ürünleri çıkarın.</value></data>
+  <data name="Checkout.Title" xml:space="preserve"><value>Ödeme</value></data>
+  <data name="Checkout.FixErrors" xml:space="preserve"><value>Lütfen işaretli alanları kontrol edin.</value></data>
+  <data name="Checkout.Contact" xml:space="preserve"><value>İletişim</value></data>
+  <data name="Checkout.Email" xml:space="preserve"><value>E-posta</value></data>
+  <data name="Checkout.EmailHint" xml:space="preserve"><value>Sipariş onayınızı ve takip bağlantınızı buraya göndereceğiz.</value></data>
+  <data name="Checkout.Phone" xml:space="preserve"><value>Telefon</value></data>
+  <data name="Checkout.PhoneHint" xml:space="preserve"><value>Kargo firması size ulaşmak isterse diye.</value></data>
+  <data name="Checkout.Address" xml:space="preserve"><value>Teslimat adresi</value></data>
+  <data name="Checkout.Country" xml:space="preserve"><value>Ülke</value></data>
+  <data name="Checkout.CountryPrompt" xml:space="preserve"><value>Ülkenizi seçin</value></data>
+  <data name="Checkout.FullName" xml:space="preserve"><value>Ad soyad</value></data>
+  <data name="Checkout.Line1" xml:space="preserve"><value>Adres</value></data>
+  <data name="Checkout.Line2" xml:space="preserve"><value>Daire, kat vb.</value></data>
+  <data name="Checkout.Optional" xml:space="preserve"><value>isteğe bağlı</value></data>
+  <data name="Checkout.City" xml:space="preserve"><value>Şehir</value></data>
+  <data name="Checkout.Region" xml:space="preserve"><value>İlçe / Eyalet</value></data>
+  <data name="Checkout.PostalCode" xml:space="preserve"><value>Posta kodu</value></data>
+  <data name="Checkout.NoteTitle" xml:space="preserve"><value>Sipariş notu</value></data>
+  <data name="Checkout.NoteHint" xml:space="preserve"><value>Hediye notu ya da siparişinizle ilgili bir isteğiniz.</value></data>
+  <data name="Checkout.AcceptTerms" xml:space="preserve"><value>Ön Bilgilendirme Formu'nu ve Mesafeli Satış Sözleşmesi'ni okudum, kabul ediyorum.</value></data>
+  <data name="Checkout.PlaceOrder" xml:space="preserve"><value>Ödemeye geç</value></data>
+  <data name="Checkout.CardNote" xml:space="preserve"><value>Kart bilgileriniz iyzico'nun güvenli sayfasında alınır, bizde saklanmaz.</value></data>
+  <data name="Checkout.EditCart" xml:space="preserve"><value>Sepeti düzenle</value></data>
+  <data name="Checkout.FreeShipping" xml:space="preserve"><value>Ücretsiz</value></data>
+  <data name="Checkout.ChooseCountry" xml:space="preserve"><value>Ülke seçin</value></data>
+  <data name="Checkout.NoShippingShort" xml:space="preserve"><value>Gönderim yok</value></data>
+  <data name="Checkout.NoShipping" xml:space="preserve"><value>Üzgünüz, bu ülkeye henüz gönderim yapamıyoruz.</value></data>
+  <data name="Checkout.Total" xml:space="preserve"><value>Toplam</value></data>
+  <data name="Validation.Required" xml:space="preserve"><value>Bu alan zorunlu.</value></data>
+  <data name="Validation.Email" xml:space="preserve"><value>Geçerli bir e-posta adresi girin.</value></data>
+  <data name="Validation.TooLong" xml:space="preserve"><value>Bu alan çok uzun.</value></data>
+  <data name="Validation.Phone" xml:space="preserve"><value>Geçerli bir telefon numarası girin.</value></data>
+  <data name="Validation.Country" xml:space="preserve"><value>Lütfen ülkenizi seçin.</value></data>
+  <data name="Validation.AcceptTerms" xml:space="preserve"><value>Devam etmek için sözleşmeleri onaylayın.</value></data>
+  <data name="Order.Title" xml:space="preserve"><value>Sipariş {0}</value></data>
+  <data name="Order.Number" xml:space="preserve"><value>Sipariş numarası</value></data>
+  <data name="Order.Date" xml:space="preserve"><value>Sipariş tarihi</value></data>
+  <data name="Order.Tracking" xml:space="preserve"><value>Kargo takibi</value></data>
+  <data name="Order.KeepLink" xml:space="preserve"><value>Bu sayfanın bağlantısını saklayın; siparişinizi buradan her zaman takip edebilirsiniz.</value></data>
+  <data name="Order.Heading.Pending" xml:space="preserve"><value>Siparişiniz kaydedildi</value></data>
+  <data name="Order.Heading.Placed" xml:space="preserve"><value>Siparişiniz için teşekkürler!</value></data>
+  <data name="Order.Status.PendingPayment" xml:space="preserve"><value>Ödeme bekleniyor</value></data>
+  <data name="Order.Status.Paid" xml:space="preserve"><value>Ödendi</value></data>
+  <data name="Order.Status.InProduction" xml:space="preserve"><value>Örülüyor</value></data>
+  <data name="Order.Status.Shipped" xml:space="preserve"><value>Kargoda</value></data>
+  <data name="Order.Status.Delivered" xml:space="preserve"><value>Teslim edildi</value></data>
+  <data name="Order.Status.Cancelled" xml:space="preserve"><value>İptal edildi</value></data>
+  <data name="Order.Status.Refunded" xml:space="preserve"><value>İade edildi</value></data>
+  <data name="Order.Lead.PendingPayment" xml:space="preserve"><value>Ödeme tamamlanınca siparişinizi örmeye başlıyoruz.</value></data>
+  <data name="Order.Lead.Paid" xml:space="preserve"><value>Ödemeniz alındı. Ürününüz sizin için elde örülecek.</value></data>
+  <data name="Order.Lead.InProduction" xml:space="preserve"><value>Siparişiniz şu an örülüyor.</value></data>
+  <data name="Order.Lead.Shipped" xml:space="preserve"><value>Siparişiniz yola çıktı.</value></data>
+  <data name="Order.Lead.Delivered" xml:space="preserve"><value>Siparişiniz teslim edildi. Umarız çok seversiniz!</value></data>
+  <data name="Order.Lead.Cancelled" xml:space="preserve"><value>Bu sipariş iptal edildi.</value></data>
+  <data name="Order.Lead.Refunded" xml:space="preserve"><value>Bu siparişin ücreti iade edildi.</value></data>
 </root>

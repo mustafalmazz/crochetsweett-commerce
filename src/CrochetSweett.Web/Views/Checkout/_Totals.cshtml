@@ -1,0 +1,34 @@
+@model CrochetSweett.Application.Shopping.CheckoutSummary
+@using CrochetSweett.Web.Pricing
+@* Ödeme sayfasındaki toplamlar. Ülke değişince htmx ile (outerHTML) yenilenir. *@
+<div id="checkout-totals" class="stack" aria-live="polite">
+    <dl class="summary-rows">
+        <div>
+            <dt>@T["Cart.Subtotal"]</dt>
+            <dd>@MoneyFormatter.Format(Model.Cart.Subtotal)</dd>
+        </div>
+        <div>
+            <dt>@T["Cart.Shipping"]</dt>
+            @if (Model.Shipping is { } shipping)
+            {
+                <dd>@(shipping.IsZero ? T["Checkout.FreeShipping"] : MoneyFormatter.Format(shipping))</dd>
+            }
+            else
+            {
+                <dd class="muted">@(Model.CountryCode is null ? T["Checkout.ChooseCountry"] : T["Checkout.NoShippingShort"])</dd>
+            }
+        </div>
+        <div class="summary-rows__total">
+            <dt>@T["Checkout.Total"]</dt>
+            <dd>@(Model.Total is { } total ? MoneyFormatter.Format(total) : "—")</dd>
+        </div>
+    </dl>
+    @if (!Model.ShipsToCountry)
+    {
+        <p class="alert alert--error small">@T["Checkout.NoShipping"]</p>
+    }
+    @if (Model.Cart.ProductionDaysMax > 0)
+    {
+        <p class="badge badge--sage badge--dot">@T["Cart.ProductionNote", Model.Cart.ProductionDaysMax]</p>
+    }
+</div>

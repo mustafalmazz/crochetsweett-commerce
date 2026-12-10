@@ -74,7 +74,12 @@ public static class DependencyInjection
         services.AddScoped<ICategoryCatalog, CategoryCatalog>();
         services.AddScoped<IProductAdminService, ProductAdminService>();
         services.AddScoped<IProductCatalog, ProductCatalog>();
-        services.AddScoped<ICartService, CartService>();
+        services.AddScoped<CartService>();
+        services.AddScoped<ICartService>(sp => sp.GetRequiredService<CartService>());
+        services.AddScoped<IShippingCalculator, ShippingCalculator>();
+        services.AddScoped<ICheckoutService, CheckoutService>();
+        services.AddScoped<IOrderTracking, OrderTracking>();
+        services.AddScoped<IShippingAdminService, ShippingAdminService>();
 
         return services;
     }

@@ -90,9 +90,15 @@
                 {
                     <p class="badge badge--sage badge--dot">@T["Cart.ProductionNote", cart.ProductionDaysMax]</p>
                 }
-                @* Ödeme adımı (checkout) bir sonraki adımda bağlanacak. *@
-                <button type="button" class="btn btn--primary btn--lg btn--block" disabled="disabled">@T["Cart.Checkout"]</button>
-                <p class="small muted">@T["Product.OrderingSoon"]</p>
+                @if (cart.HasUnavailableLines)
+                {
+                    <button type="button" class="btn btn--primary btn--lg btn--block" disabled="disabled">@T["Cart.Checkout"]</button>
+                    <p class="small muted">@T["Cart.RemoveUnavailableFirst"]</p>
+                }
+                else
+                {
+                    <a class="btn btn--primary btn--lg btn--block" asp-controller="Checkout" asp-action="Index" asp-route-culture="@lang">@T["Cart.Checkout"]</a>
+                }
                 <p class="small muted">@T["Footer.Payments"]</p>
             </aside>
         </div>

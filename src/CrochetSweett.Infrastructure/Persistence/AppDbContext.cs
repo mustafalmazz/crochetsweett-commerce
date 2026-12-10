@@ -1,4 +1,5 @@
 using CrochetSweett.Domain.Catalog;
+using CrochetSweett.Domain.Ordering;
 using CrochetSweett.Domain.Shopping;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -14,6 +15,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Product> Products => Set<Product>();
 
     public DbSet<Cart> Carts => Set<Cart>();
+
+    public DbSet<ShippingZone> ShippingZones => Set<ShippingZone>();
+
+    public DbSet<Order> Orders => Set<Order>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -547,9 +547,39 @@
     .summary-rows dd { text-align: end; font-weight: 700; }
     .summary-rows dd.muted { font-weight: 500; }
 
+    .summary-rows__total { padding-top: var(--cs-space-3); border-top: 1px solid var(--cs-line-strong); font-size: var(--cs-fs-lg); }
+
+    /* Ödeme sayfası */
+    .checkout-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    .checkout-form legend { padding: 0; margin-bottom: var(--cs-space-4); font-family: var(--cs-font-display); font-weight: 700; }
+    .fields-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cs-space-4); }
+    .check--top { align-items: flex-start; line-height: 1.5; }
+    .check--top input { flex: none; margin-top: 2px; }
+    .summary-lines { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--cs-space-4); }
+    .summary-lines li { display: grid; grid-template-columns: 56px 1fr auto; gap: var(--cs-space-3); align-items: center; }
+    .summary-lines__image { position: relative; overflow: visible; border-radius: var(--cs-radius-sm); }
+    .summary-lines__image img { border-radius: inherit; }
+    .summary-lines__qty {
+        position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; padding-inline: 6px;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: var(--cs-radius-pill); background: var(--cs-ink); color: var(--cs-paper);
+        font-size: 0.75rem; font-weight: 700;
+    }
+    .nowrap { white-space: nowrap; }
+
+    /* Sipariş sayfası */
+    .order-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--cs-space-4); padding: var(--cs-space-5); border: 1px solid var(--cs-line); border-radius: var(--cs-radius-lg); }
+    .order-facts dt { font-size: var(--cs-fs-sm); color: var(--cs-text-muted); }
+    .order-facts dd { font-weight: 700; overflow-wrap: anywhere; }
+    address { font-style: normal; }
+
     @media (max-width: 560px) {
         .cart-line { grid-template-columns: 72px 1fr; grid-template-areas: "img info" "img total" "actions actions"; }
         .cart-summary { position: static; padding: var(--cs-space-5); }
+    }
+    /* Ödeme sayfasında dar ekranda özet (toplam) formun üstünde: müşteri ne ödeyeceğini önce görür. */
+    @media (max-width: 860px) {
+        .checkout-layout > .cart-summary { order: -1; position: static; }
     }
 
     /* Boş durum */

@@ -44,7 +44,10 @@ builder.Services
         options.ModelBinderProviders.Insert(0, new FlexibleDecimalModelBinderProvider());
     })
     .AddViewLocalization()
-    .AddDataAnnotationsLocalization();
+    // Vitrin form hata mesajları resx anahtarıdır ("Validation.Required"). Admin'deki Türkçe düz metinler
+    // resx'te bulunmaz ve olduğu gibi gösterilir.
+    .AddDataAnnotationsLocalization(options =>
+        options.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource)));
 
 // Türkçe karakterler (ş, ı, ğ...) HTML'e &#x...; yerine olduğu gibi yazılsın. Kodlama (XSS koruması) yine yapılır.
 builder.Services.Configure<WebEncoderOptions>(options =>

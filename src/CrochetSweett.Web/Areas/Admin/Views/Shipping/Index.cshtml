@@ -1,0 +1,78 @@
+@using System.Globalization
+@using CrochetSweett.Application.Shopping
+@using CrochetSweett.Web.Areas.Admin.Controllers
+@model ShippingPageModel
+@{
+    ViewData["Title"] = "Kargo ücretleri";
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+    string[] currencies = ["TRY", "USD", "EUR"];
+    var symbols = new Dictionary<string, string> { ["TRY"] = "₺", ["USD"] = "$", ["EUR"] = "€" };
+
+    // Başarısız kayıtta kullanıcının yazdığı ham metin korunur.
+    string Text(bool failed, string key, decimal? value) =>
+        failed && ViewData.ModelState.TryGetValue(key, out var entry) && entry?.AttemptedValue is { } attempted
+            ? attempted
+            : value?.ToString("0.##", tr) ?? string.Empty;
+
+    decimal? Value(ShippingRatesForm form, string property) =>
+        (decimal?)typeof(ShippingRatesForm).GetProperty(property)!.GetValue(form);
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Kargo ücretleri</h1>
+        <p class="muted">Müşteri ödeme sayfasında ülkesini seçince bu ücret eklenir. Her bölgede üç para birimi ayrı girilir (kur dönüşümü yok).
+            Ücretsiz kargo sınırı isteğe bağlıdır: sepet tutarı bu sınıra ulaşınca kargo ücretsiz olur.</p>
+    </div>
+</div>
+
+@foreach (var zone in Model.Zones)
+{
+    var failed = Model.FailedZoneId == zone.Id;
+    var form = failed && Model.FailedForm is { } posted ? posted : ShippingRatesForm.From(zone.Rates);
+    <form method="post" asp-action="Save" asp-route-id="@zone.Id" class="panel stack stack--lg" novalidate aria-labelledby="zone-@zone.Id">
+        <div class="stack stack--sm">
+            <h2 id="zone-@zone.Id" class="h3">@zone.Name</h2>
+            <p class="field__hint">
+                @if (zone.CountryCodes.Count == 0)
+                {
+                    @:Yukarıdaki bölgelerde olmayan tüm ülkeler.
+                }
+                else
+                {
+                    @string.Join(", ", zone.CountryCodes.Select(c => Countries.Find(c)?.Tr ?? c))
+                }
+            </p>
+        </div>
+
+        @if (failed && !ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert--error" role="alert">
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <p>@error.ErrorMessage</p>
+                }
+            </div>
+        }
+
+        <div class="form-grid">
+            @foreach (var currency in currencies)
+            {
+                var amountName = "Amount" + currency;
+                var freeName = "FreeAbove" + currency;
+                <label class="field">
+                    <span class="field__label">Kargo ücreti (@symbols[currency])</span>
+                    <input class="input" type="text" inputmode="decimal" name="@amountName" value="@Text(failed, amountName, Value(form, amountName))" autocomplete="off" required />
+                </label>
+                <label class="field">
+                    <span class="field__label">Şu tutarın üstü ücretsiz (@symbols[currency])</span>
+                    <input class="input" type="text" inputmode="decimal" name="@freeName" value="@Text(failed, freeName, Value(form, freeName))" autocomplete="off" placeholder="Sınır yok" />
+                </label>
+            }
+        </div>
+
+        <div class="cluster">
+            <button type="submit" class="btn btn--primary">Kaydet</button>
+        </div>
+    </form>
+}

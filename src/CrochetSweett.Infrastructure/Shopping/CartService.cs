@@ -18,34 +18,15 @@ internal sealed class CartService(AppDbContext db, ICategoryCatalog categories, 
 {
     public async Task<CartView> GetAsync(Guid? cartId, string culture, Currency currency, CancellationToken cancellationToken = default)
     {
-        var empty = new CartView([], Money.Zero(currency), 0, 0, false);
-        if (cartId is not { } id)
-        {
-            return empty;
-        }
-
-        var cart = await db.Carts.AsNoTracking().Include(c => c.Items).FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
-        if (cart is null || cart.Items.Count == 0)
-        {
-            return empty;
-        }
-
         var turkish = CategoryCatalog.IsTurkish(culture);
-        var products = await LoadProductsAsync(cart.Items.Select(i => i.ProductId), cancellationToken);
-        var visibleCategories = (await categories.ListVisibleAsync(culture, cancellationToken)).Select(c => c.Id).ToHashSet();
+        var priced = await PriceAsync(cartId, culture, currency, cancellationToken);
 
-        var lines = new List<CartLineView>(cart.Items.Count);
+        var lines = new List<CartLineView>(priced.Count);
         var subtotal = Money.Zero(currency);
         var itemCount = 0;
         var productionDays = 0;
-        foreach (var item in cart.Items.OrderBy(i => i.Id))
+        foreach (var (item, product, unitPrice) in priced)
         {
-            if (!products.TryGetValue(item.ProductId, out var product))
-            {
-                continue; // ürün tamamen silinmiş (normalde olmaz: arşivlenir)
-            }
-
-            var unitPrice = PriceOrNull(product, item, currency, visibleCategories);
             var cover = product.Images.Count > 0 ? product.Images[0] : null;
             lines.Add(new CartLineView(
                 item.Id,
@@ -70,6 +51,38 @@ internal sealed class CartService(AppDbContext db, ICategoryCatalog categories, 
         }
 
         return new CartView(lines, subtotal, itemCount, productionDays, lines.Any(l => !l.IsAvailable));
+    }
+
+    /// <summary>
+    /// Sepet satırları, güncel ürünleri ve o anki birim fiyatlarıyla (satılamıyorsa null). Sepet yoksa boş liste.
+    /// Sepet sayfası ve sipariş oluşturma aynı hesabı kullanır.
+    /// </summary>
+    internal async Task<List<PricedCartLine>> PriceAsync(Guid? cartId, string culture, Currency currency, CancellationToken cancellationToken)
+    {
+        if (cartId is not { } id)
+        {
+            return [];
+        }
+
+        var cart = await db.Carts.AsNoTracking().Include(c => c.Items).FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+        if (cart is null || cart.Items.Count == 0)
+        {
+            return [];
+        }
+
+        var products = await LoadProductsAsync(cart.Items.Select(i => i.ProductId), cancellationToken);
+        var visibleCategories = (await categories.ListVisibleAsync(culture, cancellationToken)).Select(c => c.Id).ToHashSet();
+
+        var lines = new List<PricedCartLine>(cart.Items.Count);
+        foreach (var item in cart.Items.OrderBy(i => i.Id))
+        {
+            if (products.TryGetValue(item.ProductId, out var product)) // ürün tamamen silinmişse satır atlanır (normalde arşivlenir)
+            {
+                lines.Add(new PricedCartLine(item, product, PriceOrNull(product, item, currency, visibleCategories)));
+            }
+        }
+
+        return lines;
     }
 
     public async Task<int> CountAsync(Guid? cartId, CancellationToken cancellationToken = default)
@@ -181,12 +194,14 @@ internal sealed class CartService(AppDbContext db, ICategoryCatalog categories, 
     }
 
     /// <summary>"Renk: Böğürtlen" biçiminde, grup sırasıyla. Silinmiş değerler atlanır.</summary>
-    private static List<string> DescribeOptions(Product product, IReadOnlyList<int> selected, bool turkish)
+    internal static List<string> DescribeOptions(Product product, IReadOnlyList<int> selected, bool turkish)
     {
         var chosen = selected.ToHashSet();
         return [.. product.OptionGroups
             .SelectMany(g => g.Values.Where(v => chosen.Contains(v.Id)).Select(v => $"{Pick(g.Name, turkish)}: {Pick(v.Label, turkish)}"))];
     }
 
-    private static string Pick(LocalizedText text, bool turkish) => turkish ? text.Tr : text.En;
+    internal static string Pick(LocalizedText text, bool turkish) => turkish ? text.Tr : text.En;
 }
+
+internal sealed record PricedCartLine(CartItem Item, Product Product, Money? UnitPrice);

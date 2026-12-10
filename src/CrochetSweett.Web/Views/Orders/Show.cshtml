@@ -1,0 +1,118 @@
+@model CrochetSweett.Application.Shopping.OrderView
+@using CrochetSweett.Application.Shopping
+@using CrochetSweett.Domain.Ordering
+@using CrochetSweett.Web.Pricing
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var turkish = lang == "tr";
+    var culture = System.Globalization.CultureInfo.CurrentCulture;
+    var statusKey = "Order.Status." + Model.Status;
+    var leadKey = "Order.Lead." + Model.Status;
+    var tone = Model.Status switch
+    {
+        OrderStatus.PendingPayment => "badge--sun",
+        OrderStatus.Cancelled or OrderStatus.Refunded => "badge--berry",
+        _ => "badge--sage",
+    };
+    var address = Model.ShippingAddress;
+    var country = Countries.Find(address.CountryCode)?.Name(turkish) ?? address.CountryCode;
+}
+
+<section class="section section--tight">
+    <div class="container stack stack--lg">
+        <div class="stack stack--sm">
+            <span class="badge badge--dot @tone">@T[statusKey]</span>
+            <h1>@T["Order.Heading." + (Model.Status == OrderStatus.PendingPayment ? "Pending" : "Placed")]</h1>
+            <p class="lead">@T[leadKey]</p>
+        </div>
+
+        <div class="cart-layout">
+            <div class="stack stack--lg">
+                <dl class="order-facts">
+                    <div>
+                        <dt>@T["Order.Number"]</dt>
+                        <dd>@Model.Number</dd>
+                    </div>
+                    <div>
+                        <dt>@T["Order.Date"]</dt>
+                        <dd>@Model.PlacedAt.ToString("d MMMM yyyy", culture)</dd>
+                    </div>
+                    <div>
+                        <dt>@T["Checkout.Email"]</dt>
+                        <dd>@Model.Email</dd>
+                    </div>
+                    @if (Model.TrackingNumber is not null)
+                    {
+                        <div>
+                            <dt>@T["Order.Tracking"]</dt>
+                            <dd>@Model.Carrier · @Model.TrackingNumber</dd>
+                        </div>
+                    }
+                </dl>
+
+                <ul class="cart-lines" role="list">
+                    @foreach (var line in Model.Lines)
+                    {
+                        <li class="cart-line">
+                            <span class="cart-line__image frame frame--square">
+                                @if (line.ImageUrl is not null)
+                                {
+                                    <img src="@line.ImageUrl" alt="" loading="lazy" decoding="async" />
+                                }
+                            </span>
+                            <div class="cart-line__info stack stack--sm">
+                                <span class="cart-line__name">@line.Name</span>
+                                @if (line.Options.Length > 0)
+                                {
+                                    <span class="small muted">@line.Options</span>
+                                }
+                                <span class="small muted">@T["Cart.Quantity"]: @line.Quantity · @T["Cart.Each", MoneyFormatter.Format(line.UnitPrice)]</span>
+                            </div>
+                            <span class="cart-line__total">@MoneyFormatter.Format(line.LineTotal)</span>
+                        </li>
+                    }
+                </ul>
+
+                <div class="stack stack--sm">
+                    <h2 class="h3">@T["Checkout.Address"]</h2>
+                    <address class="prose-lines">@address.FullName
+@address.Line1@(address.Line2 is null ? null : "\n" + address.Line2)
+@address.PostalCode @address.City@(address.Region is null ? null : ", " + address.Region)
+@country
+@address.Phone</address>
+                </div>
+
+                @if (Model.CustomerNote is not null)
+                {
+                    <div class="stack stack--sm">
+                        <h2 class="h3">@T["Checkout.NoteTitle"]</h2>
+                        <p class="prose-lines">@Model.CustomerNote</p>
+                    </div>
+                }
+            </div>
+
+            <aside class="cart-summary stack" aria-labelledby="order-summary-title">
+                <h2 id="order-summary-title" class="h3">@T["Cart.Summary"]</h2>
+                <dl class="summary-rows">
+                    <div>
+                        <dt>@T["Cart.Subtotal"]</dt>
+                        <dd>@MoneyFormatter.Format(Model.Subtotal)</dd>
+                    </div>
+                    <div>
+                        <dt>@T["Cart.Shipping"]</dt>
+                        <dd>@(Model.Shipping.IsZero ? T["Checkout.FreeShipping"] : MoneyFormatter.Format(Model.Shipping))</dd>
+                    </div>
+                    <div class="summary-rows__total">
+                        <dt>@T["Checkout.Total"]</dt>
+                        <dd>@MoneyFormatter.Format(Model.Total)</dd>
+                    </div>
+                </dl>
+                @if (Model.ProductionDaysMax > 0)
+                {
+                    <p class="badge badge--sage badge--dot">@T["Cart.ProductionNote", Model.ProductionDaysMax]</p>
+                }
+                <p class="small muted">@T["Order.KeepLink"]</p>
+            </aside>
+        </div>
+    </div>
+</section>
