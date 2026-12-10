@@ -23,12 +23,7 @@
 
 <section class="section section--tight">
     <div class="container stack stack--lg">
-        <nav class="breadcrumb" aria-label="Breadcrumb">
-            <ol>
-                <li><a asp-controller="Cart" asp-action="Index" asp-route-culture="@lang">@T["Cart.Title"]</a></li>
-                <li aria-current="page">@T["Checkout.Title"]</li>
-            </ol>
-        </nav>
+        <partial name="_CheckoutSteps" model="2" />
         <h1>@T["Checkout.Title"]</h1>
 
         @if (!ViewData.ModelState.IsValid)

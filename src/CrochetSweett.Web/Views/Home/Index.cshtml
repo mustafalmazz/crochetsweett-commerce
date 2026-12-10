@@ -8,6 +8,8 @@
     var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     var categories = await Catalog.ListVisibleAsync(lang, Context.RequestAborted);
     var featured = await Products.ListFeaturedAsync(lang, Currencies.Current, 8, Context.RequestAborted);
+    // Hero görselleri: fotoğrafı olan ilk iki öne çıkan ürün. Fotoğraf yoksa renkli çerçeve kalır.
+    var heroImages = featured.Where(p => p.Cover is not null).Select(p => p.Cover!).Take(2).ToList();
 }
 
 <section class="hero">
@@ -24,15 +26,49 @@
                 <a class="btn btn--outline" href="#how">@T["Home.HowCta"]</a>
             </div>
         </div>
-        @* Görseller: satıcı fotoğrafları gelince öne çıkan ürünlerden beslenecek. Şimdilik renkli çerçeveler. *@
         <div class="hero__media" aria-hidden="true">
-            <div class="frame frame--xl frame--tall"></div>
-            <div class="frame frame--xl frame--square frame--berry"></div>
+            <div class="frame frame--xl frame--tall">
+                @if (heroImages.Count > 0)
+                {
+                    <img src="@heroImages[0].Url" alt="" width="@heroImages[0].Width" height="@heroImages[0].Height" fetchpriority="high" decoding="async" />
+                }
+            </div>
+            <div class="frame frame--xl frame--square frame--berry">
+                @if (heroImages.Count > 1)
+                {
+                    <img src="@heroImages[1].Url" alt="" width="@heroImages[1].Width" height="@heroImages[1].Height" decoding="async" />
+                }
+            </div>
             <div class="hero__note">
                 <strong>@T["Home.NoteTitle"]</strong>
                 <span>@T["Home.NoteText"]</span>
             </div>
         </div>
+    </div>
+</section>
+
+<section class="trust" aria-label="@T["Trust.Label"]">
+    <div class="container">
+        <ul class="trust__list" role="list">
+            <li class="trust__item">
+                <span class="trust__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" /><path d="M5.5 8.5c4 1 9 1 13 0M4.5 13c5 1.5 10 1.5 15 0M8 19c2-5 6-10 9-12.5" /></svg>
+                </span>
+                <span><strong>@T["Trust.HandmadeTitle"]</strong><span>@T["Trust.HandmadeText"]</span></span>
+            </li>
+            <li class="trust__item">
+                <span class="trust__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z" /><path d="m3 7.5 9 4.5 9-4.5M12 12v9" /></svg>
+                </span>
+                <span><strong>@T["Trust.ShippingTitle"]</strong><span>@T["Trust.ShippingText"]</span></span>
+            </li>
+            <li class="trust__item">
+                <span class="trust__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>
+                </span>
+                <span><strong>@T["Trust.SecureTitle"]</strong><span>@T["Trust.SecureText"]</span></span>
+            </li>
+        </ul>
     </div>
 </section>
 
@@ -58,7 +94,10 @@
 {
     <section class="section mt-0" aria-labelledby="featured-title">
         <div class="container stack stack--lg">
-            <h2 id="featured-title">@T["Home.Featured"]</h2>
+            <div class="section-head">
+                <h2 id="featured-title">@T["Home.Featured"]</h2>
+                <a class="link-arrow" asp-controller="Catalog" asp-action="All" asp-route-culture="@lang">@T["Nav.SeeAll"]</a>
+            </div>
             <div class="grid-auto">
                 @foreach (var product in featured)
                 {

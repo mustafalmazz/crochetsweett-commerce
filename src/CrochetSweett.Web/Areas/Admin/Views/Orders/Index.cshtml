@@ -51,7 +51,7 @@
 else
 {
     <div class="table-wrap">
-        <table class="table">
+        <table class="table table--stack">
             <thead>
                 <tr>
                     <th scope="col">Sipariş</th>
@@ -67,11 +67,11 @@ else
                 {
                     <tr>
                         <td><a class="nowrap" asp-action="Detail" asp-route-id="@order.Id"><strong>@order.Number</strong></a></td>
-                        <td class="nowrap">@order.PlacedAt.ToOffset(TimeSpan.FromHours(3)).ToString("d MMM yyyy HH:mm", tr)</td>
-                        <td>@order.CustomerName <span class="muted small">(@(Countries.Find(order.CountryCode)?.Tr ?? order.CountryCode))</span></td>
-                        <td>@order.ItemCount adet</td>
-                        <td class="nowrap">@MoneyFormatter.Format(order.Total, tr)</td>
-                        <td><span class="badge badge--sm @OrderStatusLabels.Badge(order.Status)">@OrderStatusLabels.Of(order.Status)</span></td>
+                        <td class="nowrap" data-label="Tarih">@order.PlacedAt.ToOffset(TimeSpan.FromHours(3)).ToString("d MMM yyyy HH:mm", tr)</td>
+                        <td data-label="Müşteri">@order.CustomerName <span class="muted small">(@(Countries.Find(order.CountryCode)?.Tr ?? order.CountryCode))</span></td>
+                        <td data-label="Ürün">@order.ItemCount adet</td>
+                        <td class="nowrap" data-label="Tutar">@MoneyFormatter.Format(order.Total, tr)</td>
+                        <td data-label="Durum"><span class="badge badge--sm @OrderStatusLabels.Badge(order.Status)">@OrderStatusLabels.Of(order.Status)</span></td>
                     </tr>
                 }
             </tbody>

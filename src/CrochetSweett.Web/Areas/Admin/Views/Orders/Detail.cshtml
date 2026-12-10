@@ -104,12 +104,12 @@
         <section class="panel stack" aria-labelledby="lines-title">
             <h2 id="lines-title" class="small eyebrow">Ürünler</h2>
             <div class="table-wrap">
-                <table class="table">
+                <table class="table table--stack">
                     <tbody>
                         @foreach (var line in Model.Lines)
                         {
                             <tr>
-                                <td>
+                                <td class="table__media">
                                     @if (line.ImageUrl is not null)
                                     {
                                         <img class="thumb" src="@line.ImageUrl" alt="" />
@@ -122,8 +122,8 @@
                                         <br /><span class="small">@line.Options</span>
                                     }
                                 </td>
-                                <td class="nowrap">@line.Quantity × @MoneyFormatter.Format(line.UnitPrice, tr)</td>
-                                <td class="nowrap"><strong>@MoneyFormatter.Format(line.LineTotal, tr)</strong></td>
+                                <td class="nowrap" data-label="Adet × fiyat">@line.Quantity × @MoneyFormatter.Format(line.UnitPrice, tr)</td>
+                                <td class="nowrap" data-label="Tutar"><strong>@MoneyFormatter.Format(line.LineTotal, tr)</strong></td>
                             </tr>
                         }
                     </tbody>

@@ -62,6 +62,22 @@
 }
 
 <section class="section section--tight">
+    <div class="container">
+        <nav class="breadcrumb product-breadcrumb" aria-label="Breadcrumb">
+            <ol>
+                <li><a asp-controller="Home" asp-action="Index" asp-route-culture="@lang">@T["Nav.Home"]</a></li>
+                @if (preview)
+                {
+                    <li>@Model.Category.Name</li>
+                }
+                else
+                {
+                    <li><a asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@Model.Category.Slug">@Model.Category.Name</a></li>
+                }
+                <li aria-current="page">@Model.Name</li>
+            </ol>
+        </nav>
+    </div>
     <div class="container product-layout">
         <div class="product-gallery">
             @if (Model.Images.Count == 0)
@@ -102,23 +118,8 @@
         </div>
 
         <div class="product-info stack stack--lg">
-            <nav class="breadcrumb" aria-label="Breadcrumb">
-                <ol>
-                    <li><a asp-controller="Home" asp-action="Index" asp-route-culture="@lang">@T["Nav.Home"]</a></li>
-                    @if (preview)
-                    {
-                        <li>@Model.Category.Name</li>
-                    }
-                    else
-                    {
-                        <li><a asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@Model.Category.Slug">@Model.Category.Name</a></li>
-                    }
-                    <li aria-current="page">@Model.Name</li>
-                </ol>
-            </nav>
 
             <h1>@Model.Name</h1>
-
             <div id="price" class="product-price" aria-live="polite">
                 @if (initialPrice is not null && !previewNoPrice)
                 {

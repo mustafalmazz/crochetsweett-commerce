@@ -1,0 +1,26 @@
+@model int
+@{
+    // Sipariş adımları göstergesi: 1 = Sepet, 2 = Teslimat bilgileri, 3 = Ödeme (iyzico'nun sayfası).
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    string? State(int step) => step < Model ? "steps-bar__done" : null;
+}
+<nav aria-label="@T["Steps.Label"]">
+    <ol class="steps-bar">
+        <li class="@State(1)" aria-current="@(Model == 1 ? "step" : null)">
+            @if (Model > 1)
+            {
+                <a asp-controller="Cart" asp-action="Index" asp-route-culture="@lang"><span class="steps-bar__num" aria-hidden="true">✓</span><span class="steps-bar__text">@T["Steps.Cart"]</span></a>
+            }
+            else
+            {
+                <span class="steps-bar__num" aria-hidden="true">1</span><span class="steps-bar__text">@T["Steps.Cart"]</span>
+            }
+        </li>
+        <li class="@State(2)" aria-current="@(Model == 2 ? "step" : null)">
+            <span class="steps-bar__num" aria-hidden="true">2</span><span class="steps-bar__text">@T["Steps.Details"]</span>
+        </li>
+        <li aria-current="@(Model == 3 ? "step" : null)">
+            <span class="steps-bar__num" aria-hidden="true">3</span><span class="steps-bar__text">@T["Steps.Payment"]</span>
+        </li>
+    </ol>
+</nav>

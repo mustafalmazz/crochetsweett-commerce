@@ -2,6 +2,10 @@
 
 <section class="section section--tight">
     <div class="container stack stack--lg">
+        @if (!Model.Cart.IsEmpty)
+        {
+            <partial name="_CheckoutSteps" model="1" />
+        }
         <h1>@T["Cart.Title"]</h1>
         @if (ViewData["CartNotice"] is string notice)
         {

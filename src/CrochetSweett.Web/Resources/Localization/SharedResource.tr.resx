@@ -16,6 +16,20 @@
   <data name="Nav.Currency" xml:space="preserve"><value>Para birimi</value></data>
   <data name="Nav.Shop" xml:space="preserve"><value>Mağaza</value></data>
   <data name="Nav.ShopAll" xml:space="preserve"><value>Tüm ürünler</value></data>
+  <data name="Nav.Close" xml:space="preserve"><value>Menüyü kapat</value></data>
+  <data name="Nav.SeeAll" xml:space="preserve"><value>Tümünü gör</value></data>
+  <data name="Trust.Label" xml:space="preserve"><value>Neden CrochetSweett</value></data>
+  <data name="Trust.HandmadeTitle" xml:space="preserve"><value>Elde, siparişe özel</value></data>
+  <data name="Trust.HandmadeText" xml:space="preserve"><value>Her parça sizin için ilmek ilmek örülür.</value></data>
+  <data name="Trust.ShippingTitle" xml:space="preserve"><value>Dünyanın her yerine</value></data>
+  <data name="Trust.ShippingText" xml:space="preserve"><value>Türkiye'ye ve yurt dışına takipli kargo.</value></data>
+  <data name="Trust.SecureTitle" xml:space="preserve"><value>Güvenli ödeme</value></data>
+  <data name="Trust.SecureText" xml:space="preserve"><value>Kart bilgileriniz iyzico'da kalır, bizde saklanmaz.</value></data>
+  <data name="Steps.Label" xml:space="preserve"><value>Sipariş adımları</value></data>
+  <data name="Steps.Cart" xml:space="preserve"><value>Sepet</value></data>
+  <data name="Steps.Details" xml:space="preserve"><value>Teslimat bilgileri</value></data>
+  <data name="Steps.Payment" xml:space="preserve"><value>Ödeme</value></data>
+  <data name="Steps.Current" xml:space="preserve"><value>(şu anki adım)</value></data>
   <data name="Shop.Title" xml:space="preserve"><value>Tüm ürünler</value></data>
   <data name="Shop.Lead" xml:space="preserve"><value>Tüm el yapımı tığ işi ürünler tek sayfada. Her biri sadece sizin için, siparişe özel örülür.</value></data>
   <data name="Product.PreviewNotice" xml:space="preserve"><value>Önizleme: bu ürün henüz yayında değil</value></data>

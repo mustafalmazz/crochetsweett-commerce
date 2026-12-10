@@ -77,21 +77,28 @@
 
     <div class="announce">@T["Announce.Text"]</div>
 
-    <header class="site-header @(ViewData["HeaderRule"] is true ? "site-header--rule" : null)">
+    <header class="site-header">
         <div class="container site-header__bar">
             <details class="disclosure menu-toggle">
                 <summary class="icon-button" aria-label="@T["Nav.Menu"]">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+                    <svg class="menu-toggle__open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
+                    <svg class="menu-toggle__close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
                 </summary>
-                <nav class="disclosure__panel mobile-nav" aria-label="@T["Nav.Main"]">
-                    <a asp-controller="Catalog" asp-action="All" asp-route-culture="@lang"
-                       aria-current="@(shopAllCurrent ? "page" : null)">@T["Nav.ShopAll"]</a>
-                    @foreach (var category in categories)
-                    {
-                        <a asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@category.Slug"
-                           aria-current="@(category.Slug == currentCategory ? "page" : null)">@category.Name</a>
-                    }
-                </nav>
+                <div class="disclosure__panel drawer">
+                    <nav class="drawer__nav" aria-label="@T["Nav.Main"]">
+                        <a asp-controller="Catalog" asp-action="All" asp-route-culture="@lang"
+                           aria-current="@(shopAllCurrent ? "page" : null)">@T["Nav.ShopAll"]</a>
+                        @foreach (var category in categories)
+                        {
+                            <a asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@category.Slug"
+                               aria-current="@(category.Slug == currentCategory ? "page" : null)">@category.Name</a>
+                        }
+                    </nav>
+                    <div class="drawer__extra">
+                        <a asp-controller="Cart" asp-action="Index" asp-route-culture="@lang">@T["Cart.Title"]</a>
+                        <a href="@alternateUrl" hreflang="@otherLang" lang="@otherLang">@T["Nav.OtherLanguage"]</a>
+                    </div>
+                </div>
             </details>
 
             <a class="brand" asp-controller="Home" asp-action="Index" asp-route-culture="@lang">CrochetSweett</a>
@@ -109,6 +116,7 @@
             <div class="header-tools">
                 <details class="disclosure">
                     <summary class="pref-toggle" aria-label="@T["Nav.Preferences"]">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
                         <span>@lang.ToUpperInvariant() · @Currencies.Current</span>
                     </summary>
                     <div class="disclosure__panel stack">

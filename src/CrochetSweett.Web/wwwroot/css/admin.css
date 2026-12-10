@@ -153,13 +153,13 @@
             box-shadow: 0 1px 2px rgb(31 42 68 / 0.05);
         }
         .table--stack td, .table--stack tbody tr:last-child td { padding: var(--cs-space-2) 0; border-bottom: 0; }
+        /* Etiket solda (float), değer sağda tek parça: hücredeki birden çok öğe (ad + ülke) birbirinden kopmaz. */
         .table--stack td[data-label] {
-            display: flex; align-items: center; justify-content: space-between; gap: var(--cs-space-4);
-            text-align: right; border-top: 1px solid var(--cs-line);
+            display: flow-root; text-align: right; white-space: normal; border-top: 1px solid var(--cs-line);
         }
         .table--stack td[data-label]::before {
-            content: attr(data-label); flex: none; text-align: left;
-            font-size: var(--cs-fs-xs); font-weight: 600; color: var(--cs-text-muted);
+            content: attr(data-label); float: left; margin-inline-end: var(--cs-space-4); text-align: left;
+            font-size: var(--cs-fs-xs); font-weight: 600; line-height: 1.9; color: var(--cs-text-muted);
         }
         .table--stack .table__media:not(:has(img)) { display: none; }
         .table--stack .table__actions { text-align: left; padding-top: var(--cs-space-3); border-top: 1px solid var(--cs-line); }

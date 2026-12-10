@@ -16,6 +16,20 @@
   <data name="Nav.Currency" xml:space="preserve"><value>Currency</value></data>
   <data name="Nav.Shop" xml:space="preserve"><value>Shop</value></data>
   <data name="Nav.ShopAll" xml:space="preserve"><value>Shop all</value></data>
+  <data name="Nav.Close" xml:space="preserve"><value>Close menu</value></data>
+  <data name="Nav.SeeAll" xml:space="preserve"><value>See all</value></data>
+  <data name="Trust.Label" xml:space="preserve"><value>Why CrochetSweett</value></data>
+  <data name="Trust.HandmadeTitle" xml:space="preserve"><value>Handmade to order</value></data>
+  <data name="Trust.HandmadeText" xml:space="preserve"><value>Every piece is crocheted just for you.</value></data>
+  <data name="Trust.ShippingTitle" xml:space="preserve"><value>Ships worldwide</value></data>
+  <data name="Trust.ShippingText" xml:space="preserve"><value>Tracked shipping to Türkiye and abroad.</value></data>
+  <data name="Trust.SecureTitle" xml:space="preserve"><value>Secure payment</value></data>
+  <data name="Trust.SecureText" xml:space="preserve"><value>Your card details stay with iyzico, never with us.</value></data>
+  <data name="Steps.Label" xml:space="preserve"><value>Checkout steps</value></data>
+  <data name="Steps.Cart" xml:space="preserve"><value>Cart</value></data>
+  <data name="Steps.Details" xml:space="preserve"><value>Delivery details</value></data>
+  <data name="Steps.Payment" xml:space="preserve"><value>Payment</value></data>
+  <data name="Steps.Current" xml:space="preserve"><value>(current step)</value></data>
   <data name="Shop.Title" xml:space="preserve"><value>Shop all</value></data>
   <data name="Shop.Lead" xml:space="preserve"><value>Every handmade crochet piece, in one place. Each one is made to order just for you.</value></data>
   <data name="Product.PreviewNotice" xml:space="preserve"><value>Preview: this product is not published yet</value></data>
