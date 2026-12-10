@@ -23,6 +23,14 @@
   <data name="Footer.Tagline" xml:space="preserve"><value>Türkiye'de siparişe özel örülen el yapımı ürünler.</value></data>
   <data name="Footer.Follow" xml:space="preserve"><value>Bizi takip edin</value></data>
   <data name="Footer.Payments" xml:space="preserve"><value>iyzico ile güvenli ödeme · Visa · Mastercard</value></data>
+  <data name="Footer.Legal" xml:space="preserve"><value>Bilgi</value></data>
+  <data name="Legal.Title.PreInformation" xml:space="preserve"><value>Ön Bilgilendirme Formu</value></data>
+  <data name="Legal.Title.DistanceSales" xml:space="preserve"><value>Mesafeli Satış Sözleşmesi</value></data>
+  <data name="Legal.Title.Returns" xml:space="preserve"><value>İade ve Değişim</value></data>
+  <data name="Legal.Title.Privacy" xml:space="preserve"><value>KVKK Aydınlatma Metni</value></data>
+  <data name="Legal.Title.Cookies" xml:space="preserve"><value>Çerez Politikası</value></data>
+  <data name="Legal.LastUpdated" xml:space="preserve"><value>Son güncelleme</value></data>
+  <data name="Legal.Preparing" xml:space="preserve"><value>Bu sayfa hazırlanıyor. Lütfen daha sonra tekrar bakın.</value></data>
   <data name="Home.Title" xml:space="preserve"><value>Siparişe özel el yapımı tığ işi</value></data>
   <data name="Home.Badge" xml:space="preserve"><value>Her ürün siparişe özel örülür</value></data>
   <data name="Home.HeroLine1" xml:space="preserve"><value>El emeği, ilmek ilmek.</value></data>

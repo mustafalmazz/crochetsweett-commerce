@@ -1,0 +1,53 @@
+@using System.Globalization
+@using CrochetSweett.Application.Content
+@using CrochetSweett.Web.Content
+@model IReadOnlyList<LegalDocumentView>
+@{
+    ViewData["Title"] = "Yasal metinler";
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+
+    string Missing(LegalDocumentView document) =>
+        document.BodyTr.Length == 0 && document.BodyEn.Length == 0 ? "Türkçe ve İngilizce metin boş"
+        : document.BodyTr.Length == 0 ? "Türkçe metin boş"
+        : "İngilizce metin boş";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Yasal metinler</h1>
+        <p class="muted">Bu beş metin sitede, her sayfanın altındaki "Bilgi" bölümünde yayımlanır. Metinleri kendiniz yazmayın: canlıya çıkmadan önce
+            avukatınızın ve mali müşavirinizin onayladığı metinleri Türkçe ve İngilizce olarak girin. Boş bırakılan metin sitede "bu sayfa hazırlanıyor" olarak görünür.</p>
+    </div>
+</div>
+
+<div class="table-wrap">
+    <table class="table">
+        <thead>
+            <tr>
+                <th scope="col">Metin</th>
+                <th scope="col">Durum</th>
+                <th scope="col">Son güncelleme</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var document in Model)
+            {
+                var info = LegalPages.For(document.Kind);
+                <tr>
+                    <td><a asp-action="Edit" asp-route-id="@document.Kind"><strong>@info.AdminTitle</strong></a></td>
+                    <td>
+                        @if (document.IsComplete)
+                        {
+                            <span class="badge badge--sm badge--sage">Tamam</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge--sm badge--sun">Eksik: @Missing(document)</span>
+                        }
+                    </td>
+                    <td class="nowrap">@(document.UpdatedAt is { } updated ? updated.ToOffset(TimeSpan.FromHours(3)).ToString("d MMM yyyy HH:mm", tr) : "—")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

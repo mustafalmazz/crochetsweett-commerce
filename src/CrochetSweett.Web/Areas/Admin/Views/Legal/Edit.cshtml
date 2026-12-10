@@ -1,0 +1,48 @@
+@using CrochetSweett.Web.Areas.Admin.Controllers
+@model LegalEditModel
+@{
+    ViewData["Title"] = Model.Page.AdminTitle;
+}
+
+<div class="admin-page-head">
+    <div>
+        <a class="small" asp-action="Index">← Yasal metinler</a>
+        <h1>@Model.Page.AdminTitle</h1>
+        <p class="small">
+            Sitede gör:
+            <a asp-area="" asp-controller="Legal" asp-action="Show" asp-route-culture="tr" asp-route-slug="@Model.Page.SlugTr" target="_blank" rel="noopener">Türkçe ↗</a>
+            ·
+            <a asp-area="" asp-controller="Legal" asp-action="Show" asp-route-culture="en" asp-route-slug="@Model.Page.SlugEn" target="_blank" rel="noopener">İngilizce ↗</a>
+        </p>
+    </div>
+</div>
+
+<form method="post" asp-action="Save" asp-route-id="@Model.Page.Kind" class="panel stack stack--lg" novalidate>
+    <div asp-validation-summary="ModelOnly" class="alert alert--error" role="alert"></div>
+    <input type="hidden" name="version" value="@Model.Version" />
+
+    <div class="panel stack stack--sm">
+        <strong>Yazı biçimi</strong>
+        <p class="small muted">Düz metin yazın; HTML kullanılamaz.</p>
+        <ul class="small muted">
+            <li><code># Başlık</code>: satır "# " ile başlarsa ana başlık olur.</li>
+            <li><code>## Alt başlık</code>: satır "## " ile başlarsa alt başlık olur.</li>
+            <li><code>- Madde</code>: art arda "- " ile başlayan satırlar madde listesi olur.</li>
+            <li>Boş satır paragrafları ayırır. Paragraf içindeki satır sonları korunur.</li>
+        </ul>
+    </div>
+
+    <div class="field">
+        <label class="field__label" for="bodyTr">Türkçe metin</label>
+        <textarea class="textarea" id="bodyTr" name="bodyTr" rows="24" maxlength="100000">@Model.BodyTr</textarea>
+    </div>
+    <div class="field">
+        <label class="field__label" for="bodyEn">İngilizce metin</label>
+        <textarea class="textarea" id="bodyEn" name="bodyEn" rows="24" maxlength="100000">@Model.BodyEn</textarea>
+    </div>
+
+    <div class="cluster">
+        <button type="submit" class="btn btn--primary">Kaydet</button>
+        <a class="btn btn--outline" asp-action="Index">Vazgeç</a>
+    </div>
+</form>

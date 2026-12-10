@@ -1,0 +1,26 @@
+@model CrochetSweett.Web.Controllers.LegalPageModel
+@using CrochetSweett.Web.Content
+@{
+    var culture = System.Globalization.CultureInfo.CurrentCulture;
+}
+
+<section class="section section--tight">
+    <div class="container stack stack--lg">
+        <div class="stack stack--sm">
+            <h1>@Model.Title</h1>
+            @if (Model.Body.Length > 0 && Model.UpdatedAt is { } updated)
+            {
+                <p class="small muted">@T["Legal.LastUpdated"]: @updated.ToString("d MMMM yyyy", culture)</p>
+            }
+        </div>
+
+        @if (Model.Body.Length == 0)
+        {
+            <p class="alert alert--info" role="status">@T["Legal.Preparing"]</p>
+        }
+        else
+        {
+            @LegalText.Render(Model.Body)
+        }
+    </div>
+</section>

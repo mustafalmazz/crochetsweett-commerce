@@ -23,6 +23,14 @@
   <data name="Footer.Tagline" xml:space="preserve"><value>Handmade crochet, made to order in Türkiye.</value></data>
   <data name="Footer.Follow" xml:space="preserve"><value>Follow along</value></data>
   <data name="Footer.Payments" xml:space="preserve"><value>Secure payments by iyzico · Visa · Mastercard</value></data>
+  <data name="Footer.Legal" xml:space="preserve"><value>Information</value></data>
+  <data name="Legal.Title.PreInformation" xml:space="preserve"><value>Pre-Information Form</value></data>
+  <data name="Legal.Title.DistanceSales" xml:space="preserve"><value>Distance Sales Agreement</value></data>
+  <data name="Legal.Title.Returns" xml:space="preserve"><value>Returns &amp; Exchanges</value></data>
+  <data name="Legal.Title.Privacy" xml:space="preserve"><value>Privacy Notice</value></data>
+  <data name="Legal.Title.Cookies" xml:space="preserve"><value>Cookie Policy</value></data>
+  <data name="Legal.LastUpdated" xml:space="preserve"><value>Last updated</value></data>
+  <data name="Legal.Preparing" xml:space="preserve"><value>This page is being prepared. Please check back soon.</value></data>
   <data name="Home.Title" xml:space="preserve"><value>Handmade crochet, made to order</value></data>
   <data name="Home.Badge" xml:space="preserve"><value>Every piece made to order</value></data>
   <data name="Home.HeroLine1" xml:space="preserve"><value>Crocheted by hand.</value></data>

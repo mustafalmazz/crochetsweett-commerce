@@ -497,6 +497,14 @@
     .product-price { font-size: var(--cs-fs-h3); font-weight: 700; font-family: var(--cs-font-display); }
     .prose-lines { white-space: pre-line; color: var(--cs-text-body); }
 
+    /* Yasal metinler: okunaklı düz yazı */
+    .legal-text { max-width: 70ch; color: var(--cs-text-body); font-size: var(--cs-fs-base); line-height: 1.7; }
+    .legal-text > * + * { margin-top: var(--cs-space-4); }
+    .legal-text h2 { font-size: var(--cs-fs-h3); margin-top: var(--cs-space-6); }
+    .legal-text h3 { font-size: var(--cs-fs-lg); margin-top: var(--cs-space-5); }
+    .legal-text ul { padding-left: 1.4em; list-style: disc; }
+    .legal-text li + li { margin-top: var(--cs-space-2); }
+
     /* Gezinti izi */
     .breadcrumb { font-size: var(--cs-fs-sm); color: var(--cs-text-muted); }
     .breadcrumb ol { display: flex; flex-wrap: wrap; gap: var(--cs-space-2); list-style: none; padding: 0; }
