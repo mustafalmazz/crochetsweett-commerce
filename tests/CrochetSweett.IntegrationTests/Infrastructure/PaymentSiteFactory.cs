@@ -55,7 +55,7 @@ public sealed class FakePaymentGateway : IPaymentGateway
     {
         ArgumentNullException.ThrowIfNull(request);
         _initialized.Enqueue(request);
-        return Task.FromResult(new GatewayStart(true, new Uri("https://sandbox-cpp.iyzipay.com/?token=" + TokenOf(request)), null));
+        return Task.FromResult(new GatewayStart(true, new Uri("https://sandbox-cpp.iyzipay.com/?token=" + TokenOf(request)), TokenOf(request), null));
     }
 
     public Task<GatewayResult> RetrieveAsync(string token, string culture, CancellationToken cancellationToken = default)

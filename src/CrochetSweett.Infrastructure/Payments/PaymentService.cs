@@ -11,6 +11,7 @@ namespace CrochetSweett.Infrastructure.Payments;
 /// Ödeme akışı: her "öde" tıklaması yeni bir deneme (Payment, benzersiz conversationId) açar ve müşteri sağlayıcıya gider.
 /// Dönüşte sonuç tarayıcıdan gelen hiçbir veriye güvenilmeden sağlayıcıya sorulur; deneme bu siparişe ait olmalı,
 /// tutar ve para birimi sipariş toplamıyla eşleşmeli (domain denetler). Onaylanınca sipariş "Ödendi" olur ve sepet boşaltılır.
+/// Dönüşü hiç gelmeyen ya da sonucu kesinleşmeyen denemeler zamanlanmış işle (ReconcilePendingAsync) tekrar sorulur.
 /// </summary>
 internal sealed partial class PaymentService(
     AppDbContext db,
@@ -19,6 +20,12 @@ internal sealed partial class PaymentService(
     ILogger<PaymentService> logger) : IPaymentService
 {
     private const int ItemNameMaxLength = 100;
+
+    /// <summary>Müşteri bu süre içinde hâlâ iyzico sayfasında olabilir; daha yeni denemeler zamanlanmış işte sorulmaz.</summary>
+    private static readonly TimeSpan ReconcileAfter = TimeSpan.FromMinutes(20);
+
+    /// <summary>Bir çalıştırmada en fazla bu kadar sipariş sorulur (hosting cron zaman aşımı).</summary>
+    private const int ReconcileBatch = 50;
 
     public async Task<PaymentStart> StartAsync(string orderNumber, string? accessToken, PaymentContext context, CancellationToken cancellationToken = default)
     {
@@ -56,6 +63,12 @@ internal sealed partial class PaymentService(
             return PaymentStart.Fail(PaymentStartProblem.Unavailable);
         }
 
+        if (!string.IsNullOrWhiteSpace(started.Token))
+        {
+            order.AttachPaymentToken(conversationId, started.Token);
+            await TrySaveAsync(cancellationToken);
+        }
+
         return new PaymentStart(PaymentStartProblem.None, started.PaymentPageUrl);
     }
 
@@ -81,7 +94,7 @@ internal sealed partial class PaymentService(
         var payment = result.ConversationId is null
             ? null
             : order.Payments.FirstOrDefault(p => string.Equals(p.ConversationId, result.ConversationId, StringComparison.Ordinal));
-        if (payment is null || (result.BasketId is not null && !string.Equals(result.BasketId, order.Number, StringComparison.Ordinal)))
+        if (payment is null || !BelongsTo(order, result))
         {
             // Başka siparişin ya da geçersiz bir token'ın sonucu: hiçbir şey değiştirilmez.
             if (result.Status != GatewayPaymentStatus.Unknown)
@@ -92,6 +105,77 @@ internal sealed partial class PaymentService(
             return result.Status == GatewayPaymentStatus.Unknown ? PaymentOutcome.Unconfirmed : PaymentOutcome.Failed;
         }
 
+        return await ApplyAsync(order, payment, result, cancellationToken);
+    }
+
+    public async Task<PaymentReconciliation> ReconcilePendingAsync(CancellationToken cancellationToken = default)
+    {
+        if (!gateway.IsConfigured)
+        {
+            return new PaymentReconciliation(0, 0, 0);
+        }
+
+        var settledBefore = time.GetUtcNow() - ReconcileAfter;
+        var orderIds = await db.Orders
+            .AsNoTracking()
+            .Where(o => o.Status == OrderStatus.PendingPayment
+                && o.Payments.Any(p => p.Status == PaymentStatus.Pending && p.CreatedAt < settledBefore))
+            .OrderBy(o => o.CreatedAt)
+            .Select(o => o.Id)
+            .Take(ReconcileBatch)
+            .ToListAsync(cancellationToken);
+
+        int confirmed = 0, failed = 0, unresolved = 0;
+        foreach (var orderId in orderIds)
+        {
+            db.ChangeTracker.Clear();
+            var order = await db.Orders
+                .Include(o => o.Payments)
+                .FirstAsync(o => o.Id == orderId, cancellationToken);
+
+            var pending = order.Payments.Where(p => p.Status == PaymentStatus.Pending && p.CreatedAt < settledBefore).ToList();
+            foreach (var payment in pending)
+            {
+                if (payment.ProviderToken is null)
+                {
+                    // Ödeme sayfası hiç açılmamış (token yok): bu deneme sonuçlanamaz.
+                    order.FailPayment(payment.ConversationId);
+                    await TrySaveAsync(cancellationToken);
+                    failed++;
+                    continue;
+                }
+
+                var result = await gateway.RetrieveAsync(payment.ProviderToken, order.Culture, cancellationToken);
+                if ((result.ConversationId is not null && !string.Equals(result.ConversationId, payment.ConversationId, StringComparison.Ordinal))
+                    || !BelongsTo(order, result))
+                {
+                    LogForeignResult(logger, order.Number);
+                    unresolved++;
+                    continue;
+                }
+
+                switch (await ApplyAsync(order, payment, result, cancellationToken))
+                {
+                    case PaymentOutcome.Paid:
+                    case PaymentOutcome.AlreadyPaid:
+                        confirmed++;
+                        break;
+                    case PaymentOutcome.Failed:
+                        failed++;
+                        break;
+                    default:
+                        unresolved++;
+                        break;
+                }
+            }
+        }
+
+        return new PaymentReconciliation(confirmed, failed, unresolved);
+    }
+
+    /// <summary>Sağlayıcının (bu denemeye ait olduğu doğrulanmış) sonucunu siparişe uygular.</summary>
+    private async Task<PaymentOutcome> ApplyAsync(Order order, Payment payment, GatewayResult result, CancellationToken cancellationToken)
+    {
         switch (result.Status)
         {
             case GatewayPaymentStatus.Succeeded:
@@ -114,10 +198,17 @@ internal sealed partial class PaymentService(
 
     private async Task<PaymentOutcome> ConfirmAsync(Order order, string conversationId, GatewayResult result, CancellationToken cancellationToken)
     {
+        if (result.PaymentId is null || result.Paid is not { } paid)
+        {
+            LogUnconfirmed(logger, order.Number, "Ödeme kimliği ya da tutar yok.");
+            return PaymentOutcome.Unconfirmed;
+        }
+
+        var wasPending = order.Status == OrderStatus.PendingPayment;
         bool confirmed;
         try
         {
-            confirmed = order.ConfirmPayment(conversationId, result.PaymentId!, result.Paid!.Value, time.GetUtcNow());
+            confirmed = order.ConfirmPayment(conversationId, result.PaymentId, paid, time.GetUtcNow());
         }
         catch (DomainException ex)
         {
@@ -129,19 +220,28 @@ internal sealed partial class PaymentService(
 
         if (!await TrySaveAsync(cancellationToken))
         {
-            // Aynı dönüş eşzamanlı iki kez işlendi: diğeri kaydetti mi bak.
+            // Aynı sonuç eşzamanlı iki kez işlendi: diğeri kaydetti mi bak.
             db.ChangeTracker.Clear();
-            var paid = await db.Orders.AsNoTracking().AnyAsync(o => o.Id == order.Id && o.Status != OrderStatus.PendingPayment, cancellationToken);
-            return paid ? PaymentOutcome.AlreadyPaid : PaymentOutcome.Unconfirmed;
+            var paidNow = await db.Orders.AsNoTracking().AnyAsync(o => o.Id == order.Id && o.Status != OrderStatus.PendingPayment, cancellationToken);
+            return paidNow ? PaymentOutcome.AlreadyPaid : PaymentOutcome.Unconfirmed;
         }
 
-        if (confirmed && order.CartId is { } cartId)
+        if (confirmed && !wasPending)
+        {
+            // Sipariş zaten ödenmişken ikinci bir deneme de başarılı: müşteri iki kez ödedi, birinin iadesi gerekir.
+            LogDoublePayment(logger, order.Number, result.PaymentId);
+        }
+
+        if (confirmed && wasPending && order.CartId is { } cartId)
         {
             await db.Carts.Where(c => c.Id == cartId).ExecuteDeleteAsync(cancellationToken);
         }
 
         return confirmed ? PaymentOutcome.Paid : PaymentOutcome.AlreadyPaid;
     }
+
+    private static bool BelongsTo(Order order, GatewayResult result) =>
+        result.BasketId is null || string.Equals(result.BasketId, order.Number, StringComparison.Ordinal);
 
     private static GatewayCheckout BuildRequest(Order order, string conversationId, PaymentContext context)
     {
@@ -209,7 +309,7 @@ internal sealed partial class PaymentService(
     [LoggerMessage(Level = LogLevel.Warning, Message = "Sipariş {OrderNumber} için gelen ödeme sonucu bu siparişin bir denemesine ait değil; yok sayıldı.")]
     private static partial void LogForeignResult(ILogger logger, string orderNumber);
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Sipariş {OrderNumber} ödemesi iyzico incelemesinde (ödeme {PaymentId}); sonuç iyzico panelinden takip edilmeli.")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Sipariş {OrderNumber} ödemesi iyzico incelemesinde (ödeme {PaymentId}); zamanlanmış iş tekrar soracak.")]
     private static partial void LogInReview(ILogger logger, string orderNumber, string? paymentId);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Sipariş {OrderNumber} ödeme sonucu doğrulanamadı: {Error}")]
@@ -217,4 +317,7 @@ internal sealed partial class PaymentService(
 
     [LoggerMessage(Level = LogLevel.Critical, Message = "Sipariş {OrderNumber} için iyzico ödemesi {PaymentId} alındı ama onaylanmadı: {Reason}")]
     private static partial void LogAmountMismatch(ILogger logger, string orderNumber, string? paymentId, string reason);
+
+    [LoggerMessage(Level = LogLevel.Critical, Message = "Sipariş {OrderNumber} iki kez ödendi (ikinci ödeme {PaymentId}); fazla ödemeyi iyzico panelinden iade edin.")]
+    private static partial void LogDoublePayment(ILogger logger, string orderNumber, string? paymentId);
 }

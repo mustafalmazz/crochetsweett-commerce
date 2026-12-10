@@ -88,7 +88,7 @@ internal sealed partial class IyzicoGateway(
         using var document = await SendAsync(InitializePath, payload, cancellationToken);
         if (document is null)
         {
-            return new GatewayStart(false, null, "iyzico'ya ulaşılamadı.");
+            return new GatewayStart(false, null, null, "iyzico'ya ulaşılamadı.");
         }
 
         var root = document.RootElement;
@@ -96,17 +96,17 @@ internal sealed partial class IyzicoGateway(
         {
             var error = Error(root);
             LogRequestFailed(logger, "initialize", error);
-            return new GatewayStart(false, null, error);
+            return new GatewayStart(false, null, null, error);
         }
 
         // Yönlendirme adresi sadece iyzico alan adındaysa kullanılır (CSP form-action da yalnızca bunlara izin verir).
         if (!Uri.TryCreate(Text(root, "paymentPageUrl"), UriKind.Absolute, out var page) || !IsIyzicoHost(page))
         {
             LogUnexpectedPaymentPage(logger);
-            return new GatewayStart(false, null, "iyzico geçerli bir ödeme sayfası adresi döndürmedi.");
+            return new GatewayStart(false, null, null, "iyzico geçerli bir ödeme sayfası adresi döndürmedi.");
         }
 
-        return new GatewayStart(true, page, null);
+        return new GatewayStart(true, page, Text(root, "token"), null);
     }
 
     public async Task<GatewayResult> RetrieveAsync(string token, string culture, CancellationToken cancellationToken = default)

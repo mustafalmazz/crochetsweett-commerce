@@ -1,6 +1,7 @@
 using CrochetSweett.Application.Catalog;
 using CrochetSweett.Application.Content;
 using CrochetSweett.Application.Images;
+using CrochetSweett.Application.Maintenance;
 using CrochetSweett.Application.Ordering;
 using CrochetSweett.Application.Payments;
 using CrochetSweett.Application.Shopping;
@@ -9,6 +10,7 @@ using CrochetSweett.Infrastructure.Shopping;
 using CrochetSweett.Infrastructure.Identity;
 using CrochetSweett.Infrastructure.Content;
 using CrochetSweett.Infrastructure.Images;
+using CrochetSweett.Infrastructure.Maintenance;
 using CrochetSweett.Infrastructure.Ordering;
 using CrochetSweett.Infrastructure.Payments;
 using CrochetSweett.Infrastructure.Persistence;
@@ -99,6 +101,8 @@ public static class DependencyInjection
             client.Timeout = TimeSpan.FromSeconds(30);
         });
         services.AddScoped<IPaymentService, PaymentService>();
+        services.AddScoped<IMaintenanceService, MaintenanceService>();
+        services.AddScoped<ISiteReadiness, SiteReadiness>();
 
         return services;
     }

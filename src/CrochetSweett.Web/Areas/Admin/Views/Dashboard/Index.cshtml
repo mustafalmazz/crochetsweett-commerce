@@ -1,36 +1,61 @@
 @using CrochetSweett.Application.Ordering
-@model OrderCounts
+@using CrochetSweett.Web.Areas.Admin.Controllers
+@model DashboardPage
 @{
     ViewData["Title"] = "Panel";
+    var counts = Model.Counts;
+    var allReady = Model.ReadyCount == Model.Readiness.Count;
 }
 
 <div class="admin-page-head">
     <div>
         <h1>Hoş geldiniz</h1>
-        <p class="muted">@(Model.ToPrepare > 0 ? $"Hazırlanacak {Model.ToPrepare} sipariş var." : "Hazırlanacak sipariş yok.")</p>
+        <p class="muted">@(counts.ToPrepare > 0 ? $"Hazırlanacak {counts.ToPrepare} sipariş var." : "Hazırlanacak sipariş yok.")</p>
     </div>
 </div>
 
 <div class="stat-grid">
     <a class="panel stat" asp-controller="Orders" asp-action="Index" asp-route-filter="@OrderFilter.ToPrepare">
-        <span class="stat__value">@Model.ToPrepare</span>
+        <span class="stat__value">@counts.ToPrepare</span>
         <span>Hazırlanacak sipariş</span>
     </a>
     <a class="panel stat" asp-controller="Orders" asp-action="Index" asp-route-filter="@OrderFilter.Shipped">
-        <span class="stat__value">@Model.Shipped</span>
+        <span class="stat__value">@counts.Shipped</span>
         <span>Kargoda</span>
     </a>
     <a class="panel stat" asp-controller="Orders" asp-action="Index" asp-route-filter="@OrderFilter.PendingPayment">
-        <span class="stat__value">@Model.PendingPayment</span>
+        <span class="stat__value">@counts.PendingPayment</span>
         <span>Ödeme bekleyen</span>
     </a>
 </div>
 
-<div class="panel stack mt-6">
-    <h2 class="small eyebrow">Kısayollar</h2>
-    <div class="cluster">
-        <a class="btn btn--primary btn--sm" asp-controller="Orders" asp-action="Index">Siparişler</a>
-        <a class="btn btn--ink btn--sm" asp-controller="Products" asp-action="Index">Ürünler</a>
-        <a class="btn btn--ink btn--sm" asp-controller="Shipping" asp-action="Index">Kargo ücretleri</a>
+<section class="panel stack mt-6" aria-labelledby="readiness-title">
+    <div class="cluster cluster--between">
+        <h2 id="readiness-title" class="small eyebrow">Yayına hazırlık</h2>
+        <span class="badge badge--sm @(allReady ? "badge--sage" : "badge--sun")">@Model.ReadyCount / @Model.Readiness.Count tamam</span>
     </div>
-</div>
+    @if (allReady)
+    {
+        <p>Her şey hazır. Site satışa açık.</p>
+    }
+    else
+    {
+        <p class="muted">Siteyi satışa açmadan önce aşağıdaki eksikleri tamamlayın. Hosting ayarı gerektirenler yayın rehberinde (docs/YAYIN.md) adım adım anlatılıyor.</p>
+    }
+    <ul class="checklist" role="list">
+        @foreach (var item in Model.Readiness.OrderBy(i => i.Ok))
+        {
+            <li class="checklist__item @(item.Ok ? "checklist__item--ok" : "checklist__item--todo")">
+                <span class="checklist__mark" aria-hidden="true">@(item.Ok ? "✓" : "!")</span>
+                <div class="stack stack--sm">
+                    <strong>@item.Title <span class="visually-hidden">@(item.Ok ? "(tamam)" : "(eksik)")</span></strong>
+                    <span class="small">@item.Detail</span>
+                    @if (!item.Ok && item.Controller is not null)
+                    {
+                        <a class="small" asp-controller="@item.Controller" asp-action="Index">@item.LinkText →</a>
+                    }
+                </div>
+            </li>
+        }
+    </ul>
+</section>

@@ -14,6 +14,9 @@ public class SiteFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string AdminEmail = "admin@test.local";
 
+    /// <summary>Zamanlanmış iş anahtarı; sadece testler için.</summary>
+    public const string JobKey = "test-job-key-0123456789abcdef0123456789";
+
     // Sadece bu geçici test veritabanı için üretilen şifre; hiçbir gerçek hesaba ait değildir.
     public static readonly string AdminPassword = "Test-" + Guid.NewGuid().ToString("N");
 
@@ -27,6 +30,7 @@ public class SiteFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Admin:Email", AdminEmail);
         builder.UseSetting("Admin:InitialPassword", AdminPassword);
         builder.UseSetting("Images:AllowLocalFallback", "true");
+        builder.UseSetting("Jobs:Key", JobKey);
         builder.ConfigureTestServices(ConfigureServices);
     }
 

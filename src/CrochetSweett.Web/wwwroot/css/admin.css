@@ -103,3 +103,17 @@
     .stat:hover { border-color: var(--cs-ink); }
     .stat__value { font-family: var(--cs-font-display); font-size: 2.25rem; font-weight: 800; line-height: 1; }
 }
+
+/* Panel: yayına hazırlık listesi */
+@layer components {
+    .checklist { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--cs-space-3); }
+    .checklist__item { display: flex; gap: var(--cs-space-4); align-items: flex-start; padding: var(--cs-space-4); border-radius: var(--cs-radius-md); }
+    .checklist__item--todo { background: var(--cs-sun-soft); }
+    .checklist__item--ok { background: var(--cs-paper); }
+    .checklist__mark {
+        flex: none; width: 28px; height: 28px; border-radius: 50%;
+        display: inline-flex; align-items: center; justify-content: center; font-weight: 800;
+    }
+    .checklist__item--todo .checklist__mark { background: var(--cs-sunflower); color: var(--cs-ink); }
+    .checklist__item--ok .checklist__mark { background: var(--cs-sage-soft); color: var(--cs-sage-on); }
+}

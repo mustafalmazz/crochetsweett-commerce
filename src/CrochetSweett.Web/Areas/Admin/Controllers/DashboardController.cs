@@ -1,10 +1,119 @@
+using CrochetSweett.Application.Maintenance;
 using CrochetSweett.Application.Ordering;
+using CrochetSweett.Domain.Content;
+using CrochetSweett.Web.Controllers;
+using CrochetSweett.Web.Seo;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CrochetSweett.Web.Areas.Admin.Controllers;
 
-public sealed class DashboardController(IOrderAdminService orders) : AdminControllerBase
+/// <summary>Panel: sipariş sayıları ve yayından önce tamamlanması gerekenlerin listesi.</summary>
+public sealed class DashboardController(
+    IOrderAdminService orders,
+    ISiteReadiness readiness,
+    IConfiguration configuration,
+    UserManager<IdentityUser> users) : AdminControllerBase
 {
-    public async Task<IActionResult> Index(CancellationToken cancellationToken) =>
-        View(await orders.CountsAsync(cancellationToken));
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
+    {
+        var counts = await orders.CountsAsync(cancellationToken);
+        var report = await readiness.CheckAsync(cancellationToken);
+        var user = await users.GetUserAsync(User);
+        var twoFactor = user is not null && await users.GetTwoFactorEnabledAsync(user);
+        return View(new DashboardPage(counts, ReadinessChecklist.Build(report, configuration, twoFactor)));
+    }
+}
+
+public sealed record DashboardPage(OrderCounts Counts, IReadOnlyList<ReadinessItem> Readiness)
+{
+    public int ReadyCount => Readiness.Count(i => i.Ok);
+}
+
+/// <summary>Controller: düzeltmenin yapıldığı admin ekranı (yoksa hosting ayarıdır, yayın rehberine bakılır).</summary>
+public sealed record ReadinessItem(string Title, bool Ok, string Detail, string? Controller = null, string? LinkText = null);
+
+/// <summary>Panel listesi. Metinler satıcı için: teknik terim yerine ne olacağını söyler.</summary>
+public static class ReadinessChecklist
+{
+    private const int MinimumJobKeyLength = 32;
+
+    public static IReadOnlyList<ReadinessItem> Build(ReadinessReport report, IConfiguration configuration, bool twoFactorEnabled)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        var siteUrl = configuration[PublicUrl.ConfigKey];
+        var jobKey = configuration[JobsController.KeySetting];
+
+        return
+        [
+            new(
+                "Ödeme (iyzico)",
+                report.PaymentsConfigured && report.PaymentsLive,
+                !report.PaymentsConfigured
+                    ? "Anahtarlar girilmemiş: müşteriler sipariş verebilir ama ödeme yapamaz."
+                    : report.PaymentsLive
+                        ? "Canlı modda; gerçek ödeme alınıyor."
+                        : "Test modunda (sandbox): gerçek ödeme alınmaz. Yayında canlı anahtarlar ve canlı adres ayarlanmalı."),
+            new(
+                "Ürün görselleri (Cloudinary)",
+                report.ImagesInCloud,
+                report.ImagesInCloud
+                    ? "Görseller Cloudinary'de saklanıyor."
+                    : "Cloudinary ayarlı değil; görseller bu bilgisayardaki klasöre yazılıyor (sadece geliştirme için)."),
+            new(
+                "Yasal metinler",
+                report.MissingLegal.Count == 0,
+                report.MissingLegal.Count == 0
+                    ? "Beş metnin de Türkçe ve İngilizcesi dolu."
+                    : "Eksik: " + string.Join(", ", report.MissingLegal.Select(LegalTitle)) + ". Avukat ya da mali müşavirin onayladığı metinleri girin.",
+                "Legal",
+                "Yasal metinlere git"),
+            new(
+                "Kargo ücretleri",
+                report.UneditedShippingZones.Count == 0,
+                report.UneditedShippingZones.Count == 0
+                    ? "Tüm bölgelerin ücretleri kaydedildi."
+                    : "Hâlâ örnek ücretle duran bölgeler: " + string.Join(", ", report.UneditedShippingZones) + ". Ücret doğruysa bir kez Kaydet'e basmanız yeter.",
+                "Shipping",
+                "Kargo ücretlerine git"),
+            new(
+                "Yayındaki ürünler",
+                report.PublishedProducts > 0,
+                report.PublishedProducts > 0 ? $"{report.PublishedProducts} ürün yayında." : "Henüz yayında ürün yok.",
+                "Products",
+                "Ürünlere git"),
+            new(
+                "İki adımlı doğrulama",
+                twoFactorEnabled,
+                twoFactorEnabled
+                    ? "Hesabınız telefon koduyla korunuyor."
+                    : "Açık değil. Şifreniz ele geçse bile hesabınızın korunması için açın.",
+                "Security",
+                "Güvenlik ayarlarına git"),
+            new(
+                "Site adresi",
+                Uri.TryCreate(siteUrl, UriKind.Absolute, out var site) && site.Scheme == Uri.UriSchemeHttps,
+                string.IsNullOrWhiteSpace(siteUrl)
+                    ? "Hosting'de \"Site:PublicBaseUrl\" ayarlanmamış (ör. https://crochetsweett.com). Arama motorları ve paylaşım bağlantıları için gerekli."
+                    : siteUrl),
+            new(
+                "Zamanlanmış bakım",
+                jobKey is { Length: >= MinimumJobKeyLength },
+                jobKey is { Length: >= MinimumJobKeyLength }
+                    ? "Anahtar ayarlı. Hosting'in cron'u /jobs/maintenance adresini saatte bir çağırmalı."
+                    : "Hosting'de \"Jobs:Key\" ayarlanmamış: yarım kalan ödemeler tekrar sorulmaz, ödenmeyen siparişler iptal edilmez, eski sepetler silinmez."),
+        ];
+    }
+
+    private static string LegalTitle(LegalDocumentKind kind) => kind switch
+    {
+        LegalDocumentKind.PreInformation => "Ön Bilgilendirme Formu",
+        LegalDocumentKind.DistanceSales => "Mesafeli Satış Sözleşmesi",
+        LegalDocumentKind.Returns => "İade ve Değişim",
+        LegalDocumentKind.Privacy => "KVKK Aydınlatma Metni",
+        LegalDocumentKind.Cookies => "Çerez Politikası",
+        _ => kind.ToString(),
+    };
 }

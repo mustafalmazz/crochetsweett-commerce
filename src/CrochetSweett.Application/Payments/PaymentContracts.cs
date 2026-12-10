@@ -14,7 +14,15 @@ public interface IPaymentService
 
     /// <summary>Sağlayıcıdan dönüşte (callback) ödemeyi sağlayıcıya sorarak doğrular. Aynı dönüş tekrar gelirse güvenle tekrar çalışır.</summary>
     Task<PaymentOutcome> CompleteAsync(string orderNumber, string? accessToken, string? providerToken, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Zamanlanmış iş: müşterinin dönüşü hiç gelmemiş ya da sonucu kesinleşmemiş eski ödeme denemelerini sağlayıcıya sorar
+    /// (tarayıcı kapandı, iyzico incelemesi bitti, o an iyzico'ya ulaşılamadı...).
+    /// </summary>
+    Task<PaymentReconciliation> ReconcilePendingAsync(CancellationToken cancellationToken = default);
 }
+
+public sealed record PaymentReconciliation(int Confirmed, int Failed, int Unresolved);
 
 /// <summary>CallbackUrl: sağlayıcının ödeme sonrası müşteriyi POST ile döndüreceği mutlak https adresi. Culture: ödeme sayfasının dili (tr|en).</summary>
 public sealed record PaymentContext(Uri CallbackUrl, string? BuyerIp, string Culture);
@@ -78,7 +86,8 @@ public sealed record GatewayBuyer(string Id, string Email, string? Ip, Address A
 
 public sealed record GatewayItem(string Id, string Name, string Category, Money Price);
 
-public sealed record GatewayStart(bool Success, Uri? PaymentPageUrl, string? Error);
+/// <summary>Token: sağlayıcının ödeme oturumu; sonuç sonradan bununla tekrar sorulabilir.</summary>
+public sealed record GatewayStart(bool Success, Uri? PaymentPageUrl, string? Token, string? Error);
 
 public enum GatewayPaymentStatus
 {
