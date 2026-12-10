@@ -1,0 +1,12 @@
+@model CrochetSweett.Web.Controllers.CartPageModel
+
+<section class="section section--tight">
+    <div class="container stack stack--lg">
+        <h1>@T["Cart.Title"]</h1>
+        @if (ViewData["CartNotice"] is string notice)
+        {
+            <p class="alert alert--success" role="status">@notice</p>
+        }
+        <partial name="_CartBody" model="Model" />
+    </div>
+</section>

@@ -86,7 +86,7 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
 });
 
-// Admin "kaydedildi" mesajları (TempData) için çerez.
+// Tek seferlik bildirimler (TempData: admin "kaydedildi", vitrin "sepete eklendi") için çerez.
 builder.Services.Configure<CookieTempDataProviderOptions>(options =>
 {
     options.Cookie.Name = "cs_tmp";

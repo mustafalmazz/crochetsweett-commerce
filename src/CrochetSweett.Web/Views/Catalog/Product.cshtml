@@ -131,75 +131,93 @@
 
             <p class="prose-lines">@Model.Description</p>
 
-            @if (Model.Options.Count > 0)
-            {
-                <form id="product-options" class="stack stack--lg"
-                      hx-get="@(preview ? null : Url.Action("Price", "Catalog", new { culture = lang, slug = Model.Slug }))"
-                      hx-trigger="@(preview ? null : "change")" hx-target="@(preview ? null : "#price")" hx-swap="@(preview ? null : "innerHTML")">
-                    @foreach (var group in Model.Options)
-                    {
-                        var firstActive = group.Values.FirstOrDefault(v => v.IsAvailable)?.Id;
-                        var name = "g" + group.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
-                        <fieldset class="stack stack--sm">
-                            <legend class="field__label">@group.Name</legend>
-                            @if (group.Display == OptionDisplay.Dropdown)
-                            {
-                                <select class="select" name="@name">
-                                    @if (!group.IsRequired)
+            @* Sepete ekleme formu: JS'siz düz POST (sepet sayfasına gider); htmx varsa sayfada kalır, rozet güncellenir.
+               Seçenek değişince canlı fiyat güncellenir (hx-get). Radyo adları g{grupId}: fiyat ve sepet uç noktası aynı biçimi okur. *@
+            <form id="product-form" class="stack stack--lg" method="post"
+                  asp-controller="Cart" asp-action="Add" asp-route-culture="@lang"
+                  hx-get="@(preview || Model.Options.Count == 0 ? null : Url.Action("Price", "Catalog", new { culture = lang, slug = Model.Slug }))"
+                  hx-trigger="@(preview || Model.Options.Count == 0 ? null : "change")" hx-target="#price" hx-swap="innerHTML">
+                <input type="hidden" name="productId" value="@Model.Id" />
+                @foreach (var group in Model.Options)
+                {
+                    var firstActive = group.Values.FirstOrDefault(v => v.IsAvailable)?.Id;
+                    var name = "g" + group.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    <fieldset class="stack stack--sm">
+                        <legend class="field__label">@group.Name</legend>
+                        @if (group.Display == OptionDisplay.Dropdown)
+                        {
+                            <select class="select" name="@name">
+                                @if (!group.IsRequired)
+                                {
+                                    <option value="" selected="selected">@T["Product.OptionNone"]</option>
+                                }
+                                @foreach (var value in group.Values)
+                                {
+                                    <option value="@value.Id" selected="@(group.IsRequired && value.Id == firstActive)" disabled="@(!value.IsAvailable)">@value.Label@(value.Adjustment.IsZero ? null : " (+" + MoneyFormatter.Format(value.Adjustment) + ")")</option>
+                                }
+                            </select>
+                        }
+                        else
+                        {
+                            <div class="@(group.Display == OptionDisplay.Swatch ? "swatches" : "choices")">
+                                @if (!group.IsRequired)
+                                {
+                                    <label class="choice">
+                                        <input type="radio" name="@name" value="" checked="checked" />
+                                        @T["Product.OptionNone"]
+                                    </label>
+                                }
+                                @foreach (var value in group.Values)
+                                {
+                                    var isDefault = group.IsRequired && value.Id == firstActive;
+                                    if (group.Display == OptionDisplay.Swatch && value.SwatchHex is { } hex)
                                     {
-                                        <option value="" selected="selected">@T["Product.OptionNone"]</option>
-                                    }
-                                    @foreach (var value in group.Values)
-                                    {
-                                        <option value="@value.Id" selected="@(group.IsRequired && value.Id == firstActive)" disabled="@(!value.IsAvailable)">@value.Label@(value.Adjustment.IsZero ? null : " (+" + MoneyFormatter.Format(value.Adjustment) + ")")</option>
-                                    }
-                                </select>
-                            }
-                            else
-                            {
-                                <div class="@(group.Display == OptionDisplay.Swatch ? "swatches" : "choices")">
-                                    @if (!group.IsRequired)
-                                    {
-                                        <label class="choice">
-                                            <input type="radio" name="@name" value="" checked="checked" />
-                                            @T["Product.OptionNone"]
+                                        <label class="swatch @(value.IsAvailable ? null : "swatch--unavailable")" title="@value.Label">
+                                            <input type="radio" name="@name" value="@value.Id" checked="@isDefault" disabled="@(!value.IsAvailable)" />
+                                            <svg class="swatch__color" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="@hex" /></svg>
+                                            <span class="visually-hidden">@value.Label</span>
                                         </label>
                                     }
-                                    @foreach (var value in group.Values)
+                                    else
                                     {
-                                        var isDefault = group.IsRequired && value.Id == firstActive;
-                                        if (group.Display == OptionDisplay.Swatch && value.SwatchHex is { } hex)
-                                        {
-                                            <label class="swatch @(value.IsAvailable ? null : "swatch--unavailable")" title="@value.Label">
-                                                <input type="radio" name="@name" value="@value.Id" checked="@isDefault" disabled="@(!value.IsAvailable)" />
-                                                <svg class="swatch__color" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="@hex" /></svg>
-                                                <span class="visually-hidden">@value.Label</span>
-                                            </label>
-                                        }
-                                        else
-                                        {
-                                            <label class="choice">
-                                                <input type="radio" name="@name" value="@value.Id" checked="@isDefault" disabled="@(!value.IsAvailable)" />
-                                                @value.Label
-                                                @if (!value.Adjustment.IsZero)
-                                                {
-                                                    <span class="choice__extra">+@MoneyFormatter.Format(value.Adjustment)</span>
-                                                }
-                                            </label>
-                                        }
+                                        <label class="choice">
+                                            <input type="radio" name="@name" value="@value.Id" checked="@isDefault" disabled="@(!value.IsAvailable)" />
+                                            @value.Label
+                                            @if (!value.Adjustment.IsZero)
+                                            {
+                                                <span class="choice__extra">+@MoneyFormatter.Format(value.Adjustment)</span>
+                                            }
+                                        </label>
                                     }
-                                </div>
-                            }
-                        </fieldset>
-                    }
-                </form>
-            }
+                                }
+                            </div>
+                        }
+                    </fieldset>
+                }
 
-            <div class="stack stack--sm">
-                <button type="button" class="btn btn--primary btn--lg btn--block" disabled="disabled">@T["Product.AddToCart"]</button>
-                <p class="small muted">@T["Product.OrderingSoon"]</p>
-                <p class="small muted">@T["Footer.Payments"]</p>
-            </div>
+                <div class="stack stack--sm">
+                    <div class="buy-row">
+                        <div class="stepper" data-stepper>
+                            <button type="button" data-step="-1" aria-label="@T["Cart.Decrease"]">−</button>
+                            <input type="number" name="quantity" value="1" min="1" max="@CrochetSweett.Domain.Shopping.Cart.MaxQuantityPerLine"
+                                   inputmode="numeric" aria-label="@T["Cart.Quantity"]" />
+                            <button type="button" data-step="1" aria-label="@T["Cart.Increase"]">+</button>
+                        </div>
+                        @if (preview)
+                        {
+                            <button type="button" class="btn btn--primary btn--lg" disabled="disabled">@T["Product.AddToCart"]</button>
+                        }
+                        else
+                        {
+                            <button type="submit" class="btn btn--primary btn--lg"
+                                    hx-post="@Url.Action("Add", "Cart", new { culture = lang })" hx-target="#cart-feedback" hx-swap="innerHTML"
+                                    hx-disabled-elt="this">@T["Product.AddToCart"]</button>
+                        }
+                    </div>
+                    <div id="cart-feedback" aria-live="polite"></div>
+                    <p class="small muted">@T["Footer.Payments"]</p>
+                </div>
+            </form>
 
             <div class="accordion">
                 <details open>

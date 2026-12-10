@@ -1,0 +1,15 @@
+@model CrochetSweett.Web.ViewComponents.CartLinkModel
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+<a id="cart-link" class="icon-button"asp-area="" asp-controller="Cart" asp-action="Index" asp-route-culture="@lang"
+   aria-label="@T["Cart.Link", Model.Count]" hx-swap-oob="@(Model.OutOfBand ? "true" : null)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9L5 8Z" />
+        <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+    </svg>
+    @if (Model.Count > 0)
+    {
+        <span class="icon-button__count" aria-hidden="true">@(Model.Count > 99 ? "99+" : Model.Count.ToString(System.Globalization.CultureInfo.InvariantCulture))</span>
+    }
+</a>

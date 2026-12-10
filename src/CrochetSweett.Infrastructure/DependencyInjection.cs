@@ -1,6 +1,8 @@
 using CrochetSweett.Application.Catalog;
 using CrochetSweett.Application.Images;
+using CrochetSweett.Application.Shopping;
 using CrochetSweett.Infrastructure.Catalog;
+using CrochetSweett.Infrastructure.Shopping;
 using CrochetSweett.Infrastructure.Identity;
 using CrochetSweett.Infrastructure.Images;
 using CrochetSweett.Infrastructure.Persistence;
@@ -72,6 +74,7 @@ public static class DependencyInjection
         services.AddScoped<ICategoryCatalog, CategoryCatalog>();
         services.AddScoped<IProductAdminService, ProductAdminService>();
         services.AddScoped<IProductCatalog, ProductCatalog>();
+        services.AddScoped<ICartService, CartService>();
 
         return services;
     }

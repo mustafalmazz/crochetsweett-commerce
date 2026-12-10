@@ -4,6 +4,7 @@ using CrochetSweett.Domain.Common;
 using CrochetSweett.Web.Localization;
 using CrochetSweett.Web.Pricing;
 using CrochetSweett.Web.Seo;
+using CrochetSweett.Web.Shopping;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 
@@ -99,7 +100,7 @@ public sealed class CatalogController(
 
     /// <summary>htmx: seçenekler değişince fiyat parçasını yeniler. Geçersiz/eksik seçimde taban fiyat.</summary>
     [HttpGet("p/{slug}/price")]
-    public async Task<IActionResult> Price(string slug, string[]? v, CancellationToken cancellationToken)
+    public async Task<IActionResult> Price(string slug, CancellationToken cancellationToken)
     {
         var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         var currency = currencies.Current;
@@ -109,32 +110,8 @@ public sealed class CatalogController(
             return NotFound();
         }
 
-        // Boş değer ("Yok" seçeneği) atlanır; sayı olmayan değer seçimi geçersiz kılar.
-        var ids = new List<int>();
-        var valid = true;
-        // Sayfadaki radyo düğmeleri grup başına ayrı ad taşır (g{grupId}); aksi halde tarayıcı farklı gruplardaki
-        // radyoları tek grup sayıp birbirinin seçimini siler. Doğrudan ?v=..&v=.. de kabul edilir.
-        var grouped = Request.Query
-            .Where(q => IsGroupKey(q.Key))
-            .SelectMany(q => q.Value.Select(x => x ?? string.Empty));
-        foreach (var raw in (v ?? []).Concat(grouped))
-        {
-            if (string.IsNullOrWhiteSpace(raw))
-            {
-                continue;
-            }
-
-            if (int.TryParse(raw, NumberStyles.None, CultureInfo.InvariantCulture, out var id))
-            {
-                ids.Add(id);
-            }
-            else
-            {
-                valid = false;
-            }
-        }
-
-        var quote = valid ? await products.QuoteAsync(product.Id, currency, ids, cancellationToken) : null;
+        var ids = OptionSelection.Parse(Request.Query);
+        var quote = ids is not null ? await products.QuoteAsync(product.Id, currency, ids, cancellationToken) : null;
         return PartialView("_Price", BuildPriceModel(product, quote));
     }
 
@@ -148,8 +125,6 @@ public sealed class CatalogController(
         return new PriceModel(price, null);
     }
 
-    private static bool IsGroupKey(string key) =>
-        key.Length > 1 && key[0] == 'g' && key.AsSpan(1).IndexOfAnyExceptInRange('0', '9') < 0;
 
     private static string OtherCulture(string culture) =>
         culture == SiteCultures.Turkish ? SiteCultures.English : SiteCultures.Turkish;

@@ -62,4 +62,30 @@
   <data name="Error.NotFound" xml:space="preserve"><value>Aradığınız sayfayı bulamadık.</value></data>
   <data name="Error.Generic" xml:space="preserve"><value>Bizim tarafımızda bir sorun oluştu. Lütfen biraz sonra tekrar deneyin.</value></data>
   <data name="Error.BackHome" xml:space="preserve"><value>Mağazaya dön</value></data>
+  <data name="Cart.Title" xml:space="preserve"><value>Sepetim</value></data>
+  <data name="Cart.Link" xml:space="preserve"><value>Sepet, {0} ürün</value></data>
+  <data name="Cart.Added" xml:space="preserve"><value>Sepetinize eklendi.</value></data>
+  <data name="Cart.QuantityCapped" xml:space="preserve"><value>Aynı üründen tek seferde en fazla {0} adet sipariş verebilirsiniz. Sepetinizde en fazla adet var.</value></data>
+  <data name="Cart.ProductUnavailable" xml:space="preserve"><value>Üzgünüz, bu ürün şu an sipariş edilemiyor.</value></data>
+  <data name="Cart.OptionsInvalid" xml:space="preserve"><value>Lütfen seçimlerinizi tekrar yapın; seçeneklerden biri artık mevcut değil.</value></data>
+  <data name="Cart.Full" xml:space="preserve"><value>Sepetiniz dolu. Lütfen önce bir ürünü çıkarın.</value></data>
+  <data name="Cart.ViewCart" xml:space="preserve"><value>Sepete git</value></data>
+  <data name="Cart.Quantity" xml:space="preserve"><value>Adet</value></data>
+  <data name="Cart.Decrease" xml:space="preserve"><value>Adedi azalt</value></data>
+  <data name="Cart.Increase" xml:space="preserve"><value>Adedi artır</value></data>
+  <data name="Cart.Remove" xml:space="preserve"><value>Kaldır</value></data>
+  <data name="Cart.RemoveItem" xml:space="preserve"><value>{0} ürününü sepetten çıkar</value></data>
+  <data name="Cart.Each" xml:space="preserve"><value>Adedi {0}</value></data>
+  <data name="Cart.EmptyTitle" xml:space="preserve"><value>Sepetiniz boş</value></data>
+  <data name="Cart.EmptyLead" xml:space="preserve"><value>Her parça sizin için elde örülüyor. Sevdiğiniz bir şey bulun.</value></data>
+  <data name="Cart.StartShopping" xml:space="preserve"><value>Ürünlere göz atın</value></data>
+  <data name="Cart.ContinueShopping" xml:space="preserve"><value>Alışverişe devam et</value></data>
+  <data name="Cart.Unavailable" xml:space="preserve"><value>Artık mevcut değil</value></data>
+  <data name="Cart.UnavailableNotice" xml:space="preserve"><value>Sepetinizdeki bazı ürünler seçildiği haliyle artık sipariş edilemiyor. Toplama dahil edilmedi; lütfen çıkarın.</value></data>
+  <data name="Cart.Summary" xml:space="preserve"><value>Sipariş özeti</value></data>
+  <data name="Cart.Subtotal" xml:space="preserve"><value>Ara toplam</value></data>
+  <data name="Cart.Shipping" xml:space="preserve"><value>Kargo</value></data>
+  <data name="Cart.ShippingAtCheckout" xml:space="preserve"><value>Ödeme adımında hesaplanır</value></data>
+  <data name="Cart.ProductionNote" xml:space="preserve"><value>Siparişe özel üretilir: {0} gün içinde kargoda.</value></data>
+  <data name="Cart.Checkout" xml:space="preserve"><value>Ödemeye geç</value></data>
 </root>

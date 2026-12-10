@@ -1,0 +1,104 @@
+@model CrochetSweett.Web.Controllers.CartPageModel
+@using CrochetSweett.Web.Pricing
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var cart = Model.Cart;
+    var max = CrochetSweett.Domain.Shopping.Cart.MaxQuantityPerLine;
+    var updateUrl = Url.Action("Update", "Cart", new { culture = lang });
+}
+@* Sepet sayfasının değişen gövdesi. Adet/kaldır formları htmx ile bu bloğu (outerHTML) yeniler; JS yoksa düz POST + yönlendirme. *@
+<div id="cart-body">
+    @if (cart.IsEmpty)
+    {
+        <div class="empty stack">
+            <h2 class="h3">@T["Cart.EmptyTitle"]</h2>
+            <p>@T["Cart.EmptyLead"]</p>
+            <p><a class="btn btn--primary" asp-controller="Catalog" asp-action="All" asp-route-culture="@lang">@T["Cart.StartShopping"]</a></p>
+        </div>
+    }
+    else
+    {
+        <div class="cart-layout">
+            <div class="stack">
+                @if (cart.HasUnavailableLines)
+                {
+                    <p class="alert alert--error" role="alert">@T["Cart.UnavailableNotice"]</p>
+                }
+                <ul class="cart-lines" role="list">
+                    @foreach (var line in cart.Lines)
+                    {
+                        <li class="cart-line @(line.IsAvailable ? null : "cart-line--unavailable")">
+                            <a class="cart-line__image frame frame--square" asp-controller="Catalog" asp-action="Product" asp-route-culture="@lang" asp-route-slug="@line.Slug" tabindex="-1" aria-hidden="true">
+                                @if (line.Image is { } image)
+                                {
+                                    <img src="@image.ThumbUrl" alt="" width="@image.Width" height="@image.Height" loading="lazy" decoding="async" />
+                                }
+                            </a>
+                            <div class="cart-line__info stack stack--sm">
+                                <a class="cart-line__name" asp-controller="Catalog" asp-action="Product" asp-route-culture="@lang" asp-route-slug="@line.Slug">@line.Name</a>
+                                @if (line.Options.Count > 0)
+                                {
+                                    <ul class="cart-line__options small muted" role="list">
+                                        @foreach (var option in line.Options)
+                                        {
+                                            <li>@option</li>
+                                        }
+                                    </ul>
+                                }
+                                @if (line.IsAvailable && line.UnitPrice is { } unit && line.Quantity > 1)
+                                {
+                                    <span class="small muted">@T["Cart.Each", MoneyFormatter.Format(unit)]</span>
+                                }
+                                @if (!line.IsAvailable)
+                                {
+                                    <span class="badge badge--berry badge--sm">@T["Cart.Unavailable"]</span>
+                                }
+                            </div>
+                            <form class="cart-line__actions" method="post" asp-controller="Cart" asp-action="Update" asp-route-culture="@lang"
+                                  hx-post="@updateUrl" hx-target="#cart-body" hx-swap="outerHTML" hx-disabled-elt="find button">
+                                <input type="hidden" name="itemId" value="@line.ItemId" />
+                                @if (line.IsAvailable)
+                                {
+                                    <div class="stepper stepper--sm">
+                                        <button type="submit" name="quantity" value="@(line.Quantity - 1)" disabled="@(line.Quantity <= 1)" aria-label="@T["Cart.Decrease"]">−</button>
+                                        <output aria-label="@T["Cart.Quantity"]">@line.Quantity</output>
+                                        <button type="submit" name="quantity" value="@(line.Quantity + 1)" disabled="@(line.Quantity >= max)" aria-label="@T["Cart.Increase"]">+</button>
+                                    </div>
+                                }
+                                <button type="submit" name="quantity" value="0" class="link-button small" aria-label="@T["Cart.RemoveItem", line.Name]">@T["Cart.Remove"]</button>
+                            </form>
+                            <span class="cart-line__total">@(line.LineTotal is { } total ? MoneyFormatter.Format(total) : "—")</span>
+                        </li>
+                    }
+                </ul>
+                <p><a class="link-arrow" asp-controller="Catalog" asp-action="All" asp-route-culture="@lang">@T["Cart.ContinueShopping"]</a></p>
+            </div>
+
+            <aside class="cart-summary stack" aria-labelledby="cart-summary-title">
+                <h2 id="cart-summary-title" class="h3">@T["Cart.Summary"]</h2>
+                <dl class="summary-rows">
+                    <div>
+                        <dt>@T["Cart.Subtotal"]</dt>
+                        <dd>@MoneyFormatter.Format(cart.Subtotal)</dd>
+                    </div>
+                    <div>
+                        <dt>@T["Cart.Shipping"]</dt>
+                        <dd class="muted">@T["Cart.ShippingAtCheckout"]</dd>
+                    </div>
+                </dl>
+                @if (cart.ProductionDaysMax > 0)
+                {
+                    <p class="badge badge--sage badge--dot">@T["Cart.ProductionNote", cart.ProductionDaysMax]</p>
+                }
+                @* Ödeme adımı (checkout) bir sonraki adımda bağlanacak. *@
+                <button type="button" class="btn btn--primary btn--lg btn--block" disabled="disabled">@T["Cart.Checkout"]</button>
+                <p class="small muted">@T["Product.OrderingSoon"]</p>
+                <p class="small muted">@T["Footer.Payments"]</p>
+            </aside>
+        </div>
+    }
+</div>
+@if (Model.OobCartLink)
+{
+    @await Component.InvokeAsync("CartLink", new { outOfBand = true, count = cart.Lines.Sum(l => l.Quantity) })
+}

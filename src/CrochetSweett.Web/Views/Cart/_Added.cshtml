@@ -1,0 +1,13 @@
+@model CrochetSweett.Web.Controllers.CartAddedModel
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+@* Ürün sayfasında "Sepete ekle" sonrası htmx ile #cart-feedback içine basılır; başlıktaki rozet out-of-band güncellenir. *@
+<div class="alert @(Model.Added ? "alert--success" : "alert--error") cart-added" role="status">
+    <span>@Model.Message</span>
+    @if (Model.Added)
+    {
+        <a class="link-arrow" asp-controller="Cart" asp-action="Index" asp-route-culture="@lang">@T["Cart.ViewCart"]</a>
+    }
+</div>
+@await Component.InvokeAsync("CartLink", new { outOfBand = true, count = Model.Count })

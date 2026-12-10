@@ -62,4 +62,30 @@
   <data name="Error.NotFound" xml:space="preserve"><value>We couldn't find that page.</value></data>
   <data name="Error.Generic" xml:space="preserve"><value>Something went wrong on our side. Please try again in a moment.</value></data>
   <data name="Error.BackHome" xml:space="preserve"><value>Back to the shop</value></data>
+  <data name="Cart.Title" xml:space="preserve"><value>Your cart</value></data>
+  <data name="Cart.Link" xml:space="preserve"><value>Cart, {0} items</value></data>
+  <data name="Cart.Added" xml:space="preserve"><value>Added to your cart.</value></data>
+  <data name="Cart.QuantityCapped" xml:space="preserve"><value>You can order up to {0} of the same item at once. Your cart has the maximum.</value></data>
+  <data name="Cart.ProductUnavailable" xml:space="preserve"><value>Sorry, this item can't be ordered right now.</value></data>
+  <data name="Cart.OptionsInvalid" xml:space="preserve"><value>Please choose your options again; one of them is no longer available.</value></data>
+  <data name="Cart.Full" xml:space="preserve"><value>Your cart is full. Please remove an item first.</value></data>
+  <data name="Cart.ViewCart" xml:space="preserve"><value>View cart</value></data>
+  <data name="Cart.Quantity" xml:space="preserve"><value>Quantity</value></data>
+  <data name="Cart.Decrease" xml:space="preserve"><value>Decrease quantity</value></data>
+  <data name="Cart.Increase" xml:space="preserve"><value>Increase quantity</value></data>
+  <data name="Cart.Remove" xml:space="preserve"><value>Remove</value></data>
+  <data name="Cart.RemoveItem" xml:space="preserve"><value>Remove {0} from cart</value></data>
+  <data name="Cart.Each" xml:space="preserve"><value>{0} each</value></data>
+  <data name="Cart.EmptyTitle" xml:space="preserve"><value>Your cart is empty</value></data>
+  <data name="Cart.EmptyLead" xml:space="preserve"><value>Every piece is crocheted by hand, just for you. Find something you love.</value></data>
+  <data name="Cart.StartShopping" xml:space="preserve"><value>Browse the shop</value></data>
+  <data name="Cart.ContinueShopping" xml:space="preserve"><value>Continue shopping</value></data>
+  <data name="Cart.Unavailable" xml:space="preserve"><value>No longer available</value></data>
+  <data name="Cart.UnavailableNotice" xml:space="preserve"><value>Some items in your cart can no longer be ordered as chosen. They are not included in the total; please remove them.</value></data>
+  <data name="Cart.Summary" xml:space="preserve"><value>Order summary</value></data>
+  <data name="Cart.Subtotal" xml:space="preserve"><value>Subtotal</value></data>
+  <data name="Cart.Shipping" xml:space="preserve"><value>Shipping</value></data>
+  <data name="Cart.ShippingAtCheckout" xml:space="preserve"><value>Calculated at checkout</value></data>
+  <data name="Cart.ProductionNote" xml:space="preserve"><value>Made to order: ships within {0} days.</value></data>
+  <data name="Cart.Checkout" xml:space="preserve"><value>Go to checkout</value></data>
 </root>

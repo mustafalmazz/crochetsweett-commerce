@@ -40,6 +40,23 @@
         }
     });
 
+    // Adet seçici (ürün sayfası): [data-stepper] içindeki -/+ düğmeleri sayı alanını min/max içinde değiştirir.
+    // JS yoksa alan elle yazılabilir; sunucu adedi yine sınırlar.
+    document.addEventListener('click', function (event) {
+        var button = event.target instanceof Element ? event.target.closest('[data-stepper] [data-step]') : null;
+        if (!button) {
+            return;
+        }
+        var input = button.closest('[data-stepper]').querySelector('input[type="number"]');
+        if (!input) {
+            return;
+        }
+        var min = parseInt(input.min, 10) || 1;
+        var max = parseInt(input.max, 10) || 99;
+        var next = (parseInt(input.value, 10) || min) + parseInt(button.getAttribute('data-step'), 10);
+        input.value = String(Math.min(max, Math.max(min, next)));
+    });
+
     // Alpine bileşenleri. CSP build'de x-data yalnızca burada kayıtlı adlarla çalışır (ifade değerlendirmesi yok).
     document.addEventListener('alpine:init', function () {
         // Örnek: Alpine.data('quantity', function () { return { qty: 1, inc: function () { this.qty++; } }; });
