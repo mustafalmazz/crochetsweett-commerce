@@ -1,4 +1,5 @@
 using CrochetSweett.Application.Catalog;
+using CrochetSweett.Application.Content;
 using CrochetSweett.Application.Images;
 using CrochetSweett.Application.Ordering;
 using CrochetSweett.Application.Payments;
@@ -6,6 +7,7 @@ using CrochetSweett.Application.Shopping;
 using CrochetSweett.Infrastructure.Catalog;
 using CrochetSweett.Infrastructure.Shopping;
 using CrochetSweett.Infrastructure.Identity;
+using CrochetSweett.Infrastructure.Content;
 using CrochetSweett.Infrastructure.Images;
 using CrochetSweett.Infrastructure.Ordering;
 using CrochetSweett.Infrastructure.Payments;
@@ -85,6 +87,7 @@ public static class DependencyInjection
         services.AddScoped<IOrderTracking, OrderTracking>();
         services.AddScoped<IShippingAdminService, ShippingAdminService>();
         services.AddScoped<IOrderAdminService, OrderAdminService>();
+        services.AddScoped<ILegalContentService, LegalContentService>();
 
         // Ödeme: iyzico (anahtarlar user-secrets / ortam değişkeni). Ayarlı değilse ödeme başlatılamaz, sipariş "ödeme bekleniyor"da kalır.
         var iyzicoSection = configuration.GetSection(IyzicoOptions.SectionName);

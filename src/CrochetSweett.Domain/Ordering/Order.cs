@@ -241,6 +241,11 @@ public sealed class Order : Entity, IAuditable
         return true;
     }
 
+    /// <summary>Sağlayıcı ödeme sayfasını açtı; dönen oturum anahtarı denemeye yazılır.</summary>
+    public void AttachPaymentToken(string conversationId, string token) =>
+        (_payments.FirstOrDefault(p => string.Equals(p.ConversationId, conversationId, StringComparison.Ordinal))
+            ?? throw new DomainException("Ödeme denemesi bulunamadı.")).AttachToken(token);
+
     public void FailPayment(string conversationId) =>
         _payments.FirstOrDefault(p => string.Equals(p.ConversationId, conversationId, StringComparison.Ordinal) && p.Status == PaymentStatus.Pending)?.Fail();
 

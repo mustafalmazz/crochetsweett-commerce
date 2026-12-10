@@ -100,6 +100,7 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.Property(p => p.Provider).HasMaxLength(30).IsUnicode(false);
         builder.Property(p => p.ConversationId).HasMaxLength(64).IsUnicode(false);
         builder.HasIndex(p => p.ConversationId).IsUnique();
+        builder.Property(p => p.ProviderToken).HasMaxLength(200).IsUnicode(false);
         builder.Property(p => p.ProviderPaymentId).HasMaxLength(64).IsUnicode(false);
     }
 }

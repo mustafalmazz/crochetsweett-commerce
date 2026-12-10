@@ -137,6 +137,9 @@ public sealed class Payment : Entity, IAuditable
     /// <summary>Bizim ürettiğimiz, sağlayıcıya gönderilen benzersiz deneme kimliği.</summary>
     public string ConversationId { get; private set; }
 
+    /// <summary>Sağlayıcının ödeme sayfası oturumu (iyzico token); sonuç sonradan bununla tekrar sorulabilir.</summary>
+    public string? ProviderToken { get; private set; }
+
     /// <summary>Sağlayıcının ödeme kimliği (başarılı ödemede).</summary>
     public string? ProviderPaymentId { get; private set; }
 
@@ -149,6 +152,12 @@ public sealed class Payment : Entity, IAuditable
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }
+
+    internal void AttachToken(string token)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(token);
+        ProviderToken = token;
+    }
 
     internal void Succeed(string providerPaymentId)
     {
