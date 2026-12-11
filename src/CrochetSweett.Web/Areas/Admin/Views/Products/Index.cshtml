@@ -4,7 +4,7 @@
 @{
     ViewData["Title"] = "Ürünler";
     var tr = CultureInfo.GetCultureInfo("tr-TR");
-    var filtered = Model.CategoryId is not null || Model.Status is not null;
+    var filtered = Model.CategoryId is not null || Model.Status is not null || !string.IsNullOrEmpty(Model.Query);
 }
 
 <div class="admin-page-head">
@@ -16,6 +16,10 @@
 </div>
 
 <form method="get" asp-action="Index" class="panel cluster">
+  <div class="field">
+    <label class="field__label" for="filter-query">Ara</label>
+    <input class="input" type="search" id="filter-query" name="query" value="@Model.Query" maxlength="100" placeholder="Ürün adı ara…" />
+  </div>
   <div class="field">
     <label class="field__label" for="filter-category">Kategori</label>
     <select class="select" id="filter-category" name="categoryId">
@@ -50,7 +54,7 @@
 {
   if (filtered)
   {
-    <p class="empty">Bu filtreye uyan ürün yok.</p>
+    <p class="empty">@(string.IsNullOrEmpty(Model.Query) ? "Bu filtreye uyan ürün yok." : "Aramanızla eşleşen ürün yok.")</p>
   }
   else
   {
@@ -91,7 +95,14 @@ else
             <td data-label="Kategori">@item.CategoryNameTr</td>
             <td data-label="Durum"><partial name="_StatusBadge" model="item.Status" /></td>
             <td class="nowrap" data-label="Fiyat">@(item.PriceTry is { } price ? CrochetSweett.Web.Pricing.MoneyFormatter.Format(new CrochetSweett.Domain.Common.Money(price, CrochetSweett.Domain.Common.Currency.TRY), tr) : "—")</td>
-            <td class="table__actions"><a asp-action="Edit" asp-route-id="@item.Id">Düzenle</a></td>
+            <td class="table__actions">
+              <div class="cluster">
+                <a asp-action="Edit" asp-route-id="@item.Id">Düzenle</a>
+                <form method="post" asp-action="Duplicate" asp-route-id="@item.Id">
+                  <button type="submit" class="btn btn--outline btn--sm">Kopyala</button>
+                </form>
+              </div>
+            </td>
           </tr>
         }
       </tbody>

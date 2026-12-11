@@ -324,6 +324,182 @@ public sealed class AdminProductsTests(SiteFactory factory) : IClassFixture<Site
         }
     }
 
+    [Fact]
+    public async Task Duplicate_copies_fields_prices_and_options_as_an_imageless_draft()
+    {
+        var productId = await NewProductAsync();
+        await CompleteProductAsync(productId); // açıklama + 3 fiyat + 1 görsel
+
+        await using var scope = factory.Services.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IProductAdminService>();
+
+        var details = (await service.GetAsync(productId))!.Details;
+        details.SizeInfoTr = "35 cm";
+        details.SizeInfoEn = "35 cm wide";
+        details.CareNotesTr = "Elde yıkayın";
+        details.CareNotesEn = "Hand wash";
+        details.ProductionDaysMin = 3;
+        details.ProductionDaysMax = 7;
+        details.IsFeatured = true;
+        Assert.True((await service.UpdateDetailsAsync(productId, details)).Succeeded);
+
+        Assert.True((await service.AddOptionGroupAsync(productId, new OptionGroupInput { NameTr = "Renk", NameEn = "Color", Display = OptionDisplay.Swatch, Version = (await service.GetAsync(productId))!.Version })).Succeeded);
+        var groupId = (await service.GetAsync(productId))!.OptionGroups.Single().Id;
+        Assert.True((await service.AddOptionValueAsync(productId, groupId, new OptionValueInput
+        {
+            LabelTr = "Kırmızı",
+            LabelEn = "Red",
+            SwatchHex = "#FF0000",
+            Version = (await service.GetAsync(productId))!.Version,
+            Adjustments =
+            [
+                new AdjustmentInput { Currency = Currency.TRY, Amount = 50m },
+                new AdjustmentInput { Currency = Currency.USD, Amount = 2m },
+                new AdjustmentInput { Currency = Currency.EUR, Amount = 2m },
+            ],
+        })).Succeeded);
+        Assert.True((await service.ChangeStatusAsync(productId, ProductStatusChange.Publish, (await service.GetAsync(productId))!.Version)).Succeeded);
+
+        var result = await service.DuplicateAsync(productId);
+        Assert.True(result.Succeeded);
+        var copyId = result.Id!.Value;
+        Assert.NotEqual(productId, copyId);
+
+        var source = (await service.GetAsync(productId))!;
+        var copy = (await service.GetAsync(copyId))!;
+
+        Assert.Equal(ProductStatus.Draft, copy.Status);
+        Assert.Empty(copy.Images);
+        Assert.False(copy.Details.IsFeatured);
+        Assert.Equal(source.Details.NameTr + " (kopya)", copy.Details.NameTr);
+        Assert.Equal(source.Details.NameEn + " (copy)", copy.Details.NameEn);
+        Assert.Equal(source.Details.SlugTr + "-kopya", copy.Details.SlugTr);
+        Assert.Equal(source.Details.SlugEn + "-copy", copy.Details.SlugEn);
+        Assert.Equal(source.Details.CategoryId, copy.Details.CategoryId);
+        Assert.Equal("Elde örülmüş.", copy.Details.DescriptionTr);
+        Assert.Equal("Hand crocheted.", copy.Details.DescriptionEn);
+        Assert.Equal("35 cm", copy.Details.SizeInfoTr);
+        Assert.Equal("35 cm wide", copy.Details.SizeInfoEn);
+        Assert.Equal("Elde yıkayın", copy.Details.CareNotesTr);
+        Assert.Equal(3, copy.Details.ProductionDaysMin);
+        Assert.Equal(7, copy.Details.ProductionDaysMax);
+        Assert.Equal(source.Prices.Select(p => (p.Currency, p.Amount)), copy.Prices.Select(p => (p.Currency, p.Amount)));
+
+        var group = copy.OptionGroups.Single();
+        Assert.Equal("Renk", group.NameTr);
+        Assert.Equal(OptionDisplay.Swatch, group.Display);
+        var value = group.Values.Single();
+        Assert.Equal("Kırmızı", value.LabelTr);
+        Assert.Equal("#FF0000", value.SwatchHex);
+        Assert.Equal(3, value.Adjustments.Count);
+        Assert.Equal(50m, value.Adjustments.Single(a => a.Currency == Currency.TRY).Amount);
+
+        // Kaynak etkilenmez.
+        Assert.Equal(ProductStatus.Published, source.Status);
+        Assert.Single(source.Images);
+
+        // Aynı kaynaktan ikinci kopya: adres çakışmaz, sonek -2 olur.
+        var second = await service.DuplicateAsync(productId);
+        Assert.True(second.Succeeded);
+        var secondView = (await service.GetAsync(second.Id!.Value))!;
+        Assert.Equal(source.Details.SlugTr + "-kopya-2", secondView.Details.SlugTr);
+        Assert.Equal(source.Details.SlugEn + "-copy-2", secondView.Details.SlugEn);
+
+        Assert.True((await service.DuplicateAsync(999_999)).IsNotFound);
+    }
+
+    [Fact]
+    public async Task Duplicate_truncates_long_names_and_slugs_to_their_limits()
+    {
+        var categoryId = await NewCategoryAsync();
+        await using var scope = factory.Services.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IProductAdminService>();
+        var token = Unique();
+        var longName = new string('a', 150) + token;
+
+        var created = await service.CreateDraftAsync(new ProductCreateInput { CategoryId = categoryId, NameTr = longName, NameEn = longName + "x" });
+        Assert.True(created.Succeeded);
+
+        var copy = (await service.GetAsync((await service.DuplicateAsync(created.Id!.Value)).Id!.Value))!;
+
+        Assert.Equal(160, copy.Details.NameTr.Length);
+        Assert.EndsWith(" (kopya)", copy.Details.NameTr, StringComparison.Ordinal);
+        Assert.EndsWith(" (copy)", copy.Details.NameEn, StringComparison.Ordinal);
+        Assert.True(copy.Details.SlugTr!.Length <= Slug.MaxLength);
+        Assert.EndsWith("-kopya", copy.Details.SlugTr, StringComparison.Ordinal);
+        Assert.True(Slug.IsValid(copy.Details.SlugEn!));
+    }
+
+    [Fact]
+    public async Task Duplicate_endpoint_redirects_to_the_new_draft_and_returns_404_for_unknown_product()
+    {
+        var client = await LoggedInAsync();
+        var productId = await NewProductAsync();
+
+        using var response = await PostAsync(client, $"/admin/products/edit/{productId}", $"/admin/products/duplicate/{productId}", []);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        var location = new Uri(new Uri("https://localhost"), response.Headers.Location!).PathAndQuery;
+        Assert.StartsWith("/admin/products/edit/", location, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain($"/edit/{productId}", location + "/", StringComparison.OrdinalIgnoreCase);
+
+        var html = await client.GetStringAsync(location);
+        Assert.Contains("Kopya oluşturuldu", html, StringComparison.Ordinal);
+        Assert.Contains("(kopya)", html, StringComparison.Ordinal);
+
+        using var missing = await PostAsync(client, $"/admin/products/edit/{productId}", "/admin/products/duplicate/999999", []);
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+    }
+
+    [Fact]
+    public async Task Search_matches_turkish_name_english_name_and_slug_case_insensitively()
+    {
+        var categoryId = await NewCategoryAsync();
+        await using var scope = factory.Services.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IProductAdminService>();
+        var token = Unique();
+
+        var target = await service.CreateDraftAsync(new ProductCreateInput { CategoryId = categoryId, NameTr = "Amigurumi " + token, NameEn = "Plushie " + token });
+        var other = await service.CreateDraftAsync(new ProductCreateInput { CategoryId = categoryId, NameTr = "Başka " + Unique(), NameEn = "Other " + Unique() });
+        Assert.True(target.Succeeded && other.Succeeded);
+
+        // TR adı (büyük/küçük harf duyarsız), EN adı ve adres.
+        foreach (var query in new[] { "AMIGURUMI " + token.ToUpperInvariant(), "plushie " + token, "amigurumi-" + token })
+        {
+            var items = await service.ListAsync(new ProductListFilter(Query: query));
+            Assert.Equal(target.Id, Assert.Single(items).Id);
+        }
+
+        // Kenar boşlukları kırpılır.
+        Assert.Single(await service.ListAsync(new ProductListFilter(Query: "  plushie " + token + "  ")));
+
+        // Eşleşme yok.
+        Assert.Empty(await service.ListAsync(new ProductListFilter(Query: "yok-" + token)));
+    }
+
+    [Fact]
+    public async Task Blank_search_applies_no_filter_and_index_page_keeps_the_query()
+    {
+        var categoryId = await NewCategoryAsync();
+        await using var scope = factory.Services.CreateAsyncScope();
+        var service = scope.ServiceProvider.GetRequiredService<IProductAdminService>();
+        var token = Unique();
+        Assert.True((await service.CreateDraftAsync(new ProductCreateInput { CategoryId = categoryId, NameTr = "Çanta " + token, NameEn = "Bag " + token })).Succeeded);
+
+        var all = await service.ListAsync(new ProductListFilter());
+        Assert.Equal(all.Count, (await service.ListAsync(new ProductListFilter(Query: null))).Count);
+        Assert.Equal(all.Count, (await service.ListAsync(new ProductListFilter(Query: ""))).Count);
+        Assert.Equal(all.Count, (await service.ListAsync(new ProductListFilter(Query: "   "))).Count);
+
+        var client = await LoggedInAsync();
+        var html = await client.GetStringAsync("/admin/products?query=bag+" + token);
+        Assert.Contains("type=\"search\"", html, StringComparison.Ordinal);
+        Assert.Contains("value=\"bag " + token + "\"", html, StringComparison.Ordinal);
+        Assert.Contains("Çanta " + token, WebUtility.HtmlDecode(html), StringComparison.Ordinal);
+
+        var none = await client.GetStringAsync("/admin/products?query=yok-" + token);
+        Assert.Contains("Aramanızla eşleşen ürün yok.", WebUtility.HtmlDecode(none), StringComparison.Ordinal);
+    }
+
     // ---- Yardımcılar
 
     private static string Unique() => Guid.NewGuid().ToString("N")[..8];

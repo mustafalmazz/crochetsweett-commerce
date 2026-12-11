@@ -77,6 +77,57 @@ public sealed class Product : Entity, IAuditable
         };
     }
 
+    /// <summary>
+    /// Ürünü taslak olarak kopyalar: kategori, metinler, süre, fiyatlar ve seçenekler taşınır;
+    /// görseller (depoda tek sahipli oldukları için) ve "öne çıkar" taşınmaz.
+    /// </summary>
+    public static Product CopyAsDraft(Product source, LocalizedText name, LocalizedText slug)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(slug);
+        if (name.IsEmpty)
+        {
+            throw new DomainException("Ürün adı en az bir dilde girilmelidir.");
+        }
+
+        CatalogRules.EnsureValidOrEmptySlugs(slug);
+
+        var copy = new Product
+        {
+            CategoryId = source.CategoryId,
+            Name = name,
+            Slug = slug,
+            Description = source.Description,
+            CareNotes = source.CareNotes,
+            SizeInfo = source.SizeInfo,
+            Status = ProductStatus.Draft,
+            ProductionDaysMin = source.ProductionDaysMin,
+            ProductionDaysMax = source.ProductionDaysMax,
+            IsFeatured = false,
+            SortOrder = source.SortOrder,
+        };
+
+        foreach (var price in source._prices)
+        {
+            copy.SetPrice(price.Currency, price.Price.Amount, price.CompareAtAmount);
+        }
+
+        foreach (var group in source.OptionGroups)
+        {
+            var newGroup = copy.AddOptionGroup(group.Name, group.Display, group.IsRequired);
+            newGroup.Update(group.Name, group.Display, group.IsRequired, group.SortOrder);
+            foreach (var value in group.Values)
+            {
+                List<Money> adjustments = [.. value.Prices.Select(p => p.Adjustment)];
+                var newValue = newGroup.AddValue(value.Label, value.SwatchHex, value.SortOrder, adjustments);
+                newValue.Update(value.Label, value.SwatchHex, value.SortOrder, value.IsAvailable, adjustments);
+            }
+        }
+
+        return copy;
+    }
+
     public void UpdateDetails(
         int categoryId,
         LocalizedText name,

@@ -20,6 +20,12 @@ public interface IProductAdminService
     /// <summary>Taslak oluşturur (sadece kategori + ad). Başarılıysa Id yeni ürünün kimliğidir.</summary>
     Task<OperationResult> CreateDraftAsync(ProductCreateInput input, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Ürünü taslak olarak kopyalar (görseller ve "öne çıkar" hariç). Başarılıysa Id yeni ürünün kimliğidir;
+    /// kaynak yoksa NotFound.
+    /// </summary>
+    Task<OperationResult> DuplicateAsync(int id, CancellationToken cancellationToken = default);
+
     Task<OperationResult> UpdateDetailsAsync(int id, ProductDetailsInput input, CancellationToken cancellationToken = default);
 
     /// <summary>Tüm para birimlerinin fiyatlarını birlikte kaydeder. Amount boş = o para biriminde fiyat yok.</summary>
@@ -65,7 +71,11 @@ public enum MoveDirection
     Down,
 }
 
-public sealed record ProductListFilter(int? CategoryId = null, ProductStatus? Status = null);
+// Query: ad (TR/EN) veya adres içinde geçen metin; boşsa filtre yok. En fazla MaxQueryLength karakter.
+public sealed record ProductListFilter(int? CategoryId = null, ProductStatus? Status = null, string? Query = null)
+{
+    public const int MaxQueryLength = 100;
+}
 
 /// <summary>Liste satırı. Fiyat TRY (satıcının en çok baktığı); yoksa null.</summary>
 public sealed record ProductListItem(

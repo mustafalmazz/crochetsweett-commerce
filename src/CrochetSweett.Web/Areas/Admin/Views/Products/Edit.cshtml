@@ -29,6 +29,9 @@
     {
       <a class="btn btn--outline btn--sm" asp-area="" asp-controller="Catalog" asp-action="Product" asp-route-culture="tr" asp-route-slug="@product.Details.SlugTr" target="_blank" rel="noopener">Vitrinde gör ↗</a>
     }
+    <form method="post" asp-action="Duplicate" asp-route-id="@product.Id">
+      <button type="submit" class="btn btn--outline btn--sm">Kopyala</button>
+    </form>
   </div>
 </div>
 

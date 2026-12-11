@@ -18,16 +18,41 @@ public sealed class ProductsController(IProductAdminService products, ICategoryA
     private const int MaxImageBytes = 16 * 1024 * 1024;
 
     [HttpGet]
-    public async Task<IActionResult> Index(int? categoryId, ProductStatus? status, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(int? categoryId, ProductStatus? status, string? query, CancellationToken cancellationToken)
     {
-        var items = await products.ListAsync(new ProductListFilter(categoryId, status), cancellationToken);
+        var text = string.IsNullOrWhiteSpace(query) ? null : query.Trim();
+        if (text is { Length: > ProductListFilter.MaxQueryLength })
+        {
+            text = text[..ProductListFilter.MaxQueryLength];
+        }
+
+        var items = await products.ListAsync(new ProductListFilter(categoryId, status, text), cancellationToken);
         return View(new ProductIndexPage
         {
             Items = items,
             Categories = await categories.ListAsync(cancellationToken),
             CategoryId = categoryId,
             Status = status,
+            Query = text,
         });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Duplicate(int id, CancellationToken cancellationToken)
+    {
+        var result = await products.DuplicateAsync(id, cancellationToken);
+        if (result.IsNotFound)
+        {
+            return NotFound();
+        }
+
+        if (!Apply(result))
+        {
+            return await EditPageAsync(id, null, null, cancellationToken); // hata kaynak ürünün sayfasında gösterilir
+        }
+
+        Flash("Kopya oluşturuldu. Fotoğrafları ekleyip yayınlayın.");
+        return RedirectToAction(nameof(Edit), new { id = result.Id });
     }
 
     [HttpGet]
@@ -232,6 +257,8 @@ public sealed class ProductIndexPage
     public int? CategoryId { get; init; }
 
     public ProductStatus? Status { get; init; }
+
+    public string? Query { get; init; }
 }
 
 /// <summary>"Sil" onay kutusu (JS'siz <c>details</c>). Sadece ilgili kimlikler dolu gönderilir.</summary>

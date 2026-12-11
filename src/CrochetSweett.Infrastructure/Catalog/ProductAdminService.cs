@@ -4,6 +4,7 @@ using CrochetSweett.Application.Images;
 using CrochetSweett.Domain.Catalog;
 using CrochetSweett.Domain.Common;
 using CrochetSweett.Infrastructure.Persistence;
+using CrochetSweett.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -34,6 +35,18 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
         if (filter.Status is { } status)
         {
             query = query.Where(p => p.Status == status);
+        }
+
+        var text = filter.Query?.Trim();
+        if (!string.IsNullOrEmpty(text))
+        {
+            if (text.Length > ProductListFilter.MaxQueryLength)
+            {
+                text = text[..ProductListFilter.MaxQueryLength];
+            }
+
+            // SQL Server varsayılan collation'ı büyük/küçük harfe duyarsızdır; Contains LIKE'a çevrilir (özel karakterler kaçırılır).
+            query = query.Where(p => p.Name.Tr.Contains(text) || p.Name.En.Contains(text) || p.Slug.Tr.Contains(text) || p.Slug.En.Contains(text));
         }
 
         var rows = await query
@@ -158,6 +171,71 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
         catch (DomainException ex)
         {
             return OperationResult.Fail(ex.Message);
+        }
+    }
+
+    public async Task<OperationResult> DuplicateAsync(int id, CancellationToken cancellationToken = default)
+    {
+        var source = await LoadAsync(id, cancellationToken);
+        if (source is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        var name = new LocalizedText(
+            WithSuffix(source.Name.En, " (copy)", LocalizedTextMapping.NameLength),
+            WithSuffix(source.Name.Tr, " (kopya)", LocalizedTextMapping.NameLength));
+        var slug = new LocalizedText(
+            await UniqueSlugAsync(source.Slug.En, "-copy", english: true, cancellationToken),
+            await UniqueSlugAsync(source.Slug.Tr, "-kopya", english: false, cancellationToken));
+
+        try
+        {
+            var copy = Product.CopyAsDraft(source, name, slug);
+            db.Products.Add(copy);
+            await db.SaveChangesAsync(cancellationToken);
+            return OperationResult.Success(copy.Id);
+        }
+        catch (DomainException ex)
+        {
+            return OperationResult.Fail(ex.Message);
+        }
+    }
+
+    /// <summary>Boş metne ek getirmez; sınırı aşarsa asıl metin sondan kırpılır (ek korunur).</summary>
+    private static string WithSuffix(string text, string suffix, int maxLength)
+    {
+        if (text.Length == 0)
+        {
+            return text;
+        }
+
+        var room = maxLength - suffix.Length;
+        return (text.Length > room ? text[..room].TrimEnd() : text) + suffix;
+    }
+
+    /// <summary>"slug-kopya", çakışırsa "slug-kopya-2", "-3"… Boş slug boş kalır. Uzunluk sınırı için kök kırpılır.</summary>
+    private async Task<string> UniqueSlugAsync(string slug, string suffix, bool english, CancellationToken cancellationToken)
+    {
+        if (slug.Length == 0)
+        {
+            return slug;
+        }
+
+        for (var n = 1; ; n++)
+        {
+            var tail = n == 1 ? suffix : suffix + "-" + n.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var room = Slug.MaxLength - tail.Length;
+            var root = slug.Length > room ? slug[..room].TrimEnd('-') : slug;
+            var candidate = root + tail;
+
+            var taken = english
+                ? await db.Products.AnyAsync(p => p.Slug.En == candidate, cancellationToken)
+                : await db.Products.AnyAsync(p => p.Slug.Tr == candidate, cancellationToken);
+            if (!taken)
+            {
+                return candidate;
+            }
         }
     }
 
