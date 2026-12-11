@@ -1,4 +1,5 @@
 using CrochetSweett.Application.Engagement;
+using CrochetSweett.Application.Images;
 using CrochetSweett.Domain.Catalog;
 using CrochetSweett.Domain.Common;
 using CrochetSweett.Domain.Engagement;
@@ -124,7 +125,7 @@ internal sealed class CustomRequestService(AppDbContext db, CustomerPhotoUploade
     }
 }
 
-internal sealed class ReviewService(AppDbContext db, CustomerPhotoUploader uploader) : IReviewService
+internal sealed class ReviewService(AppDbContext db, CustomerPhotoUploader uploader, IImageService images) : IReviewService
 {
     public async Task<ProductReviewsView> ListForProductAsync(int productId, CancellationToken cancellationToken = default)
     {
@@ -178,7 +179,7 @@ internal sealed class ReviewService(AppDbContext db, CustomerPhotoUploader uploa
                 ReviewStatus.Rejected => ReviewState.Closed,
                 _ => StateWithoutReview(order, line),
             };
-            return new ReviewableLine(line.Id, line.ProductName, line.OptionsText, null, state);
+            return new ReviewableLine(line.Id, line.ProductName, line.OptionsText, line.ImagePublicId is null ? null : images.GetUrl(line.ImagePublicId, ImageSize.Thumb), state);
         })];
     }
 

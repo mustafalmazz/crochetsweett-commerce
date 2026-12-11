@@ -1,8 +1,9 @@
-﻿@using CrochetSweett.Application.Catalog
+@using CrochetSweett.Application.Catalog
 @using CrochetSweett.Web.Pricing
 @inject ICategoryCatalog Catalog
 @inject IProductCatalog Products
 @inject ICurrencyContext Currencies
+@inject CrochetSweett.Application.Content.ISiteContentService SiteContent
 @{
     ViewData["Title"] = T["Home.Title"];
     var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
@@ -118,3 +119,5 @@
         </ol>
     </div>
 </section>
+
+<partial name="_HelpBand" model="await SiteContent.GetSiteInfoAsync(Context.RequestAborted)" />

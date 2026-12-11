@@ -12,6 +12,13 @@
         <span class="badge badge--sm badge--paper frame__badge">@T["Product.MadeToOrder"]</span>
     </div>
     <span class="product-card__name">@Model.Name</span>
+    @if (Model.RatingCount > 0)
+    {
+        <span class="product-card__rating">
+            <partial name="_Stars" model="Model.RatingAverage" />
+            <span class="small muted">(@Model.RatingCount)</span>
+        </span>
+    }
     <span class="product-card__price">
         @MoneyFormatter.Format(Model.Price)
         @if (Model.CompareAtPrice is { } compareAt)

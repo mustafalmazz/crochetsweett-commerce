@@ -1,8 +1,11 @@
+using CrochetSweett.Application.Engagement;
 using CrochetSweett.Application.Payments;
 using CrochetSweett.Application.Shopping;
 using CrochetSweett.Web.Localization;
+using CrochetSweett.Web.Security;
 using CrochetSweett.Web.Shopping;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Localization;
 
 namespace CrochetSweett.Web.Controllers;
@@ -16,18 +19,27 @@ namespace CrochetSweett.Web.Controllers;
 public sealed class OrdersController(
     IOrderTracking orders,
     IPaymentService payments,
+    IReviewService reviews,
     IStringLocalizer<SharedResource> localizer) : Controller
 {
     private static readonly string[] Notices = [PaymentFlow.NoticeFailed, PaymentFlow.NoticePending, PaymentFlow.NoticeUnavailable];
 
     [HttpGet("{number}")]
-    public async Task<IActionResult> Show(string number, string? key, [FromQuery(Name = PaymentFlow.NoticeKey)] string? notice, CancellationToken cancellationToken)
+    public async Task<IActionResult> Show(
+        string number,
+        string? key,
+        [FromQuery(Name = PaymentFlow.NoticeKey)] string? notice,
+        bool reviewed,
+        CancellationToken cancellationToken)
     {
         var order = await orders.FindAsync(number, key, cancellationToken);
         if (order is null)
         {
             return NotFound();
         }
+
+        ViewData["Reviewable"] = await reviews.ListReviewableAsync(number, key, cancellationToken);
+        ViewData["Reviewed"] = reviewed;
 
         Response.Headers.CacheControl = "no-store";
         ViewData["Title"] = localizer["Order.Title", order.Number].Value;
@@ -36,7 +48,7 @@ public sealed class OrdersController(
         ViewData["AlternateUrl"] = Url.Action(nameof(Show), new { culture = OtherCulture, number = order.Number, key });
         ViewData["PaymentNotice"] = Notices.FirstOrDefault(n => string.Equals(n, notice, StringComparison.Ordinal));
         ViewData["AccessKey"] = key;
-        return View(order);
+        return View(nameof(Show), order);
     }
 
     [HttpPost("{number}/pay")]
@@ -62,6 +74,52 @@ public sealed class OrdersController(
             PaymentOutcome.Failed => PaymentFlow.ToOrder(this, CurrentCulture, number, key!, PaymentFlow.NoticeFailed),
             _ => PaymentFlow.ToOrder(this, CurrentCulture, number, key!, PaymentFlow.NoticePending),
         };
+    }
+
+    /// <summary>Satır yorumu: sipariş numarası + anahtar doğrulanır; sadece kargoya verilmiş siparişte, satır başına bir kez.</summary>
+    [HttpPost("{number}/review")]
+    [ValidateAntiForgeryToken]
+    [EnableRateLimiting(FormRateLimits.Review)]
+    [RequestSizeLimit(UploadLimits.MaxRequestBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = UploadLimits.MaxRequestBytes)]
+    public async Task<IActionResult> Review(
+        string number,
+        string? key,
+        int lineId,
+        [Bind(Prefix = "Review")] ReviewInput form,
+        List<IFormFile>? photos,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(form);
+        ModelState.Clear();
+
+        var uploads = (photos ?? []).Where(f => f.Length > 0).Select(f => new UploadFile(f.OpenReadStream(), f.FileName, f.Length)).ToList();
+        SubmitResult result;
+        try
+        {
+            result = await reviews.SubmitAsync(number, key, lineId, form, uploads, CurrentCulture, cancellationToken);
+        }
+        finally
+        {
+            foreach (var upload in uploads)
+            {
+                await upload.Content.DisposeAsync();
+            }
+        }
+
+        if (result.Succeeded)
+        {
+            return Redirect(Url.Action(nameof(Show), new { culture = CurrentCulture, number, key, reviewed = true }) + "#reviews");
+        }
+
+        foreach (var (field, errorKey) in result.Errors)
+        {
+            ModelState.AddModelError(field.Length == 0 ? string.Empty : field == "Photos" ? "photos" : "Review." + field, localizer[errorKey].Value);
+        }
+
+        ViewData["ReviewLineId"] = lineId;
+        ViewData["ReviewForm"] = form;
+        return await Show(number, key, notice: null, reviewed: false, cancellationToken);
     }
 
     private static string CurrentCulture => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;

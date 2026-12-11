@@ -1,0 +1,71 @@
+@model CrochetSweett.Web.Controllers.AboutPageModel
+@using CrochetSweett.Web.Content
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var about = Model.About;
+}
+
+<section class="page-hero page-hero--about">
+    <div class="container about-layout">
+        <div class="stack stack--lg">
+            <div class="stack stack--sm">
+                <span class="eyebrow">@T["About.Eyebrow"]</span>
+                <h1 class="page-hero__title">@T["About.Heading"]</h1>
+            </div>
+            <div class="about-body">
+                @LegalText.Render(about.Body)
+            </div>
+            <div class="cluster">
+                <a class="btn btn--primary" asp-controller="Catalog" asp-action="All" asp-route-culture="@lang">@T["Home.ShopCta"]</a>
+                <a class="btn btn--outline" href="@SitePages.Path(SitePage.CustomOrder, lang)">@T["Custom.Cta"]</a>
+            </div>
+        </div>
+        <figure class="about-photo">
+            @if (about.ImageUrl is not null)
+            {
+                <div class="frame frame--xl frame--tall">
+                    <img src="@about.ImageUrl" alt="@T["About.PhotoAlt"]" width="@about.ImageWidth" height="@about.ImageHeight" decoding="async" fetchpriority="high" />
+                </div>
+            }
+            else
+            {
+                <div class="frame frame--xl frame--tall frame--sage" aria-hidden="true"></div>
+            }
+            <figcaption class="about-photo__note">
+                <strong>@T["About.NoteTitle"]</strong>
+                <span>@T["About.NoteText"]</span>
+            </figcaption>
+        </figure>
+    </div>
+</section>
+
+<section class="section section--linen" aria-labelledby="values-title">
+    <div class="container stack stack--lg">
+        <h2 id="values-title" class="text-center">@T["About.ValuesTitle"]</h2>
+        <ul class="values" role="list">
+            <li class="values__item">
+                <span class="values__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" /><path d="M5.5 8.5c4 1 9 1 13 0M4.5 13c5 1.5 10 1.5 15 0M8 19c2-5 6-10 9-12.5" /></svg>
+                </span>
+                <h3 class="h3">@T["About.Value1Title"]</h3>
+                <p class="muted">@T["About.Value1Text"]</p>
+            </li>
+            <li class="values__item">
+                <span class="values__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" /></svg>
+                </span>
+                <h3 class="h3">@T["About.Value2Title"]</h3>
+                <p class="muted">@T["About.Value2Text"]</p>
+            </li>
+            <li class="values__item">
+                <span class="values__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
+                </span>
+                <h3 class="h3">@T["About.Value3Title"]</h3>
+                <p class="muted">@T["About.Value3Text"]</p>
+            </li>
+        </ul>
+    </div>
+</section>
+
+<partial name="_HelpBand" model="Model.Site" />

@@ -1,0 +1,22 @@
+@model CrochetSweett.Web.Controllers.FreeShippingModel
+@using CrochetSweett.Web.Pricing
+@{
+    var progress = Model.Progress;
+}
+<div class="free-ship @(progress.Reached ? "free-ship--done" : null)">
+    <p class="free-ship__text">
+        @if (progress.Reached)
+        {
+            <strong>@T["FreeShip.Reached"]</strong>
+        }
+        else
+        {
+            @T["FreeShip.Remaining", MoneyFormatter.Format(progress.Remaining)]
+        }
+        @if (Model.Country is not null)
+        {
+            <span class="muted">@T["FreeShip.Country", Model.Country, MoneyFormatter.Format(progress.Threshold)]</span>
+        }
+    </p>
+    <progress class="free-ship__bar" max="100" value="@progress.PercentStep" aria-label="@T["FreeShip.Label"]">@progress.PercentStep%</progress>
+</div>

@@ -1,0 +1,7 @@
+@model double
+@{
+    // Puan yarım yıldıza yuvarlanır; dolu kısım CSS sınıfıyla (stars--r0..r10) kırpılır (satır içi stil yok).
+    var halves = (int)Math.Round(Math.Clamp(Model, 0, 5) * 2, MidpointRounding.AwayFromZero);
+    var shown = (halves / 2.0).ToString("0.#", System.Globalization.CultureInfo.CurrentCulture);
+}
+<span class="stars stars--r@(halves)" role="img" aria-label="@T["Reviews.StarsLabel", shown]"><span class="stars__fill" aria-hidden="true">★★★★★</span><span aria-hidden="true">★★★★★</span></span>

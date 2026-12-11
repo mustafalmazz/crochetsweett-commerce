@@ -2,13 +2,15 @@ using System.Globalization;
 using System.Text;
 using System.Xml;
 using CrochetSweett.Application.Catalog;
+using CrochetSweett.Application.Content;
+using CrochetSweett.Web.Content;
 using CrochetSweett.Web.Seo;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CrochetSweett.Web.Controllers;
 
 /// <summary>robots.txt ve sitemap.xml. Adresler dil önekisizdir (kökte durur).</summary>
-public sealed class SeoController(ICategoryCatalog categories, IProductCatalog products) : Controller
+public sealed class SeoController(ICategoryCatalog categories, IProductCatalog products, ISiteContentService content) : Controller
 {
     private const string SitemapNamespace = "http://www.sitemaps.org/schemas/sitemap/0.9";
     private const string XhtmlNamespace = "http://www.w3.org/1999/xhtml";
@@ -55,6 +57,23 @@ public sealed class SeoController(ICategoryCatalog categories, IProductCatalog p
                 Url.Action("All", "Catalog", new { culture = "en" }),
                 Url.Action("All", "Catalog", new { culture = "tr" }),
                 null);
+
+            var site = await content.GetSiteInfoAsync(cancellationToken);
+            var pages = new List<SitePage> { SitePage.Contact, SitePage.CustomOrder };
+            if (site.HasAbout)
+            {
+                pages.Insert(0, SitePage.About);
+            }
+
+            if (site.HasFaq)
+            {
+                pages.Add(SitePage.Faq);
+            }
+
+            foreach (var page in pages)
+            {
+                WriteGroup(writer, SitePages.Path(page, "en"), SitePages.Path(page, "tr"), null);
+            }
 
             foreach (var category in visible)
             {

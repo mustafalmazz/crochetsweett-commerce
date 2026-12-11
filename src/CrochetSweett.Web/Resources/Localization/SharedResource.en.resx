@@ -170,4 +170,140 @@
   <data name="Order.Payment.failed" xml:space="preserve"><value>The payment didn't go through and no money was taken. You can try again.</value></data>
   <data name="Order.Payment.pending" xml:space="preserve"><value>We're still confirming your payment. Please check this page again in a few minutes before trying to pay again.</value></data>
   <data name="Order.Payment.unavailable" xml:space="preserve"><value>Online payment is temporarily unavailable. Your order is saved; please try again in a few minutes.</value></data>
+  <data name="About.Title" xml:space="preserve"><value>About us</value></data>
+  <data name="About.Description" xml:space="preserve"><value>The story behind CrochetSweett: a small studio hand-crocheting every piece to order.</value></data>
+  <data name="About.Eyebrow" xml:space="preserve"><value>Our story</value></data>
+  <data name="About.Heading" xml:space="preserve"><value>Stitch by stitch, with love</value></data>
+  <data name="About.PhotoAlt" xml:space="preserve"><value>A glimpse of the CrochetSweett studio</value></data>
+  <data name="About.NoteTitle" xml:space="preserve"><value>One at a time, by hand</value></data>
+  <data name="About.NoteText" xml:space="preserve"><value>No mass production: every order starts just for you.</value></data>
+  <data name="About.ValuesTitle" xml:space="preserve"><value>What we care about</value></data>
+  <data name="About.Value1Title" xml:space="preserve"><value>Truly handmade</value></data>
+  <data name="About.Value1Text" xml:space="preserve"><value>Every piece is crocheted by hand over many hours. Small variations make it one of a kind.</value></data>
+  <data name="About.Value2Title" xml:space="preserve"><value>Made for you</value></data>
+  <data name="About.Value2Text" xml:space="preserve"><value>You pick the colours, and you can request a custom piece for anything you have in mind.</value></data>
+  <data name="About.Value3Title" xml:space="preserve"><value>Shipped worldwide</value></data>
+  <data name="About.Value3Text" xml:space="preserve"><value>We pack your order with care and send it with tracked shipping to your door.</value></data>
+  <data name="Contact.Title" xml:space="preserve"><value>Contact</value></data>
+  <data name="Contact.Description" xml:space="preserve"><value>Write to us about questions, your order or a special request.</value></data>
+  <data name="Contact.Eyebrow" xml:space="preserve"><value>We're here</value></data>
+  <data name="Contact.Heading" xml:space="preserve"><value>How can we help?</value></data>
+  <data name="Contact.Lead" xml:space="preserve"><value>Ask about a product, your order or an idea you have in mind, and we'll get back to you soon.</value></data>
+  <data name="Contact.FormTitle" xml:space="preserve"><value>Send us a message</value></data>
+  <data name="Contact.FormHint" xml:space="preserve"><value>We'll reply to your email address.</value></data>
+  <data name="Contact.OrderNumber" xml:space="preserve"><value>Order number</value></data>
+  <data name="Contact.OrderNumberHint" xml:space="preserve"><value>If it's about an order, add it so we can help faster.</value></data>
+  <data name="Contact.Message" xml:space="preserve"><value>Your message</value></data>
+  <data name="Contact.Send" xml:space="preserve"><value>Send message</value></data>
+  <data name="Contact.SentTitle" xml:space="preserve"><value>Your message is on its way</value></data>
+  <data name="Contact.SentText" xml:space="preserve"><value>Thank you! We usually reply by email within one business day.</value></data>
+  <data name="Contact.SendAnother" xml:space="preserve"><value>Write another message</value></data>
+  <data name="Contact.Quick" xml:space="preserve"><value>Quick contact</value></data>
+  <data name="Contact.WhatsAppText" xml:space="preserve"><value>The fastest way: message us and let's chat.</value></data>
+  <data name="Contact.EmailTitle" xml:space="preserve"><value>Email</value></data>
+  <data name="Contact.ReplyTitle" xml:space="preserve"><value>When will we reply?</value></data>
+  <data name="Contact.ReplyText" xml:space="preserve"><value>On weekdays we usually reply the same day, at most within one business day.</value></data>
+  <data name="Contact.SeeFaq" xml:space="preserve"><value>Browse frequently asked questions</value></data>
+  <data name="Contact.WriteUs" xml:space="preserve"><value>Write to us</value></data>
+  <data name="Custom.Title" xml:space="preserve"><value>Custom order</value></data>
+  <data name="Custom.Description" xml:space="preserve"><value>Describe the crochet piece you're dreaming of, and we'll design and make it for you.</value></data>
+  <data name="Custom.Eyebrow" xml:space="preserve"><value>Custom order</value></data>
+  <data name="Custom.Heading" xml:space="preserve"><value>Let's make what you have in mind</value></data>
+  <data name="Custom.Lead" xml:space="preserve"><value>A different colour, size or a completely new design? Tell us, and we'll work out price and timing together.</value></data>
+  <data name="Custom.Cta" xml:space="preserve"><value>Request a custom piece</value></data>
+  <data name="Custom.Step1Title" xml:space="preserve"><value>Tell us</value></data>
+  <data name="Custom.Step1Text" xml:space="preserve"><value>Share your idea, colours and any inspiration photos.</value></data>
+  <data name="Custom.Step2Title" xml:space="preserve"><value>We agree on details</value></data>
+  <data name="Custom.Step2Text" xml:space="preserve"><value>We'll send you a price and timeline by email or WhatsApp.</value></data>
+  <data name="Custom.Step3Title" xml:space="preserve"><value>We make and ship it</value></data>
+  <data name="Custom.Step3Text" xml:space="preserve"><value>Once you approve, we start crocheting and ship it with tracking.</value></data>
+  <data name="Custom.InspiredBy" xml:space="preserve"><value>Inspired by</value></data>
+  <data name="Custom.SectionIdea" xml:space="preserve"><value>What are you dreaming of?</value></data>
+  <data name="Custom.Idea" xml:space="preserve"><value>Describe your idea</value></data>
+  <data name="Custom.IdeaPlaceholder" xml:space="preserve"><value>E.g. a granny square shoulder bag in cream and mustard for my mum…</value></data>
+  <data name="Custom.Colors" xml:space="preserve"><value>Colours</value></data>
+  <data name="Custom.ColorsPlaceholder" xml:space="preserve"><value>E.g. cream, mustard, sage green</value></data>
+  <data name="Custom.Size" xml:space="preserve"><value>Size</value></data>
+  <data name="Custom.SizePlaceholder" xml:space="preserve"><value>E.g. 35 × 30 cm or size M</value></data>
+  <data name="Custom.Photos" xml:space="preserve"><value>Inspiration photos</value></data>
+  <data name="Custom.PhotosHint" xml:space="preserve"><value>Up to {0} photos, max {1} MB each (JPG, PNG, WebP).</value></data>
+  <data name="Custom.SectionTiming" xml:space="preserve"><value>Timing and budget</value></data>
+  <data name="Custom.NeededBy" xml:space="preserve"><value>When do you need it?</value></data>
+  <data name="Custom.NeededByPlaceholder" xml:space="preserve"><value>E.g. by 15 March, for a birthday</value></data>
+  <data name="Custom.Budget" xml:space="preserve"><value>Your budget</value></data>
+  <data name="Custom.BudgetPlaceholder" xml:space="preserve"><value>E.g. around $60</value></data>
+  <data name="Custom.SectionContact" xml:space="preserve"><value>How can we reach you?</value></data>
+  <data name="Custom.Phone" xml:space="preserve"><value>Phone / WhatsApp</value></data>
+  <data name="Custom.PhoneHint" xml:space="preserve"><value>Add it if you'd rather chat on WhatsApp.</value></data>
+  <data name="Custom.Send" xml:space="preserve"><value>Send request</value></data>
+  <data name="Custom.NoCommitment" xml:space="preserve"><value>Sending a request is free and doesn't commit you; you only pay once we've agreed on the price.</value></data>
+  <data name="Custom.SentTitle" xml:space="preserve"><value>We've received your request</value></data>
+  <data name="Custom.SentText" xml:space="preserve"><value>Thank you! We'll review your idea and get back to you with a price and timeline within 1–2 business days.</value></data>
+  <data name="Custom.Reference" xml:space="preserve"><value>Your request number</value></data>
+  <data name="Custom.WhatsAppText" xml:space="preserve"><value>Hi, I'm writing about my custom order request {0}.</value></data>
+  <data name="Faq.Title" xml:space="preserve"><value>FAQ</value></data>
+  <data name="Faq.Description" xml:space="preserve"><value>Answers about ordering, making times, shipping and care.</value></data>
+  <data name="Faq.Eyebrow" xml:space="preserve"><value>Help</value></data>
+  <data name="Faq.Lead" xml:space="preserve"><value>The questions we're asked most about ordering, making times, shipping and care.</value></data>
+  <data name="Faq.MoreTitle" xml:space="preserve"><value>Didn't find your answer?</value></data>
+  <data name="Faq.MoreText" xml:space="preserve"><value>Write to us and we'll answer personally.</value></data>
+  <data name="Footer.Help" xml:space="preserve"><value>Help</value></data>
+  <data name="Form.Name" xml:space="preserve"><value>Your name</value></data>
+  <data name="Form.Email" xml:space="preserve"><value>Email</value></data>
+  <data name="Form.PrivacyBefore" xml:space="preserve"><value>We only use your details to reply to you. Details:</value></data>
+  <data name="Form.PrivacyAfter" xml:space="preserve"><value>.</value></data>
+  <data name="FreeShip.Remaining" xml:space="preserve"><value>You're {0} away from free shipping</value></data>
+  <data name="FreeShip.Reached" xml:space="preserve"><value>Shipping's on us! Your order qualifies for free shipping.</value></data>
+  <data name="FreeShip.Country" xml:space="preserve"><value>({0}: free over {1})</value></data>
+  <data name="FreeShip.Label" xml:space="preserve"><value>Progress towards free shipping</value></data>
+  <data name="HelpBand.Title" xml:space="preserve"><value>Can't find what you're looking for?</value></data>
+  <data name="HelpBand.Text" xml:space="preserve"><value>A colour, a size or a whole new design: tell us and we'll make it for you.</value></data>
+  <data name="Nav.CustomOrder" xml:space="preserve"><value>Custom order</value></data>
+  <data name="Product.AskTitle" xml:space="preserve"><value>Ask about this piece</value></data>
+  <data name="Product.AskText" xml:space="preserve"><value>Message us on WhatsApp for a quick answer.</value></data>
+  <data name="Product.CustomTitle" xml:space="preserve"><value>Want a different colour or size?</value></data>
+  <data name="Product.CustomText" xml:space="preserve"><value>Request a custom piece inspired by this one.</value></data>
+  <data name="Product.Related" xml:space="preserve"><value>You may also like</value></data>
+  <data name="Product.Size" xml:space="preserve"><value>Size and materials</value></data>
+  <data name="Reviews.Title" xml:space="preserve"><value>Customer reviews</value></data>
+  <data name="Reviews.Count" xml:space="preserve"><value>{0} reviews</value></data>
+  <data name="Reviews.CountOne" xml:space="preserve"><value>1 review</value></data>
+  <data name="Reviews.StarsLabel" xml:space="preserve"><value>{0} out of 5 stars</value></data>
+  <data name="Reviews.StarN" xml:space="preserve"><value>{0} stars</value></data>
+  <data name="Reviews.StarShare" xml:space="preserve"><value>{0} stars: {1} reviews</value></data>
+  <data name="Reviews.EmptyTitle" xml:space="preserve"><value>No reviews yet</value></data>
+  <data name="Reviews.EmptyText" xml:space="preserve"><value>Only customers who bought this piece can review it. Once your order arrives, you can write the first review from your order page.</value></data>
+  <data name="Reviews.VerifiedNote" xml:space="preserve"><value>All reviews are from customers who bought this piece.</value></data>
+  <data name="Reviews.Verified" xml:space="preserve"><value>Verified buyer</value></data>
+  <data name="Reviews.OpenPhoto" xml:space="preserve"><value>Open photo</value></data>
+  <data name="Reviews.SellerReply" xml:space="preserve"><value>Reply from CrochetSweett</value></data>
+  <data name="Reviews.OrderTitle" xml:space="preserve"><value>Review your items</value></data>
+  <data name="Reviews.OrderLead" xml:space="preserve"><value>Share your experience: your review helps other customers and makes our day.</value></data>
+  <data name="Reviews.Thanks" xml:space="preserve"><value>Thank you! Your review will appear on the product page once it's been checked.</value></data>
+  <data name="Reviews.StatePending" xml:space="preserve"><value>Awaiting approval</value></data>
+  <data name="Reviews.StatePublished" xml:space="preserve"><value>Published</value></data>
+  <data name="Reviews.StateClosed" xml:space="preserve"><value>Reviewed</value></data>
+  <data name="Reviews.Write" xml:space="preserve"><value>Write a review</value></data>
+  <data name="Reviews.YourRating" xml:space="preserve"><value>Your rating</value></data>
+  <data name="Reviews.Body" xml:space="preserve"><value>Your review</value></data>
+  <data name="Reviews.BodyPlaceholder" xml:space="preserve"><value>How is it? Colours, quality, size… What did you love?</value></data>
+  <data name="Reviews.Author" xml:space="preserve"><value>Name to display</value></data>
+  <data name="Reviews.AuthorHint" xml:space="preserve"><value>Shown publicly with your review.</value></data>
+  <data name="Reviews.Photos" xml:space="preserve"><value>Add photos</value></data>
+  <data name="Reviews.PhotosHint" xml:space="preserve"><value>Up to {0} photos. Pictures of the piece in use are wonderful.</value></data>
+  <data name="Reviews.Submit" xml:space="preserve"><value>Submit review</value></data>
+  <data name="Reviews.ModerationNote" xml:space="preserve"><value>Reviews are published after a quick check.</value></data>
+  <data name="Validation.Name" xml:space="preserve"><value>Please enter your name (up to 100 characters).</value></data>
+  <data name="Validation.OrderNumber" xml:space="preserve"><value>The order number is too long.</value></data>
+  <data name="Validation.Message" xml:space="preserve"><value>Please write your message (up to 4,000 characters).</value></data>
+  <data name="Validation.Description" xml:space="preserve"><value>Please describe your idea (up to 4,000 characters).</value></data>
+  <data name="Validation.ShortText" xml:space="preserve"><value>This field can be up to 200 characters.</value></data>
+  <data name="Validation.Rating" xml:space="preserve"><value>Please choose a rating from 1 to 5.</value></data>
+  <data name="Validation.ReviewBody" xml:space="preserve"><value>Please write your review (up to 2,000 characters).</value></data>
+  <data name="Validation.Photos" xml:space="preserve"><value>We couldn't upload the photos. Up to 3 photos, max 8 MB each (JPG, PNG, WebP).</value></data>
+  <data name="Validation.Generic" xml:space="preserve"><value>Something went wrong. Please check the details and try again.</value></data>
+  <data name="Validation.ReviewClosed" xml:space="preserve"><value>This item can't be reviewed, or you've already reviewed it.</value></data>
+  <data name="WhatsApp.Button" xml:space="preserve"><value>Chat on WhatsApp</value></data>
+  <data name="WhatsApp.Hello" xml:space="preserve"><value>Hi CrochetSweett! </value></data>
+  <data name="WhatsApp.AskProduct" xml:space="preserve"><value>Hi, I have a question about "{0}": {1}</value></data>
 </root>

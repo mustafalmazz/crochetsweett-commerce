@@ -1,0 +1,61 @@
+@model CrochetSweett.Web.Controllers.FaqPageModel
+@using CrochetSweett.Web.Content
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+
+    // schema.org FAQPage (JSON-LD): çalıştırılmayan veri bloğu; JSON kodlayıcı '<' karakterini kaçırır.
+    var jsonLd = System.Text.Json.JsonSerializer.Serialize(new Dictionary<string, object?>
+    {
+        ["@context"] = "https://schema.org",
+        ["@type"] = "FAQPage",
+        ["mainEntity"] = Model.Items.Select(i => new Dictionary<string, object?>
+        {
+            ["@type"] = "Question",
+            ["name"] = i.Question,
+            ["acceptedAnswer"] = new Dictionary<string, object?> { ["@type"] = "Answer", ["text"] = i.Answer },
+        }).ToArray(),
+    });
+}
+
+<script type="application/ld+json">@Html.Raw(jsonLd)</script>
+
+<section class="page-hero">
+    <div class="container narrow stack stack--sm text-center">
+        <span class="eyebrow">@T["Faq.Eyebrow"]</span>
+        <h1 class="page-hero__title">@T["Faq.Title"]</h1>
+        <p class="lead">@T["Faq.Lead"]</p>
+    </div>
+</section>
+
+<section class="section section--tight">
+    <div class="container narrow stack stack--xl">
+        <div class="faq">
+            @foreach (var item in Model.Items)
+            {
+                <details class="faq__item" id="q-@item.Id">
+                    <summary class="faq__question">
+                        <span>@item.Question</span>
+                        <svg class="faq__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                    </summary>
+                    <div class="faq__answer">
+                        @LegalText.Render(item.Answer)
+                    </div>
+                </details>
+            }
+        </div>
+
+        <aside class="contact-cta" aria-labelledby="faq-more-title">
+            <div class="stack stack--sm">
+                <h2 id="faq-more-title" class="h3">@T["Faq.MoreTitle"]</h2>
+                <p class="muted">@T["Faq.MoreText"]</p>
+            </div>
+            <div class="cluster">
+                @if (Model.Site.WhatsAppNumber is not null)
+                {
+                    <a class="btn btn--primary" href="@SitePages.WhatsApp(Model.Site.WhatsAppNumber, T["WhatsApp.Hello"].Value)" target="_blank" rel="noopener">@T["WhatsApp.Button"]</a>
+                }
+                <a class="btn btn--outline" href="@SitePages.Path(SitePage.Contact, lang)">@T["Contact.WriteUs"]</a>
+            </div>
+        </aside>
+    </div>
+</section>

@@ -1,4 +1,4 @@
-﻿@using System.Globalization
+@using System.Globalization
 @using CrochetSweett.Application.Catalog
 @using CrochetSweett.Web.Content
 @using CrochetSweett.Web.Pricing
@@ -7,6 +7,7 @@
 @inject ICurrencyContext Currencies
 @inject ICategoryCatalog Catalog
 @inject IAntiforgery Antiforgery
+@inject CrochetSweett.Application.Content.ISiteContentService SiteContent
 @{
     var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     var otherLang = lang == SiteCultures.Turkish ? SiteCultures.English : SiteCultures.Turkish;
@@ -26,6 +27,9 @@
     var englishUrl = lang == SiteCultures.English ? selfUrl : otherUrl;
     var turkishUrl = lang == SiteCultures.Turkish ? selfUrl : otherUrl;
     var ogImage = ViewData["OgImage"] as string;
+    var site = await SiteContent.GetSiteInfoAsync(Context.RequestAborted);
+    var sitePage = ViewData["SitePage"] as SitePage?;
+    var instagramUrl = site.InstagramUrl ?? "https://www.instagram.com/crochetsweett/";
 }
 <!DOCTYPE html>
 <html lang="@lang">
@@ -93,8 +97,18 @@
                             <a asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@category.Slug"
                                aria-current="@(category.Slug == currentCategory ? "page" : null)">@category.Name</a>
                         }
+                        <a href="@SitePages.Path(SitePage.CustomOrder, lang)" aria-current="@(sitePage == SitePage.CustomOrder ? "page" : null)">@T["Nav.CustomOrder"]</a>
                     </nav>
                     <div class="drawer__extra">
+                        @if (site.HasAbout)
+                        {
+                            <a href="@SitePages.Path(SitePage.About, lang)">@T["About.Title"]</a>
+                        }
+                        @if (site.HasFaq)
+                        {
+                            <a href="@SitePages.Path(SitePage.Faq, lang)">@T["Faq.Title"]</a>
+                        }
+                        <a href="@SitePages.Path(SitePage.Contact, lang)">@T["Contact.Title"]</a>
                         <a asp-controller="Cart" asp-action="Index" asp-route-culture="@lang">@T["Cart.Title"]</a>
                         <a href="@alternateUrl" hreflang="@otherLang" lang="@otherLang">@T["Nav.OtherLanguage"]</a>
                     </div>
@@ -111,6 +125,7 @@
                     <a asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@category.Slug"
                        aria-current="@(category.Slug == currentCategory ? "page" : null)">@category.Name</a>
                 }
+                <a href="@SitePages.Path(SitePage.CustomOrder, lang)" aria-current="@(sitePage == SitePage.CustomOrder ? "page" : null)">@T["Nav.CustomOrder"]</a>
             </nav>
 
             <div class="header-tools">
@@ -169,6 +184,19 @@
                         }
                     </nav>
                 }
+                <nav aria-label="@T["Footer.Help"]">
+                    <strong>@T["Footer.Help"]</strong>
+                    @if (site.HasAbout)
+                    {
+                        <a href="@SitePages.Path(SitePage.About, lang)">@T["About.Title"]</a>
+                    }
+                    @if (site.HasFaq)
+                    {
+                        <a href="@SitePages.Path(SitePage.Faq, lang)">@T["Faq.Title"]</a>
+                    }
+                    <a href="@SitePages.Path(SitePage.Contact, lang)">@T["Contact.Title"]</a>
+                    <a href="@SitePages.Path(SitePage.CustomOrder, lang)">@T["Nav.CustomOrder"]</a>
+                </nav>
                 <nav aria-label="@T["Footer.Legal"]">
                     <strong>@T["Footer.Legal"]</strong>
                     @foreach (var legalPage in LegalPages.All)
@@ -178,7 +206,11 @@
                 </nav>
                 <nav aria-label="@T["Footer.Follow"]">
                     <strong>@T["Footer.Follow"]</strong>
-                    <a href="https://www.instagram.com/crochetsweett/" rel="noopener" target="_blank">Instagram</a>
+                    <a href="@instagramUrl" rel="noopener" target="_blank">Instagram</a>
+                    @if (site.WhatsAppNumber is not null)
+                    {
+                        <a href="@SitePages.WhatsApp(site.WhatsAppNumber, T["WhatsApp.Hello"].Value)" rel="noopener" target="_blank">WhatsApp</a>
+                    }
                 </nav>
             </div>
             <div class="site-footer__legal">

@@ -1,5 +1,7 @@
 using System.Globalization;
 using CrochetSweett.Application.Catalog;
+using CrochetSweett.Application.Content;
+using CrochetSweett.Application.Engagement;
 using CrochetSweett.Domain.Common;
 using CrochetSweett.Web.Localization;
 using CrochetSweett.Web.Pricing;
@@ -22,9 +24,12 @@ public sealed class CatalogController(
     ICategoryCatalog categories,
     IProductCatalog products,
     ICurrencyContext currencies,
+    IReviewService reviews,
+    ISiteContentService content,
     IStringLocalizer<SharedResource> localizer) : Controller
 {
     private const int DescriptionLength = 155;
+    private const int RelatedCount = 4;
 
     /// <summary>"Tüm ürünler": /en/shop, /tr/shop.</summary>
     [HttpGet("shop")]
@@ -94,6 +99,9 @@ public sealed class CatalogController(
             .ToList();
         var quote = await products.QuoteAsync(product.Id, currency, defaults, cancellationToken);
         ViewData["InitialPrice"] = BuildPriceModel(product, quote);
+        ViewData["Reviews"] = await reviews.ListForProductAsync(product.Id, cancellationToken);
+        ViewData["Related"] = await products.ListRelatedAsync(culture, product.Id, product.Category.Id, currency, RelatedCount, cancellationToken);
+        ViewData["Site"] = await content.GetSiteInfoAsync(cancellationToken);
 
         return View(product);
     }

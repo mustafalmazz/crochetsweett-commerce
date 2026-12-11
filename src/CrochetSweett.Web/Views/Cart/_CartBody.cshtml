@@ -76,6 +76,10 @@
 
             <aside class="cart-summary stack" aria-labelledby="cart-summary-title">
                 <h2 id="cart-summary-title" class="h3">@T["Cart.Summary"]</h2>
+                @if (Model.FreeShipping is { } free)
+                {
+                    <partial name="_FreeShipping" model="new CrochetSweett.Web.Controllers.FreeShippingModel(free, Model.FreeShippingCountry)" />
+                }
                 <dl class="summary-rows">
                     <div>
                         <dt>@T["Cart.Subtotal"]</dt>

@@ -170,4 +170,140 @@
   <data name="Order.Payment.failed" xml:space="preserve"><value>Ödeme tamamlanamadı, kartınızdan para çekilmedi. Tekrar deneyebilirsiniz.</value></data>
   <data name="Order.Payment.pending" xml:space="preserve"><value>Ödemeniz henüz doğrulanamadı. Tekrar ödemeyi denemeden önce birkaç dakika sonra bu sayfaya tekrar bakın.</value></data>
   <data name="Order.Payment.unavailable" xml:space="preserve"><value>Çevrim içi ödeme şu an kullanılamıyor. Siparişiniz kaydedildi; lütfen birkaç dakika sonra tekrar deneyin.</value></data>
+  <data name="About.Title" xml:space="preserve"><value>Hakkımızda</value></data>
+  <data name="About.Description" xml:space="preserve"><value>CrochetSweett'in hikâyesi: her parçayı siparişe özel, elde ören küçük bir atölye.</value></data>
+  <data name="About.Eyebrow" xml:space="preserve"><value>Hikâyemiz</value></data>
+  <data name="About.Heading" xml:space="preserve"><value>İlmek ilmek, sevgiyle</value></data>
+  <data name="About.PhotoAlt" xml:space="preserve"><value>CrochetSweett atölyesinden bir kare</value></data>
+  <data name="About.NoteTitle" xml:space="preserve"><value>Tek tek, elde</value></data>
+  <data name="About.NoteText" xml:space="preserve"><value>Seri üretim yok; her sipariş sizin için başlar.</value></data>
+  <data name="About.ValuesTitle" xml:space="preserve"><value>Neye önem veriyoruz</value></data>
+  <data name="About.Value1Title" xml:space="preserve"><value>Gerçek el emeği</value></data>
+  <data name="About.Value1Text" xml:space="preserve"><value>Her parça tığla, saatlerce süren bir emekle örülür. Küçük farklılıklar onu tek yapar.</value></data>
+  <data name="About.Value2Title" xml:space="preserve"><value>Size özel</value></data>
+  <data name="About.Value2Text" xml:space="preserve"><value>Renkleri siz seçersiniz; aklınızdaki farklı bir model için özel sipariş verebilirsiniz.</value></data>
+  <data name="About.Value3Title" xml:space="preserve"><value>Dünyanın her yerine</value></data>
+  <data name="About.Value3Text" xml:space="preserve"><value>Siparişinizi özenle paketleyip takipli kargoyla kapınıza kadar gönderiyoruz.</value></data>
+  <data name="Contact.Title" xml:space="preserve"><value>İletişim</value></data>
+  <data name="Contact.Description" xml:space="preserve"><value>Sorularınız, siparişiniz ya da özel istekleriniz için bize yazın.</value></data>
+  <data name="Contact.Eyebrow" xml:space="preserve"><value>Buradayız</value></data>
+  <data name="Contact.Heading" xml:space="preserve"><value>Size nasıl yardımcı olabiliriz?</value></data>
+  <data name="Contact.Lead" xml:space="preserve"><value>Bir ürün, siparişiniz ya da aklınızdaki bir fikir hakkında yazın; en kısa sürede dönelim.</value></data>
+  <data name="Contact.FormTitle" xml:space="preserve"><value>Bize mesaj gönderin</value></data>
+  <data name="Contact.FormHint" xml:space="preserve"><value>Yanıtımızı e-posta adresinize göndeririz.</value></data>
+  <data name="Contact.OrderNumber" xml:space="preserve"><value>Sipariş numarası</value></data>
+  <data name="Contact.OrderNumberHint" xml:space="preserve"><value>Siparişinizle ilgiliyse yazın; daha hızlı yardımcı oluruz.</value></data>
+  <data name="Contact.Message" xml:space="preserve"><value>Mesajınız</value></data>
+  <data name="Contact.Send" xml:space="preserve"><value>Mesajı gönder</value></data>
+  <data name="Contact.SentTitle" xml:space="preserve"><value>Mesajınız bize ulaştı</value></data>
+  <data name="Contact.SentText" xml:space="preserve"><value>Teşekkürler! Genellikle bir iş günü içinde e-postayla yanıt veriyoruz.</value></data>
+  <data name="Contact.SendAnother" xml:space="preserve"><value>Yeni mesaj yaz</value></data>
+  <data name="Contact.Quick" xml:space="preserve"><value>Hızlı iletişim</value></data>
+  <data name="Contact.WhatsAppText" xml:space="preserve"><value>En hızlı yol: hemen yazın, sohbet edelim.</value></data>
+  <data name="Contact.EmailTitle" xml:space="preserve"><value>E-posta</value></data>
+  <data name="Contact.ReplyTitle" xml:space="preserve"><value>Ne zaman dönüyoruz?</value></data>
+  <data name="Contact.ReplyText" xml:space="preserve"><value>Hafta içi genellikle aynı gün, en geç bir iş günü içinde yanıt veriyoruz.</value></data>
+  <data name="Contact.SeeFaq" xml:space="preserve"><value>Sık sorulan sorulara göz atın</value></data>
+  <data name="Contact.WriteUs" xml:space="preserve"><value>Bize yazın</value></data>
+  <data name="Custom.Title" xml:space="preserve"><value>Özel sipariş</value></data>
+  <data name="Custom.Description" xml:space="preserve"><value>Hayalinizdeki tığ işi parçayı anlatın; birlikte tasarlayıp sizin için örelim.</value></data>
+  <data name="Custom.Eyebrow" xml:space="preserve"><value>Özel sipariş</value></data>
+  <data name="Custom.Heading" xml:space="preserve"><value>Aklınızdakini birlikte örelim</value></data>
+  <data name="Custom.Lead" xml:space="preserve"><value>Farklı bir renk, ölçü ya da tamamen yeni bir model mi istiyorsunuz? Anlatın, fiyat ve süreyi birlikte netleştirelim.</value></data>
+  <data name="Custom.Cta" xml:space="preserve"><value>Özel sipariş ver</value></data>
+  <data name="Custom.Step1Title" xml:space="preserve"><value>Anlatın</value></data>
+  <data name="Custom.Step1Text" xml:space="preserve"><value>Fikrinizi, renkleri ve varsa ilham fotoğraflarını gönderin.</value></data>
+  <data name="Custom.Step2Title" xml:space="preserve"><value>Netleştirelim</value></data>
+  <data name="Custom.Step2Text" xml:space="preserve"><value>Size e-posta ya da WhatsApp ile fiyat ve teslim süresi önerelim.</value></data>
+  <data name="Custom.Step3Title" xml:space="preserve"><value>Örüp gönderelim</value></data>
+  <data name="Custom.Step3Text" xml:space="preserve"><value>Onayınızla örmeye başlar, takipli kargoyla göndeririz.</value></data>
+  <data name="Custom.InspiredBy" xml:space="preserve"><value>İlham alınan ürün</value></data>
+  <data name="Custom.SectionIdea" xml:space="preserve"><value>Ne hayal ediyorsunuz?</value></data>
+  <data name="Custom.Idea" xml:space="preserve"><value>Fikrinizi anlatın</value></data>
+  <data name="Custom.IdeaPlaceholder" xml:space="preserve"><value>Ör. Annem için krem ve hardal renklerinde, omuz askılı bir granny square çanta…</value></data>
+  <data name="Custom.Colors" xml:space="preserve"><value>Renkler</value></data>
+  <data name="Custom.ColorsPlaceholder" xml:space="preserve"><value>Ör. krem, hardal, adaçayı yeşili</value></data>
+  <data name="Custom.Size" xml:space="preserve"><value>Ölçü</value></data>
+  <data name="Custom.SizePlaceholder" xml:space="preserve"><value>Ör. 35 × 30 cm ya da M beden</value></data>
+  <data name="Custom.Photos" xml:space="preserve"><value>İlham fotoğrafları</value></data>
+  <data name="Custom.PhotosHint" xml:space="preserve"><value>En fazla {0} fotoğraf, her biri en fazla {1} MB (JPG, PNG, WebP).</value></data>
+  <data name="Custom.SectionTiming" xml:space="preserve"><value>Zaman ve bütçe</value></data>
+  <data name="Custom.NeededBy" xml:space="preserve"><value>Ne zamana lazım?</value></data>
+  <data name="Custom.NeededByPlaceholder" xml:space="preserve"><value>Ör. 15 Mart'a kadar, doğum günü hediyesi</value></data>
+  <data name="Custom.Budget" xml:space="preserve"><value>Bütçeniz</value></data>
+  <data name="Custom.BudgetPlaceholder" xml:space="preserve"><value>Ör. 1.500 TL civarı</value></data>
+  <data name="Custom.SectionContact" xml:space="preserve"><value>Size nasıl ulaşalım?</value></data>
+  <data name="Custom.Phone" xml:space="preserve"><value>Telefon / WhatsApp</value></data>
+  <data name="Custom.PhoneHint" xml:space="preserve"><value>WhatsApp'tan yazışmayı tercih ederseniz ekleyin.</value></data>
+  <data name="Custom.Send" xml:space="preserve"><value>Talebi gönder</value></data>
+  <data name="Custom.NoCommitment" xml:space="preserve"><value>Talep göndermek ücretsizdir ve sizi bağlamaz; ödeme ancak fiyatı birlikte onayladıktan sonra yapılır.</value></data>
+  <data name="Custom.SentTitle" xml:space="preserve"><value>Talebiniz bize ulaştı</value></data>
+  <data name="Custom.SentText" xml:space="preserve"><value>Teşekkürler! Fikrinizi inceleyip 1-2 iş günü içinde fiyat ve süre önerisiyle size döneceğiz.</value></data>
+  <data name="Custom.Reference" xml:space="preserve"><value>Talep numaranız</value></data>
+  <data name="Custom.WhatsAppText" xml:space="preserve"><value>Merhaba, {0} numaralı özel sipariş talebim hakkında yazıyorum.</value></data>
+  <data name="Faq.Title" xml:space="preserve"><value>Sık sorulan sorular</value></data>
+  <data name="Faq.Description" xml:space="preserve"><value>Sipariş, üretim süresi, kargo ve bakım hakkında merak edilenler.</value></data>
+  <data name="Faq.Eyebrow" xml:space="preserve"><value>Yardım</value></data>
+  <data name="Faq.Lead" xml:space="preserve"><value>Sipariş, üretim süresi, kargo ve bakım hakkında en çok sorulanlar.</value></data>
+  <data name="Faq.MoreTitle" xml:space="preserve"><value>Cevabını bulamadınız mı?</value></data>
+  <data name="Faq.MoreText" xml:space="preserve"><value>Bize yazın, size özel yanıt verelim.</value></data>
+  <data name="Footer.Help" xml:space="preserve"><value>Yardım</value></data>
+  <data name="Form.Name" xml:space="preserve"><value>Adınız</value></data>
+  <data name="Form.Email" xml:space="preserve"><value>E-posta</value></data>
+  <data name="Form.PrivacyBefore" xml:space="preserve"><value>Bilgileriniz sadece size yanıt vermek için kullanılır. Ayrıntılar:</value></data>
+  <data name="Form.PrivacyAfter" xml:space="preserve"><value>.</value></data>
+  <data name="FreeShip.Remaining" xml:space="preserve"><value>Ücretsiz kargoya {0} kaldı</value></data>
+  <data name="FreeShip.Reached" xml:space="preserve"><value>Kargo bizden! Siparişiniz ücretsiz kargoya hak kazandı.</value></data>
+  <data name="FreeShip.Country" xml:space="preserve"><value>({0}: {1} ve üzeri ücretsiz)</value></data>
+  <data name="FreeShip.Label" xml:space="preserve"><value>Ücretsiz kargoya ilerleme</value></data>
+  <data name="HelpBand.Title" xml:space="preserve"><value>Aradığınızı bulamadınız mı?</value></data>
+  <data name="HelpBand.Text" xml:space="preserve"><value>Renk, ölçü ya da tamamen yeni bir model: anlatın, sizin için örelim.</value></data>
+  <data name="Nav.CustomOrder" xml:space="preserve"><value>Özel sipariş</value></data>
+  <data name="Product.AskTitle" xml:space="preserve"><value>Bu ürün hakkında soru sorun</value></data>
+  <data name="Product.AskText" xml:space="preserve"><value>WhatsApp'tan yazın, hemen yanıtlayalım.</value></data>
+  <data name="Product.CustomTitle" xml:space="preserve"><value>Farklı renk ya da ölçü mü istiyorsunuz?</value></data>
+  <data name="Product.CustomText" xml:space="preserve"><value>Bu üründen ilhamla özel sipariş verin.</value></data>
+  <data name="Product.Related" xml:space="preserve"><value>Bunları da beğenebilirsiniz</value></data>
+  <data name="Product.Size" xml:space="preserve"><value>Ölçüler ve malzeme</value></data>
+  <data name="Reviews.Title" xml:space="preserve"><value>Müşteri yorumları</value></data>
+  <data name="Reviews.Count" xml:space="preserve"><value>{0} yorum</value></data>
+  <data name="Reviews.CountOne" xml:space="preserve"><value>1 yorum</value></data>
+  <data name="Reviews.StarsLabel" xml:space="preserve"><value>5 üzerinden {0} yıldız</value></data>
+  <data name="Reviews.StarN" xml:space="preserve"><value>{0} yıldız</value></data>
+  <data name="Reviews.StarShare" xml:space="preserve"><value>{0} yıldız: {1} yorum</value></data>
+  <data name="Reviews.EmptyTitle" xml:space="preserve"><value>Henüz yorum yok</value></data>
+  <data name="Reviews.EmptyText" xml:space="preserve"><value>Yorumları sadece bu ürünü satın alan müşteriler yazabilir. Siparişiniz elinize ulaştığında sipariş sayfanızdan ilk yorumu siz yazabilirsiniz.</value></data>
+  <data name="Reviews.VerifiedNote" xml:space="preserve"><value>Tüm yorumlar, ürünü satın almış müşterilere aittir.</value></data>
+  <data name="Reviews.Verified" xml:space="preserve"><value>Doğrulanmış alıcı</value></data>
+  <data name="Reviews.OpenPhoto" xml:space="preserve"><value>Fotoğrafı büyük aç</value></data>
+  <data name="Reviews.SellerReply" xml:space="preserve"><value>CrochetSweett'in yanıtı</value></data>
+  <data name="Reviews.OrderTitle" xml:space="preserve"><value>Ürünlerinizi değerlendirin</value></data>
+  <data name="Reviews.OrderLead" xml:space="preserve"><value>Deneyiminizi paylaşın; yorumunuz başka müşterilere yol gösterir ve bizi çok mutlu eder.</value></data>
+  <data name="Reviews.Thanks" xml:space="preserve"><value>Teşekkürler! Yorumunuz kontrol edildikten sonra ürün sayfasında yayınlanacak.</value></data>
+  <data name="Reviews.StatePending" xml:space="preserve"><value>Onay bekliyor</value></data>
+  <data name="Reviews.StatePublished" xml:space="preserve"><value>Yayında</value></data>
+  <data name="Reviews.StateClosed" xml:space="preserve"><value>Değerlendirildi</value></data>
+  <data name="Reviews.Write" xml:space="preserve"><value>Yorum yaz</value></data>
+  <data name="Reviews.YourRating" xml:space="preserve"><value>Puanınız</value></data>
+  <data name="Reviews.Body" xml:space="preserve"><value>Yorumunuz</value></data>
+  <data name="Reviews.BodyPlaceholder" xml:space="preserve"><value>Ürün nasıl? Renkler, kalite, ölçü… Neler hoşunuza gitti?</value></data>
+  <data name="Reviews.Author" xml:space="preserve"><value>Görünecek adınız</value></data>
+  <data name="Reviews.AuthorHint" xml:space="preserve"><value>Yorumla birlikte herkese görünür.</value></data>
+  <data name="Reviews.Photos" xml:space="preserve"><value>Fotoğraf ekleyin</value></data>
+  <data name="Reviews.PhotosHint" xml:space="preserve"><value>En fazla {0} fotoğraf. Ürünü kullanırken çektiğiniz kareler çok değerli.</value></data>
+  <data name="Reviews.Submit" xml:space="preserve"><value>Yorumu gönder</value></data>
+  <data name="Reviews.ModerationNote" xml:space="preserve"><value>Yorumlar kontrol edildikten sonra yayınlanır.</value></data>
+  <data name="Validation.Name" xml:space="preserve"><value>Lütfen adınızı yazın (en fazla 100 karakter).</value></data>
+  <data name="Validation.OrderNumber" xml:space="preserve"><value>Sipariş numarası çok uzun.</value></data>
+  <data name="Validation.Message" xml:space="preserve"><value>Lütfen mesajınızı yazın (en fazla 4.000 karakter).</value></data>
+  <data name="Validation.Description" xml:space="preserve"><value>Lütfen fikrinizi anlatın (en fazla 4.000 karakter).</value></data>
+  <data name="Validation.ShortText" xml:space="preserve"><value>Bu alan en fazla 200 karakter olabilir.</value></data>
+  <data name="Validation.Rating" xml:space="preserve"><value>Lütfen 1 ile 5 arasında bir puan seçin.</value></data>
+  <data name="Validation.ReviewBody" xml:space="preserve"><value>Lütfen yorumunuzu yazın (en fazla 2.000 karakter).</value></data>
+  <data name="Validation.Photos" xml:space="preserve"><value>Fotoğraflar yüklenemedi. En fazla 3 fotoğraf, her biri en fazla 8 MB olmalı (JPG, PNG, WebP).</value></data>
+  <data name="Validation.Generic" xml:space="preserve"><value>Bir sorun oluştu, lütfen bilgileri kontrol edip tekrar deneyin.</value></data>
+  <data name="Validation.ReviewClosed" xml:space="preserve"><value>Bu ürün için yorum yazılamıyor ya da zaten yazdınız.</value></data>
+  <data name="WhatsApp.Button" xml:space="preserve"><value>WhatsApp'tan yazın</value></data>
+  <data name="WhatsApp.Hello" xml:space="preserve"><value>Merhaba CrochetSweett! </value></data>
+  <data name="WhatsApp.AskProduct" xml:space="preserve"><value>Merhaba, "{0}" hakkında bir sorum var: {1}</value></data>
 </root>

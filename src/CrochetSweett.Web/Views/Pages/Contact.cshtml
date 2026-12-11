@@ -1,0 +1,130 @@
+@model CrochetSweett.Web.Controllers.ContactPageModel
+@using CrochetSweett.Domain.Content
+@using CrochetSweett.Web.Content
+@using CrochetSweett.Web.Controllers
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var site = Model.Site;
+    var privacy = LegalPages.For(LegalDocumentKind.Privacy);
+}
+
+<section class="page-hero">
+    <div class="container narrow stack stack--sm text-center">
+        <span class="eyebrow">@T["Contact.Eyebrow"]</span>
+        <h1 class="page-hero__title">@T["Contact.Heading"]</h1>
+        <p class="lead">@T["Contact.Lead"]</p>
+    </div>
+</section>
+
+<section class="section section--tight">
+    <div class="container contact-layout">
+        <div class="card card--form">
+            @if (Model.Sent)
+            {
+                <div class="success-state" role="status">
+                    <span class="success-state__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                    </span>
+                    <h2>@T["Contact.SentTitle"]</h2>
+                    <p class="muted">@T["Contact.SentText"]</p>
+                    <div class="cluster cluster--center">
+                        <a class="btn btn--primary" asp-controller="Catalog" asp-action="All" asp-route-culture="@lang">@T["Home.ShopCta"]</a>
+                        <a class="btn btn--outline" href="@SitePages.Path(SitePage.Contact, lang)">@T["Contact.SendAnother"]</a>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <form class="stack stack--lg" method="post" action="@SitePages.Path(SitePage.Contact, lang)">
+                    <div class="stack stack--sm">
+                        <h2 class="h3">@T["Contact.FormTitle"]</h2>
+                        <p class="small muted">@T["Contact.FormHint"]</p>
+                    </div>
+                    <div asp-validation-summary="ModelOnly" class="alert alert--error" role="alert"></div>
+                    <div class="fields-row">
+                        <div class="field">
+                            <label class="field__label" asp-for="Form.Name">@T["Form.Name"]</label>
+                            <input class="input" asp-for="Form.Name" autocomplete="name" maxlength="100" required />
+                            <span class="field__error" asp-validation-for="Form.Name"></span>
+                        </div>
+                        <div class="field">
+                            <label class="field__label" asp-for="Form.Email">@T["Form.Email"]</label>
+                            <input class="input" asp-for="Form.Email" type="email" autocomplete="email" maxlength="254" required />
+                            <span class="field__error" asp-validation-for="Form.Email"></span>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="field__label" asp-for="Form.OrderNumber">@T["Contact.OrderNumber"] <span class="muted">(@T["Checkout.Optional"])</span></label>
+                        <input class="input" asp-for="Form.OrderNumber" maxlength="32" autocomplete="off" placeholder="CS-2612-ABCDE" />
+                        <span class="field__hint">@T["Contact.OrderNumberHint"]</span>
+                        <span class="field__error" asp-validation-for="Form.OrderNumber"></span>
+                    </div>
+                    <div class="field">
+                        <label class="field__label" asp-for="Form.Message">@T["Contact.Message"]</label>
+                        <textarea class="textarea" asp-for="Form.Message" rows="6" maxlength="4000" required></textarea>
+                        <span class="field__error" asp-validation-for="Form.Message"></span>
+                    </div>
+                    <div class="trap" aria-hidden="true">
+                        <label for="website">Website</label>
+                        <input id="website" name="@PagesController.HoneypotField" type="text" tabindex="-1" autocomplete="off" />
+                    </div>
+                    <div class="stack stack--sm">
+                        <button type="submit" class="btn btn--primary btn--lg btn--block">@T["Contact.Send"]</button>
+                        <p class="small muted text-center">
+                            @T["Form.PrivacyBefore"]
+                            <a asp-controller="Legal" asp-action="Show" asp-route-culture="@lang" asp-route-slug="@privacy.SlugIn(lang)" target="_blank" rel="noopener">@T[privacy.TitleKey]</a>@T["Form.PrivacyAfter"]
+                        </p>
+                    </div>
+                </form>
+            }
+        </div>
+
+        <aside class="stack stack--lg" aria-label="@T["Contact.Quick"]">
+            @if (site.WhatsAppNumber is not null)
+            {
+                <a class="contact-card contact-card--whatsapp" href="@SitePages.WhatsApp(site.WhatsAppNumber, T["WhatsApp.Hello"].Value)" target="_blank" rel="noopener">
+                    <span class="contact-card__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a9.5 9.5 0 0 0-8.2 14.3L2.5 21.5l4.8-1.3A9.5 9.5 0 1 0 12 2.5Zm0 17.3a7.8 7.8 0 0 1-4-1.1l-.3-.2-2.8.8.8-2.7-.2-.3A7.8 7.8 0 1 1 12 19.8Zm4.3-5.8c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.4 6.4 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.7-1.7c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 4.9 4.9 0 0 0 1 2.6 11.2 11.2 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6a2.6 2.6 0 0 0 1.7-1.2 2.1 2.1 0 0 0 .2-1.2c-.1-.1-.2-.2-.5-.3Z" /></svg>
+                    </span>
+                    <span class="contact-card__text">
+                        <strong>@T["WhatsApp.Button"]</strong>
+                        <span>@T["Contact.WhatsAppText"]</span>
+                    </span>
+                    <span class="contact-card__arrow" aria-hidden="true">→</span>
+                </a>
+            }
+            @if (site.ContactEmail is not null)
+            {
+                <a class="contact-card" href="mailto:@site.ContactEmail">
+                    <span class="contact-card__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></svg>
+                    </span>
+                    <span class="contact-card__text">
+                        <strong>@T["Contact.EmailTitle"]</strong>
+                        <span>@site.ContactEmail</span>
+                    </span>
+                    <span class="contact-card__arrow" aria-hidden="true">→</span>
+                </a>
+            }
+            <a class="contact-card" href="@(site.InstagramUrl ?? "https://www.instagram.com/crochetsweett/")" target="_blank" rel="noopener">
+                <span class="contact-card__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" /></svg>
+                </span>
+                <span class="contact-card__text">
+                    <strong>Instagram</strong>
+                    <span>@@@(site.InstagramHandle ?? "crochetsweett")</span>
+                </span>
+                <span class="contact-card__arrow" aria-hidden="true">→</span>
+            </a>
+
+            <div class="note-card">
+                <strong>@T["Contact.ReplyTitle"]</strong>
+                <p class="small muted">@T["Contact.ReplyText"]</p>
+                @if (site.HasFaq)
+                {
+                    <a class="link-arrow small" href="@SitePages.Path(SitePage.Faq, lang)">@T["Contact.SeeFaq"]</a>
+                }
+            </div>
+        </aside>
+    </div>
+</section>

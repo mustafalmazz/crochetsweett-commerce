@@ -2,6 +2,10 @@
 @using CrochetSweett.Web.Pricing
 @* Ödeme sayfasındaki toplamlar. Ülke değişince htmx ile (outerHTML) yenilenir. *@
 <div id="checkout-totals" class="stack" aria-live="polite">
+    @if (Model.FreeShipping is { } free)
+    {
+        <partial name="_FreeShipping" model="new CrochetSweett.Web.Controllers.FreeShippingModel(free, null)" />
+    }
     <dl class="summary-rows">
         <div>
             <dt>@T["Cart.Subtotal"]</dt>
