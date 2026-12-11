@@ -35,7 +35,7 @@
             }
             else
             {
-                <form class="stack stack--lg" method="post" action="@SitePages.Path(SitePage.Contact, lang)">
+                <form class="stack stack--lg" method="post" action="@SitePages.Path(SitePage.Contact, lang)" asp-antiforgery="true">
                     <div class="stack stack--sm">
                         <h2 class="h3">@T["Contact.FormTitle"]</h2>
                         <p class="small muted">@T["Contact.FormHint"]</p>
