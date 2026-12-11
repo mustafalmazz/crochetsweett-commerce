@@ -72,6 +72,11 @@ Plesk'te bunun en kolay yolu, sunucudaki `web.config` dosyasında `aspNetCore` s
     <environmentVariable name="Images__ApiKey" value="Cloudinary API key" />
     <environmentVariable name="Images__ApiSecret" value="Cloudinary API secret" />
     <environmentVariable name="Jobs__Key" value="en az 32 karakterlik rastgele bir anahtar" />
+    <environmentVariable name="Email__Host" value="SMTP sunucusu (ör. mail.alanadiniz.com ya da smtp-relay.brevo.com)" />
+    <environmentVariable name="Email__Port" value="587" />
+    <environmentVariable name="Email__UserName" value="SMTP kullanıcı adı" />
+    <environmentVariable name="Email__Password" value="SMTP şifresi" />
+    <environmentVariable name="Email__FromAddress" value="siparis@alanadiniz.com" />
   </environmentVariables>
 </aspNetCore>
 ```
@@ -82,6 +87,7 @@ Plesk'te bunun en kolay yolu, sunucudaki `web.config` dosyasında `aspNetCore` s
 | `Admin__Email` / `Admin__InitialPassword` | Veritabanında hiç kullanıcı yokken ilk admin hesabını oluşturur. **İlk girişten sonra `Admin__InitialPassword` satırını silin.** |
 | `Iyzico__*` | Canlı ödeme. Canlı adres (`https://api.iyzipay.com`) uygulamada hazır. Canlı sunucuda geçici olarak sandbox ile denemek isterseniz `Iyzico__BaseUrl` = `https://sandbox-api.iyzipay.com` ekleyin ve sandbox anahtarlarını girin; denemeden sonra kaldırın. |
 | `Images__*` | Ürün görselleri Cloudinary'de saklanır. |
+| `Email__*` | Müşteri e-postaları (sipariş onayı, hazırlanıyor, kargo, özel sipariş teklifi) ve size gelen bildirimler (yeni sipariş, mesaj, talep, yorum). Hosting'in kendi e-posta hesabının SMTP bilgileri ya da Brevo/Mailgun gibi bir servis kullanılabilir. `FromAddress` alan adınızdan olmalı; alan adının DNS'ine e-posta servisinin verdiği **SPF ve DKIM** kayıtlarını ekleyin, yoksa e-postalar istenmeyen klasörüne düşer. Bildirimler admin > Site içeriği'ndeki iletişim e-postasına gider (farklı bir adres için `Email__SellerAddress`). Ayar yokken e-postalar kaybolmaz, sırada bekler; ayar girilince gönderilir. Admin > E-postalar'dan deneme e-postası gönderip kontrol edin. |
 | `Jobs__Key` | Zamanlanmış bakım adresinin şifresi (6. adım). Rastgele üretmek için PowerShell: `-join ((48..57)+(65..90)+(97..122) \| Get-Random -Count 40 \| % {[char]$_})` |
 
 Kaydettikten sonra site kendiliğinden yeniden başlar.
@@ -100,6 +106,7 @@ Bu görev her çalıştığında:
 - iyzico incelemesinden çıkan ödemeleri sonuçlandırır.
 - 3 gün içinde ödenmeyen siparişleri iptal eder.
 - 30 gündür dokunulmayan sepetleri siler.
+- Gönderilemeyen e-postaları tekrar dener (e-postalar normalde işlem anında gider; SMTP o an cevap vermezse burada tekrar denenir).
 
 Anahtar yanlışsa adres "bulunamadı" der; doğruysa kısa bir özet döner (kaç ödeme onaylandı vb.).
 

@@ -1,8 +1,9 @@
 using CrochetSweett.Application.Common;
 using CrochetSweett.Application.Engagement;
-using CrochetSweett.Domain.Common;
 using CrochetSweett.Application.Notifications;
+using CrochetSweett.Domain.Common;
 using CrochetSweett.Domain.Engagement;
+using CrochetSweett.Domain.Ordering;
 using CrochetSweett.Infrastructure.Email;
 using CrochetSweett.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -80,8 +81,9 @@ internal sealed class EngagementAdminService(AppDbContext db, CustomerPhotoUploa
             return null;
         }
 
+        // İptal edilmiş (eski) teklif siparişi gösterilmez.
         var orderNumber = r.OrderId is { } orderId
-            ? await db.Orders.AsNoTracking().Where(o => o.Id == orderId).Select(o => o.Number).FirstOrDefaultAsync(cancellationToken)
+            ? await db.Orders.AsNoTracking().Where(o => o.Id == orderId && o.Status != OrderStatus.Cancelled).Select(o => o.Number).FirstOrDefaultAsync(cancellationToken)
             : null;
 
         return new CustomRequestDetail(
@@ -148,6 +150,17 @@ internal sealed class EngagementAdminService(AppDbContext db, CustomerPhotoUploa
         catch (DomainException ex)
         {
             return OperationResult.Fail(ex.Message);
+        }
+
+        // Müşteri eski teklifle sipariş açıp ödemediyse o sipariş eski fiyatla ödenmesin: iptal edilir, müşteri bağlantıdan
+        // yenisini açar. Ödeme denemesi sürüyorsa dokunulmaz (para çekilmiş olabilir).
+        if (request.OrderId is { } linkedId)
+        {
+            var linked = await db.Orders.Include(o => o.Payments).FirstOrDefaultAsync(o => o.Id == linkedId, cancellationToken);
+            if (linked?.Status == OrderStatus.PendingPayment && !linked.Payments.Any(p => p.Status == PaymentStatus.Pending))
+            {
+                linked.ChangeStatus(OrderStatus.Cancelled, now, "Teklif güncellendi; eski teklifle açılan ödenmemiş sipariş iptal edildi.");
+            }
         }
 
         if (input.Notify)

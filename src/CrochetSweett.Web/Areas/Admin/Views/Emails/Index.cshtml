@@ -40,7 +40,7 @@
     </dl>
     @if (!Model.Live)
     {
-        <p class="field__hint">E-postalar sırada bekliyor. Hosting panelinde ortam değişkenleri olarak <code>Email__Host</code>, <code>Email__Port</code>, <code>Email__UserName</code>, <code>Email__Password</code>, <code>Email__FromAddress</code> girildiğinde bekleyenler dahil hepsi gönderilir.</p>
+        <p class="field__hint">@(Model.Configured ? "Geliştirme modu: e-postalar gönderilmiyor, App_Data/mail-dev klasörüne dosya olarak yazılıyor." : "E-postalar sırada bekliyor.") Canlıda hosting panelinde ortam değişkenleri olarak <code>Email__Host</code>, <code>Email__Port</code>, <code>Email__UserName</code>, <code>Email__Password</code>, <code>Email__FromAddress</code> girildiğinde bekleyenler dahil hepsi gönderilir.</p>
     }
 </section>
 
