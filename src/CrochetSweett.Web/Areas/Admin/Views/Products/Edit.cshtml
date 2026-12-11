@@ -145,6 +145,16 @@
       <textarea class="textarea" name="CareNotesEn" rows="3">@details.CareNotesEn</textarea>
     </label>
     <label class="field">
+      <span class="field__label">Ölçüler ve malzeme (Türkçe)</span>
+      <textarea class="textarea" name="SizeInfoTr" rows="3" maxlength="1000">@details.SizeInfoTr</textarea>
+      <span class="field__hint">ör. En 35 cm · Boy 30 cm · %100 pamuk</span>
+    </label>
+    <label class="field">
+      <span class="field__label">Ölçüler ve malzeme (İngilizce)</span>
+      <textarea class="textarea" name="SizeInfoEn" rows="3" maxlength="1000">@details.SizeInfoEn</textarea>
+      <span class="field__hint">ör. Width 35 cm · Height 30 cm · 100% cotton</span>
+    </label>
+    <label class="field">
       <span class="field__label">Üretim süresi, en az (gün)</span>
       <input class="input" type="number" name="ProductionDaysMin" value="@details.ProductionDaysMin" min="1" max="@Product.MaxProductionDays" />
     </label>

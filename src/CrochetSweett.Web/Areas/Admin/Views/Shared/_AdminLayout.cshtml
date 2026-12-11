@@ -1,7 +1,14 @@
+@inject CrochetSweett.Application.Engagement.IEngagementAdminService Engagement
 @{
     var controller = ViewContext.RouteData.Values["controller"] as string;
     var signedIn = User.Identity?.IsAuthenticated == true;
     string? Current(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+
+    // Menü rozetleri: giriş yapılmışsa her admin sayfasında tek ek sorgu.
+    var counts = signedIn ? await Engagement.CountsAsync() : new CrochetSweett.Application.Engagement.EngagementCounts(0, 0, 0, 0);
+    Microsoft.AspNetCore.Html.IHtmlContent Badge(int count) => count > 0
+        ? new Microsoft.AspNetCore.Html.HtmlString($"<span class=\"admin-nav__badge\">{count.ToString(System.Globalization.CultureInfo.InvariantCulture)}<span class=\"visually-hidden\"> bekleyen</span></span>")
+        : Microsoft.AspNetCore.Html.HtmlString.Empty;
 }
 <!DOCTYPE html>
 <html lang="tr">
@@ -20,10 +27,21 @@
             <a class="brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">CrochetSweett</a>
             <nav class="admin-nav" aria-label="Yönetim menüsü">
                 <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" aria-current="@Current("Dashboard")">Panel</a>
+
+                <span class="admin-nav__label">Satış</span>
                 <a asp-area="Admin" asp-controller="Orders" asp-action="Index" aria-current="@Current("Orders")">Siparişler</a>
+                <a asp-area="Admin" asp-controller="CustomRequests" asp-action="Index" aria-current="@Current("CustomRequests")">Özel siparişler @Badge(counts.NewRequests)</a>
+                <a asp-area="Admin" asp-controller="Messages" asp-action="Index" aria-current="@Current("Messages")">Mesajlar @Badge(counts.UnhandledMessages)</a>
+                <a asp-area="Admin" asp-controller="Reviews" asp-action="Index" aria-current="@Current("Reviews")">Yorumlar @Badge(counts.PendingReviews)</a>
+
+                <span class="admin-nav__label">Katalog</span>
                 <a asp-area="Admin" asp-controller="Categories" asp-action="Index" aria-current="@Current("Categories")">Kategoriler</a>
                 <a asp-area="Admin" asp-controller="Products" asp-action="Index" aria-current="@Current("Products")">Ürünler</a>
                 <a asp-area="Admin" asp-controller="Shipping" asp-action="Index" aria-current="@Current("Shipping")">Kargo</a>
+
+                <span class="admin-nav__label">Site</span>
+                <a asp-area="Admin" asp-controller="SiteContent" asp-action="Index" aria-current="@Current("SiteContent")">Site içeriği</a>
+                <a asp-area="Admin" asp-controller="Faq" asp-action="Index" aria-current="@Current("Faq")">SSS</a>
                 <a asp-area="Admin" asp-controller="Legal" asp-action="Index" aria-current="@Current("Legal")">Yasal metinler</a>
                 <a asp-area="Admin" asp-controller="Security" asp-action="Index" aria-current="@Current("Security")">Güvenlik</a>
             </nav>

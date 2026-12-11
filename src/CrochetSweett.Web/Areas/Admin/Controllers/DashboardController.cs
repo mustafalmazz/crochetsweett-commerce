@@ -1,3 +1,4 @@
+using CrochetSweett.Application.Engagement;
 using CrochetSweett.Application.Maintenance;
 using CrochetSweett.Application.Ordering;
 using CrochetSweett.Web.Content;
@@ -11,6 +12,7 @@ namespace CrochetSweett.Web.Areas.Admin.Controllers;
 /// <summary>Panel: sipariş sayıları ve yayından önce tamamlanması gerekenlerin listesi.</summary>
 public sealed class DashboardController(
     IOrderAdminService orders,
+    IEngagementAdminService engagement,
     ISiteReadiness readiness,
     IConfiguration configuration,
     UserManager<IdentityUser> users) : AdminControllerBase
@@ -18,14 +20,15 @@ public sealed class DashboardController(
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
         var counts = await orders.CountsAsync(cancellationToken);
+        var pending = await engagement.CountsAsync(cancellationToken);
         var report = await readiness.CheckAsync(cancellationToken);
         var user = await users.GetUserAsync(User);
         var twoFactor = user is not null && await users.GetTwoFactorEnabledAsync(user);
-        return View(new DashboardPage(counts, ReadinessChecklist.Build(report, configuration, twoFactor)));
+        return View(new DashboardPage(counts, ReadinessChecklist.Build(report, configuration, twoFactor), pending));
     }
 }
 
-public sealed record DashboardPage(OrderCounts Counts, IReadOnlyList<ReadinessItem> Readiness)
+public sealed record DashboardPage(OrderCounts Counts, IReadOnlyList<ReadinessItem> Readiness, EngagementCounts Pending)
 {
     public int ReadyCount => Readiness.Count(i => i.Ok);
 }

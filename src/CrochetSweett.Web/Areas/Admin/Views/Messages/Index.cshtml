@@ -1,0 +1,58 @@
+@using System.Globalization
+@using CrochetSweett.Web.Areas.Admin.Controllers
+@model MessageListPage
+@{
+    ViewData["Title"] = "Mesajlar";
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Mesajlar</h1>
+        <p class="muted">İletişim formundan gelen mesajlar. E-postayla ya da WhatsApp'tan dönün, sonra "Yanıtlandı" olarak işaretleyin.</p>
+    </div>
+</div>
+
+<nav class="tabs" aria-label="Mesaj filtreleri">
+    <a asp-action="Index" asp-route-handled="false" aria-current="@(Model.Handled ? null : "page")">
+        Yeni
+        @if (Model.Counts.UnhandledMessages > 0)
+        {
+            <span class="tabs__count">@Model.Counts.UnhandledMessages</span>
+        }
+    </a>
+    <a asp-action="Index" asp-route-handled="true" aria-current="@(Model.Handled ? "page" : null)">Yanıtlandı</a>
+</nav>
+
+@if (Model.Messages.Count == 0)
+{
+    <p class="empty">@(Model.Handled ? "Yanıtlanan mesaj yok." : "Yeni mesaj yok.")</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table table--stack">
+            <thead>
+                <tr>
+                    <th scope="col">Ad</th>
+                    <th scope="col">E-posta</th>
+                    <th scope="col">Sipariş</th>
+                    <th scope="col">Mesaj</th>
+                    <th scope="col">Tarih</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var message in Model.Messages)
+                {
+                    <tr>
+                        <td><a asp-action="Detail" asp-route-id="@message.Id"><strong>@message.Name</strong></a></td>
+                        <td data-label="E-posta" class="break">@message.Email</td>
+                        <td class="nowrap" data-label="Sipariş">@(message.OrderNumber ?? "—")</td>
+                        <td data-label="Mesaj">@AdminText.Excerpt(message.Message)</td>
+                        <td class="nowrap" data-label="Tarih">@message.CreatedAt.ToOffset(TimeSpan.FromHours(3)).ToString("d MMM yyyy HH:mm", tr)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

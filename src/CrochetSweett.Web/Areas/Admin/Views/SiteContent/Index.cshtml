@@ -1,0 +1,115 @@
+@using System.Globalization
+@using CrochetSweett.Web.Areas.Admin.Controllers
+@model SiteContentPage
+@{
+    ViewData["Title"] = "Site içeriği";
+    var profile = Model.Profile;
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Site içeriği</h1>
+        <p class="muted">
+            Hakkımızda sayfası ve iletişim bilgileri.
+            @if (profile.UpdatedAt is { } updated)
+            {
+                <span>Son güncelleme: @updated.ToOffset(TimeSpan.FromHours(3)).ToString("d MMM yyyy HH:mm", tr)</span>
+            }
+        </p>
+    </div>
+</div>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div asp-validation-summary="All" class="alert alert--error" role="alert"></div>
+}
+
+@* a) Hakkımızda metni *@
+<form method="post" asp-action="About" class="panel stack stack--lg" novalidate aria-labelledby="about-title">
+    <h2 id="about-title" class="small eyebrow">Hakkımızda</h2>
+    <p class="field__hint">Metin hem Türkçe hem İngilizce dolu olmazsa Hakkımızda sayfası ve menü bağlantısı sitede gösterilmez.</p>
+    <input type="hidden" name="version" value="@profile.Version" />
+
+    <div class="field">
+        <label class="field__label" for="aboutTr">Türkçe metin</label>
+        <textarea class="textarea" id="aboutTr" name="aboutTr" rows="14" maxlength="20000">@Model.AboutTr</textarea>
+    </div>
+    <div class="field">
+        <label class="field__label" for="aboutEn">İngilizce metin</label>
+        <textarea class="textarea" id="aboutEn" name="aboutEn" rows="14" maxlength="20000">@Model.AboutEn</textarea>
+    </div>
+    <p class="field__hint">Başlık için satır başına <code># </code>, alt başlık <code>## </code>, madde <code>- </code> yazın; paragraflar arasında boş satır bırakın.</p>
+
+    <div class="cluster form-actions">
+        <button type="submit" class="btn btn--primary">Hakkımızda metnini kaydet</button>
+    </div>
+</form>
+
+@* b) Hakkımızda fotoğrafı *@
+<section class="panel stack stack--lg" aria-labelledby="image-title">
+    <h2 id="image-title" class="small eyebrow">Hakkımızda fotoğrafı</h2>
+
+    @if (profile.AboutImageUrl is { Length: > 0 } imageUrl)
+    {
+        <img class="preview-img" src="@imageUrl" alt="Hakkımızda sayfası fotoğrafı" loading="lazy" />
+    }
+    else
+    {
+        <p class="empty">Henüz fotoğraf yok.</p>
+    }
+
+    <form method="post" asp-action="UploadImage" enctype="multipart/form-data" class="stack stack--sm">
+        <input type="hidden" name="version" value="@profile.Version" />
+        <label class="field">
+            <span class="field__label">@(profile.AboutImageUrl is null ? "Fotoğraf yükle" : "Fotoğrafı değiştir")</span>
+            <input class="input" type="file" name="image" accept="image/jpeg,image/png,image/webp" required />
+            <span class="field__hint">JPG, PNG veya WEBP; en fazla 10 MB.</span>
+        </label>
+        <div class="cluster form-actions">
+            <button type="submit" class="btn btn--primary btn--sm">Yükle</button>
+        </div>
+    </form>
+
+    @if (profile.AboutImageUrl is not null)
+    {
+        <details class="disclosure">
+            <summary class="btn btn--outline btn--sm">Fotoğrafı kaldır</summary>
+            <div class="disclosure__panel stack">
+                <p>Emin misiniz?</p>
+                <form method="post" asp-action="RemoveImage">
+                    <input type="hidden" name="version" value="@profile.Version" />
+                    <button type="submit" class="btn btn--primary btn--sm">Evet, kaldır</button>
+                </form>
+            </div>
+        </details>
+    }
+</section>
+
+@* c) İletişim bilgileri *@
+<form method="post" asp-action="Contact" class="panel stack stack--lg" novalidate aria-labelledby="contact-title">
+    <h2 id="contact-title" class="small eyebrow">İletişim bilgileri</h2>
+    <p class="field__hint">Boş bıraktığınız kanal sitede gösterilmez.</p>
+    <input type="hidden" name="version" value="@profile.Version" />
+
+    <div class="form-grid">
+        <label class="field">
+            <span class="field__label">WhatsApp numarası</span>
+            <input class="input" type="tel" name="whatsApp" value="@Model.WhatsApp" maxlength="30" autocomplete="off" />
+            <span class="field__hint">Ülke koduyla, ör. 0532 123 45 67 ya da +90 532 123 45 67</span>
+        </label>
+        <label class="field">
+            <span class="field__label">E-posta</span>
+            <input class="input" type="email" name="email" value="@Model.Email" maxlength="254" autocomplete="off" />
+        </label>
+        <label class="field">
+            <span class="field__label">Instagram kullanıcı adı</span>
+            <input class="input" name="instagram" value="@Model.Instagram" maxlength="30" autocomplete="off" />
+            <span class="field__hint">@@ işareti olmadan, ör. crochetsweett</span>
+        </label>
+    </div>
+
+    <div class="cluster form-actions">
+        <button type="submit" class="btn btn--primary">İletişim bilgilerini kaydet</button>
+    </div>
+</form>

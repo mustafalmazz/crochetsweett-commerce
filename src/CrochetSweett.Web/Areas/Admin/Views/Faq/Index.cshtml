@@ -1,0 +1,55 @@
+@using CrochetSweett.Application.Content
+@model IReadOnlyList<FaqAdminItem>
+@{
+    ViewData["Title"] = "SSS";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>SSS</h1>
+        <p class="muted">Sık sorulan sorular sitede küçükten büyüğe "sıra" numarasına göre listelenir. Hiç soru yoksa SSS sayfası ve menü bağlantısı gizlenir.</p>
+    </div>
+    <a class="btn btn--primary" asp-action="Create">Yeni soru</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="empty">Henüz soru yok.</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table table--stack">
+            <thead>
+                <tr>
+                    <th scope="col">Soru</th>
+                    <th scope="col">Sıra</th>
+                    <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><a asp-action="Edit" asp-route-id="@item.Id"><strong>@item.QuestionTr</strong></a></td>
+                        <td data-label="Sıra">@item.SortOrder</td>
+                        <td class="table__actions">
+                            <div class="cluster">
+                                <a class="btn btn--outline btn--sm" asp-action="Edit" asp-route-id="@item.Id">Düzenle</a>
+                                <details class="disclosure">
+                                    <summary class="btn btn--outline btn--sm">Sil</summary>
+                                    <div class="disclosure__panel stack">
+                                        <p>Emin misiniz?</p>
+                                        <form method="post" asp-action="Delete" asp-route-id="@item.Id">
+                                            <button type="submit" class="btn btn--primary btn--sm">Evet, sil</button>
+                                        </form>
+                                    </div>
+                                </details>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

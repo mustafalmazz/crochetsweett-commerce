@@ -1,0 +1,137 @@
+@using System.Globalization
+@using CrochetSweett.Application.Shopping
+@using CrochetSweett.Domain.Engagement
+@using CrochetSweett.Web.Areas.Admin.Controllers
+@model ReviewListPage
+@{
+    ViewData["Title"] = "Yorumlar";
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+    var tabs = new (ReviewStatus Status, string Label, int? Count)[]
+    {
+        (ReviewStatus.Pending, "Onay bekleyen", Model.Counts.PendingReviews),
+        (ReviewStatus.Approved, "Yayında", null),
+        (ReviewStatus.Rejected, "Reddedilen", null),
+    };
+    var empty = Model.Status switch
+    {
+        ReviewStatus.Pending => "Onay bekleyen yorum yok.",
+        ReviewStatus.Approved => "Yayında yorum yok.",
+        _ => "Reddedilen yorum yok.",
+    };
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Yorumlar</h1>
+        <p class="muted">Sadece kargoya verilmiş siparişlerin alıcıları yorum yazabilir. Onayladığınız yorum ürün sayfasında yayınlanır; cevabınız da herkese açık görünür.</p>
+    </div>
+</div>
+
+<nav class="tabs" aria-label="Yorum filtreleri">
+    @foreach (var tab in tabs)
+    {
+        <a asp-action="Index" asp-route-status="@tab.Status" aria-current="@(tab.Status == Model.Status ? "page" : null)">
+            @tab.Label
+            @if (tab.Count is > 0)
+            {
+                <span class="tabs__count">@tab.Count</span>
+            }
+        </a>
+    }
+</nav>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div asp-validation-summary="All" class="alert alert--error" role="alert"></div>
+}
+
+@if (Model.Reviews.Count == 0)
+{
+    <p class="empty">@empty</p>
+}
+else
+{
+    <div class="stack stack--lg">
+        @foreach (var review in Model.Reviews)
+        {
+            <article class="panel stack review-card" aria-label="@review.AuthorName yorumu">
+                <div class="cluster cluster--between">
+                    <p class="stars">
+                        <span aria-hidden="true">@(new string('★', review.Rating))@(new string('☆', 5 - review.Rating))</span>
+                        <span class="visually-hidden">5 üzerinden @review.Rating</span>
+                    </p>
+                    <span class="small muted">@review.CreatedAt.ToOffset(TimeSpan.FromHours(3)).ToString("d MMM yyyy HH:mm", tr)</span>
+                </div>
+
+                <p>
+                    <a asp-controller="Products" asp-action="Edit" asp-route-id="@review.ProductId"><strong>@review.ProductName</strong></a>
+                    <span class="muted small">· Sipariş @review.OrderNumber</span>
+                </p>
+                <p class="small">
+                    @review.AuthorName
+                    @if (!string.IsNullOrEmpty(review.CountryCode))
+                    {
+                        <span class="muted">· @(Countries.Find(review.CountryCode)?.Tr ?? review.CountryCode)</span>
+                    }
+                    <span class="muted">· @(string.Equals(review.Culture, "en", StringComparison.Ordinal) ? "İngilizce" : "Türkçe")</span>
+                </p>
+
+                <p class="prewrap">@review.Body</p>
+
+                @if (review.Photos.Count > 0)
+                {
+                    <ul class="photo-row" role="list">
+                        @for (var i = 0; i < review.Photos.Count; i++)
+                        {
+                            var photo = review.Photos[i];
+                            <li>
+                                <a href="@photo.Url" target="_blank" rel="noopener">
+                                    <img src="@photo.ThumbUrl" alt="Yorum fotoğrafı @(i + 1)" width="160" height="160" loading="lazy" />
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                }
+
+                <div class="cluster">
+                    @if (review.Status != ReviewStatus.Approved)
+                    {
+                        <form method="post" asp-action="Approve" asp-route-id="@review.Id">
+                            <input type="hidden" name="tab" value="@Model.Status" />
+                            <button type="submit" class="btn btn--primary btn--sm">Onayla</button>
+                        </form>
+                    }
+                    @if (review.Status != ReviewStatus.Rejected)
+                    {
+                        <form method="post" asp-action="Reject" asp-route-id="@review.Id">
+                            <input type="hidden" name="tab" value="@Model.Status" />
+                            <button type="submit" class="btn btn--outline btn--sm">Reddet</button>
+                        </form>
+                    }
+                    <details class="disclosure">
+                        <summary class="btn btn--outline btn--sm">Sil</summary>
+                        <div class="disclosure__panel stack">
+                            <p>Yorum ve fotoğrafları kalıcı olarak silinir. Emin misiniz?</p>
+                            <form method="post" asp-action="Delete" asp-route-id="@review.Id">
+                                <input type="hidden" name="tab" value="@Model.Status" />
+                                <button type="submit" class="btn btn--primary btn--sm">Evet, sil</button>
+                            </form>
+                        </div>
+                    </details>
+                </div>
+
+                <form method="post" asp-action="Reply" asp-route-id="@review.Id" class="stack stack--sm" novalidate>
+                    <input type="hidden" name="tab" value="@Model.Status" />
+                    <label class="field">
+                        <span class="field__label">Satıcı cevabı (herkese açık)</span>
+                        <textarea class="textarea" name="reply" rows="3" maxlength="@ProductReview.ReplyMaxLength">@review.SellerReply</textarea>
+                        <span class="field__hint">Boş bırakıp kaydederseniz cevap kaldırılır.</span>
+                    </label>
+                    <div class="cluster form-actions">
+                        <button type="submit" class="btn btn--outline btn--sm">Cevabı kaydet</button>
+                    </div>
+                </form>
+            </article>
+        }
+    </div>
+}

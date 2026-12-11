@@ -220,3 +220,42 @@
     .checklist__item--todo .checklist__mark { background: var(--cs-sunflower); color: var(--cs-ink); }
     .checklist__item--ok .checklist__mark { background: var(--cs-sage-soft); color: var(--cs-sage-on); }
 }
+
+
+/* Yeni ekranlar: menü grupları ve rozetleri, mesaj/talep/yorum yardımcıları */
+@layer components {
+    .admin-nav__label {
+        margin-top: var(--cs-space-3); padding: 0 var(--cs-space-3);
+        font-size: var(--cs-fs-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+        color: var(--cs-text-on-ink-muted); opacity: 0.7;
+    }
+    .admin-nav a { display: flex; align-items: center; justify-content: space-between; gap: var(--cs-space-2); }
+    .admin-nav__badge {
+        min-width: 22px; height: 22px; padding-inline: 6px; display: inline-flex; align-items: center; justify-content: center;
+        border-radius: var(--cs-radius-pill); background: var(--cs-sunflower); color: var(--cs-ink);
+        font-size: 0.75rem; font-weight: 800; line-height: 1;
+    }
+    /* Masaüstünde menü uzun: dar ekranlı dizüstünde alt bağlantılar için daha sıkı satırlar */
+    @media (min-width: 901px) and (max-height: 820px) {
+        .admin-nav a { padding-block: 0.4375rem; }
+        .admin-nav__label { margin-top: var(--cs-space-2); }
+    }
+    @media (max-width: 900px) {
+        .admin-nav__label { display: none; }
+        .admin-nav a { display: inline-flex; justify-content: flex-start; }
+    }
+
+    .prewrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+    .break { overflow-wrap: anywhere; }
+    .preview-img { display: block; width: min(100%, 360px); height: auto; border-radius: var(--cs-radius-md); background: var(--cs-linen); }
+
+    .facts { display: grid; gap: var(--cs-space-3) var(--cs-space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+    .facts dt { font-size: var(--cs-fs-xs); font-weight: 600; color: var(--cs-text-muted); }
+    .facts dd { margin: 0; overflow-wrap: anywhere; }
+
+    .photo-row { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--cs-space-3); }
+    .photo-row img { width: 96px; height: 96px; object-fit: cover; border-radius: var(--cs-radius-sm); background: var(--cs-linen); border: 1px solid var(--cs-line); }
+
+    .stars { font-size: 1.25rem; letter-spacing: 0.1em; color: var(--cs-berry, var(--cs-ink)); }
+    .review-card { overflow-wrap: anywhere; }
+}

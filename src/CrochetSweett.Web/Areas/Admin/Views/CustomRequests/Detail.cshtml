@@ -1,0 +1,124 @@
+@using System.Globalization
+@using CrochetSweett.Application.Shopping
+@using CrochetSweett.Domain.Engagement
+@using CrochetSweett.Web.Areas.Admin.Controllers
+@model CustomRequestPage
+@{
+    var request = Model.Detail;
+    ViewData["Title"] = "Talep " + request.Number;
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+    var mailto = "mailto:" + request.Email + "?subject=" + Uri.EscapeDataString("CrochetSweett özel sipariş " + request.Number);
+    var whatsApp = CustomRequestLabels.WhatsAppDigits(request.Phone);
+    var language = string.Equals(request.Culture, "en", StringComparison.Ordinal) ? "İngilizce" : "Türkçe";
+    var statuses = new[] { CustomRequestStatus.New, CustomRequestStatus.InDiscussion, CustomRequestStatus.Accepted, CustomRequestStatus.Closed };
+}
+
+<div class="admin-page-head">
+    <div>
+        <a class="small" asp-action="Index">← Özel siparişler</a>
+        <h1>@request.Number</h1>
+        <p class="muted">
+            <span class="badge badge--sm @CustomRequestLabels.Badge(request.Status)">@CustomRequestLabels.Of(request.Status)</span>
+            @request.CreatedAt.ToOffset(TimeSpan.FromHours(3)).ToString("d MMM yyyy HH:mm", tr)
+        </p>
+    </div>
+</div>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div asp-validation-summary="All" class="alert alert--error" role="alert"></div>
+}
+
+<div class="admin-columns">
+    <div class="stack stack--lg">
+        <section class="panel stack stack--lg" aria-labelledby="request-title">
+            <h2 id="request-title" class="small eyebrow">Talep</h2>
+            <dl class="facts">
+                <div><dt>Ad</dt><dd>@request.Name</dd></div>
+                <div><dt>E-posta</dt><dd class="break"><a href="@mailto">@request.Email</a></dd></div>
+                <div><dt>Telefon</dt><dd>@(request.Phone ?? "—")</dd></div>
+                <div><dt>Ülke</dt><dd>@(Countries.Find(request.CountryCode)?.Tr ?? request.CountryCode ?? "—")</dd></div>
+                <div><dt>Müşterinin dili</dt><dd>@language (aynı dilde yanıtlayın)</dd></div>
+                <div><dt>Renkler</dt><dd>@(request.Colors ?? "—")</dd></div>
+                <div><dt>Ölçü</dt><dd>@(request.Size ?? "—")</dd></div>
+                <div><dt>Bütçe</dt><dd>@(request.Budget ?? "—")</dd></div>
+                <div><dt>Ne zamana lazım</dt><dd>@(request.NeededBy ?? "—")</dd></div>
+                <div>
+                    <dt>İlham ürünü</dt>
+                    <dd>
+                        @if (request.ProductId is { } productId)
+                        {
+                            <a asp-controller="Products" asp-action="Edit" asp-route-id="@productId">@(request.ProductName ?? "Ürün #" + productId.ToString(CultureInfo.InvariantCulture))</a>
+                        }
+                        else
+                        {
+                            <span>—</span>
+                        }
+                    </dd>
+                </div>
+            </dl>
+
+            <div class="stack stack--sm">
+                <h3 class="field__label">İstenen ürün</h3>
+                <p class="prewrap">@request.Description</p>
+            </div>
+
+            <div class="stack stack--sm">
+                <h3 class="field__label">Fotoğraflar</h3>
+                @if (request.Photos.Count == 0)
+                {
+                    <p class="field__hint">Müşteri fotoğraf eklememiş.</p>
+                }
+                else
+                {
+                    <ul class="photo-row" role="list">
+                        @for (var i = 0; i < request.Photos.Count; i++)
+                        {
+                            var photo = request.Photos[i];
+                            <li>
+                                <a href="@photo.Url" target="_blank" rel="noopener">
+                                    <img src="@photo.ThumbUrl" alt="Müşteri fotoğrafı @(i + 1)" width="160" height="160" loading="lazy" />
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </section>
+    </div>
+
+    <div class="stack stack--lg">
+        <section class="panel stack" aria-labelledby="contact-title">
+            <h2 id="contact-title" class="small eyebrow">İletişim</h2>
+            <div class="cluster">
+                <a class="btn btn--primary btn--sm" href="@mailto">E-posta gönder</a>
+                @if (whatsApp is not null)
+                {
+                    <a class="btn btn--outline btn--sm" href="https://wa.me/@whatsApp" target="_blank" rel="noopener">WhatsApp ↗</a>
+                }
+            </div>
+        </section>
+
+        <form method="post" asp-action="Update" asp-route-id="@request.Id" class="panel stack stack--lg" novalidate aria-labelledby="status-title">
+            <h2 id="status-title" class="small eyebrow">Durum ve not</h2>
+            <input type="hidden" name="version" value="@request.Version" />
+            <label class="field">
+                <span class="field__label">Durum</span>
+                <select class="select" name="status">
+                    @foreach (var status in statuses)
+                    {
+                        <option value="@status" selected="@(status == Model.Status)">@CustomRequestLabels.Of(status)</option>
+                    }
+                </select>
+            </label>
+            <label class="field">
+                <span class="field__label">Satıcı notu (sadece siz görürsünüz)</span>
+                <textarea class="textarea" name="sellerNote" rows="6" maxlength="@CustomRequest.SellerNoteMaxLength">@Model.SellerNote</textarea>
+                <span class="field__hint">Konuşulan fiyat, renk, teslim tarihi gibi bilgileri buraya yazın. Müşteri bu notu görmez.</span>
+            </label>
+            <div class="cluster form-actions">
+                <button type="submit" class="btn btn--primary">Kaydet</button>
+            </div>
+        </form>
+    </div>
+</div>

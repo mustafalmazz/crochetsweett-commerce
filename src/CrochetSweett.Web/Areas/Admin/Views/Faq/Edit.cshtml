@@ -1,0 +1,49 @@
+@using CrochetSweett.Web.Areas.Admin.Controllers
+@model FaqEditPage
+@{
+    var input = Model.Input;
+    ViewData["Title"] = Model.Id is null ? "Yeni soru" : "Soruyu düzenle";
+}
+
+<div class="admin-page-head">
+    <div>
+        <a class="small" asp-action="Index">← SSS</a>
+        <h1>@ViewData["Title"]</h1>
+    </div>
+</div>
+
+<form method="post" asp-action="Save" asp-route-id="@Model.Id" class="panel stack stack--lg" novalidate>
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="All" class="alert alert--error" role="alert"></div>
+    }
+
+    <div class="form-grid">
+        <label class="field">
+            <span class="field__label">Soru (Türkçe)</span>
+            <input class="input" name="QuestionTr" value="@input.QuestionTr" maxlength="300" />
+        </label>
+        <label class="field">
+            <span class="field__label">Soru (İngilizce)</span>
+            <input class="input" name="QuestionEn" value="@input.QuestionEn" maxlength="300" />
+        </label>
+        <label class="field">
+            <span class="field__label">Cevap (Türkçe)</span>
+            <textarea class="textarea" name="AnswerTr" rows="6" maxlength="4000">@input.AnswerTr</textarea>
+        </label>
+        <label class="field">
+            <span class="field__label">Cevap (İngilizce)</span>
+            <textarea class="textarea" name="AnswerEn" rows="6" maxlength="4000">@input.AnswerEn</textarea>
+        </label>
+        <label class="field">
+            <span class="field__label">Sıra</span>
+            <input class="input" type="number" name="SortOrder" value="@input.SortOrder" min="0" max="999" />
+            <span class="field__hint">Küçük sayı önce gelir.</span>
+        </label>
+    </div>
+
+    <div class="cluster form-actions">
+        <button type="submit" class="btn btn--primary">Kaydet</button>
+        <a class="btn btn--outline" asp-action="Index">Vazgeç</a>
+    </div>
+</form>

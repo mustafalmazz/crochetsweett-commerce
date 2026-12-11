@@ -1,0 +1,72 @@
+@using System.Globalization
+@using CrochetSweett.Application.Engagement
+@using CrochetSweett.Application.Shopping
+@using CrochetSweett.Web.Areas.Admin.Controllers
+@model CustomRequestListPage
+@{
+    ViewData["Title"] = "Özel siparişler";
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+    var tabs = new (CustomRequestFilter Filter, string Label, int? Count)[]
+    {
+        (CustomRequestFilter.Open, "Açık", Model.Counts.NewRequests),
+        (CustomRequestFilter.Closed, "Kapalı", null),
+        (CustomRequestFilter.All, "Tümü", null),
+    };
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Özel siparişler</h1>
+        <p class="muted">Müşterilerin "özel sipariş" formundan gönderdiği talepler. Müşteriyle e-posta ya da WhatsApp'tan konuşun, durumu ve notlarınızı talepte tutun. Rozetteki sayı henüz bakılmamış taleplerdir.</p>
+    </div>
+</div>
+
+<nav class="tabs" aria-label="Talep filtreleri">
+    @foreach (var tab in tabs)
+    {
+        <a asp-action="Index" asp-route-filter="@tab.Filter" aria-current="@(tab.Filter == Model.Filter ? "page" : null)">
+            @tab.Label
+            @if (tab.Count is > 0)
+            {
+                <span class="tabs__count">@tab.Count</span>
+            }
+        </a>
+    }
+</nav>
+
+@if (Model.Items.Count == 0)
+{
+    <p class="empty">@(Model.Filter == CustomRequestFilter.Closed ? "Kapanmış talep yok." : "Açık talep yok.")</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table table--stack">
+            <thead>
+                <tr>
+                    <th scope="col">Numara</th>
+                    <th scope="col">Ad</th>
+                    <th scope="col">Ülke</th>
+                    <th scope="col">Özet</th>
+                    <th scope="col">Durum</th>
+                    <th scope="col">Foto</th>
+                    <th scope="col">Tarih</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td><a class="nowrap" asp-action="Detail" asp-route-id="@item.Id"><strong>@item.Number</strong></a></td>
+                        <td data-label="Ad">@item.Name</td>
+                        <td data-label="Ülke">@(Countries.Find(item.CountryCode)?.Tr ?? item.CountryCode ?? "—")</td>
+                        <td data-label="Özet">@AdminText.Excerpt(item.Summary)</td>
+                        <td data-label="Durum"><span class="badge badge--sm @CustomRequestLabels.Badge(item.Status)">@CustomRequestLabels.Of(item.Status)</span></td>
+                        <td data-label="Foto">@item.PhotoCount</td>
+                        <td class="nowrap" data-label="Tarih">@item.CreatedAt.ToOffset(TimeSpan.FromHours(3)).ToString("d MMM yyyy HH:mm", tr)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

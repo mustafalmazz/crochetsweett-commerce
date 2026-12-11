@@ -1,0 +1,44 @@
+@using System.Globalization
+@using CrochetSweett.Application.Engagement
+@model ContactMessageView
+@{
+    ViewData["Title"] = "Mesaj: " + Model.Name;
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+    var handled = Model.HandledAt is not null;
+    var mailto = "mailto:" + Model.Email + "?subject=" + Uri.EscapeDataString("CrochetSweett: mesajınız");
+    var language = string.Equals(Model.Culture, "en", StringComparison.Ordinal) ? "İngilizce" : "Türkçe";
+}
+
+<div class="admin-page-head">
+    <div>
+        <a class="small" asp-action="Index" asp-route-handled="@handled">← Mesajlar</a>
+        <h1>@Model.Name</h1>
+        <p class="muted">
+            <span class="badge badge--sm @(handled ? "badge--sage" : "badge--sun")">@(handled ? "Yanıtlandı" : "Yeni")</span>
+            @Model.CreatedAt.ToOffset(TimeSpan.FromHours(3)).ToString("d MMM yyyy HH:mm", tr)
+        </p>
+    </div>
+</div>
+
+<section class="panel stack stack--lg" aria-labelledby="message-title">
+    <h2 id="message-title" class="visually-hidden">Mesaj</h2>
+    <dl class="facts">
+        <div><dt>E-posta</dt><dd class="break"><a href="@mailto">@Model.Email</a></dd></div>
+        <div><dt>Sipariş no</dt><dd>@(Model.OrderNumber ?? "—")</dd></div>
+        <div><dt>Müşterinin dili</dt><dd>@language (aynı dilde yanıtlayın)</dd></div>
+        @if (Model.HandledAt is { } handledAt)
+        {
+            <div><dt>Yanıtlanma</dt><dd>@handledAt.ToOffset(TimeSpan.FromHours(3)).ToString("d MMM yyyy HH:mm", tr)</dd></div>
+        }
+    </dl>
+
+    <p class="prewrap">@Model.Message</p>
+
+    <div class="cluster form-actions">
+        <a class="btn btn--primary" href="@mailto">E-postayla yanıtla</a>
+        <form method="post" asp-action="Handled" asp-route-id="@Model.Id">
+            <input type="hidden" name="handled" value="@((!handled).ToString().ToLowerInvariant())" />
+            <button type="submit" class="btn btn--outline">@(handled ? "Yeni'ye geri al" : "Yanıtlandı olarak işaretle")</button>
+        </form>
+    </div>
+</section>

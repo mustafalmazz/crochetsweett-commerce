@@ -29,6 +29,24 @@
     </a>
 </div>
 
+<section class="stack mt-6" aria-labelledby="pending-title">
+    <h2 id="pending-title" class="small eyebrow">Bekleyen işler</h2>
+    <div class="stat-grid">
+        <a class="panel stat" asp-controller="Messages" asp-action="Index">
+            <span class="stat__value">@Model.Pending.UnhandledMessages</span>
+            <span>Yeni mesaj</span>
+        </a>
+        <a class="panel stat" asp-controller="CustomRequests" asp-action="Index">
+            <span class="stat__value">@Model.Pending.NewRequests</span>
+            <span>Yeni özel sipariş</span>
+        </a>
+        <a class="panel stat" asp-controller="Reviews" asp-action="Index">
+            <span class="stat__value">@Model.Pending.PendingReviews</span>
+            <span>Onay bekleyen yorum</span>
+        </a>
+    </div>
+</section>
+
 <section class="panel stack mt-6" aria-labelledby="readiness-title">
     <div class="cluster cluster--between">
         <h2 id="readiness-title" class="small eyebrow">Yayına hazırlık</h2>
