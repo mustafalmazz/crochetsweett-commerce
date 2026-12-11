@@ -20,4 +20,11 @@ public sealed record ReadinessReport(
     bool ImagesInCloud,
     IReadOnlyList<LegalDocumentKind> MissingLegal,
     IReadOnlyList<string> UneditedShippingZones,
-    int PublishedProducts);
+    int PublishedProducts)
+{
+    /// <summary>Hakkımızda metni iki dilde dolu.</summary>
+    public bool HasAbout { get; init; }
+
+    /// <summary>WhatsApp ya da iletişim e-postası girilmiş.</summary>
+    public bool HasContact { get; init; }
+}

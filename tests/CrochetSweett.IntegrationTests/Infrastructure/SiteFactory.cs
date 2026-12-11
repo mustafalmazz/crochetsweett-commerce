@@ -31,6 +31,7 @@ public class SiteFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Admin:InitialPassword", AdminPassword);
         builder.UseSetting("Images:AllowLocalFallback", "true");
         builder.UseSetting("Jobs:Key", JobKey);
+        builder.UseSetting("RateLimits:FormScale", "100");
         builder.ConfigureTestServices(ConfigureServices);
     }
 

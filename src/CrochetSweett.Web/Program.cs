@@ -105,6 +105,7 @@ builder.Services.AddRateLimiter(options =>
         RateLimitPartition.GetFixedWindowLimiter(
             context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(5) }));
+    options.AddFormPolicies(builder.Configuration);
 });
 
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("database");

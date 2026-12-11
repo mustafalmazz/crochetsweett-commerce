@@ -85,6 +85,22 @@ public static class ReadinessChecklist
                 "Products",
                 "Ürünlere git"),
             new(
+                "Hakkımızda",
+                report.HasAbout,
+                report.HasAbout
+                    ? "Hikâyeniz Türkçe ve İngilizce yayında."
+                    : "Hikâyenizi yazın: müşteriler el emeğinin arkasındaki kişiyi görmek ister. Boşken sayfa ve menü bağlantısı gizlenir.",
+                "SiteContent",
+                "Site içeriğine git"),
+            new(
+                "İletişim bilgileri",
+                report.HasContact,
+                report.HasContact
+                    ? "WhatsApp / e-posta ayarlı; iletişim sayfasında ve ürünlerde görünüyor."
+                    : "WhatsApp numarası ya da e-posta girilmemiş. İletişim formu yine çalışır ama hızlı soru düğmeleri görünmez.",
+                "SiteContent",
+                "Site içeriğine git"),
+            new(
                 "İki adımlı doğrulama",
                 twoFactorEnabled,
                 twoFactorEnabled

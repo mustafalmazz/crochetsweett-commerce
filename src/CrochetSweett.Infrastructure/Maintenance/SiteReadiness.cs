@@ -26,6 +26,7 @@ internal sealed class SiteReadiness(
         var unedited = zones.Where(z => z.UpdatedAt <= z.CreatedAt).Select(z => z.Name).ToList();
 
         var published = await db.Products.CountAsync(p => p.Status == ProductStatus.Published, cancellationToken);
+        var profile = await db.SiteProfiles.AsNoTracking().FirstOrDefaultAsync(cancellationToken);
 
         return new ReadinessReport(
             gateway.IsConfigured,
@@ -33,6 +34,10 @@ internal sealed class SiteReadiness(
             images.Value.CloudinaryConfigured,
             [.. legalDocuments.Where(d => !d.IsComplete).Select(d => d.Kind)],
             unedited,
-            published);
+            published)
+        {
+            HasAbout = profile?.HasAbout ?? false,
+            HasContact = profile is not null && (profile.WhatsAppNumber is not null || profile.ContactEmail is not null),
+        };
     }
 }
