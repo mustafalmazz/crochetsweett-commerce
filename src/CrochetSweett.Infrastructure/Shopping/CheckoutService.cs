@@ -4,6 +4,7 @@ using CrochetSweett.Application.Shopping;
 using CrochetSweett.Domain.Common;
 using CrochetSweett.Domain.Ordering;
 using CrochetSweett.Infrastructure.Catalog;
+using CrochetSweett.Infrastructure.Email;
 using CrochetSweett.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -48,7 +49,7 @@ internal sealed class ShippingCalculator(AppDbContext db) : IShippingCalculator
     }
 }
 
-internal sealed class CheckoutService(AppDbContext db, CartService carts, IShippingCalculator shipping, TimeProvider time) : ICheckoutService
+internal sealed class CheckoutService(AppDbContext db, CartService carts, IShippingCalculator shipping, AccessKeyProtector keys, TimeProvider time) : ICheckoutService
 {
     private const int NumberAttempts = 3;
 
@@ -117,6 +118,7 @@ internal sealed class CheckoutService(AppDbContext db, CartService carts, IShipp
 
         var now = time.GetUtcNow();
         var (order, token) = Order.Place(turkish ? "tr" : "en", input.Email, address, lines, fee, input.Note, now, cartId);
+        order.KeepProtectedAccessToken(keys.Protect(token));
         db.Orders.Add(order);
 
         // Sipariş numarası rastgele; çakışma (benzersiz index) çok düşük olasılık, olursa yeni numarayla tekrar dene.

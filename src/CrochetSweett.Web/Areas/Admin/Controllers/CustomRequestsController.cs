@@ -4,7 +4,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CrochetSweett.Web.Areas.Admin.Controllers;
 
-/// <summary>Özel sipariş talepleri: liste (Açık/Kapalı/Tümü), detay, durum ve satıcı notu (müşteri görmez).</summary>
+/// <summary>
+/// Özel sipariş talepleri: liste (Açık/Kapalı/Tümü), detay, durum ve satıcı notu (müşteri görmez), fiyat teklifi
+/// (müşteriye gizli bağlantıyla gider; müşteri adresini girip öder ve normal sipariş oluşur).
+/// </summary>
 public sealed class CustomRequestsController(IEngagementAdminService engagement) : AdminControllerBase
 {
     [HttpGet]
@@ -16,6 +19,31 @@ public sealed class CustomRequestsController(IEngagementAdminService engagement)
     {
         var detail = await engagement.GetRequestAsync(id, cancellationToken);
         return detail is null ? NotFound() : View(new CustomRequestPage(detail, detail.Status, detail.SellerNote));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Quote(int id, QuoteInput input, string? version, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        var result = await engagement.SaveQuoteAsync(id, input, version, cancellationToken);
+        if (result.IsNotFound)
+        {
+            return NotFound();
+        }
+
+        if (AdminMessages.Apply(ModelState, result))
+        {
+            Flash(input.Notify ? "Teklif kaydedildi ve müşteriye e-postayla gönderiliyor." : "Teklif kaydedildi. Bağlantıyı kopyalayıp müşteriye gönderebilirsiniz.");
+            return RedirectToAction(nameof(Detail), new { id });
+        }
+
+        var detail = await engagement.GetRequestAsync(id, cancellationToken);
+        if (detail is null)
+        {
+            return NotFound();
+        }
+
+        return View(nameof(Detail), new CustomRequestPage(detail, detail.Status, detail.SellerNote) { Quote = result.IsConcurrencyConflict ? null : input });
     }
 
     [HttpPost]
@@ -49,7 +77,11 @@ public sealed class CustomRequestsController(IEngagementAdminService engagement)
 public sealed record CustomRequestListPage(CustomRequestFilter Filter, IReadOnlyList<CustomRequestListItem> Items, EngagementCounts Counts);
 
 /// <summary>Detay sayfası: kayıt + formda gösterilecek durum ve not.</summary>
-public sealed record CustomRequestPage(CustomRequestDetail Detail, CustomRequestStatus Status, string? SellerNote);
+public sealed record CustomRequestPage(CustomRequestDetail Detail, CustomRequestStatus Status, string? SellerNote)
+{
+    /// <summary>Hatalı teklif formunda kullanıcının girdisi.</summary>
+    public QuoteInput? Quote { get; init; }
+}
 
 /// <summary>Özel sipariş durumlarının Türkçe adları ve rozet renkleri.</summary>
 public static class CustomRequestLabels

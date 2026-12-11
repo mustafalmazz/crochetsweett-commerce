@@ -1,9 +1,11 @@
 using CrochetSweett.Application.Engagement;
 using CrochetSweett.Application.Images;
+using CrochetSweett.Application.Notifications;
 using CrochetSweett.Domain.Catalog;
 using CrochetSweett.Domain.Common;
 using CrochetSweett.Domain.Engagement;
 using CrochetSweett.Domain.Ordering;
+using CrochetSweett.Infrastructure.Email;
 using CrochetSweett.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -51,6 +53,10 @@ internal sealed class ContactService(AppDbContext db, TimeProvider time) : ICont
         }
 
         db.ContactMessages.Add(message);
+        await db.SaveChangesAsync(cancellationToken);
+
+        // Kimlik kayıttan sonra belli olur; bildirim ikinci kayıtta kuyruğa girer.
+        db.EnqueueForSeller(EmailKind.SellerNewMessage, message.Id, time.GetUtcNow());
         await db.SaveChangesAsync(cancellationToken);
         return SubmitResult.Ok();
     }
@@ -110,6 +116,8 @@ internal sealed class CustomRequestService(AppDbContext db, CustomerPhotoUploade
             try
             {
                 await db.SaveChangesAsync(cancellationToken);
+                db.EnqueueForSeller(EmailKind.SellerNewCustomRequest, request.Id, time.GetUtcNow());
+                await db.SaveChangesAsync(cancellationToken);
                 return SubmitResult.Ok(request.Number);
             }
             catch (DbUpdateException) when (attempt < NumberAttempts)
@@ -125,7 +133,7 @@ internal sealed class CustomRequestService(AppDbContext db, CustomerPhotoUploade
     }
 }
 
-internal sealed class ReviewService(AppDbContext db, CustomerPhotoUploader uploader, IImageService images) : IReviewService
+internal sealed class ReviewService(AppDbContext db, CustomerPhotoUploader uploader, IImageService images, TimeProvider time) : IReviewService
 {
     public async Task<ProductReviewsView> ListForProductAsync(int productId, CancellationToken cancellationToken = default)
     {
@@ -236,6 +244,8 @@ internal sealed class ReviewService(AppDbContext db, CustomerPhotoUploader uploa
             return SubmitResult.Fail(string.Empty, "Validation.ReviewClosed");
         }
 
+        db.EnqueueForSeller(EmailKind.SellerNewReview, review.Id, time.GetUtcNow());
+        await db.SaveChangesAsync(cancellationToken);
         return SubmitResult.Ok();
     }
 

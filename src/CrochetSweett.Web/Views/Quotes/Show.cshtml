@@ -1,0 +1,128 @@
+@model CrochetSweett.Web.Controllers.QuotePageModel
+@using CrochetSweett.Application.Engagement
+@using CrochetSweett.Web.Content
+@using CrochetSweett.Web.Pricing
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var quote = Model.Quote;
+    var firstName = quote.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? quote.Name;
+    var formAction = SitePages.QuotePath(lang, quote.Number, Model.Key);
+    var totalsUrl = "/" + lang + "/" + SitePages.Slug(SitePage.CustomOrder, lang) + "/" + (lang == "tr" ? SitePages.QuoteTr : SitePages.QuoteEn)
+        + "/" + Uri.EscapeDataString(quote.Number) + "/totals?key=" + Uri.EscapeDataString(Model.Key);
+}
+
+<section class="page-hero page-hero--compact">
+    <div class="container narrow stack stack--sm text-center">
+        <span class="eyebrow">@T["Quote.Eyebrow", quote.Number]</span>
+        @if (quote.State == QuoteState.Paid)
+        {
+            <h1 class="page-hero__title">@T["Quote.PaidTitle"]</h1>
+            <p class="lead">@T["Quote.PaidLead"]</p>
+        }
+        else
+        {
+            <h1 class="page-hero__title">@T["Quote.Heading", firstName]</h1>
+            <p class="lead">@T["Quote.Lead"]</p>
+        }
+    </div>
+</section>
+
+@if (quote.State == QuoteState.Paid)
+{
+    <section class="section section--tight">
+        <div class="container narrow">
+            <div class="card card--form success-state" role="status">
+                <span class="success-state__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+                </span>
+                <h2>@T["Quote.PaidThanks"]</h2>
+                @if (quote.OrderNumber is not null)
+                {
+                    <p class="ref-number"><span class="small muted">@T["Quote.OrderNumber"]</span> <strong>@quote.OrderNumber</strong></p>
+                }
+                @if (quote.OrderNumber is not null && quote.OrderKey is not null)
+                {
+                    <div class="cluster cluster--center">
+                        <a class="btn btn--primary" asp-controller="Orders" asp-action="Show" asp-route-culture="@lang" asp-route-number="@quote.OrderNumber" asp-route-key="@quote.OrderKey">@T["Quote.ViewOrder"]</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+else
+{
+    <section class="section section--tight">
+        <div class="container stack stack--lg">
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <p class="alert alert--error" role="alert">@T["Checkout.FixErrors"]</p>
+            }
+
+            <div class="cart-layout checkout-layout">
+                <form class="stack stack--lg checkout-form" method="post" action="@formAction" novalidate>
+                    @Html.AntiForgeryToken()
+                    <p class="muted">@T["Quote.FormIntro"]</p>
+                    @{
+                        ViewData["TotalsUrl"] = totalsUrl;
+                        ViewData["TotalsTarget"] = "#quote-totals";
+                    }
+                    <partial name="_OrderFields" for="Form" />
+
+                    <div class="stack stack--sm">
+                        <button type="submit" class="btn btn--primary btn--lg btn--block">@T["Quote.Pay"]</button>
+                        <p class="small muted">@T["Checkout.CardNote"]</p>
+                    </div>
+                </form>
+
+                <aside class="cart-summary quote-card stack" aria-labelledby="quote-summary-title">
+                    <h2 id="quote-summary-title" class="h3">@T["Quote.YourPiece"]</h2>
+
+                    @if (quote.Photos.Count > 0)
+                    {
+                        <ul class="quote-card__photos" role="list">
+                            @for (var i = 0; i < quote.Photos.Count; i++)
+                            {
+                                var photo = quote.Photos[i];
+                                <li class="frame frame--square">
+                                    <img src="@photo.ThumbUrl" alt="@T["Quote.PhotoAlt", i + 1]" width="@photo.Width" height="@photo.Height" loading="lazy" decoding="async" />
+                                </li>
+                            }
+                        </ul>
+                    }
+
+                    @if (quote.Message is not null)
+                    {
+                        <figure class="quote-card__message">
+                            <blockquote class="prewrap">@quote.Message</blockquote>
+                            <figcaption class="small muted">@T["Quote.FromMaker"]</figcaption>
+                        </figure>
+                    }
+
+                    <details class="quote-card__request">
+                        <summary>@T["Quote.YourRequest"]</summary>
+                        @if (quote.InspirationName is not null)
+                        {
+                            <p class="small"><span class="muted">@T["Quote.Inspiration"]:</span> @quote.InspirationName</p>
+                        }
+                        <p class="small prewrap">@quote.Description</p>
+                    </details>
+
+                    <dl class="summary-rows quote-card__facts">
+                        <div>
+                            <dt>@T["Quote.MakingTime"]</dt>
+                            <dd>@T["Quote.Days", quote.ProductionDays]</dd>
+                        </div>
+                    </dl>
+
+                    <partial name="_QuoteTotals" model="Model.Totals" />
+
+                    <ul class="trust-list small" role="list">
+                        <li>@T["Quote.TrustHandmade"]</li>
+                        <li>@T["Quote.TrustSecure"]</li>
+                    </ul>
+                </aside>
+            </div>
+        </div>
+    </section>
+}

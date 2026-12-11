@@ -306,4 +306,63 @@
   <data name="WhatsApp.Button" xml:space="preserve"><value>WhatsApp'tan yazın</value></data>
   <data name="WhatsApp.Hello" xml:space="preserve"><value>Merhaba CrochetSweett! </value></data>
   <data name="WhatsApp.AskProduct" xml:space="preserve"><value>Merhaba, "{0}" hakkında bir sorum var: {1}</value></data>
+  <data name="Email.Footer" xml:space="preserve"><value>CrochetSweett · Elde, sevgiyle örüldü.
+Bu e-postayı yanıtlayarak bize her zaman ulaşabilirsiniz.</value></data>
+  <data name="Email.OrderLabel" xml:space="preserve"><value>Sipariş {0}</value></data>
+  <data name="Email.ViewOrder" xml:space="preserve"><value>Siparişi görüntüle</value></data>
+  <data name="Email.NoLink" xml:space="preserve"><value>Sipariş durumunu sipariş onay sayfanızdaki bağlantıdan izleyebilirsiniz; bu e-postayı yanıtlayarak da bize ulaşabilirsiniz.</value></data>
+  <data name="Email.Subtotal" xml:space="preserve"><value>Ara toplam</value></data>
+  <data name="Email.Shipping" xml:space="preserve"><value>Kargo</value></data>
+  <data name="Email.Free" xml:space="preserve"><value>Ücretsiz</value></data>
+  <data name="Email.Total" xml:space="preserve"><value>Toplam</value></data>
+  <data name="Email.ShipTo" xml:space="preserve"><value>Teslimat adresi</value></data>
+  <data name="Email.Note" xml:space="preserve"><value>Notunuz</value></data>
+  <data name="Email.Carrier" xml:space="preserve"><value>Kargo firması</value></data>
+  <data name="Email.Tracking" xml:space="preserve"><value>Takip numarası</value></data>
+  <data name="Email.Confirmed.Subject" xml:space="preserve"><value>Siparişiniz alındı · {0}</value></data>
+  <data name="Email.Confirmed.Preheader" xml:space="preserve"><value>Ödemeniz alındı; siparişiniz için örmeye hazırlanıyoruz.</value></data>
+  <data name="Email.Confirmed.Heading" xml:space="preserve"><value>Teşekkürler, {0}!</value></data>
+  <data name="Email.Confirmed.Body" xml:space="preserve"><value>Ödemeniz alındı ve siparişiniz onaylandı. Her parça sizin için elde örülür; siparişinizi {0} gün içinde kargoya vermeyi planlıyoruz. Örmeye başladığımızda ve kargoya verdiğimizde size yeniden yazacağız.</value></data>
+  <data name="Email.Production.Subject" xml:space="preserve"><value>Siparişiniz örülmeye başladı · {0}</value></data>
+  <data name="Email.Production.Preheader" xml:space="preserve"><value>İplikler seçildi, ilk ilmekler atıldı.</value></data>
+  <data name="Email.Production.Heading" xml:space="preserve"><value>Şişler elimizde!</value></data>
+  <data name="Email.Production.Body" xml:space="preserve"><value>{0} numaralı siparişiniz için çalışmaya başladık: iplikleri seçtik ve ilk ilmekleri attık. Hazır olduğunda kargo takip numarasıyla birlikte size haber vereceğiz.</value></data>
+  <data name="Email.Shipped.Subject" xml:space="preserve"><value>Siparişiniz yola çıktı · {0}</value></data>
+  <data name="Email.Shipped.Preheader" xml:space="preserve"><value>Paketiniz kargoda; takip numaranız içeride.</value></data>
+  <data name="Email.Shipped.Heading" xml:space="preserve"><value>Siparişiniz yolda</value></data>
+  <data name="Email.Shipped.Body" xml:space="preserve"><value>{0} numaralı siparişinizi özenle paketleyip kargoya verdik. Gönderinizi aşağıdaki takip numarasıyla izleyebilirsiniz.</value></data>
+  <data name="Email.Shipped.Closing" xml:space="preserve"><value>Elinize ulaştığında nasıl bulduğunuzu duymayı çok isteriz; sipariş sayfanızdan yorum yazabilirsiniz.</value></data>
+  <data name="Email.Quote.Subject" xml:space="preserve"><value>Özel siparişiniz için teklifimiz · {0}</value></data>
+  <data name="Email.Quote.Preheader" xml:space="preserve"><value>Fiyat ve hazırlama süresi hazır; tek tıkla inceleyip ödeyebilirsiniz.</value></data>
+  <data name="Email.Quote.Eyebrow" xml:space="preserve"><value>Özel sipariş</value></data>
+  <data name="Email.Quote.Heading" xml:space="preserve"><value>Merhaba {0}, teklifiniz hazır</value></data>
+  <data name="Email.Quote.Body" xml:space="preserve"><value>Özel sipariş talebinizi inceledik. Sizin için öreceğimiz parçanın fiyatı ve hazırlama süresi aşağıda. Uygunsa bağlantıdan adresinizi girip güvenle ödeyebilirsiniz; kargo ücreti adresinize göre eklenir.</value></data>
+  <data name="Email.Quote.Price" xml:space="preserve"><value>Fiyat (kargo hariç)</value></data>
+  <data name="Email.Quote.Days" xml:space="preserve"><value>Hazırlama süresi</value></data>
+  <data name="Email.Quote.DaysValue" xml:space="preserve"><value>{0} gün</value></data>
+  <data name="Email.Quote.Request" xml:space="preserve"><value>Talep numarası</value></data>
+  <data name="Email.Quote.Button" xml:space="preserve"><value>Teklifi görüntüle ve öde</value></data>
+  <data name="Email.Quote.Closing" xml:space="preserve"><value>Renk, ölçü ya da süreyle ilgili değiştirmek istediğiniz bir şey olursa yazmanız yeterli; teklifi birlikte güncelleriz.</value></data>
+  <data name="Quote.Title" xml:space="preserve"><value>Özel sipariş teklifi {0}</value></data>
+  <data name="Quote.LineName" xml:space="preserve"><value>Özel sipariş {0}</value></data>
+  <data name="Quote.Eyebrow" xml:space="preserve"><value>Özel sipariş · {0}</value></data>
+  <data name="Quote.Heading" xml:space="preserve"><value>{0}, teklifiniz hazır</value></data>
+  <data name="Quote.Lead" xml:space="preserve"><value>Parçanızın ayrıntılarını ve fiyatını hazırladık. Uygunsa teslimat bilgilerinizi girip güvenle ödeyin; hemen işe koyulalım.</value></data>
+  <data name="Quote.FormIntro" xml:space="preserve"><value>Teslimat bilgileriniz: kargo ücreti seçtiğiniz ülkeye göre hesaplanır.</value></data>
+  <data name="Quote.Pay" xml:space="preserve"><value>Ödemeye geç</value></data>
+  <data name="Quote.YourPiece" xml:space="preserve"><value>Sizin parçanız</value></data>
+  <data name="Quote.PhotoAlt" xml:space="preserve"><value>İlham fotoğrafı {0}</value></data>
+  <data name="Quote.FromMaker" xml:space="preserve"><value>Örenin notu</value></data>
+  <data name="Quote.YourRequest" xml:space="preserve"><value>Talebiniz</value></data>
+  <data name="Quote.Inspiration" xml:space="preserve"><value>İlham alınan ürün</value></data>
+  <data name="Quote.MakingTime" xml:space="preserve"><value>Hazırlama süresi</value></data>
+  <data name="Quote.Days" xml:space="preserve"><value>{0} gün</value></data>
+  <data name="Quote.Price" xml:space="preserve"><value>Fiyat</value></data>
+  <data name="Quote.TrustHandmade" xml:space="preserve"><value>Sizin için, elde örülür</value></data>
+  <data name="Quote.TrustSecure" xml:space="preserve"><value>Güvenli ödeme: kart bilgileriniz bize ulaşmaz</value></data>
+  <data name="Quote.PaidTitle" xml:space="preserve"><value>Bu teklif ödendi</value></data>
+  <data name="Quote.PaidLead" xml:space="preserve"><value>Parçanız için çalışıyoruz. Durumunu sipariş sayfanızdan izleyebilirsiniz.</value></data>
+  <data name="Quote.PaidThanks" xml:space="preserve"><value>Teşekkürler, siparişiniz bizde!</value></data>
+  <data name="Quote.OrderNumber" xml:space="preserve"><value>Sipariş numaranız</value></data>
+  <data name="Quote.ViewOrder" xml:space="preserve"><value>Siparişi görüntüle</value></data>
 </root>

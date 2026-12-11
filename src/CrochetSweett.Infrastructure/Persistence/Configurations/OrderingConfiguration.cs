@@ -34,6 +34,7 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.Property(o => o.Number).HasMaxLength(20).IsUnicode(false);
         builder.HasIndex(o => o.Number).IsUnique();
         builder.Property(o => o.AccessTokenHash).HasMaxLength(64).IsUnicode(false).IsFixedLength();
+        builder.Property(o => o.ProtectedAccessToken).HasMaxLength(500).IsUnicode(false);
         builder.Property(o => o.Culture).HasMaxLength(5).IsUnicode(false);
         builder.Property(o => o.Email).HasMaxLength(Order.EmailMaxLength);
         builder.Property(o => o.CustomerNote).HasMaxLength(Order.NoteMaxLength);

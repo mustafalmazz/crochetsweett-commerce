@@ -1,5 +1,6 @@
 using CrochetSweett.Application.Content;
 using CrochetSweett.Application.Maintenance;
+using CrochetSweett.Application.Notifications;
 using CrochetSweett.Application.Payments;
 using CrochetSweett.Domain.Catalog;
 using CrochetSweett.Infrastructure.Images;
@@ -15,7 +16,8 @@ internal sealed class SiteReadiness(
     IPaymentGateway gateway,
     IOptions<IyzicoOptions> iyzico,
     IOptions<ImageOptions> images,
-    ILegalContentService legal) : ISiteReadiness
+    ILegalContentService legal,
+    IEmailSender email) : ISiteReadiness
 {
     public async Task<ReadinessReport> CheckAsync(CancellationToken cancellationToken = default)
     {
@@ -38,6 +40,8 @@ internal sealed class SiteReadiness(
         {
             HasAbout = profile?.HasAbout ?? false,
             HasContact = profile is not null && (profile.WhatsAppNumber is not null || profile.ContactEmail is not null),
+            EmailLive = email.IsLive,
+            HasSellerEmail = !string.IsNullOrWhiteSpace(await email.SellerAddressAsync(cancellationToken)),
         };
     }
 }

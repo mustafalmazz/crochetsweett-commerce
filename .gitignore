@@ -487,6 +487,7 @@ $RECYCLE.BIN/
 
 # Uygulama logları
 **/App_Data/logs/
+**/App_Data/mail-dev/
 
 
 # Alt ajan çalışma ağaçları (Claude Code)

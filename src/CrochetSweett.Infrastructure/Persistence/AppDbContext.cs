@@ -34,6 +34,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<ProductReview> ProductReviews => Set<ProductReview>();
 
+    internal DbSet<Email.OutboxEmail> OutboxEmails => Set<Email.OutboxEmail>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

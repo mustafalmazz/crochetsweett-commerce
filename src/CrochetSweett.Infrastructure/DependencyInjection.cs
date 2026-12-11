@@ -3,6 +3,7 @@ using CrochetSweett.Application.Content;
 using CrochetSweett.Application.Engagement;
 using CrochetSweett.Application.Images;
 using CrochetSweett.Application.Maintenance;
+using CrochetSweett.Application.Notifications;
 using CrochetSweett.Application.Ordering;
 using CrochetSweett.Application.Payments;
 using CrochetSweett.Application.Shopping;
@@ -12,6 +13,7 @@ using CrochetSweett.Infrastructure.Identity;
 using CrochetSweett.Infrastructure.Content;
 using CrochetSweett.Infrastructure.Engagement;
 using CrochetSweett.Infrastructure.Images;
+using CrochetSweett.Infrastructure.Email;
 using CrochetSweett.Infrastructure.Maintenance;
 using CrochetSweett.Infrastructure.Ordering;
 using CrochetSweett.Infrastructure.Payments;
@@ -101,6 +103,15 @@ public static class DependencyInjection
         services.AddScoped<ICustomRequestService, CustomRequestService>();
         services.AddScoped<IReviewService, ReviewService>();
         services.AddScoped<IEngagementAdminService, EngagementAdminService>();
+        services.AddScoped<ICustomQuoteService, CustomQuoteService>();
+
+        // E-posta: giden kutusu (iş kaydıyla aynı işlemde) + SMTP. Ayar yoksa e-postalar kuyrukta bekler.
+        services.AddDataProtection();
+        services.AddSingleton<AccessKeyProtector>();
+        services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
+        services.AddScoped<IEmailOutbox, EmailOutbox>();
+        services.AddScoped<IEmailSender, SmtpEmailSender>();
+        services.AddScoped<INotificationData, NotificationData>();
 
         // Ödeme: iyzico (anahtarlar user-secrets / ortam değişkeni). Ayarlı değilse ödeme başlatılamaz, sipariş "ödeme bekleniyor"da kalır.
         var iyzicoSection = configuration.GetSection(IyzicoOptions.SectionName);

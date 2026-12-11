@@ -1,0 +1,110 @@
+@model CrochetSweett.Web.Controllers.CheckoutForm
+@using CrochetSweett.Application.Shopping
+@using CrochetSweett.Domain.Content
+@using CrochetSweett.Web.Content
+@inject System.Text.Encodings.Web.HtmlEncoder Encoder
+@*
+    Ödeme sayfası ve özel sipariş teklif sayfasının ortak alanları: iletişim, teslimat adresi, not, yasal onay.
+    Çağıran <partial for="Form"> ile kullanır (alan adları "Form.*"). ViewData: TotalsUrl (ülke değişince htmx GET),
+    TotalsTarget (yenilenecek özet).
+*@
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var turkish = lang == "tr";
+    var comparer = StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo(turkish ? "tr-TR" : "en-US"), ignoreCase: true);
+    var countries = Countries.All.OrderBy(c => c.Name(turkish), comparer).ToList();
+    var culture = System.Globalization.CultureInfo.CurrentCulture;
+
+    // Onay metnindeki sözleşmeler yeni sekmede açılır (form doldurulurken sayfa kaybolmasın). Başlık kodlanır; resx metni bizim.
+    string LegalLink(LegalDocumentKind kind)
+    {
+        var page = LegalPages.For(kind);
+        var url = Url.Action("Show", "Legal", new { culture = lang, slug = page.SlugIn(lang) });
+        return $"<a href=\"{Encoder.Encode(url ?? string.Empty)}\" target=\"_blank\" rel=\"noopener\">{Encoder.Encode(T[page.TitleKey].Value)}</a>";
+    }
+}
+
+<fieldset class="stack">
+    <legend class="h3">@T["Checkout.Contact"]</legend>
+    <div class="field">
+        <label class="field__label" asp-for="Email">@T["Checkout.Email"]</label>
+        <input class="input" asp-for="Email" type="email" autocomplete="email" required />
+        <span class="field__hint">@T["Checkout.EmailHint"]</span>
+        <span class="field__error" asp-validation-for="Email"></span>
+    </div>
+    <div class="field">
+        <label class="field__label" asp-for="Phone">@T["Checkout.Phone"]</label>
+        <input class="input" asp-for="Phone" type="tel" autocomplete="tel" required />
+        <span class="field__hint">@T["Checkout.PhoneHint"]</span>
+        <span class="field__error" asp-validation-for="Phone"></span>
+    </div>
+</fieldset>
+
+<fieldset class="stack">
+    <legend class="h3">@T["Checkout.Address"]</legend>
+    <div class="field">
+        <label class="field__label" asp-for="CountryCode">@T["Checkout.Country"]</label>
+        <select class="select" asp-for="CountryCode" autocomplete="country" required
+                hx-get="@ViewData["TotalsUrl"]" hx-trigger="change"
+                hx-target="@ViewData["TotalsTarget"]" hx-swap="outerHTML">
+            <option value="">@T["Checkout.CountryPrompt"]</option>
+            @foreach (var country in countries)
+            {
+                <option value="@country.Code">@country.Name(turkish)</option>
+            }
+        </select>
+        <span class="field__error" asp-validation-for="CountryCode"></span>
+    </div>
+    <div class="field">
+        <label class="field__label" asp-for="FullName">@T["Checkout.FullName"]</label>
+        <input class="input" asp-for="FullName" autocomplete="name" required />
+        <span class="field__error" asp-validation-for="FullName"></span>
+    </div>
+    <div class="field">
+        <label class="field__label" asp-for="Line1">@T["Checkout.Line1"]</label>
+        <input class="input" asp-for="Line1" autocomplete="address-line1" required />
+        <span class="field__error" asp-validation-for="Line1"></span>
+    </div>
+    <div class="field">
+        <label class="field__label" asp-for="Line2">@T["Checkout.Line2"] <span class="muted">(@T["Checkout.Optional"])</span></label>
+        <input class="input" asp-for="Line2" autocomplete="address-line2" />
+        <span class="field__error" asp-validation-for="Line2"></span>
+    </div>
+    <div class="fields-row">
+        <div class="field">
+            <label class="field__label" asp-for="City">@T["Checkout.City"]</label>
+            <input class="input" asp-for="City" autocomplete="address-level2" required />
+            <span class="field__error" asp-validation-for="City"></span>
+        </div>
+        <div class="field">
+            <label class="field__label" asp-for="Region">@T["Checkout.Region"] <span class="muted">(@T["Checkout.Optional"])</span></label>
+            <input class="input" asp-for="Region" autocomplete="address-level1" />
+            <span class="field__error" asp-validation-for="Region"></span>
+        </div>
+        <div class="field">
+            <label class="field__label" asp-for="PostalCode">@T["Checkout.PostalCode"]</label>
+            <input class="input" asp-for="PostalCode" autocomplete="postal-code" />
+            <span class="field__error" asp-validation-for="PostalCode"></span>
+        </div>
+    </div>
+</fieldset>
+
+<fieldset class="stack">
+    <legend class="h3">@T["Checkout.NoteTitle"] <span class="muted small">(@T["Checkout.Optional"])</span></legend>
+    <div class="field">
+        <label class="visually-hidden" asp-for="Note">@T["Checkout.NoteTitle"]</label>
+        <textarea class="textarea" asp-for="Note" maxlength="500" rows="3"></textarea>
+        <span class="field__hint">@T["Checkout.NoteHint"]</span>
+        <span class="field__error" asp-validation-for="Note"></span>
+    </div>
+</fieldset>
+
+<div class="stack stack--sm">
+    <label class="check check--top">
+        <input asp-for="AcceptTerms" required />
+        <span>@Html.Raw(string.Format(culture, T["Checkout.AcceptTerms"].Value, LegalLink(LegalDocumentKind.PreInformation), LegalLink(LegalDocumentKind.DistanceSales)))</span>
+    </label>
+    <span class="field__error" asp-validation-for="AcceptTerms"></span>
+    <p class="small muted">@Html.Raw(string.Format(culture, T["Checkout.PrivacyNote"].Value, LegalLink(LegalDocumentKind.Privacy)))</p>
+</div>
+

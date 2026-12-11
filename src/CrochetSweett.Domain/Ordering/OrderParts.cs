@@ -53,6 +53,23 @@ public sealed class OrderLine : Entity
         ProductionDaysMax = productionDaysMax;
     }
 
+    /// <summary>Kataloğa bağlı olmayan satır (özel sipariş teklifi): ürün kimliği yok, ad ve fiyat tekliften gelir.</summary>
+    public static OrderLine Custom(string name, string details, string? imagePublicId, Money price, int productionDaysMax)
+    {
+        ArgumentNullException.ThrowIfNull(details);
+        return new OrderLine
+        {
+            ProductId = null,
+            ProductName = Truncate(name, NameMaxLength),
+            OptionsText = details.Trim().Length <= OptionsMaxLength ? details.Trim() : details.Trim()[..OptionsMaxLength],
+            ImagePublicId = imagePublicId,
+            UnitPrice = price.Amount,
+            UnitCurrency = price.Currency,
+            Quantity = 1,
+            ProductionDaysMax = productionDaysMax,
+        };
+    }
+
     public int? ProductId { get; private set; }
 
     public string ProductName { get; private set; }
@@ -79,6 +96,13 @@ public sealed class OrderLine : Entity
         }
 
         return new Money(UnitPrice, currency) * Quantity;
+    }
+
+    private static string Truncate(string value, int max)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(value);
+        var trimmed = value.Trim();
+        return trimmed.Length <= max ? trimmed : trimmed[..max];
     }
 }
 

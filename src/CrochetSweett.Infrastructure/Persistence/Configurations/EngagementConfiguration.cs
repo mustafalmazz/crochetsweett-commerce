@@ -69,6 +69,15 @@ internal sealed class CustomRequestConfiguration : IEntityTypeConfiguration<Cust
         builder.Property(r => r.Culture).HasMaxLength(2).IsUnicode(false);
         builder.Property(r => r.SellerNote).HasMaxLength(CustomRequest.SellerNoteMaxLength);
         builder.HasIndex(r => new { r.Status, r.CreatedAt });
+        builder.Property(r => r.QuoteAmount).HasPrecision(18, 2);
+        builder.Property(r => r.QuoteCurrency).HasConversion<string>().HasMaxLength(3).IsUnicode(false);
+        builder.Property(r => r.QuoteMessage).HasMaxLength(CustomRequest.QuoteMessageMaxLength);
+        builder.Property(r => r.QuoteTokenHash).HasMaxLength(64).IsUnicode(false).IsFixedLength();
+        builder.Property(r => r.ProtectedQuoteToken).HasMaxLength(500).IsUnicode(false);
+        builder.HasIndex(r => r.OrderId).HasFilter("[OrderId] IS NOT NULL");
+
+        // Tekliften açılan sipariş (sipariş silinmez).
+        builder.HasOne<Order>().WithMany().HasForeignKey(r => r.OrderId).OnDelete(DeleteBehavior.Restrict);
 
         // Ürün silinirse talep kalır (ad kopyası var).
         builder.HasOne<Product>().WithMany().HasForeignKey(r => r.ProductId).OnDelete(DeleteBehavior.SetNull);

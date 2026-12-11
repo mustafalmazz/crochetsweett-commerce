@@ -5,6 +5,7 @@ using CrochetSweett.Infrastructure;
 using CrochetSweett.Infrastructure.Identity;
 using CrochetSweett.Infrastructure.Persistence;
 using CrochetSweett.Web.Areas.Admin.Controllers;
+using CrochetSweett.Web.Email;
 using CrochetSweett.Web.Localization;
 using CrochetSweett.Web.ModelBinding;
 using CrochetSweett.Web.Pricing;
@@ -108,6 +109,9 @@ builder.Services.AddRateLimiter(options =>
     options.AddFormPolicies(builder.Configuration);
 });
 
+builder.Services.AddScoped<EmailComposer>();
+builder.Services.AddScoped<EmailDispatcher>();
+
 builder.Services.AddHealthChecks().AddDbContextCheck<AppDbContext>("database");
 
 // Çerez/antiforgery/2FA şifreleme anahtarları: paylaşımlı hostingde uygulama havuzu kullanıcı profili olmadan çalışır ve
@@ -147,6 +151,7 @@ app.UseStatusCodePagesWithReExecute("/error/{0}");
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseHttpsRedirection();
 app.UseSerilogRequestLogging();
+app.UseMiddleware<EmailFlushMiddleware>();
 
 app.UseRouting();
 app.UseRequestLocalization();

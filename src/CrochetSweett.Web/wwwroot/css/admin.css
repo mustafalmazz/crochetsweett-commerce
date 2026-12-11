@@ -259,3 +259,13 @@
     .stars { font-size: 1.25rem; letter-spacing: 0.1em; color: var(--cs-berry, var(--cs-ink)); }
     .review-card { overflow-wrap: anywhere; }
 }
+/* ---------- Teklif ve e-posta ---------- */
+@layer components {
+    .copy-field { display: flex; gap: var(--cs-space-2); align-items: stretch; }
+    .copy-field .input { flex: 1; min-width: 0; font-size: var(--cs-fs-sm); color: var(--cs-text-muted); }
+    .copy-field .btn { flex: none; }
+    .quote-panel { border-top: 3px solid var(--cs-berry); }
+
+    .outbox-table td { vertical-align: top; }
+    .outbox-error { font-size: var(--cs-fs-xs); color: var(--cs-danger); overflow-wrap: anywhere; }
+}

@@ -1,0 +1,96 @@
+@using System.Globalization
+@using CrochetSweett.Web.Areas.Admin.Controllers
+@model EmailListPage
+@{
+    ViewData["Title"] = "E-postalar";
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>E-postalar</h1>
+        <p class="muted">Müşterilere giden (sipariş onayı, hazırlanıyor, kargo, teklif) ve size gelen bildirimler. Gönderilemeyenler otomatik olarak tekrar denenir.</p>
+    </div>
+    <form method="post" asp-action="Test">
+        <button type="submit" class="btn btn--outline btn--sm">Bana deneme e-postası gönder</button>
+    </form>
+</div>
+
+<section class="panel stack" aria-labelledby="email-settings-title">
+    <h2 id="email-settings-title" class="small eyebrow">Durum</h2>
+    <dl class="facts">
+        <div>
+            <dt>Gönderim</dt>
+            <dd>
+                @if (Model.Live)
+                {
+                    <span class="badge badge--sm badge--sage">Açık (SMTP)</span>
+                }
+                else if (Model.Configured)
+                {
+                    <span class="badge badge--sm badge--sun">Geliştirme: dosyaya yazılıyor</span>
+                }
+                else
+                {
+                    <span class="badge badge--sm badge--berry">Kapalı</span>
+                }
+            </dd>
+        </div>
+        <div><dt>Bildirimleriniz şu adrese gider</dt><dd class="break">@(Model.SellerAddress ?? "— (Site içeriğinde e-posta girin)")</dd></div>
+    </dl>
+    @if (!Model.Live)
+    {
+        <p class="field__hint">E-postalar sırada bekliyor. Hosting panelinde ortam değişkenleri olarak <code>Email__Host</code>, <code>Email__Port</code>, <code>Email__UserName</code>, <code>Email__Password</code>, <code>Email__FromAddress</code> girildiğinde bekleyenler dahil hepsi gönderilir.</p>
+    }
+</section>
+
+@if (Model.Emails.Count == 0)
+{
+    <p class="empty">Henüz e-posta yok. İlk sipariş, mesaj ya da teklifle burada görünür.</p>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table table--stack outbox-table">
+            <thead>
+                <tr>
+                    <th scope="col">Tür</th>
+                    <th scope="col">Alıcı</th>
+                    <th scope="col">Durum</th>
+                    <th scope="col">Tarih</th>
+                    <th scope="col"><span class="visually-hidden">İşlem</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var email in Model.Emails)
+                {
+                    var (text, badge) = EmailLabels.Status(email.Status);
+                    <tr>
+                        <td><strong>@EmailLabels.Of(email.Kind)</strong></td>
+                        <td data-label="Alıcı" class="break">@(email.Recipient ?? "Siz")</td>
+                        <td data-label="Durum">
+                            <span class="badge badge--sm @badge">@text</span>
+                            @if (email.Attempts > 0 && email.Status == "Pending")
+                            {
+                                <span class="small muted">(@email.Attempts. deneme başarısız)</span>
+                            }
+                            @if (email.LastError is not null && email.Status != "Sent")
+                            {
+                                <div class="outbox-error">@email.LastError</div>
+                            }
+                        </td>
+                        <td class="nowrap" data-label="Tarih">@((email.SentAt ?? email.CreatedAt).ToOffset(TimeSpan.FromHours(3)).ToString("d MMM HH:mm", tr))</td>
+                        <td>
+                            @if (email.Status is "Failed" or "Skipped")
+                            {
+                                <form method="post" asp-action="Retry" asp-route-id="@email.Id">
+                                    <button type="submit" class="btn btn--outline btn--sm">Tekrar dene</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

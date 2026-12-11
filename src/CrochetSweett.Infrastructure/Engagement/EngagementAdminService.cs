@@ -1,13 +1,15 @@
 using CrochetSweett.Application.Common;
 using CrochetSweett.Application.Engagement;
 using CrochetSweett.Domain.Common;
+using CrochetSweett.Application.Notifications;
 using CrochetSweett.Domain.Engagement;
+using CrochetSweett.Infrastructure.Email;
 using CrochetSweett.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace CrochetSweett.Infrastructure.Engagement;
 
-internal sealed class EngagementAdminService(AppDbContext db, CustomerPhotoUploader photos, TimeProvider time) : IEngagementAdminService
+internal sealed class EngagementAdminService(AppDbContext db, CustomerPhotoUploader photos, AccessKeyProtector keys, TimeProvider time) : IEngagementAdminService
 {
     private const int SummaryLength = 120;
 
@@ -78,12 +80,91 @@ internal sealed class EngagementAdminService(AppDbContext db, CustomerPhotoUploa
             return null;
         }
 
+        var orderNumber = r.OrderId is { } orderId
+            ? await db.Orders.AsNoTracking().Where(o => o.Id == orderId).Select(o => o.Number).FirstOrDefaultAsync(cancellationToken)
+            : null;
+
         return new CustomRequestDetail(
             r.Id, r.Number, r.Name, r.Email, r.Phone, r.CountryCode, r.Culture, r.ProductId, r.ProductName,
             r.Description, r.Colors, r.Size, r.Budget, r.NeededBy, r.Status, r.SellerNote,
             [.. r.Photos.OrderBy(p => p.SortOrder).Select(photos.View)],
             r.CreatedAt,
-            RowVersions.Encode(db.Entry(r)));
+            RowVersions.Encode(db.Entry(r)))
+        {
+            QuotePrice = r.QuotePrice,
+            QuoteProductionDays = r.QuoteProductionDays,
+            QuoteMessage = r.QuoteMessage,
+            QuotedAt = r.QuotedAt,
+            QuoteKey = keys.TryUnprotect(r.ProtectedQuoteToken),
+            IsQuotePaid = r.IsQuotePaid,
+            OrderId = r.OrderId,
+            OrderNumber = orderNumber,
+        };
+    }
+
+    public async Task<OperationResult> SaveQuoteAsync(int id, QuoteInput input, string? version, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        if (input.Amount is not { } amount)
+        {
+            return OperationResult.Fail("Amount", "Fiyatı yazın.");
+        }
+
+        if (amount <= 0 || amount > 1_000_000 || decimal.Round(amount, Money.Decimals) != amount)
+        {
+            return OperationResult.Fail("Amount", "Fiyat sıfırdan büyük olmalı ve en fazla 2 ondalık içermeli.");
+        }
+
+        if (input.ProductionDays is not { } days)
+        {
+            return OperationResult.Fail("ProductionDays", "Hazırlama süresini (gün) yazın.");
+        }
+
+        if (!Enum.IsDefined(input.Currency))
+        {
+            return OperationResult.Fail("Currency", "Para birimini seçin.");
+        }
+
+        var request = await db.CustomRequests.FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
+        if (request is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        if (!RowVersions.TryExpect(db.Entry(request), version))
+        {
+            return OperationResult.Conflict();
+        }
+
+        var now = time.GetUtcNow();
+        try
+        {
+            var token = request.SetQuote(new Money(amount, input.Currency), days, input.Message, now);
+            if (token is not null)
+            {
+                request.KeepProtectedQuoteToken(keys.Protect(token));
+            }
+        }
+        catch (DomainException ex)
+        {
+            return OperationResult.Fail(ex.Message);
+        }
+
+        if (input.Notify)
+        {
+            db.Enqueue(EmailKind.CustomQuoteReady, request.Id, request.Culture, request.Email, now);
+        }
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return OperationResult.Conflict();
+        }
+
+        return OperationResult.Success(id);
     }
 
     public async Task<OperationResult> UpdateRequestAsync(int id, CustomRequestStatus status, string? sellerNote, string? version, CancellationToken cancellationToken = default)

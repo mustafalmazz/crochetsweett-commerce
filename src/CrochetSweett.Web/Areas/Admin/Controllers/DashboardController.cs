@@ -104,6 +104,16 @@ public static class ReadinessChecklist
                 "SiteContent",
                 "Site içeriğine git"),
             new(
+                "E-posta bildirimleri",
+                report.EmailLive && report.HasSellerEmail,
+                !report.EmailLive
+                    ? "SMTP ayarlı değil: sipariş onayı, kargo ve teklif e-postaları gitmiyor (kuyrukta bekliyor). Hosting'de \"Email:*\" ayarlarını girin."
+                    : report.HasSellerEmail
+                        ? "Müşteri e-postaları gidiyor; yeni sipariş, mesaj, talep ve yorumlar size de bildiriliyor."
+                        : "Müşteri e-postaları gidiyor ama size bildirim gidecek adres yok. Site içeriğinde iletişim e-postası girin.",
+                "Emails",
+                "E-postalara git"),
+            new(
                 "İki adımlı doğrulama",
                 twoFactorEnabled,
                 twoFactorEnabled

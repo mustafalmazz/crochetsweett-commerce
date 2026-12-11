@@ -19,6 +19,7 @@
     <title>@ViewData["Title"] · Yönetim</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    <script src="~/js/admin.js" asp-append-version="true" defer></script>
 </head>
 <body class="admin @(signedIn ? null : "admin--guest")">
     @if (signedIn)
@@ -43,6 +44,7 @@
                 <a asp-area="Admin" asp-controller="SiteContent" asp-action="Index" aria-current="@Current("SiteContent")">Site içeriği</a>
                 <a asp-area="Admin" asp-controller="Faq" asp-action="Index" aria-current="@Current("Faq")">SSS</a>
                 <a asp-area="Admin" asp-controller="Legal" asp-action="Index" aria-current="@Current("Legal")">Yasal metinler</a>
+                <a asp-area="Admin" asp-controller="Emails" asp-action="Index" aria-current="@Current("Emails")">E-postalar</a>
                 <a asp-area="Admin" asp-controller="Security" asp-action="Index" aria-current="@Current("Security")">Güvenlik</a>
             </nav>
             <div class="admin-side__foot">

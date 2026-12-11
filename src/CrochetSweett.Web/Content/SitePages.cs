@@ -44,6 +44,18 @@ public static class SitePages
 
     public static string Path(SitePage page) => Path(page, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
 
+    public const string QuoteEn = "quote";
+    public const string QuoteTr = "teklif";
+
+    /// <summary>Özel sipariş teklif sayfası: /tr/ozel-siparis/teklif/OS-2612-K7Q2M?key=... (gizli bağlantı).</summary>
+    public static string QuotePath(string culture, string number, string key)
+    {
+        var turkish = string.Equals(culture, SiteCultures.Turkish, StringComparison.Ordinal);
+        var lang = turkish ? SiteCultures.Turkish : SiteCultures.English;
+        return "/" + lang + "/" + Slug(SitePage.CustomOrder, lang) + "/" + (turkish ? QuoteTr : QuoteEn) + "/"
+            + Uri.EscapeDataString(number) + "?key=" + Uri.EscapeDataString(key);
+    }
+
     /// <summary>WhatsApp sohbet bağlantısı (numara sadece rakam, ülke koduyla); metin önceden yazılı gelir.</summary>
     public static string WhatsApp(string number, string? text = null) =>
         "https://wa.me/" + number + (string.IsNullOrEmpty(text) ? string.Empty : "?text=" + Uri.EscapeDataString(text));

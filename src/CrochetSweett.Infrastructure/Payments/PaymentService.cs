@@ -1,6 +1,8 @@
+using CrochetSweett.Application.Notifications;
 using CrochetSweett.Application.Payments;
 using CrochetSweett.Domain.Common;
 using CrochetSweett.Domain.Ordering;
+using CrochetSweett.Infrastructure.Email;
 using CrochetSweett.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -216,6 +218,16 @@ internal sealed partial class PaymentService(
             LogAmountMismatch(logger, order.Number, result.PaymentId, ex.Message);
             await TrySaveAsync(cancellationToken);
             return PaymentOutcome.Unconfirmed;
+        }
+
+        if (confirmed && wasPending)
+        {
+            // Onay e-postaları ve (tekliften geldiyse) teklifin "ödendi" işareti ödemeyle aynı kayıtta: ya hepsi ya hiçbiri.
+            var now = time.GetUtcNow();
+            db.Enqueue(EmailKind.OrderConfirmed, order.Id, order.Culture, order.Email, now);
+            db.EnqueueForSeller(EmailKind.SellerNewOrder, order.Id, now);
+            var quote = await db.CustomRequests.FirstOrDefaultAsync(r => r.OrderId == order.Id, cancellationToken);
+            quote?.MarkQuotePaid();
         }
 
         if (!await TrySaveAsync(cancellationToken))

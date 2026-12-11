@@ -306,4 +306,63 @@
   <data name="WhatsApp.Button" xml:space="preserve"><value>Chat on WhatsApp</value></data>
   <data name="WhatsApp.Hello" xml:space="preserve"><value>Hi CrochetSweett! </value></data>
   <data name="WhatsApp.AskProduct" xml:space="preserve"><value>Hi, I have a question about "{0}": {1}</value></data>
+  <data name="Email.Footer" xml:space="preserve"><value>CrochetSweett · Handmade with love.
+You can always reach us by replying to this email.</value></data>
+  <data name="Email.OrderLabel" xml:space="preserve"><value>Order {0}</value></data>
+  <data name="Email.ViewOrder" xml:space="preserve"><value>View your order</value></data>
+  <data name="Email.NoLink" xml:space="preserve"><value>You can follow your order using the link on your order confirmation page, or simply reply to this email.</value></data>
+  <data name="Email.Subtotal" xml:space="preserve"><value>Subtotal</value></data>
+  <data name="Email.Shipping" xml:space="preserve"><value>Shipping</value></data>
+  <data name="Email.Free" xml:space="preserve"><value>Free</value></data>
+  <data name="Email.Total" xml:space="preserve"><value>Total</value></data>
+  <data name="Email.ShipTo" xml:space="preserve"><value>Shipping to</value></data>
+  <data name="Email.Note" xml:space="preserve"><value>Your note</value></data>
+  <data name="Email.Carrier" xml:space="preserve"><value>Carrier</value></data>
+  <data name="Email.Tracking" xml:space="preserve"><value>Tracking number</value></data>
+  <data name="Email.Confirmed.Subject" xml:space="preserve"><value>Thank you for your order · {0}</value></data>
+  <data name="Email.Confirmed.Preheader" xml:space="preserve"><value>Your payment is confirmed and we're getting ready to make your order.</value></data>
+  <data name="Email.Confirmed.Heading" xml:space="preserve"><value>Thank you, {0}!</value></data>
+  <data name="Email.Confirmed.Body" xml:space="preserve"><value>Your payment is confirmed. Every piece is crocheted by hand just for you, and we plan to ship your order within {0} days. We'll write again when we start making it and when it ships.</value></data>
+  <data name="Email.Production.Subject" xml:space="preserve"><value>We've started making your order · {0}</value></data>
+  <data name="Email.Production.Preheader" xml:space="preserve"><value>The yarn is picked and the first stitches are on the hook.</value></data>
+  <data name="Email.Production.Heading" xml:space="preserve"><value>On the hook!</value></data>
+  <data name="Email.Production.Body" xml:space="preserve"><value>We've started working on order {0}: the yarn is picked and the first stitches are done. We'll let you know with a tracking number as soon as it's ready to ship.</value></data>
+  <data name="Email.Shipped.Subject" xml:space="preserve"><value>Your order is on its way · {0}</value></data>
+  <data name="Email.Shipped.Preheader" xml:space="preserve"><value>Your parcel has shipped; your tracking number is inside.</value></data>
+  <data name="Email.Shipped.Heading" xml:space="preserve"><value>Your order is on its way</value></data>
+  <data name="Email.Shipped.Body" xml:space="preserve"><value>We've carefully packed order {0} and handed it to the carrier. You can follow it with the tracking number below.</value></data>
+  <data name="Email.Shipped.Closing" xml:space="preserve"><value>We'd love to hear what you think once it arrives. You can leave a review from your order page.</value></data>
+  <data name="Email.Quote.Subject" xml:space="preserve"><value>Your custom order quote · {0}</value></data>
+  <data name="Email.Quote.Preheader" xml:space="preserve"><value>Price and making time are ready; review and pay in one click.</value></data>
+  <data name="Email.Quote.Eyebrow" xml:space="preserve"><value>Custom order</value></data>
+  <data name="Email.Quote.Heading" xml:space="preserve"><value>Hi {0}, your quote is ready</value></data>
+  <data name="Email.Quote.Body" xml:space="preserve"><value>We've looked at your custom order request. Below are the price and making time for your piece. If it suits you, open the link, add your address and pay securely; shipping is added based on your address.</value></data>
+  <data name="Email.Quote.Price" xml:space="preserve"><value>Price (excl. shipping)</value></data>
+  <data name="Email.Quote.Days" xml:space="preserve"><value>Making time</value></data>
+  <data name="Email.Quote.DaysValue" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Email.Quote.Request" xml:space="preserve"><value>Request number</value></data>
+  <data name="Email.Quote.Button" xml:space="preserve"><value>View quote and pay</value></data>
+  <data name="Email.Quote.Closing" xml:space="preserve"><value>If you'd like to change the colours, size or timing, just let us know and we'll update the quote together.</value></data>
+  <data name="Quote.Title" xml:space="preserve"><value>Custom order quote {0}</value></data>
+  <data name="Quote.LineName" xml:space="preserve"><value>Custom order {0}</value></data>
+  <data name="Quote.Eyebrow" xml:space="preserve"><value>Custom order · {0}</value></data>
+  <data name="Quote.Heading" xml:space="preserve"><value>{0}, your quote is ready</value></data>
+  <data name="Quote.Lead" xml:space="preserve"><value>We've prepared the details and price of your piece. If it suits you, add your delivery details and pay securely, and we'll get started.</value></data>
+  <data name="Quote.FormIntro" xml:space="preserve"><value>Your delivery details: shipping is calculated for the country you choose.</value></data>
+  <data name="Quote.Pay" xml:space="preserve"><value>Continue to payment</value></data>
+  <data name="Quote.YourPiece" xml:space="preserve"><value>Your piece</value></data>
+  <data name="Quote.PhotoAlt" xml:space="preserve"><value>Inspiration photo {0}</value></data>
+  <data name="Quote.FromMaker" xml:space="preserve"><value>A note from the maker</value></data>
+  <data name="Quote.YourRequest" xml:space="preserve"><value>Your request</value></data>
+  <data name="Quote.Inspiration" xml:space="preserve"><value>Inspired by</value></data>
+  <data name="Quote.MakingTime" xml:space="preserve"><value>Making time</value></data>
+  <data name="Quote.Days" xml:space="preserve"><value>{0} days</value></data>
+  <data name="Quote.Price" xml:space="preserve"><value>Price</value></data>
+  <data name="Quote.TrustHandmade" xml:space="preserve"><value>Made by hand, just for you</value></data>
+  <data name="Quote.TrustSecure" xml:space="preserve"><value>Secure payment: your card details never reach us</value></data>
+  <data name="Quote.PaidTitle" xml:space="preserve"><value>This quote has been paid</value></data>
+  <data name="Quote.PaidLead" xml:space="preserve"><value>We're working on your piece. You can follow it on your order page.</value></data>
+  <data name="Quote.PaidThanks" xml:space="preserve"><value>Thank you, your order is with us!</value></data>
+  <data name="Quote.OrderNumber" xml:space="preserve"><value>Your order number</value></data>
+  <data name="Quote.ViewOrder" xml:space="preserve"><value>View your order</value></data>
 </root>

@@ -27,4 +27,10 @@ public sealed record ReadinessReport(
 
     /// <summary>WhatsApp ya da iletişim e-postası girilmiş.</summary>
     public bool HasContact { get; init; }
+
+    /// <summary>Gerçek SMTP ayarlı (müşteri e-postaları gidiyor).</summary>
+    public bool EmailLive { get; init; }
+
+    /// <summary>Satıcı bildirimlerinin gideceği adres var (ayar ya da site künyesindeki e-posta).</summary>
+    public bool HasSellerEmail { get; init; }
 }

@@ -56,6 +56,12 @@ public sealed class Order : Entity, IAuditable
 
     public string AccessTokenHash { get; private set; }
 
+    /// <summary>
+    /// Erişim anahtarının sunucu tarafında şifrelenmiş hâli (Data Protection). Sadece sonradan gönderilen e-postalardaki
+    /// sipariş bağlantısı için; eski siparişlerde boş olabilir.
+    /// </summary>
+    public string? ProtectedAccessToken { get; private set; }
+
     public OrderStatus Status { get; private set; }
 
     public Currency Currency { get; private set; }
@@ -162,6 +168,13 @@ public sealed class Order : Entity, IAuditable
         };
         order._lines.AddRange(lines);
         return (order, token);
+    }
+
+    /// <summary>Erişim anahtarının şifreli kopyasını saklar (e-posta bağlantıları için).</summary>
+    public void KeepProtectedAccessToken(string protectedToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(protectedToken);
+        ProtectedAccessToken = protectedToken;
     }
 
     /// <summary>Sipariş numarası çakışırsa (çok düşük olasılık) yeni numara üretir.</summary>

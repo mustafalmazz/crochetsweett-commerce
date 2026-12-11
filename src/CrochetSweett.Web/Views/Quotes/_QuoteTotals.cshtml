@@ -1,0 +1,30 @@
+@model CrochetSweett.Application.Engagement.QuoteTotals
+@using CrochetSweett.Web.Pricing
+@* Teklif sayfasındaki toplamlar. Ülke değişince htmx ile (outerHTML) yenilenir. *@
+<div id="quote-totals" class="stack" aria-live="polite">
+    <dl class="summary-rows">
+        <div>
+            <dt>@T["Quote.Price"]</dt>
+            <dd>@MoneyFormatter.Format(Model.Price)</dd>
+        </div>
+        <div>
+            <dt>@T["Cart.Shipping"]</dt>
+            @if (Model.Shipping is { } shipping)
+            {
+                <dd>@(shipping.IsZero ? T["Checkout.FreeShipping"] : MoneyFormatter.Format(shipping))</dd>
+            }
+            else
+            {
+                <dd class="muted">@(Model.CountryCode is null ? T["Checkout.ChooseCountry"] : T["Checkout.NoShippingShort"])</dd>
+            }
+        </div>
+        <div class="summary-rows__total">
+            <dt>@T["Checkout.Total"]</dt>
+            <dd>@(Model.Total is { } total ? MoneyFormatter.Format(total) : "—")</dd>
+        </div>
+    </dl>
+    @if (!Model.ShipsToCountry)
+    {
+        <p class="alert alert--error small">@T["Checkout.NoShipping"]</p>
+    }
+</div>

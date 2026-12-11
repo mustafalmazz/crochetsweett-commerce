@@ -1,7 +1,11 @@
 @using System.Globalization
 @using CrochetSweett.Application.Shopping
+@using CrochetSweett.Domain.Common
 @using CrochetSweett.Domain.Engagement
 @using CrochetSweett.Web.Areas.Admin.Controllers
+@using CrochetSweett.Web.Content
+@using CrochetSweett.Web.Pricing
+@using CrochetSweett.Web.Seo
 @model CustomRequestPage
 @{
     var request = Model.Detail;
@@ -11,6 +15,19 @@
     var whatsApp = CustomRequestLabels.WhatsAppDigits(request.Phone);
     var language = string.Equals(request.Culture, "en", StringComparison.Ordinal) ? "İngilizce" : "Türkçe";
     var statuses = new[] { CustomRequestStatus.New, CustomRequestStatus.InDiscussion, CustomRequestStatus.Accepted, CustomRequestStatus.Closed };
+    var english = string.Equals(request.Culture, "en", StringComparison.Ordinal);
+    var quoteUrl = request.QuoteKey is null ? null : Context.Absolute(SitePages.QuotePath(request.Culture, request.Number, request.QuoteKey));
+    var firstName = request.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? request.Name;
+    var quoteText = quoteUrl is null ? null : english
+        ? $"Hi {firstName}, the quote for your custom order {request.Number} is ready. You can review it and pay securely here: {quoteUrl}"
+        : $"Merhaba {firstName}, {request.Number} numaralı özel siparişiniz için teklifimiz hazır. İnceleyip güvenle ödeyebilirsiniz: {quoteUrl}";
+    var form = Model.Quote;
+    var defaultCurrency = string.Equals(request.CountryCode, "TR", StringComparison.Ordinal) || (request.CountryCode is null && !english) ? Currency.TRY : Currency.USD;
+    var currency = form?.Currency ?? request.QuotePrice?.Currency ?? defaultCurrency;
+    var amount = form?.Amount ?? request.QuotePrice?.Amount;
+    var days = form?.ProductionDays ?? request.QuoteProductionDays;
+    var message = form is null ? request.QuoteMessage : form.Message;
+    var currencies = new[] { Currency.TRY, Currency.USD, Currency.EUR };
 }
 
 <div class="admin-page-head">
@@ -88,6 +105,92 @@
     </div>
 
     <div class="stack stack--lg">
+        <section class="panel stack stack--lg quote-panel" aria-labelledby="quote-title">
+            <div class="cluster cluster--between">
+                <h2 id="quote-title" class="small eyebrow">Fiyat teklifi</h2>
+                @if (request.IsQuotePaid)
+                {
+                    <span class="badge badge--sm badge--sage">Ödendi</span>
+                }
+                else if (request.QuotePrice is not null)
+                {
+                    <span class="badge badge--sm badge--berry">Müşteride</span>
+                }
+            </div>
+
+            @if (request.IsQuotePaid)
+            {
+                <p>
+                    Müşteri <strong>@MoneyFormatter.Format(request.QuotePrice!.Value, tr)</strong> teklifi kabul edip ödedi.
+                    @if (request.OrderId is { } paidOrderId)
+                    {
+                        <a asp-controller="Orders" asp-action="Detail" asp-route-id="@paidOrderId">Sipariş @request.OrderNumber →</a>
+                    }
+                </p>
+                <p class="field__hint">Bundan sonrası normal sipariş gibi: siparişi "Hazırlanıyor" yapın, bitince kargo bilgisini girin; müşteriye e-postalar otomatik gider.</p>
+            }
+            else
+            {
+                @if (quoteUrl is not null)
+                {
+                    <div class="stack stack--sm">
+                        <label class="field">
+                            <span class="field__label">Müşterinin teklif bağlantısı</span>
+                            <span class="copy-field">
+                                <input class="input" id="quote-link" type="text" value="@quoteUrl" readonly />
+                                <button type="button" class="btn btn--outline btn--sm" data-copy="#quote-link" data-copied="Kopyalandı ✓">Kopyala</button>
+                            </span>
+                        </label>
+                        <div class="cluster">
+                            @if (whatsApp is not null)
+                            {
+                                <a class="btn btn--outline btn--sm" href="@SitePages.WhatsApp(whatsApp, quoteText)" target="_blank" rel="noopener">WhatsApp'tan gönder ↗</a>
+                            }
+                            <a class="small" href="@quoteUrl" target="_blank" rel="noopener">Müşteri gibi gör ↗</a>
+                        </div>
+                        @if (request.OrderNumber is not null)
+                        {
+                            <p class="field__hint">Müşteri adres girip ödeme adımına geçti (sipariş <a asp-controller="Orders" asp-action="Detail" asp-route-id="@request.OrderId">@request.OrderNumber</a>), henüz ödeme yok.</p>
+                        }
+                    </div>
+                }
+
+                <form method="post" asp-action="Quote" asp-route-id="@request.Id" class="stack" novalidate>
+                    <input type="hidden" name="version" value="@request.Version" />
+                    <div class="form-grid form-grid--dense">
+                        <label class="field">
+                            <span class="field__label">Fiyat (kargo hariç)</span>
+                            <input class="input" type="number" name="Amount" value="@amount?.ToString(CultureInfo.InvariantCulture)" min="1" step="0.01" inputmode="decimal" required />
+                        </label>
+                        <label class="field">
+                            <span class="field__label">Para birimi</span>
+                            <select class="select" name="Currency">
+                                @foreach (var c in currencies)
+                                {
+                                    <option value="@c" selected="@(c == currency)">@MoneyFormatter.Symbol(c) @c</option>
+                                }
+                            </select>
+                        </label>
+                        <label class="field">
+                            <span class="field__label">Hazırlama (gün)</span>
+                            <input class="input" type="number" name="ProductionDays" value="@days" min="1" max="@CustomRequest.MaxProductionDays" required />
+                        </label>
+                    </div>
+                    <label class="field">
+                        <span class="field__label">Müşteriye açıklama</span>
+                        <textarea class="textarea" name="Message" rows="4" maxlength="@CustomRequest.QuoteMessageMaxLength" placeholder="@(english ? "e.g. A 30 cm bunny in sage and cream, with a removable scarf." : "ör. Adaçayı yeşili ve krem renklerde, çıkarılabilir atkılı 30 cm tavşan.")">@message</textarea>
+                        <span class="field__hint">Müşteri bunu teklif sayfasında ve e-postada görür. Müşterinin dilinde (@language) yazın.</span>
+                    </label>
+                    <label class="check"><input type="checkbox" name="Notify" value="true" checked="@(form?.Notify ?? true)" /> Kaydedince müşteriye e-postayla gönder</label>
+                    <input type="hidden" name="Notify" value="false" />
+                    <p class="field__hint">Kargo ücreti müşterinin adresine göre Kargo ayarlarınızdan eklenir. Müşteri ödeyince sipariş "Ödendi" olarak Siparişler'e düşer.</p>
+                    <div class="cluster form-actions">
+                        <button type="submit" class="btn btn--primary">@(request.QuotePrice is null ? "Teklifi kaydet" : "Teklifi güncelle")</button>
+                    </div>
+                </form>
+            }
+        </section>
+
         <section class="panel stack" aria-labelledby="contact-title">
             <h2 id="contact-title" class="small eyebrow">İletişim</h2>
             <div class="cluster">

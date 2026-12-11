@@ -19,8 +19,8 @@ public enum CustomRequestStatus
 }
 
 /// <summary>
-/// Özel sipariş talebi: müşteri istediği ürünü anlatır (renk, ölçü, ilham fotoğrafı), satıcı iletişime geçip teklif verir.
-/// Ödeme bu ilk sürümde site dışında konuşulur; talep numarası iki tarafın ortak referansıdır.
+/// Özel sipariş talebi: müşteri istediği ürünü anlatır (renk, ölçü, ilham fotoğrafı), satıcı fiyat teklifi verir.
+/// Teklif gizli bir bağlantıyla müşteriye gider; müşteri adresini girip ödeyince normal bir sipariş oluşur (tek satır).
 /// </summary>
 public sealed class CustomRequest : Entity, IAuditable
 {
@@ -29,6 +29,8 @@ public sealed class CustomRequest : Entity, IAuditable
     public const int DescriptionMaxLength = 4000;
     public const int ShortTextMaxLength = 200;
     public const int SellerNoteMaxLength = 4000;
+    public const int QuoteMessageMaxLength = 1000;
+    public const int MaxProductionDays = 120;
     private const string NumberAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
     private readonly List<CustomerPhoto> _photos = [];
@@ -78,6 +80,35 @@ public sealed class CustomRequest : Entity, IAuditable
 
     public IReadOnlyList<CustomerPhoto> Photos => _photos;
 
+    /// <summary>Teklif fiyatı (kargo hariç). Teklif yoksa null.</summary>
+    public decimal? QuoteAmount { get; private set; }
+
+    public Currency? QuoteCurrency { get; private set; }
+
+    /// <summary>Ödemeden sonra kaç günde kargoya verileceği.</summary>
+    public int? QuoteProductionDays { get; private set; }
+
+    /// <summary>Müşteriye görünen açıklama (ne yapılacak, renkler, ölçü).</summary>
+    public string? QuoteMessage { get; private set; }
+
+    /// <summary>Teklif bağlantısındaki anahtarın SHA-256 özeti.</summary>
+    public string? QuoteTokenHash { get; private set; }
+
+    /// <summary>Anahtarın sunucuda şifrelenmiş kopyası: satıcı bağlantıyı tekrar kopyalayabilsin ve e-postada gönderilebilsin.</summary>
+    public string? ProtectedQuoteToken { get; private set; }
+
+    public DateTimeOffset? QuotedAt { get; private set; }
+
+    /// <summary>Tekliften oluşan son sipariş.</summary>
+    public int? OrderId { get; private set; }
+
+    public bool HasQuote => QuoteAmount is not null && QuoteCurrency is not null;
+
+    public Money? QuotePrice => HasQuote ? new Money(QuoteAmount!.Value, QuoteCurrency!.Value) : null;
+
+    /// <summary>Ödendi: teklif artık değiştirilemez.</summary>
+    public bool IsQuotePaid { get; private set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }
@@ -125,8 +156,76 @@ public sealed class CustomRequest : Entity, IAuditable
         SellerNote = Text.Optional(sellerNote, SellerNoteMaxLength, $"Not en fazla {SellerNoteMaxLength:N0} karakter olabilir.");
     }
 
+    /// <summary>
+    /// Teklifi kaydeder ya da günceller. Bağlantı anahtarı ilk teklifte üretilir ve döner (sonraki güncellemelerde null:
+    /// müşterideki bağlantı geçerli kalır). Ödenmiş teklif değiştirilemez.
+    /// </summary>
+    public string? SetQuote(Money price, int productionDays, string? message, DateTimeOffset now)
+    {
+        if (IsQuotePaid)
+        {
+            throw new DomainException("Bu teklif ödendi; artık değiştirilemez.");
+        }
+
+        if (price.Amount <= 0 || decimal.Round(price.Amount, Money.Decimals) != price.Amount)
+        {
+            throw new DomainException("Teklif fiyatı sıfırdan büyük olmalı ve en fazla 2 ondalık içermeli.");
+        }
+
+        if (productionDays is < 1 or > MaxProductionDays)
+        {
+            throw new DomainException($"Hazırlama süresi 1 ile {MaxProductionDays} gün arasında olmalı.");
+        }
+
+        QuoteAmount = price.Amount;
+        QuoteCurrency = price.Currency;
+        QuoteProductionDays = productionDays;
+        QuoteMessage = Text.Optional(message, QuoteMessageMaxLength, $"Açıklama en fazla {QuoteMessageMaxLength:N0} karakter olabilir.");
+        QuotedAt = now;
+        if (Status is CustomRequestStatus.New or CustomRequestStatus.Closed)
+        {
+            Status = CustomRequestStatus.InDiscussion;
+        }
+
+        if (QuoteTokenHash is not null)
+        {
+            return null;
+        }
+
+        var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+        QuoteTokenHash = HashToken(token);
+        return token;
+    }
+
+    public void KeepProtectedQuoteToken(string protectedToken)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(protectedToken);
+        ProtectedQuoteToken = protectedToken;
+    }
+
+    /// <summary>Teklif bağlantısının anahtarını sabit zamanlı karşılaştırır.</summary>
+    public bool HasQuoteToken(string? token) =>
+        !string.IsNullOrEmpty(token)
+        && QuoteTokenHash is not null
+        && CryptographicOperations.FixedTimeEquals(
+            System.Text.Encoding.ASCII.GetBytes(HashToken(token)),
+            System.Text.Encoding.ASCII.GetBytes(QuoteTokenHash));
+
+    /// <summary>Müşteri teklifi kabul edip sipariş açtı (henüz ödenmedi).</summary>
+    public void LinkOrder(int orderId) => OrderId = orderId;
+
+    /// <summary>Tekliften açılan sipariş ödendi.</summary>
+    public void MarkQuotePaid()
+    {
+        IsQuotePaid = true;
+        Status = CustomRequestStatus.Accepted;
+    }
+
     /// <summary>Numara çakışırsa (çok düşük olasılık) servis yeniden üretir.</summary>
     public void RegenerateNumber(DateTimeOffset now) => Number = CreateNumber(now);
+
+    private static string HashToken(string token) =>
+        Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(token)));
 
     private static string CreateNumber(DateTimeOffset now) =>
         string.Create(System.Globalization.CultureInfo.InvariantCulture, $"OS-{now.UtcDateTime:yyMM}-{RandomNumberGenerator.GetString(NumberAlphabet, 5)}");

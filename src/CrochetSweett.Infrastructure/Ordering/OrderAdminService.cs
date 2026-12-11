@@ -1,8 +1,10 @@
 using CrochetSweett.Application.Common;
 using CrochetSweett.Application.Images;
+using CrochetSweett.Application.Notifications;
 using CrochetSweett.Application.Ordering;
 using CrochetSweett.Domain.Common;
 using CrochetSweett.Domain.Ordering;
+using CrochetSweett.Infrastructure.Email;
 using CrochetSweett.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -113,7 +115,14 @@ internal sealed class OrderAdminService(AppDbContext db, IImageService images, T
             return Task.FromResult(OperationResult.Fail("\"Ödendi\" durumu elle verilemez; ödeme onayıyla otomatik gelir."));
         }
 
-        return MutateAsync(id, version, order => order.ChangeStatus(target, time.GetUtcNow(), note), cancellationToken);
+        return MutateAsync(id, version, order =>
+        {
+            order.ChangeStatus(target, time.GetUtcNow(), note);
+            if (target == OrderStatus.InProduction)
+            {
+                db.Enqueue(EmailKind.OrderInProduction, order.Id, order.Culture, order.Email, time.GetUtcNow());
+            }
+        }, cancellationToken);
     }
 
     public Task<OperationResult> MarkShippedAsync(int id, string? carrier, string? trackingNumber, string? version, CancellationToken cancellationToken = default)
@@ -133,7 +142,11 @@ internal sealed class OrderAdminService(AppDbContext db, IImageService images, T
             return Task.FromResult(OperationResult.Fail("Kargo firması ve takip numarası en fazla 100 karakter olabilir."));
         }
 
-        return MutateAsync(id, version, order => order.MarkShipped(carrier, trackingNumber, time.GetUtcNow()), cancellationToken);
+        return MutateAsync(id, version, order =>
+        {
+            order.MarkShipped(carrier, trackingNumber, time.GetUtcNow());
+            db.Enqueue(EmailKind.OrderShipped, order.Id, order.Culture, order.Email, time.GetUtcNow());
+        }, cancellationToken);
     }
 
     private async Task<OperationResult> MutateAsync(int id, string? version, Action<Order> change, CancellationToken cancellationToken)

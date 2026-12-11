@@ -1,4 +1,5 @@
 using CrochetSweett.Application.Common;
+using CrochetSweett.Domain.Common;
 using CrochetSweett.Domain.Engagement;
 
 namespace CrochetSweett.Application.Engagement;
@@ -166,6 +167,9 @@ public interface IEngagementAdminService
 
     Task<OperationResult> UpdateRequestAsync(int id, CustomRequestStatus status, string? sellerNote, string? version, CancellationToken cancellationToken = default);
 
+    /// <summary>Fiyat teklifini kaydeder; Notify ise müşteriye teklif e-postası kuyruğa girer.</summary>
+    Task<OperationResult> SaveQuoteAsync(int id, QuoteInput input, string? version, CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<ReviewAdminItem>> ListReviewsAsync(ReviewStatus status, CancellationToken cancellationToken = default);
 
     Task<OperationResult> ApproveReviewAsync(int id, CancellationToken cancellationToken = default);
@@ -228,7 +232,25 @@ public sealed record CustomRequestDetail(
     string? SellerNote,
     IReadOnlyList<ReviewPhotoView> Photos,
     DateTimeOffset CreatedAt,
-    string Version);
+    string Version)
+{
+    public Money? QuotePrice { get; init; }
+
+    public int? QuoteProductionDays { get; init; }
+
+    public string? QuoteMessage { get; init; }
+
+    public DateTimeOffset? QuotedAt { get; init; }
+
+    /// <summary>Teklif bağlantısının anahtarı (satıcı kopyalayıp WhatsApp'tan gönderebilsin).</summary>
+    public string? QuoteKey { get; init; }
+
+    public bool IsQuotePaid { get; init; }
+
+    public int? OrderId { get; init; }
+
+    public string? OrderNumber { get; init; }
+}
 
 public sealed record ReviewAdminItem(
     int Id,
