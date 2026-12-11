@@ -20,6 +20,7 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.ComplexProperty(p => p.Slug, b => b.MapColumns("Slug", Slug.MaxLength));
         builder.ComplexProperty(p => p.Description, b => b.MapColumns("Description", LocalizedTextMapping.LongTextLength));
         builder.ComplexProperty(p => p.CareNotes, b => b.MapColumns("CareNotes", LocalizedTextMapping.LongTextLength));
+        builder.ComplexProperty(p => p.SizeInfo, b => b.MapColumns("SizeInfo", Product.SizeInfoMaxLength));
 
         // Slug benzersiz index'leri migration'da elle eklendi (bkz. CategoryConfiguration uyarısı).
         // Taslak ürünlerde bir dilde slug boş olabilir; index filtreli: sadece dolu slug'lar benzersiz.

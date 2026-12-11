@@ -9,6 +9,30 @@ public interface IShippingCalculator
 {
     /// <summary>Bu ülkeye bu ara toplamla kargo ücreti. Ülke bilinmiyorsa ya da ücret girilmemişse null (gönderim yok).</summary>
     Task<Money?> QuoteAsync(string countryCode, Money subtotal, CancellationToken cancellationToken = default);
+
+    /// <summary>Bu ülkede bu para biriminde ücretsiz kargo sınırı varsa sınır ve kalan tutar; yoksa null.</summary>
+    Task<FreeShippingProgress?> FreeShippingAsync(string countryCode, Money subtotal, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Remaining sıfırsa ücretsiz kargo hak edildi.</summary>
+public sealed record FreeShippingProgress(Money Threshold, Money Remaining)
+{
+    public bool Reached => Remaining.IsZero;
+
+    /// <summary>0-100 arası, ilerleme çubuğu için (10'un katına yuvarlanır: CSS sınıfıyla çizilir).</summary>
+    public int PercentStep
+    {
+        get
+        {
+            if (Reached || Threshold.Amount <= 0)
+            {
+                return 100;
+            }
+
+            var percent = (Threshold.Amount - Remaining.Amount) / Threshold.Amount * 100m;
+            return (int)(Math.Floor(percent / 10m) * 10m);
+        }
+    }
 }
 
 /// <summary>Ödeme adımı: sepetten sipariş açar. Fiyatlar sunucuda, o anki ürün verisiyle yeniden hesaplanır.</summary>
@@ -43,6 +67,8 @@ public sealed record CheckoutSummary(
     Money? Total,
     bool ShipsToCountry)
 {
+    /// <summary>Seçili ülkede ücretsiz kargoya kalan tutar (sınır yoksa null).</summary>
+    public FreeShippingProgress? FreeShipping { get; init; }
     /// <summary>Sipariş verilebilir: sepet boş değil ve her satır hâlâ satışta.</summary>
     public bool CanOrder => !Cart.IsEmpty && !Cart.HasUnavailableLines;
 }

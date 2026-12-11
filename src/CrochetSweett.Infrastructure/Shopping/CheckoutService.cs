@@ -19,10 +19,32 @@ internal sealed class ShippingCalculator(AppDbContext db) : IShippingCalculator
             return null;
         }
 
+        return (await ZoneForAsync(country.Code, cancellationToken))?.Quote(subtotal);
+    }
+
+    public async Task<FreeShippingProgress?> FreeShippingAsync(string countryCode, Money subtotal, CancellationToken cancellationToken = default)
+    {
+        var country = Countries.Find(countryCode?.Trim().ToUpperInvariant());
+        if (country is null)
+        {
+            return null;
+        }
+
+        var rate = (await ZoneForAsync(country.Code, cancellationToken))?.RateIn(subtotal.Currency);
+        if (rate?.FreeAbove is not { } limit || limit <= 0)
+        {
+            return null;
+        }
+
+        var remaining = Math.Max(0m, limit - subtotal.Amount);
+        return new FreeShippingProgress(new Money(limit, subtotal.Currency), new Money(remaining, subtotal.Currency));
+    }
+
+    private async Task<Domain.Shopping.ShippingZone?> ZoneForAsync(string countryCode, CancellationToken cancellationToken)
+    {
         // Birkaç satırlık tablo: hepsini okuyup bellekte eşlemek, virgüllü listeyi SQL'de aramaktan basit ve güvenli.
         var zones = await db.ShippingZones.AsNoTracking().OrderBy(z => z.SortOrder).ToListAsync(cancellationToken);
-        var zone = zones.FirstOrDefault(z => z.Lists(country.Code)) ?? zones.FirstOrDefault(z => z.IsRestOfWorld);
-        return zone?.Quote(subtotal);
+        return zones.FirstOrDefault(z => z.Lists(countryCode)) ?? zones.FirstOrDefault(z => z.IsRestOfWorld);
     }
 }
 
@@ -40,7 +62,8 @@ internal sealed class CheckoutService(AppDbContext db, CartService carts, IShipp
         }
 
         var fee = await shipping.QuoteAsync(country.Code, cart.Subtotal, cancellationToken);
-        return new CheckoutSummary(cart, country.Code, fee, fee is { } f ? cart.Subtotal + f : null, fee is not null);
+        var free = fee is null ? null : await shipping.FreeShippingAsync(country.Code, cart.Subtotal, cancellationToken);
+        return new CheckoutSummary(cart, country.Code, fee, fee is { } f ? cart.Subtotal + f : null, fee is not null) { FreeShipping = free };
     }
 
     public async Task<PlaceOrderResult> PlaceOrderAsync(Guid? cartId, CheckoutInput input, string culture, Currency currency, CancellationToken cancellationToken = default)

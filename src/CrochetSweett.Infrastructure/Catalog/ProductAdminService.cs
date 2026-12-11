@@ -88,6 +88,8 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
             DescriptionEn = product.Description.En,
             CareNotesTr = product.CareNotes.Tr,
             CareNotesEn = product.CareNotes.En,
+            SizeInfoTr = product.SizeInfo.Tr,
+            SizeInfoEn = product.SizeInfo.En,
             ProductionDaysMin = product.ProductionDaysMin,
             ProductionDaysMax = product.ProductionDaysMax,
             IsFeatured = product.IsFeatured,
@@ -200,7 +202,8 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
                 input.ProductionDaysMin,
                 input.ProductionDaysMax,
                 input.IsFeatured,
-                input.SortOrder),
+                input.SortOrder,
+                new LocalizedText(input.SizeInfoEn, input.SizeInfoTr)),
             cancellationToken);
     }
 

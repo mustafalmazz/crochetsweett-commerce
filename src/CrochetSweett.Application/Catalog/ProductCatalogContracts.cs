@@ -23,6 +23,9 @@ public interface IProductCatalog
     /// </summary>
     Task<Money?> QuoteAsync(int productId, Currency currency, IReadOnlyCollection<int> selectedValueIds, CancellationToken cancellationToken = default);
 
+    /// <summary>Ürün sayfası "Bunları da beğenebilirsiniz": önce aynı kategori, eksik kalırsa diğer yayındaki ürünler; bu ürün hariç.</summary>
+    Task<IReadOnlyList<ProductCard>> ListRelatedAsync(string culture, int productId, int categoryId, Currency currency, int take, CancellationToken cancellationToken = default);
+
     /// <summary>"Tüm ürünler" sayfası: görünür kategorilerdeki yayındaki ürünler; önce IsFeatured, sonra kategori sırası, ürün sırası, Id.</summary>
     Task<IReadOnlyList<ProductCard>> ListAllAsync(string culture, Currency currency, CancellationToken cancellationToken = default);
 
@@ -47,7 +50,13 @@ public sealed record ProductCard(
     Money Price,
     Money? CompareAtPrice,
     ProductImageView? Cover,
-    int ProductionDaysMax);
+    int ProductionDaysMax)
+{
+    /// <summary>Onaylı yorumların ortalaması (yorum yoksa 0).</summary>
+    public double RatingAverage { get; init; }
+
+    public int RatingCount { get; init; }
+}
 
 public sealed record ProductDetail(
     int Id,
@@ -62,7 +71,11 @@ public sealed record ProductDetail(
     int ProductionDaysMin,
     int ProductionDaysMax,
     IReadOnlyList<ProductImageView> Images,
-    IReadOnlyList<OptionGroupView> Options);
+    IReadOnlyList<OptionGroupView> Options)
+{
+    /// <summary>Ölçüler ve malzeme (boş olabilir).</summary>
+    public string SizeInfo { get; init; } = string.Empty;
+}
 
 /// <summary>Url: ImageSize.Card (kart) veya ImageSize.Detail (ürün sayfası); ThumbUrl: ImageSize.Thumb.</summary>
 public sealed record ProductImageView(string Url, string ThumbUrl, int Width, int Height, string Alt);

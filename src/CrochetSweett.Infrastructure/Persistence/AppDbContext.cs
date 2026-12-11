@@ -1,5 +1,6 @@
 using CrochetSweett.Domain.Catalog;
 using CrochetSweett.Domain.Content;
+using CrochetSweett.Domain.Engagement;
 using CrochetSweett.Domain.Ordering;
 using CrochetSweett.Domain.Shopping;
 using Microsoft.AspNetCore.Identity;
@@ -22,6 +23,16 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Order> Orders => Set<Order>();
 
     public DbSet<LegalDocument> LegalDocuments => Set<LegalDocument>();
+
+    public DbSet<SiteProfile> SiteProfiles => Set<SiteProfile>();
+
+    public DbSet<FaqItem> FaqItems => Set<FaqItem>();
+
+    public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
+
+    public DbSet<CustomRequest> CustomRequests => Set<CustomRequest>();
+
+    public DbSet<ProductReview> ProductReviews => Set<ProductReview>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

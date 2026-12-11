@@ -2,6 +2,7 @@ using CrochetSweett.Application.Catalog;
 using CrochetSweett.Application.Images;
 using CrochetSweett.Domain.Catalog;
 using CrochetSweett.Domain.Common;
+using CrochetSweett.Domain.Engagement;
 using CrochetSweett.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -61,6 +62,41 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
                     currency)
                 .ToListAsync(cancellationToken);
             rows = [.. rows, .. newest];
+        }
+
+        return [.. rows.Select(r => ToCard(r, currency))];
+    }
+
+    public async Task<IReadOnlyList<ProductCard>> ListRelatedAsync(string culture, int productId, int categoryId, Currency currency, int take, CancellationToken cancellationToken = default)
+    {
+        if (take <= 0)
+        {
+            return [];
+        }
+
+        var visible = await categories.ListVisibleAsync(culture, cancellationToken);
+        var visibleIds = visible.Select(c => c.Id).ToList();
+        if (visibleIds.Count == 0)
+        {
+            return [];
+        }
+
+        var turkish = CategoryCatalog.IsTurkish(culture);
+        var others = Published(currency).Where(p => p.Id != productId && visibleIds.Contains(p.CategoryId));
+        var rows = await Project(
+                others.Where(p => p.CategoryId == categoryId).OrderByDescending(p => p.IsFeatured).ThenBy(p => p.SortOrder).ThenBy(p => p.Id).Take(take),
+                turkish,
+                currency)
+            .ToListAsync(cancellationToken);
+
+        if (rows.Count < take)
+        {
+            var more = await Project(
+                    others.Where(p => p.CategoryId != categoryId).OrderByDescending(p => p.IsFeatured).ThenByDescending(p => p.CreatedAt).ThenBy(p => p.Id).Take(take - rows.Count),
+                    turkish,
+                    currency)
+                .ToListAsync(cancellationToken);
+            rows = [.. rows, .. more];
         }
 
         return [.. rows.Select(r => ToCard(r, currency))];
@@ -134,7 +170,10 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
             product.ProductionDaysMin,
             product.ProductionDaysMax,
             imageViews,
-            options);
+            options)
+        {
+            SizeInfo = Pick(product.SizeInfo, turkish),
+        };
     }
 
     public async Task<Money?> QuoteAsync(int productId, Currency currency, IReadOnlyCollection<int> selectedValueIds, CancellationToken cancellationToken = default)
@@ -251,7 +290,7 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
     private IQueryable<Product> Published(Currency currency) =>
         db.Products.AsNoTracking().Where(p => p.Status == ProductStatus.Published && p.Prices.Any(x => x.Currency == currency));
 
-    private static IQueryable<CardRow> Project(IQueryable<Product> query, bool turkish, Currency currency) =>
+    private IQueryable<CardRow> Project(IQueryable<Product> query, bool turkish, Currency currency) =>
         query.Select(p => new CardRow(
             p.Id,
             turkish ? p.Name.Tr : p.Name.En,
@@ -262,7 +301,9 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
             p.Images.OrderBy(i => i.SortOrder).Select(i => (int?)i.Width).FirstOrDefault(),
             p.Images.OrderBy(i => i.SortOrder).Select(i => (int?)i.Height).FirstOrDefault(),
             p.Images.OrderBy(i => i.SortOrder).Select(i => turkish ? i.Alt.Tr : i.Alt.En).FirstOrDefault(),
-            p.ProductionDaysMax));
+            p.ProductionDaysMax,
+            db.ProductReviews.Where(r => r.ProductId == p.Id && r.Status == ReviewStatus.Approved).Average(r => (double?)r.Rating),
+            db.ProductReviews.Count(r => r.ProductId == p.Id && r.Status == ReviewStatus.Approved)));
 
     private ProductCard ToCard(CardRow row, Currency currency)
     {
@@ -284,7 +325,11 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
             new Money(row.Amount, currency),
             row.CompareAtAmount is { } compare ? new Money(compare, currency) : null,
             cover,
-            row.ProductionDaysMax);
+            row.ProductionDaysMax)
+        {
+            RatingAverage = row.RatingAverage ?? 0,
+            RatingCount = row.RatingCount,
+        };
     }
 
     private static string Pick(LocalizedText text, bool turkish) => turkish ? text.Tr : text.En;
@@ -301,5 +346,7 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         int? CoverWidth,
         int? CoverHeight,
         string? CoverAlt,
-        int ProductionDaysMax);
+        int ProductionDaysMax,
+        double? RatingAverage,
+        int RatingCount);
 }

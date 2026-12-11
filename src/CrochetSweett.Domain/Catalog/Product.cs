@@ -9,6 +9,7 @@ namespace CrochetSweett.Domain.Catalog;
 public sealed class Product : Entity, IAuditable
 {
     public const int MaxProductionDays = 120;
+    public const int SizeInfoMaxLength = 1000;
 
     private readonly List<ProductPrice> _prices = [];
     private readonly List<ProductImage> _images = [];
@@ -20,6 +21,7 @@ public sealed class Product : Entity, IAuditable
         Slug = LocalizedText.Empty;
         Description = LocalizedText.Empty;
         CareNotes = LocalizedText.Empty;
+        SizeInfo = LocalizedText.Empty;
     }
 
     public int CategoryId { get; private set; }
@@ -31,6 +33,9 @@ public sealed class Product : Entity, IAuditable
     public LocalizedText Description { get; private set; }
 
     public LocalizedText CareNotes { get; private set; }
+
+    /// <summary>Ölçüler ve malzeme (ör. "En 35 cm · Boy 30 cm · %100 pamuk"). İsteğe bağlı.</summary>
+    public LocalizedText SizeInfo { get; private set; }
 
     public ProductStatus Status { get; private set; }
 
@@ -81,7 +86,8 @@ public sealed class Product : Entity, IAuditable
         int productionDaysMin,
         int productionDaysMax,
         bool isFeatured,
-        int sortOrder)
+        int sortOrder,
+        LocalizedText? sizeInfo = null)
     {
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(slug);
@@ -109,6 +115,12 @@ public sealed class Product : Entity, IAuditable
         Slug = slug;
         Description = description;
         CareNotes = careNotes;
+        if (sizeInfo is not null && (sizeInfo.Tr.Length > SizeInfoMaxLength || sizeInfo.En.Length > SizeInfoMaxLength))
+        {
+            throw new DomainException($"Ölçü bilgisi en fazla {SizeInfoMaxLength:N0} karakter olabilir.");
+        }
+
+        SizeInfo = sizeInfo ?? SizeInfo;
         ProductionDaysMin = productionDaysMin;
         ProductionDaysMax = productionDaysMax;
         IsFeatured = isFeatured;

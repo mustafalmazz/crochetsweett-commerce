@@ -142,6 +142,11 @@ public sealed class ProductDetailsInput
 
     public string CareNotesEn { get; set; } = string.Empty;
 
+    /// <summary>Ölçüler ve malzeme (ör. "En 35 cm · Boy 30 cm · %100 pamuk").</summary>
+    public string SizeInfoTr { get; set; } = string.Empty;
+
+    public string SizeInfoEn { get; set; } = string.Empty;
+
     public int ProductionDaysMin { get; set; } = 1;
 
     public int ProductionDaysMax { get; set; } = 1;
