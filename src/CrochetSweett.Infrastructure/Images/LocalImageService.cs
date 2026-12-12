@@ -10,7 +10,7 @@ namespace CrochetSweett.Infrastructure.Images;
 internal sealed class LocalImageService(IWebHostEnvironment environment) : IImageService
 {
     public const string UrlPrefix = "/uploads-dev/";
-    private const string PublicIdPrefix = "local/";
+    internal const string PublicIdPrefix = "local/";
 
     private string Root => Path.Combine(environment.WebRootPath, "uploads-dev");
 

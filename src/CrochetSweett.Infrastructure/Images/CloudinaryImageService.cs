@@ -42,15 +42,29 @@ internal sealed class CloudinaryImageService : IImageService
 
     public async Task DeleteAsync(string publicId, CancellationToken cancellationToken = default)
     {
+        if (IsLegacyLocal(publicId))
+        {
+            return; // geliştirme klasöründeki eski görsel; Cloudinary'de yok
+        }
+
         await _cloudinary.DestroyAsync(new DeletionParams(publicId) { ResourceType = ResourceType.Image });
     }
 
     public string GetUrl(string publicId, ImageSize size) =>
-        _cloudinary.Api.UrlImgUp
+        IsLegacyLocal(publicId)
+            ? LocalImageService.UrlPrefix + Uri.EscapeDataString(publicId[LocalImageService.PublicIdPrefix.Length..])
+            : _cloudinary.Api.UrlImgUp
             .Transform(new Transformation()
                 .Width(ImageOptions.WidthOf(size).ToString(CultureInfo.InvariantCulture))
                 .Crop("limit")
                 .FetchFormat("auto")
                 .Quality("auto"))
             .BuildUrl(publicId);
+
+    /// <summary>
+    /// Geliştirmede Cloudinary'ye geçmeden önce yerel klasöre yüklenmiş görseller ("local/..."): sadece
+    /// AllowLocalFallback açıkken (Development/Testing) yerelden gösterilir. Canlıda bu ayar kapalıdır.
+    /// </summary>
+    private bool IsLegacyLocal(string publicId) =>
+        _options.AllowLocalFallback && publicId.StartsWith(LocalImageService.PublicIdPrefix, StringComparison.Ordinal);
 }
