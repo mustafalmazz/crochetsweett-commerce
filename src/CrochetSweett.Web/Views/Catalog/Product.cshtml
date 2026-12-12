@@ -28,7 +28,7 @@
             ["@type"] = "Offer",
             ["price"] = Model.Price.Amount.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture),
             ["priceCurrency"] = Model.Price.Currency.ToString(),
-            ["availability"] = "https://schema.org/MadeToOrder",
+            ["availability"] = "https://schema.org/InStock",
             ["url"] = ViewData["Canonical"] as string,
         };
         var product = new Dictionary<string, object?>
@@ -208,7 +208,16 @@
                     var firstActive = group.Values.FirstOrDefault(v => v.IsAvailable)?.Id;
                     var name = "g" + group.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
                     <fieldset class="stack stack--sm">
-                        <legend class="field__label">@group.Name</legend>
+                        @if (group.Display == OptionDisplay.Swatch)
+                        {
+                            @* Renk dairelerinde ad görünmez: seçili rengin adı başlığın yanında (JS seçim değişince günceller). *@
+                            var picked = group.IsRequired ? group.Values.FirstOrDefault(v => v.Id == firstActive)?.Label : null;
+                            <legend class="field__label">@group.Name<span class="option-picked" data-picked="@name">@(picked is null ? null : ": " + picked)</span></legend>
+                        }
+                        else
+                        {
+                            <legend class="field__label">@group.Name</legend>
+                        }
                         @if (group.Display == OptionDisplay.Dropdown)
                         {
                             <select class="select" name="@name">
@@ -238,7 +247,7 @@
                                     if (group.Display == OptionDisplay.Swatch && value.SwatchHex is { } hex)
                                     {
                                         <label class="swatch @(value.IsAvailable ? null : "swatch--unavailable")" title="@value.Label">
-                                            <input type="radio" name="@name" value="@value.Id" checked="@isDefault" disabled="@(!value.IsAvailable)" />
+                                            <input type="radio" name="@name" value="@value.Id" checked="@isDefault" disabled="@(!value.IsAvailable)" data-label="@value.Label" />
                                             <svg class="swatch__color" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="@hex" /></svg>
                                             <span class="visually-hidden">@value.Label</span>
                                         </label>

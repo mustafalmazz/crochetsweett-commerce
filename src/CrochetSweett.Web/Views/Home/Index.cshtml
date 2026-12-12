@@ -11,7 +11,7 @@
     var categories = await Catalog.ListVisibleAsync(lang, Context.RequestAborted);
     var featured = await Products.ListFeaturedAsync(lang, Currencies.Current, 8, Context.RequestAborted);
     // Hero görselleri: fotoğrafı olan ilk iki öne çıkan ürün. Fotoğraf yoksa renkli çerçeve kalır.
-    var heroImages = featured.Where(p => p.Cover is not null).Select(p => p.Cover!).Take(2).ToList();
+    var heroImages = featured.Where(p => p.Cover is not null).Select(p => p.Cover!).Take(1).ToList();
     var reviewHighlights = await Reviews.ListHighlightsAsync(lang, 8, Context.RequestAborted);
     var turkish = lang == "tr";
 }
@@ -19,33 +19,19 @@
 <section class="hero">
     <div class="container split">
         <div class="stack stack--lg">
-            <span class="badge badge--sage badge--dot">@T["Home.Badge"]</span>
             <h1 class="hero__title">@T["Home.HeroLine1"]<br />@T["Home.HeroLine2"] <span class="accent">@T["Home.HeroAccent"]</span></h1>
             <p class="lead">@T["Home.Lead"]</p>
             <div class="cluster">
-                @if (categories.Count > 0)
-                {
-                    <a class="btn btn--primary" asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@categories[0].Slug">@T["Home.ShopCta"]</a>
-                }
-                <a class="btn btn--outline" href="#how">@T["Home.HowCta"]</a>
+                <a class="btn btn--primary btn--lg" asp-controller="Catalog" asp-action="All" asp-route-culture="@lang">@T["Home.ShopCta"]</a>
+                <a class="link-arrow" href="@CrochetSweett.Web.Content.SitePages.Path(CrochetSweett.Web.Content.SitePage.CustomOrder, lang)">@T["Nav.CustomOrder"]</a>
             </div>
         </div>
-        <div class="hero__media" aria-hidden="true">
-            <div class="frame frame--xl frame--tall">
+        <div class="hero__media hero__media--single" aria-hidden="true">
+            <div class="frame frame--xl">
                 @if (heroImages.Count > 0)
                 {
                     <img src="@heroImages[0].Url" alt="" width="@heroImages[0].Width" height="@heroImages[0].Height" fetchpriority="high" decoding="async" />
                 }
-            </div>
-            <div class="frame frame--xl frame--square frame--berry">
-                @if (heroImages.Count > 1)
-                {
-                    <img src="@heroImages[1].Url" alt="" width="@heroImages[1].Width" height="@heroImages[1].Height" decoding="async" />
-                }
-            </div>
-            <div class="hero__note">
-                <strong>@T["Home.NoteTitle"]</strong>
-                <span>@T["Home.NoteText"]</span>
             </div>
         </div>
     </div>
@@ -150,16 +136,5 @@
         </div>
     </section>
 }
-
-<section id="how" class="section section--ink" aria-labelledby="how-title">
-    <div class="container stack stack--xl">
-        <h2 id="how-title">@T["Home.HowTitle"]</h2>
-        <ol class="steps">
-            <li><strong>@T["Home.Step1Title"]</strong><span>@T["Home.Step1Text"]</span></li>
-            <li><strong>@T["Home.Step2Title"]</strong><span>@T["Home.Step2Text"]</span></li>
-            <li><strong>@T["Home.Step3Title"]</strong><span>@T["Home.Step3Text"]</span></li>
-        </ol>
-    </div>
-</section>
 
 <partial name="_HelpBand" model="await SiteContent.GetSiteInfoAsync(Context.RequestAborted)" />

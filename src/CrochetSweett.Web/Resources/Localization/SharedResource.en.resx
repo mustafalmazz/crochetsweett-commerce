@@ -19,8 +19,8 @@
   <data name="Nav.Close" xml:space="preserve"><value>Close menu</value></data>
   <data name="Nav.SeeAll" xml:space="preserve"><value>See all</value></data>
   <data name="Trust.Label" xml:space="preserve"><value>Why CrochetSweett</value></data>
-  <data name="Trust.HandmadeTitle" xml:space="preserve"><value>Handmade to order</value></data>
-  <data name="Trust.HandmadeText" xml:space="preserve"><value>Every piece is crocheted just for you.</value></data>
+  <data name="Trust.HandmadeTitle" xml:space="preserve"><value>Handmade</value></data>
+  <data name="Trust.HandmadeText" xml:space="preserve"><value>Every piece is crocheted by hand.</value></data>
   <data name="Trust.ShippingTitle" xml:space="preserve"><value>Ships worldwide</value></data>
   <data name="Trust.ShippingText" xml:space="preserve"><value>Tracked shipping to Türkiye and abroad.</value></data>
   <data name="Trust.SecureTitle" xml:space="preserve"><value>Secure payment</value></data>
@@ -31,10 +31,10 @@
   <data name="Steps.Payment" xml:space="preserve"><value>Payment</value></data>
   <data name="Steps.Current" xml:space="preserve"><value>(current step)</value></data>
   <data name="Shop.Title" xml:space="preserve"><value>Shop all</value></data>
-  <data name="Shop.Lead" xml:space="preserve"><value>Every handmade crochet piece, in one place. Each one is made to order just for you.</value></data>
+  <data name="Shop.Lead" xml:space="preserve"><value>All our handmade crochet pieces in one place.</value></data>
   <data name="Product.PreviewNotice" xml:space="preserve"><value>Preview: this product is not published yet</value></data>
   <data name="Product.PreviewNoPrice" xml:space="preserve"><value>There is no price in the selected currency yet, so no price is shown.</value></data>
-  <data name="Footer.Tagline" xml:space="preserve"><value>Handmade crochet, made to order in Türkiye.</value></data>
+  <data name="Footer.Tagline" xml:space="preserve"><value>Handmade crochet from Türkiye.</value></data>
   <data name="Footer.Follow" xml:space="preserve"><value>Follow along</value></data>
   <data name="Footer.Payments" xml:space="preserve"><value>Secure payments by iyzico · Visa · Mastercard</value></data>
   <data name="Footer.Legal" xml:space="preserve"><value>Information</value></data>
@@ -45,37 +45,25 @@
   <data name="Legal.Title.Cookies" xml:space="preserve"><value>Cookie Policy</value></data>
   <data name="Legal.LastUpdated" xml:space="preserve"><value>Last updated</value></data>
   <data name="Legal.Preparing" xml:space="preserve"><value>This page is being prepared. Please check back soon.</value></data>
-  <data name="Home.Title" xml:space="preserve"><value>Handmade crochet, made to order</value></data>
-  <data name="Home.Badge" xml:space="preserve"><value>Every piece made to order</value></data>
-  <data name="Home.HeroLine1" xml:space="preserve"><value>Crocheted by hand.</value></data>
-  <data name="Home.HeroLine2" xml:space="preserve"><value>Made for</value></data>
-  <data name="Home.HeroAccent" xml:space="preserve"><value>you.</value></data>
-  <data name="Home.Lead" xml:space="preserve"><value>Granny square bags, colourful vests and little amigurumi friends. Pick a design and your colours; we crochet it stitch by stitch and send it anywhere in the world.</value></data>
+  <data name="Home.Title" xml:space="preserve"><value>Handmade crochet</value></data>
+  <data name="Home.HeroLine1" xml:space="preserve"><value>Crocheted</value></data>
+  <data name="Home.HeroLine2" xml:space="preserve"><value>by</value></data>
+  <data name="Home.HeroAccent" xml:space="preserve"><value>hand.</value></data>
+  <data name="Home.Lead" xml:space="preserve"><value>Granny square bags, colourful vests and little amigurumi friends. Crocheted by hand and shipped worldwide.</value></data>
   <data name="Home.ShopCta" xml:space="preserve"><value>Shop the collection</value></data>
-  <data name="Home.HowCta" xml:space="preserve"><value>How made-to-order works</value></data>
-  <data name="Home.NoteTitle" xml:space="preserve"><value>Any colour you like</value></data>
-  <data name="Home.NoteText" xml:space="preserve"><value>Choose from our yarn palette on every product.</value></data>
   <data name="Home.Categories" xml:space="preserve"><value>Shop by category</value></data>
   <data name="Home.CategoryMore" xml:space="preserve"><value>Browse</value></data>
-  <data name="Home.HowTitle" xml:space="preserve"><value>Made to order, start to finish</value></data>
-  <data name="Home.Step1Title" xml:space="preserve"><value>Pick a design and colours</value></data>
-  <data name="Home.Step1Text" xml:space="preserve"><value>Choose a piece and the yarn colours you love. You pay once, securely.</value></data>
-  <data name="Home.Step2Title" xml:space="preserve"><value>We crochet it by hand</value></data>
-  <data name="Home.Step2Text" xml:space="preserve"><value>Your piece is made just for you, stitch by stitch. We email you when it is on its way.</value></data>
-  <data name="Home.Step3Title" xml:space="preserve"><value>Shipped to your door</value></data>
-  <data name="Home.Step3Text" xml:space="preserve"><value>Tracked shipping to Türkiye and worldwide. Follow your order with the link in your email.</value></data>
   <data name="Catalog.Empty" xml:space="preserve"><value>New pieces are on the hook. Check back soon.</value></data>
   <data name="Home.Featured" xml:space="preserve"><value>Fresh off the hook</value></data>
-  <data name="Product.MadeToOrder" xml:space="preserve"><value>Made to order</value></data>
-  <data name="Product.ShipsRange" xml:space="preserve"><value>Made to order · ships in {0}–{1} days</value></data>
-  <data name="Product.ShipsDays" xml:space="preserve"><value>Made to order · ships in {0} days</value></data>
-  <data name="Product.ShipsOneDay" xml:space="preserve"><value>Made to order · ships in 1 day</value></data>
+  <data name="Product.ShipsRange" xml:space="preserve"><value>Ships in {0}–{1} days</value></data>
+  <data name="Product.ShipsDays" xml:space="preserve"><value>Ships in {0} days</value></data>
+  <data name="Product.ShipsOneDay" xml:space="preserve"><value>Ships in 1 day</value></data>
   <data name="Product.Gallery" xml:space="preserve"><value>Product photos</value></data>
   <data name="Product.ShowPhoto" xml:space="preserve"><value>Show photo {0}</value></data>
   <data name="Product.OptionNone" xml:space="preserve"><value>None</value></data>
   <data name="Product.AddToCart" xml:space="preserve"><value>Add to cart</value></data>
   <data name="Product.Details" xml:space="preserve"><value>Details</value></data>
-  <data name="Product.DetailsText" xml:space="preserve"><value>Crocheted by hand and made to order. Because every piece is made stitch by stitch, small variations make yours one of a kind.</value></data>
+  <data name="Product.DetailsText" xml:space="preserve"><value>Crocheted by hand. Because every piece is made stitch by stitch, small variations make yours one of a kind.</value></data>
   <data name="Product.Care" xml:space="preserve"><value>Care</value></data>
   <data name="Product.Shipping" xml:space="preserve"><value>Shipping</value></data>
   <data name="Product.ShippingText" xml:space="preserve"><value>We ship worldwide with tracking. The shipping cost is shown at checkout, before you pay.</value></data>
@@ -98,7 +86,7 @@
   <data name="Cart.RemoveItem" xml:space="preserve"><value>Remove {0} from cart</value></data>
   <data name="Cart.Each" xml:space="preserve"><value>{0} each</value></data>
   <data name="Cart.EmptyTitle" xml:space="preserve"><value>Your cart is empty</value></data>
-  <data name="Cart.EmptyLead" xml:space="preserve"><value>Every piece is crocheted by hand, just for you. Find something you love.</value></data>
+  <data name="Cart.EmptyLead" xml:space="preserve"><value>Browse our handmade pieces and find something you love.</value></data>
   <data name="Cart.StartShopping" xml:space="preserve"><value>Browse the shop</value></data>
   <data name="Cart.ContinueShopping" xml:space="preserve"><value>Continue shopping</value></data>
   <data name="Cart.Unavailable" xml:space="preserve"><value>No longer available</value></data>
@@ -107,7 +95,7 @@
   <data name="Cart.Subtotal" xml:space="preserve"><value>Subtotal</value></data>
   <data name="Cart.Shipping" xml:space="preserve"><value>Shipping</value></data>
   <data name="Cart.ShippingAtCheckout" xml:space="preserve"><value>Calculated at checkout</value></data>
-  <data name="Cart.ProductionNote" xml:space="preserve"><value>Made to order: ships within {0} days.</value></data>
+  <data name="Cart.ProductionNote" xml:space="preserve"><value>Ships within {0} days.</value></data>
   <data name="Cart.Checkout" xml:space="preserve"><value>Go to checkout</value></data>
   <data name="Cart.RemoveUnavailableFirst" xml:space="preserve"><value>Remove the unavailable items to continue.</value></data>
   <data name="Checkout.Title" xml:space="preserve"><value>Checkout</value></data>
@@ -160,7 +148,7 @@
   <data name="Order.Status.Cancelled" xml:space="preserve"><value>Cancelled</value></data>
   <data name="Order.Status.Refunded" xml:space="preserve"><value>Refunded</value></data>
   <data name="Order.Lead.PendingPayment" xml:space="preserve"><value>We'll start making your order as soon as the payment is complete.</value></data>
-  <data name="Order.Lead.Paid" xml:space="preserve"><value>Payment received. Your piece will be crocheted by hand, just for you.</value></data>
+  <data name="Order.Lead.Paid" xml:space="preserve"><value>Payment received. We're getting your order ready.</value></data>
   <data name="Order.Lead.InProduction" xml:space="preserve"><value>Your order is on the hook right now.</value></data>
   <data name="Order.Lead.Shipped" xml:space="preserve"><value>Your order is on its way.</value></data>
   <data name="Order.Lead.Delivered" xml:space="preserve"><value>Your order has been delivered. We hope you love it!</value></data>
@@ -171,12 +159,12 @@
   <data name="Order.Payment.pending" xml:space="preserve"><value>We're still confirming your payment. Please check this page again in a few minutes before trying to pay again.</value></data>
   <data name="Order.Payment.unavailable" xml:space="preserve"><value>Online payment is temporarily unavailable. Your order is saved; please try again in a few minutes.</value></data>
   <data name="About.Title" xml:space="preserve"><value>About us</value></data>
-  <data name="About.Description" xml:space="preserve"><value>The story behind CrochetSweett: a small studio hand-crocheting every piece to order.</value></data>
+  <data name="About.Description" xml:space="preserve"><value>The story behind CrochetSweett: a small studio crocheting every piece by hand.</value></data>
   <data name="About.Eyebrow" xml:space="preserve"><value>Our story</value></data>
   <data name="About.Heading" xml:space="preserve"><value>Stitch by stitch, with love</value></data>
   <data name="About.PhotoAlt" xml:space="preserve"><value>A glimpse of the CrochetSweett studio</value></data>
   <data name="About.NoteTitle" xml:space="preserve"><value>One at a time, by hand</value></data>
-  <data name="About.NoteText" xml:space="preserve"><value>No mass production: every order starts just for you.</value></data>
+  <data name="About.NoteText" xml:space="preserve"><value>No mass production: every piece is crocheted by hand.</value></data>
   <data name="About.ValuesTitle" xml:space="preserve"><value>What we care about</value></data>
   <data name="About.Value1Title" xml:space="preserve"><value>Truly handmade</value></data>
   <data name="About.Value1Text" xml:space="preserve"><value>Every piece is crocheted by hand over many hours. Small variations make it one of a kind.</value></data>
@@ -322,7 +310,7 @@ You can always reach us by replying to this email.</value></data>
   <data name="Email.Confirmed.Subject" xml:space="preserve"><value>Thank you for your order · {0}</value></data>
   <data name="Email.Confirmed.Preheader" xml:space="preserve"><value>Your payment is confirmed and we're getting ready to make your order.</value></data>
   <data name="Email.Confirmed.Heading" xml:space="preserve"><value>Thank you, {0}!</value></data>
-  <data name="Email.Confirmed.Body" xml:space="preserve"><value>Your payment is confirmed. Every piece is crocheted by hand just for you, and we plan to ship your order within {0} days. We'll write again when we start making it and when it ships.</value></data>
+  <data name="Email.Confirmed.Body" xml:space="preserve"><value>Your payment is confirmed and we plan to ship your order within {0} days. We'll write again when we start preparing it and when it ships.</value></data>
   <data name="Email.Production.Subject" xml:space="preserve"><value>We've started making your order · {0}</value></data>
   <data name="Email.Production.Preheader" xml:space="preserve"><value>The yarn is picked and the first stitches are on the hook.</value></data>
   <data name="Email.Production.Heading" xml:space="preserve"><value>On the hook!</value></data>
@@ -389,4 +377,12 @@ You can always reach us by replying to this email.</value></data>
   <data name="Search.Browse" xml:space="preserve"><value>Browse categories</value></data>
   <data name="Home.ReviewsTitle" xml:space="preserve"><value>What our customers say</value></data>
   <data name="Footer.SecurePayment" xml:space="preserve"><value>Secure payment</value></data>
+  <data name="Listing.Categories" xml:space="preserve"><value>Categories</value></data>
+  <data name="Listing.Count" xml:space="preserve"><value>{0} products</value></data>
+  <data name="Listing.CountOne" xml:space="preserve"><value>1 product</value></data>
+  <data name="Listing.SortLabel" xml:space="preserve"><value>Sort by</value></data>
+  <data name="Listing.Sort.Featured" xml:space="preserve"><value>Featured</value></data>
+  <data name="Listing.Sort.Newest" xml:space="preserve"><value>Newest</value></data>
+  <data name="Listing.Sort.PriceLow" xml:space="preserve"><value>Price: low to high</value></data>
+  <data name="Listing.Sort.PriceHigh" xml:space="preserve"><value>Price: high to low</value></data>
 </root>

@@ -296,6 +296,33 @@
         });
     })();
 
+    // Ürün sayfası: seçilen rengin adı başlıkta ("Renk: Böğürtlen").
+    document.addEventListener('change', function (event) {
+        var input = event.target instanceof HTMLInputElement && event.target.hasAttribute('data-label') ? event.target : null;
+        if (!input) {
+            return;
+        }
+        var picked = document.querySelector('[data-picked="' + input.name + '"]');
+        if (picked) {
+            picked.textContent = ': ' + input.getAttribute('data-label');
+        }
+    });
+
+    // Seçince gönderilen GET formları (ürün sıralaması). Boş değer adrese yazılmaz (varsayılan sıra temiz adres).
+    document.addEventListener('change', function (event) {
+        var select = event.target instanceof HTMLSelectElement && event.target.hasAttribute('data-autosubmit') ? event.target : null;
+        if (!select || !select.form) {
+            return;
+        }
+        var url = new URL(select.form.action, window.location.href);
+        if (select.value) {
+            url.searchParams.set(select.name, select.value);
+        } else {
+            url.searchParams.delete(select.name);
+        }
+        window.location.assign(url.toString());
+    });
+
     // Alpine bileşenleri. CSP build'de x-data yalnızca burada kayıtlı adlarla çalışır (ifade değerlendirmesi yok).
     document.addEventListener('alpine:init', function () {
         // Örnek: Alpine.data('quantity', function () { return { qty: 1, inc: function () { this.qty++; } }; });

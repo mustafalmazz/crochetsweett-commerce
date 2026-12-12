@@ -4,7 +4,32 @@
     {
       "name": "crochetsweett-preview",
       "runtimeExecutable": "dotnet",
-      "runtimeArgs": ["run", "--project", "src/CrochetSweett.Web", "--launch-profile", "https"],
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "src/CrochetSweett.Web",
+        "--launch-profile",
+        "https"
+      ],
+      "env": {
+        "ConnectionStrings__Default": "Server=(localdb)\\MSSQLLocalDB;Database=CrochetSweett_Preview;Trusted_Connection=True;TrustServerCertificate=True",
+        "Database__MigrateOnStartup": "true"
+      },
+      "port": 7262,
+      "url": "https://localhost:7262"
+    },
+    {
+      "name": "crochetsweett-lan",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "src/CrochetSweett.Web",
+        "--launch-profile",
+        "https",
+        "--urls",
+        "https://0.0.0.0:7262"
+      ],
       "env": {
         "ConnectionStrings__Default": "Server=(localdb)\\MSSQLLocalDB;Database=CrochetSweett_Preview;Trusted_Connection=True;TrustServerCertificate=True",
         "Database__MigrateOnStartup": "true"

@@ -3,6 +3,7 @@ using CrochetSweett.Application.Catalog;
 using CrochetSweett.Application.Content;
 using CrochetSweett.Application.Engagement;
 using CrochetSweett.Domain.Common;
+using CrochetSweett.Web.Catalog;
 using CrochetSweett.Web.Localization;
 using CrochetSweett.Web.Pricing;
 using CrochetSweett.Web.Seo;
@@ -13,7 +14,7 @@ using Microsoft.Extensions.Localization;
 namespace CrochetSweett.Web.Controllers;
 
 /// <summary>Kategori sayfası modeli: kategori + o kategorideki yayındaki ürün kartları.</summary>
-public sealed record CategoryPageModel(CategoryView Category, IReadOnlyList<ProductCard> Products);
+public sealed record CategoryPageModel(CategoryView Category, ListingModel Listing);
 
 /// <summary>Arama sayfası ve öneri listesi modeli.</summary>
 public sealed record SearchPageModel(string Query, IReadOnlyList<ProductCard> Products);
@@ -38,7 +39,7 @@ public sealed class CatalogController(
 
     /// <summary>"Tüm ürünler": /en/shop, /tr/shop.</summary>
     [HttpGet("shop")]
-    public async Task<IActionResult> All(CancellationToken cancellationToken)
+    public async Task<IActionResult> All(string? sort, CancellationToken cancellationToken)
     {
         var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         ViewData["Title"] = localizer["Shop.Title"].Value;
@@ -48,8 +49,10 @@ public sealed class CatalogController(
         ViewData["AlternateUrl"] = Url.Action(nameof(All), new { culture = OtherCulture(culture) });
         ViewData["Canonical"] = HttpContext.Absolute(Url.Action(nameof(All), new { culture }));
 
+        var order = ProductListing.Parse(sort);
         var cards = await products.ListAllAsync(culture, currencies.Current, cancellationToken);
-        return View(cards);
+        var visible = await categories.ListVisibleAsync(culture, cancellationToken);
+        return View(new ListingModel(ProductListing.Apply(cards, order), order, visible, null));
     }
 
     /// <summary>Arama sonuçları: /en/search?q=, /tr/search?q= (dizine eklenmez).</summary>
@@ -79,7 +82,7 @@ public sealed class CatalogController(
     }
 
     [HttpGet("c/{slug}")]
-    public async Task<IActionResult> Category(string slug, CancellationToken cancellationToken)
+    public async Task<IActionResult> Category(string slug, string? sort, CancellationToken cancellationToken)
     {
         var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         var category = await categories.FindBySlugAsync(culture, slug, cancellationToken);
@@ -95,8 +98,10 @@ public sealed class CatalogController(
         ViewData["AlternateUrl"] = Url.Action(nameof(Category), new { culture = otherCulture, slug = category.AlternateSlug });
         ViewData["Canonical"] = HttpContext.Absolute(Url.Action(nameof(Category), new { culture, slug = category.Slug }));
 
+        var order = ProductListing.Parse(sort);
         var cards = await products.ListByCategoryAsync(culture, category.Id, currencies.Current, cancellationToken);
-        return View(new CategoryPageModel(category, cards));
+        var visible = await categories.ListVisibleAsync(culture, cancellationToken);
+        return View(new CategoryPageModel(category, new ListingModel(ProductListing.Apply(cards, order), order, visible, category.Slug)));
     }
 
     [HttpGet("p/{slug}")]

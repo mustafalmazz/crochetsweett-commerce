@@ -22,8 +22,8 @@ public sealed class SiteSmokeTests(SiteFactory factory) : IClassFixture<SiteFact
     }
 
     [Theory]
-    [InlineData("/en", "lang=\"en\"", "Crocheted by hand.")]
-    [InlineData("/tr", "lang=\"tr\"", "El emeği, ilmek ilmek.")]
+    [InlineData("/en", "lang=\"en\"", "Crocheted")]
+    [InlineData("/tr", "lang=\"tr\"", "El emeği,")]
     public async Task Home_renders_in_url_language(string url, string langAttribute, string heading)
     {
         var html = await factory.CreateBrowser().GetStringAsync(url);

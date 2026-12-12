@@ -35,6 +35,15 @@
   </div>
 </div>
 
+@* Bölüm sekmeleri: uzun sayfada bölümlere atlar; üstte sabit kalır, görünen bölüm vurgulanır (admin.js). *@
+<nav class="section-tabs" aria-label="Ürün bölümleri" data-section-tabs>
+  <a href="#status">Durum</a>
+  <a href="#details">Bilgiler</a>
+  <a href="#prices">Fiyatlar</a>
+  <a href="#images">Fotoğraflar <span class="section-tabs__count">@product.Images.Count</span></a>
+  <a href="#options">Seçenekler <span class="section-tabs__count">@product.OptionGroups.Count</span></a>
+</nav>
+
 @* "All" hata yokken style="display:none" basar (CSP); sadece hata varken çiz. *@
 @if (!ViewData.ModelState.IsValid)
 {
@@ -42,7 +51,7 @@
 }
 
 @* a) Durum *@
-<section class="panel stack" aria-labelledby="status-title">
+<section id="status" class="panel stack" aria-labelledby="status-title">
   <div class="cluster">
     <h2 id="status-title" class="small eyebrow">Durum</h2>
     <partial name="_StatusBadge" model="product.Status" />
@@ -94,7 +103,7 @@
 </section>
 
 @* b) Bilgiler *@
-<form method="post" asp-action="Details" asp-route-id="@product.Id" class="panel stack stack--lg" novalidate aria-labelledby="details-title">
+<form id="details" method="post" asp-action="Details" asp-route-id="@product.Id" class="panel stack stack--lg" novalidate aria-labelledby="details-title" data-dirty-watch>
   <h2 id="details-title" class="small eyebrow">Bilgiler</h2>
   <input type="hidden" name="Version" value="@product.Version" />
 
@@ -171,13 +180,14 @@
     </div>
   </div>
 
-  <div class="cluster form-actions">
+  <div class="cluster form-actions form-actions--sticky">
+    <span class="form-actions__dirty">Kaydedilmemiş değişiklik var</span>
     <button type="submit" class="btn btn--primary">Bilgileri kaydet</button>
   </div>
 </form>
 
 @* c) Fiyatlar *@
-<form method="post" asp-action="Prices" asp-route-id="@product.Id" class="panel stack stack--lg" novalidate aria-labelledby="prices-title">
+<form id="prices" method="post" asp-action="Prices" asp-route-id="@product.Id" class="panel stack stack--lg" novalidate aria-labelledby="prices-title" data-dirty-watch>
   <h2 id="prices-title" class="small eyebrow">Fiyatlar</h2>
   <p class="field__hint">Her para birimi ayrı girilir, kur dönüşümü yapılmaz. Boş bırakılan para biriminde ürün satılamaz. Eski fiyat (opsiyonel) indirim gösterimi içindir ve satış fiyatından büyük olmalıdır.</p>
   <input type="hidden" name="Version" value="@product.Version" />
@@ -198,13 +208,14 @@
     }
   </div>
 
-  <div class="cluster form-actions">
+  <div class="cluster form-actions form-actions--sticky">
+    <span class="form-actions__dirty">Kaydedilmemiş değişiklik var</span>
     <button type="submit" class="btn btn--primary">Fiyatları kaydet</button>
   </div>
 </form>
 
 @* d) Görseller *@
-<section class="panel stack stack--lg" aria-labelledby="images-title">
+<section id="images" class="panel stack stack--lg" aria-labelledby="images-title">
   <h2 id="images-title" class="small eyebrow">Görseller</h2>
   <p class="field__hint">İlk görsel kapak görselidir. En fazla @ProductImage.MaxPerProduct görsel eklenebilir (JPG, PNG, WEBP veya HEIC, en fazla 15 MB).</p>
 
@@ -278,7 +289,7 @@
 </section>
 
 @* e) Seçenekler *@
-<section class="stack stack--lg" aria-labelledby="options-title">
+<section id="options" class="stack stack--lg" aria-labelledby="options-title">
   <div class="stack stack--sm">
     <h2 id="options-title" class="small eyebrow">Seçenekler</h2>
     <p class="field__hint">Renk, boyut gibi seçimler. Bir değerde fiyat farkı girerseniz tüm para birimlerinde girilmelidir (fark yoksa hepsini boş bırakın).</p>

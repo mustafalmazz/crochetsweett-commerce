@@ -47,6 +47,17 @@ public sealed class AdminProductsTests(SiteFactory factory) : IClassFixture<Site
         Assert.Contains("Örgü Çanta " + token, html, StringComparison.Ordinal);
         Assert.Contains("Taslak", html, StringComparison.Ordinal);
 
+        // Bölüm sekmeleri ve kaydedilmemiş değişiklik izleyen yapışkan kaydet çubukları (bilgiler + fiyatlar).
+        Assert.Contains("data-section-tabs", html, StringComparison.Ordinal);
+        foreach (var id in new[] { "status", "details", "prices", "images", "options" })
+        {
+            Assert.Contains($"href=\"#{id}\"", html, StringComparison.Ordinal);
+            Assert.Contains($"id=\"{id}\"", html, StringComparison.Ordinal);
+        }
+
+        Assert.Equal(2, html.Split("data-dirty-watch").Length - 1);
+        Assert.Equal(2, html.Split("form-actions--sticky").Length - 1);
+
         var list = await client.GetStringAsync("/admin/products");
         Assert.Contains("Örgü Çanta " + token, list, StringComparison.Ordinal);
     }
@@ -486,10 +497,12 @@ public sealed class AdminProductsTests(SiteFactory factory) : IClassFixture<Site
         var token = Unique();
         Assert.True((await service.CreateDraftAsync(new ProductCreateInput { CategoryId = categoryId, NameTr = "Çanta " + token, NameEn = "Bag " + token })).Succeeded);
 
-        var all = await service.ListAsync(new ProductListFilter());
-        Assert.Equal(all.Count, (await service.ListAsync(new ProductListFilter(Query: null))).Count);
-        Assert.Equal(all.Count, (await service.ListAsync(new ProductListFilter(Query: ""))).Count);
-        Assert.Equal(all.Count, (await service.ListAsync(new ProductListFilter(Query: "   "))).Count);
+        // Filtre yok = kategorideki tüm ürünler. Kategoriyle sınırlanır: paralel çalışan testler başka ürünler ekleyebilir.
+        var all = await service.ListAsync(new ProductListFilter(CategoryId: categoryId));
+        Assert.Single(all);
+        Assert.Single(await service.ListAsync(new ProductListFilter(CategoryId: categoryId, Query: null)));
+        Assert.Single(await service.ListAsync(new ProductListFilter(CategoryId: categoryId, Query: "")));
+        Assert.Single(await service.ListAsync(new ProductListFilter(CategoryId: categoryId, Query: "   ")));
 
         var client = await LoggedInAsync();
         var html = await client.GetStringAsync("/admin/products?query=bag+" + token);

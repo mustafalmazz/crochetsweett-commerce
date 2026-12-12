@@ -19,8 +19,8 @@
   <data name="Nav.Close" xml:space="preserve"><value>Menüyü kapat</value></data>
   <data name="Nav.SeeAll" xml:space="preserve"><value>Tümünü gör</value></data>
   <data name="Trust.Label" xml:space="preserve"><value>Neden CrochetSweett</value></data>
-  <data name="Trust.HandmadeTitle" xml:space="preserve"><value>Elde, siparişe özel</value></data>
-  <data name="Trust.HandmadeText" xml:space="preserve"><value>Her parça sizin için ilmek ilmek örülür.</value></data>
+  <data name="Trust.HandmadeTitle" xml:space="preserve"><value>El yapımı</value></data>
+  <data name="Trust.HandmadeText" xml:space="preserve"><value>Her parça ilmek ilmek elde örülür.</value></data>
   <data name="Trust.ShippingTitle" xml:space="preserve"><value>Dünyanın her yerine</value></data>
   <data name="Trust.ShippingText" xml:space="preserve"><value>Türkiye'ye ve yurt dışına takipli kargo.</value></data>
   <data name="Trust.SecureTitle" xml:space="preserve"><value>Güvenli ödeme</value></data>
@@ -31,10 +31,10 @@
   <data name="Steps.Payment" xml:space="preserve"><value>Ödeme</value></data>
   <data name="Steps.Current" xml:space="preserve"><value>(şu anki adım)</value></data>
   <data name="Shop.Title" xml:space="preserve"><value>Tüm ürünler</value></data>
-  <data name="Shop.Lead" xml:space="preserve"><value>Tüm el yapımı tığ işi ürünler tek sayfada. Her biri sadece sizin için, siparişe özel örülür.</value></data>
+  <data name="Shop.Lead" xml:space="preserve"><value>Tüm el yapımı tığ işi ürünlerimiz tek sayfada.</value></data>
   <data name="Product.PreviewNotice" xml:space="preserve"><value>Önizleme: bu ürün henüz yayında değil</value></data>
   <data name="Product.PreviewNoPrice" xml:space="preserve"><value>Seçili para biriminde henüz fiyat yok, bu yüzden fiyat gösterilmiyor.</value></data>
-  <data name="Footer.Tagline" xml:space="preserve"><value>Türkiye'de siparişe özel örülen el yapımı ürünler.</value></data>
+  <data name="Footer.Tagline" xml:space="preserve"><value>Türkiye'de elde örülen tığ işi ürünler.</value></data>
   <data name="Footer.Follow" xml:space="preserve"><value>Bizi takip edin</value></data>
   <data name="Footer.Payments" xml:space="preserve"><value>iyzico ile güvenli ödeme · Visa · Mastercard</value></data>
   <data name="Footer.Legal" xml:space="preserve"><value>Bilgi</value></data>
@@ -45,37 +45,25 @@
   <data name="Legal.Title.Cookies" xml:space="preserve"><value>Çerez Politikası</value></data>
   <data name="Legal.LastUpdated" xml:space="preserve"><value>Son güncelleme</value></data>
   <data name="Legal.Preparing" xml:space="preserve"><value>Bu sayfa hazırlanıyor. Lütfen daha sonra tekrar bakın.</value></data>
-  <data name="Home.Title" xml:space="preserve"><value>Siparişe özel el yapımı tığ işi</value></data>
-  <data name="Home.Badge" xml:space="preserve"><value>Her ürün siparişe özel örülür</value></data>
-  <data name="Home.HeroLine1" xml:space="preserve"><value>El emeği, ilmek ilmek.</value></data>
-  <data name="Home.HeroLine2" xml:space="preserve"><value>Tamamen</value></data>
-  <data name="Home.HeroAccent" xml:space="preserve"><value>size özel.</value></data>
-  <data name="Home.Lead" xml:space="preserve"><value>Granny square çantalar, rengârenk yelekler ve minik amigurumi dostlar. Modeli ve renklerinizi seçin; biz ilmek ilmek örelim, dünyanın her yerine gönderelim.</value></data>
+  <data name="Home.Title" xml:space="preserve"><value>El yapımı tığ işi</value></data>
+  <data name="Home.HeroLine1" xml:space="preserve"><value>El emeği,</value></data>
+  <data name="Home.HeroLine2" xml:space="preserve"><value>ilmek</value></data>
+  <data name="Home.HeroAccent" xml:space="preserve"><value>ilmek.</value></data>
+  <data name="Home.Lead" xml:space="preserve"><value>Granny square çantalar, rengârenk yelekler ve minik amigurumi dostlar. Elde örülür, dünyanın her yerine gönderilir.</value></data>
   <data name="Home.ShopCta" xml:space="preserve"><value>Koleksiyonu keşfet</value></data>
-  <data name="Home.HowCta" xml:space="preserve"><value>Siparişe özel üretim nasıl işler?</value></data>
-  <data name="Home.NoteTitle" xml:space="preserve"><value>Dilediğiniz renkte</value></data>
-  <data name="Home.NoteText" xml:space="preserve"><value>Her üründe ip paletimizden renk seçebilirsiniz.</value></data>
   <data name="Home.Categories" xml:space="preserve"><value>Kategoriler</value></data>
   <data name="Home.CategoryMore" xml:space="preserve"><value>İncele</value></data>
-  <data name="Home.HowTitle" xml:space="preserve"><value>Baştan sona siparişe özel</value></data>
-  <data name="Home.Step1Title" xml:space="preserve"><value>Modeli ve renkleri seçin</value></data>
-  <data name="Home.Step1Text" xml:space="preserve"><value>Bir ürün ve sevdiğiniz ip renklerini seçin. Ödemeyi bir kez, güvenle yaparsınız.</value></data>
-  <data name="Home.Step2Title" xml:space="preserve"><value>Elde örüyoruz</value></data>
-  <data name="Home.Step2Text" xml:space="preserve"><value>Ürününüz sadece sizin için, ilmek ilmek örülür. Yola çıktığında size e-posta göndeririz.</value></data>
-  <data name="Home.Step3Title" xml:space="preserve"><value>Kapınıza gelsin</value></data>
-  <data name="Home.Step3Text" xml:space="preserve"><value>Türkiye'ye ve tüm dünyaya takipli kargo. Siparişinizi e-postadaki bağlantıdan izleyebilirsiniz.</value></data>
   <data name="Catalog.Empty" xml:space="preserve"><value>Yeni ürünler tığda. Çok yakında burada.</value></data>
   <data name="Home.Featured" xml:space="preserve"><value>Yeni tığdan çıkanlar</value></data>
-  <data name="Product.MadeToOrder" xml:space="preserve"><value>Siparişe özel</value></data>
-  <data name="Product.ShipsRange" xml:space="preserve"><value>Siparişe özel · {0}–{1} günde kargoda</value></data>
-  <data name="Product.ShipsDays" xml:space="preserve"><value>Siparişe özel · {0} günde kargoda</value></data>
-  <data name="Product.ShipsOneDay" xml:space="preserve"><value>Siparişe özel · 1 günde kargoda</value></data>
+  <data name="Product.ShipsRange" xml:space="preserve"><value>{0}–{1} günde kargoda</value></data>
+  <data name="Product.ShipsDays" xml:space="preserve"><value>{0} günde kargoda</value></data>
+  <data name="Product.ShipsOneDay" xml:space="preserve"><value>1 günde kargoda</value></data>
   <data name="Product.Gallery" xml:space="preserve"><value>Ürün fotoğrafları</value></data>
   <data name="Product.ShowPhoto" xml:space="preserve"><value>{0}. fotoğrafı göster</value></data>
   <data name="Product.OptionNone" xml:space="preserve"><value>Yok</value></data>
   <data name="Product.AddToCart" xml:space="preserve"><value>Sepete ekle</value></data>
   <data name="Product.Details" xml:space="preserve"><value>Ürün detayları</value></data>
-  <data name="Product.DetailsText" xml:space="preserve"><value>El yapımı tığ işi, siparişe özel örülür. Her parça ilmek ilmek elde işlendiği için küçük farklılıklar ürününüzü tek yapar.</value></data>
+  <data name="Product.DetailsText" xml:space="preserve"><value>El yapımı tığ işi. Her parça ilmek ilmek elde işlendiği için küçük farklılıklar ürününüzü tek yapar.</value></data>
   <data name="Product.Care" xml:space="preserve"><value>Bakım</value></data>
   <data name="Product.Shipping" xml:space="preserve"><value>Kargo</value></data>
   <data name="Product.ShippingText" xml:space="preserve"><value>Dünya genelinde takipli gönderim yapıyoruz. Kargo ücreti, ödeme yapmadan önce ödeme adımında gösterilir.</value></data>
@@ -98,7 +86,7 @@
   <data name="Cart.RemoveItem" xml:space="preserve"><value>{0} ürününü sepetten çıkar</value></data>
   <data name="Cart.Each" xml:space="preserve"><value>Adedi {0}</value></data>
   <data name="Cart.EmptyTitle" xml:space="preserve"><value>Sepetiniz boş</value></data>
-  <data name="Cart.EmptyLead" xml:space="preserve"><value>Her parça sizin için elde örülüyor. Sevdiğiniz bir şey bulun.</value></data>
+  <data name="Cart.EmptyLead" xml:space="preserve"><value>El yapımı parçalarımıza göz atın, sevdiğiniz bir şey bulun.</value></data>
   <data name="Cart.StartShopping" xml:space="preserve"><value>Ürünlere göz atın</value></data>
   <data name="Cart.ContinueShopping" xml:space="preserve"><value>Alışverişe devam et</value></data>
   <data name="Cart.Unavailable" xml:space="preserve"><value>Artık mevcut değil</value></data>
@@ -107,7 +95,7 @@
   <data name="Cart.Subtotal" xml:space="preserve"><value>Ara toplam</value></data>
   <data name="Cart.Shipping" xml:space="preserve"><value>Kargo</value></data>
   <data name="Cart.ShippingAtCheckout" xml:space="preserve"><value>Ödeme adımında hesaplanır</value></data>
-  <data name="Cart.ProductionNote" xml:space="preserve"><value>Siparişe özel üretilir: {0} gün içinde kargoda.</value></data>
+  <data name="Cart.ProductionNote" xml:space="preserve"><value>{0} gün içinde kargoda.</value></data>
   <data name="Cart.Checkout" xml:space="preserve"><value>Ödemeye geç</value></data>
   <data name="Cart.RemoveUnavailableFirst" xml:space="preserve"><value>Devam etmek için mevcut olmayan ürünleri çıkarın.</value></data>
   <data name="Checkout.Title" xml:space="preserve"><value>Ödeme</value></data>
@@ -160,7 +148,7 @@
   <data name="Order.Status.Cancelled" xml:space="preserve"><value>İptal edildi</value></data>
   <data name="Order.Status.Refunded" xml:space="preserve"><value>İade edildi</value></data>
   <data name="Order.Lead.PendingPayment" xml:space="preserve"><value>Ödeme tamamlanınca siparişinizi örmeye başlıyoruz.</value></data>
-  <data name="Order.Lead.Paid" xml:space="preserve"><value>Ödemeniz alındı. Ürününüz sizin için elde örülecek.</value></data>
+  <data name="Order.Lead.Paid" xml:space="preserve"><value>Ödemeniz alındı. Siparişinizi hazırlamaya başlıyoruz.</value></data>
   <data name="Order.Lead.InProduction" xml:space="preserve"><value>Siparişiniz şu an örülüyor.</value></data>
   <data name="Order.Lead.Shipped" xml:space="preserve"><value>Siparişiniz yola çıktı.</value></data>
   <data name="Order.Lead.Delivered" xml:space="preserve"><value>Siparişiniz teslim edildi. Umarız çok seversiniz!</value></data>
@@ -171,12 +159,12 @@
   <data name="Order.Payment.pending" xml:space="preserve"><value>Ödemeniz henüz doğrulanamadı. Tekrar ödemeyi denemeden önce birkaç dakika sonra bu sayfaya tekrar bakın.</value></data>
   <data name="Order.Payment.unavailable" xml:space="preserve"><value>Çevrim içi ödeme şu an kullanılamıyor. Siparişiniz kaydedildi; lütfen birkaç dakika sonra tekrar deneyin.</value></data>
   <data name="About.Title" xml:space="preserve"><value>Hakkımızda</value></data>
-  <data name="About.Description" xml:space="preserve"><value>CrochetSweett'in hikâyesi: her parçayı siparişe özel, elde ören küçük bir atölye.</value></data>
+  <data name="About.Description" xml:space="preserve"><value>CrochetSweett'in hikâyesi: tığ işi parçaları elde ören küçük bir atölye.</value></data>
   <data name="About.Eyebrow" xml:space="preserve"><value>Hikâyemiz</value></data>
   <data name="About.Heading" xml:space="preserve"><value>İlmek ilmek, sevgiyle</value></data>
   <data name="About.PhotoAlt" xml:space="preserve"><value>CrochetSweett atölyesinden bir kare</value></data>
   <data name="About.NoteTitle" xml:space="preserve"><value>Tek tek, elde</value></data>
-  <data name="About.NoteText" xml:space="preserve"><value>Seri üretim yok; her sipariş sizin için başlar.</value></data>
+  <data name="About.NoteText" xml:space="preserve"><value>Seri üretim yok; her parça elde örülür.</value></data>
   <data name="About.ValuesTitle" xml:space="preserve"><value>Neye önem veriyoruz</value></data>
   <data name="About.Value1Title" xml:space="preserve"><value>Gerçek el emeği</value></data>
   <data name="About.Value1Text" xml:space="preserve"><value>Her parça tığla, saatlerce süren bir emekle örülür. Küçük farklılıklar onu tek yapar.</value></data>
@@ -322,7 +310,7 @@ Bu e-postayı yanıtlayarak bize her zaman ulaşabilirsiniz.</value></data>
   <data name="Email.Confirmed.Subject" xml:space="preserve"><value>Siparişiniz alındı · {0}</value></data>
   <data name="Email.Confirmed.Preheader" xml:space="preserve"><value>Ödemeniz alındı; siparişiniz için örmeye hazırlanıyoruz.</value></data>
   <data name="Email.Confirmed.Heading" xml:space="preserve"><value>Teşekkürler, {0}!</value></data>
-  <data name="Email.Confirmed.Body" xml:space="preserve"><value>Ödemeniz alındı ve siparişiniz onaylandı. Her parça sizin için elde örülür; siparişinizi {0} gün içinde kargoya vermeyi planlıyoruz. Örmeye başladığımızda ve kargoya verdiğimizde size yeniden yazacağız.</value></data>
+  <data name="Email.Confirmed.Body" xml:space="preserve"><value>Ödemeniz alındı ve siparişiniz onaylandı. Siparişinizi {0} gün içinde kargoya vermeyi planlıyoruz. Hazırlamaya başladığımızda ve kargoya verdiğimizde size yeniden yazacağız.</value></data>
   <data name="Email.Production.Subject" xml:space="preserve"><value>Siparişiniz örülmeye başladı · {0}</value></data>
   <data name="Email.Production.Preheader" xml:space="preserve"><value>İplikler seçildi, ilk ilmekler atıldı.</value></data>
   <data name="Email.Production.Heading" xml:space="preserve"><value>Şişler elimizde!</value></data>
@@ -389,4 +377,12 @@ Bu e-postayı yanıtlayarak bize her zaman ulaşabilirsiniz.</value></data>
   <data name="Search.Browse" xml:space="preserve"><value>Kategorilere göz atın</value></data>
   <data name="Home.ReviewsTitle" xml:space="preserve"><value>Müşterilerimiz ne diyor?</value></data>
   <data name="Footer.SecurePayment" xml:space="preserve"><value>Güvenli ödeme</value></data>
+  <data name="Listing.Categories" xml:space="preserve"><value>Kategoriler</value></data>
+  <data name="Listing.Count" xml:space="preserve"><value>{0} ürün</value></data>
+  <data name="Listing.CountOne" xml:space="preserve"><value>1 ürün</value></data>
+  <data name="Listing.SortLabel" xml:space="preserve"><value>Sırala</value></data>
+  <data name="Listing.Sort.Featured" xml:space="preserve"><value>Önerilen</value></data>
+  <data name="Listing.Sort.Newest" xml:space="preserve"><value>En yeni</value></data>
+  <data name="Listing.Sort.PriceLow" xml:space="preserve"><value>Fiyat: düşükten yükseğe</value></data>
+  <data name="Listing.Sort.PriceHigh" xml:space="preserve"><value>Fiyat: yüksekten düşüğe</value></data>
 </root>

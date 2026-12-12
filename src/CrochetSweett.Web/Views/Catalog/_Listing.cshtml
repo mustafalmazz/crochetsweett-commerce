@@ -1,0 +1,54 @@
+@model CrochetSweett.Web.Catalog.ListingModel
+@using CrochetSweett.Web.Catalog
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var sortValue = ProductListing.QueryValue(Model.Sort);
+    var action = Model.CurrentCategorySlug is null
+        ? Url.Action("All", "Catalog", new { culture = lang })
+        : Url.Action("Category", "Catalog", new { culture = lang, slug = Model.CurrentCategorySlug });
+}
+@* Tüm ürünler / kategori ortak listesi. Kategori geçişi bağlantı, sıralama GET formu (JS varsa seçince gönderilir). *@
+<div class="listing">
+@if (Model.Categories.Count > 1)
+{
+    <nav class="chips-row" aria-label="@T["Listing.Categories"]">
+        <a class="chip" asp-controller="Catalog" asp-action="All" asp-route-culture="@lang" asp-route-sort="@sortValue"
+           aria-current="@(Model.CurrentCategorySlug is null ? "page" : null)">@T["Nav.ShopAll"]</a>
+        @foreach (var category in Model.Categories)
+        {
+            <a class="chip" asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@category.Slug" asp-route-sort="@sortValue"
+               aria-current="@(category.Slug == Model.CurrentCategorySlug ? "page" : null)">@category.Name</a>
+        }
+    </nav>
+}
+
+@if (Model.Products.Count == 0)
+{
+    <p class="empty">@T["Catalog.Empty"]</p>
+}
+else
+{
+    <div class="listing-bar">
+        <span class="muted small">@T[Model.Products.Count == 1 ? "Listing.CountOne" : "Listing.Count", Model.Products.Count]</span>
+        @if (Model.Products.Count > 1)
+        {
+            <form class="listing-sort" method="get" action="@action">
+                <label class="small" for="listing-sort">@T["Listing.SortLabel"]</label>
+                <select id="listing-sort" class="listing-sort__select" name="sort" data-autosubmit>
+                    @foreach (var option in ProductListing.All)
+                    {
+                        <option value="@(ProductListing.QueryValue(option) ?? string.Empty)" selected="@(option == Model.Sort)">@T[ProductListing.LabelKey(option)]</option>
+                    }
+                </select>
+                <noscript><button type="submit" class="btn btn--sm btn--outline">@T["Common.Apply"]</button></noscript>
+            </form>
+        }
+    </div>
+    <div class="grid-auto">
+        @foreach (var product in Model.Products)
+        {
+            <partial name="_ProductCard" model="product" />
+        }
+    </div>
+}
+</div>

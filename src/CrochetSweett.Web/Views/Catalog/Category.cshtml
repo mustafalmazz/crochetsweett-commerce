@@ -12,18 +12,6 @@
             </ol>
         </nav>
         <h1>@Model.Category.Name</h1>
-        @if (Model.Products.Count == 0)
-        {
-            <p class="empty">@T["Catalog.Empty"]</p>
-        }
-        else
-        {
-            <div class="grid-auto">
-                @foreach (var product in Model.Products)
-                {
-                    <partial name="_ProductCard" model="product" />
-                }
-            </div>
-        }
+        <partial name="_Listing" model="Model.Listing" />
     </div>
 </section>

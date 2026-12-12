@@ -29,7 +29,7 @@ public sealed class StorefrontCatalogTests(SiteFactory factory) : IClassFixture<
         var en = await GetHtmlAsync($"/en/p/{seed.SlugEn}");
         Assert.Contains($"<h1>{seed.NameEn}</h1>", en, StringComparison.Ordinal);
         Assert.Contains("$60", en, StringComparison.Ordinal);
-        Assert.Contains("ships in 5–7 days", en, StringComparison.Ordinal);
+        Assert.Contains("Ships in 5–7 days", en, StringComparison.Ordinal);
         Assert.Contains($"hreflang=\"tr\" href=\"https://localhost/tr/p/{seed.SlugTr}\"", en, StringComparison.Ordinal);
         Assert.Contains("fetchpriority=\"high\"", en, StringComparison.Ordinal);
 

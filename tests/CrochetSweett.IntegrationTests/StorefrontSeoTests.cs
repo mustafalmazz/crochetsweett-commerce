@@ -85,7 +85,7 @@ public sealed class StorefrontSeoTests(SiteFactory factory) : IClassFixture<Site
         Assert.Equal(seed.NameEn, root.GetProperty("name").GetString());
         Assert.Equal("USD", root.GetProperty("offers").GetProperty("priceCurrency").GetString());
         Assert.Equal("60.00", root.GetProperty("offers").GetProperty("price").GetString());
-        Assert.Equal("https://schema.org/MadeToOrder", root.GetProperty("offers").GetProperty("availability").GetString());
+        Assert.Equal("https://schema.org/InStock", root.GetProperty("offers").GetProperty("availability").GetString());
         Assert.StartsWith("http", root.GetProperty("image")[0].GetString(), StringComparison.Ordinal);
     }
 
