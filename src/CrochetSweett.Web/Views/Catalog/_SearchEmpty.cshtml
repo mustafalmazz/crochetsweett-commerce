@@ -1,0 +1,13 @@
+@model CrochetSweett.Web.Controllers.SearchPageModel
+@using CrochetSweett.Web.Content
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+<div class="search-empty stack">
+    <p class="search-empty__title">@T["Search.NoResults", Model.Query]</p>
+    <p class="muted">@T["Search.NoResultsLead"]</p>
+    <p class="search-empty__actions">
+        <a class="btn btn--outline btn--sm" asp-controller="Catalog" asp-action="All" asp-route-culture="@lang">@T["Nav.ShopAll"]</a>
+        <a class="btn btn--primary btn--sm" href="@SitePages.Path(SitePage.CustomOrder, lang)">@T["Nav.CustomOrder"]</a>
+    </p>
+</div>

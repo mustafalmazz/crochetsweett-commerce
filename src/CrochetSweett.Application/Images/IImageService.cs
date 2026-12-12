@@ -27,6 +27,9 @@ public enum ImageSize
 
     /// <summary>Ürün sayfası ana görsel (~1200px).</summary>
     Detail,
+
+    /// <summary>Tam ekran galeri ve yakınlaştırma (~2400px; ilmekler seçilsin).</summary>
+    Zoom,
 }
 
 public sealed class InvalidImageException : Exception

@@ -29,6 +29,12 @@ public interface IProductCatalog
     /// <summary>"Tüm ürünler" sayfası: görünür kategorilerdeki yayındaki ürünler; önce IsFeatured, sonra kategori sırası, ürün sırası, Id.</summary>
     Task<IReadOnlyList<ProductCard>> ListAllAsync(string culture, Currency currency, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Yayındaki ürünlerde arama (ad iki dilde ve kategori adı; Türkçe harf/aksan duyarsız, bkz. <see cref="SearchText"/>).
+    /// En iyi eşleşen önce; en fazla <paramref name="take"/> ürün.
+    /// </summary>
+    Task<IReadOnlyList<ProductCard>> SearchAsync(string culture, string? query, Currency currency, int take, CancellationToken cancellationToken = default);
+
     /// <summary>sitemap.xml: görünür kategorilerdeki yayındaki ürünlerin iki dildeki adresi.</summary>
     Task<IReadOnlyList<ProductSitemapEntry>> ListForSitemapAsync(CancellationToken cancellationToken = default);
 
@@ -52,6 +58,9 @@ public sealed record ProductCard(
     ProductImageView? Cover,
     int ProductionDaysMax)
 {
+    /// <summary>Kartın üzerine gelince gösterilen ikinci fotoğraf (yoksa null).</summary>
+    public ProductImageView? HoverImage { get; init; }
+
     /// <summary>Onaylı yorumların ortalaması (yorum yoksa 0).</summary>
     public double RatingAverage { get; init; }
 
@@ -78,7 +87,11 @@ public sealed record ProductDetail(
 }
 
 /// <summary>Url: ImageSize.Card (kart) veya ImageSize.Detail (ürün sayfası); ThumbUrl: ImageSize.Thumb.</summary>
-public sealed record ProductImageView(string Url, string ThumbUrl, int Width, int Height, string Alt);
+public sealed record ProductImageView(string Url, string ThumbUrl, int Width, int Height, string Alt)
+{
+    /// <summary>Tam ekran galeri için büyük boy (ürün sayfasında dolu; yoksa Url kullanılır).</summary>
+    public string? ZoomUrl { get; init; }
+}
 
 public sealed record OptionGroupView(int Id, string Name, OptionDisplay Display, bool IsRequired, IReadOnlyList<OptionValueView> Values);
 

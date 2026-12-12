@@ -365,4 +365,28 @@ Bu e-postayı yanıtlayarak bize her zaman ulaşabilirsiniz.</value></data>
   <data name="Quote.PaidThanks" xml:space="preserve"><value>Teşekkürler, siparişiniz bizde!</value></data>
   <data name="Quote.OrderNumber" xml:space="preserve"><value>Sipariş numaranız</value></data>
   <data name="Quote.ViewOrder" xml:space="preserve"><value>Siparişi görüntüle</value></data>
+  <data name="Product.Enlarge" xml:space="preserve"><value>{0}. fotoğrafı büyüt</value></data>
+  <data name="Lightbox.Hint" xml:space="preserve"><value>Yakınlaştırmak için fotoğrafa dokunun</value></data>
+  <data name="Lightbox.Close" xml:space="preserve"><value>Kapat</value></data>
+  <data name="Lightbox.Prev" xml:space="preserve"><value>Önceki fotoğraf</value></data>
+  <data name="Lightbox.Next" xml:space="preserve"><value>Sonraki fotoğraf</value></data>
+  <data name="MiniCart.Title" xml:space="preserve"><value>Sepetinize eklendi</value></data>
+  <data name="MiniCart.Quantity" xml:space="preserve"><value>Adet: {0}</value></data>
+  <data name="MiniCart.ShippingNote" xml:space="preserve"><value>Kargo ücreti ödeme adımında adresinize göre hesaplanır.</value></data>
+  <data name="MiniCart.Checkout" xml:space="preserve"><value>Ödemeye geç</value></data>
+  <data name="MiniCart.Continue" xml:space="preserve"><value>Alışverişe devam et</value></data>
+  <data name="Announce.Short" xml:space="preserve"><value>El yapımı · Dünyaya kargo · Güvenli ödeme</value></data>
+  <data name="Search.Title" xml:space="preserve"><value>Ürün ara</value></data>
+  <data name="Search.Label" xml:space="preserve"><value>Ürün ara</value></data>
+  <data name="Search.Placeholder" xml:space="preserve"><value>Çanta, bere, tavşan…</value></data>
+  <data name="Search.Submit" xml:space="preserve"><value>Ara</value></data>
+  <data name="Search.ResultsFor" xml:space="preserve"><value>“{0}” için sonuçlar</value></data>
+  <data name="Search.Count" xml:space="preserve"><value>{0} ürün bulundu</value></data>
+  <data name="Search.CountOne" xml:space="preserve"><value>1 ürün bulundu</value></data>
+  <data name="Search.NoResults" xml:space="preserve"><value>“{0}” ile eşleşen ürün bulamadık</value></data>
+  <data name="Search.NoResultsLead" xml:space="preserve"><value>Başka bir kelime deneyin, tüm ürünlere göz atın ya da aklınızdakini sizin için örelim.</value></data>
+  <data name="Search.SeeAll" xml:space="preserve"><value>“{0}” için tüm sonuçlar</value></data>
+  <data name="Search.Browse" xml:space="preserve"><value>Kategorilere göz atın</value></data>
+  <data name="Home.ReviewsTitle" xml:space="preserve"><value>Müşterilerimiz ne diyor?</value></data>
+  <data name="Footer.SecurePayment" xml:space="preserve"><value>Güvenli ödeme</value></data>
 </root>

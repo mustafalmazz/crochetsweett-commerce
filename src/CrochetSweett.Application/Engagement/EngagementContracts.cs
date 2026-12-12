@@ -85,6 +85,11 @@ public interface IReviewService
     /// <summary>Ürün sayfası: onaylı yorumlar (en yeni önce) ve özet.</summary>
     Task<ProductReviewsView> ListForProductAsync(int productId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Ana sayfa: tüm onaylı yorumların özeti ve öne çıkan yorumlar (4-5 yıldız, en yeni önce, yayındaki ürünlerden).
+    /// </summary>
+    Task<ReviewHighlights> ListHighlightsAsync(string culture, int take, CancellationToken cancellationToken = default);
+
     /// <summary>Sipariş sayfası: her satırın yorum durumu. Sipariş/anahtar yanlışsa boş liste.</summary>
     Task<IReadOnlyList<ReviewableLine>> ListReviewableAsync(string orderNumber, string? accessToken, CancellationToken cancellationToken = default);
 
@@ -118,6 +123,18 @@ public sealed record ReviewView(
     DateTimeOffset PublishedAt,
     string? SellerReply,
     IReadOnlyList<ReviewPhotoView> Photos);
+
+public sealed record ReviewHighlights(RatingSummary Summary, IReadOnlyList<ReviewHighlight> Items);
+
+/// <summary>Ana sayfa yorum kartı: yorum + hangi ürün için yazıldığı (ad ve adres ziyaretçinin dilinde).</summary>
+public sealed record ReviewHighlight(
+    int Rating,
+    string AuthorName,
+    string? CountryCode,
+    string Body,
+    string ProductName,
+    string ProductSlug,
+    ReviewPhotoView? Photo);
 
 /// <summary>ThumbUrl: küçük kare; Url: büyük görsel.</summary>
 public sealed record ReviewPhotoView(string ThumbUrl, string Url, int Width, int Height);

@@ -11,3 +11,9 @@
     }
 </div>
 @await Component.InvokeAsync("CartLink", new { outOfBand = true, count = Model.Count })
+@if (Model.MiniCart is { } mini)
+{
+    <div id="mini-cart-body" class="side-sheet__body" hx-swap-oob="outerHTML">
+        <partial name="_MiniCart" model="mini" />
+    </div>
+}

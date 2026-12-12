@@ -365,4 +365,28 @@ You can always reach us by replying to this email.</value></data>
   <data name="Quote.PaidThanks" xml:space="preserve"><value>Thank you, your order is with us!</value></data>
   <data name="Quote.OrderNumber" xml:space="preserve"><value>Your order number</value></data>
   <data name="Quote.ViewOrder" xml:space="preserve"><value>View your order</value></data>
+  <data name="Product.Enlarge" xml:space="preserve"><value>Enlarge photo {0}</value></data>
+  <data name="Lightbox.Hint" xml:space="preserve"><value>Tap the photo to zoom in</value></data>
+  <data name="Lightbox.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Lightbox.Prev" xml:space="preserve"><value>Previous photo</value></data>
+  <data name="Lightbox.Next" xml:space="preserve"><value>Next photo</value></data>
+  <data name="MiniCart.Title" xml:space="preserve"><value>Added to your bag</value></data>
+  <data name="MiniCart.Quantity" xml:space="preserve"><value>Qty: {0}</value></data>
+  <data name="MiniCart.ShippingNote" xml:space="preserve"><value>Shipping is calculated for your address at checkout.</value></data>
+  <data name="MiniCart.Checkout" xml:space="preserve"><value>Checkout</value></data>
+  <data name="MiniCart.Continue" xml:space="preserve"><value>Continue shopping</value></data>
+  <data name="Announce.Short" xml:space="preserve"><value>Handmade · Ships worldwide · Secure checkout</value></data>
+  <data name="Search.Title" xml:space="preserve"><value>Search</value></data>
+  <data name="Search.Label" xml:space="preserve"><value>Search products</value></data>
+  <data name="Search.Placeholder" xml:space="preserve"><value>Bag, beanie, bunny…</value></data>
+  <data name="Search.Submit" xml:space="preserve"><value>Search</value></data>
+  <data name="Search.ResultsFor" xml:space="preserve"><value>Results for “{0}”</value></data>
+  <data name="Search.Count" xml:space="preserve"><value>{0} products found</value></data>
+  <data name="Search.CountOne" xml:space="preserve"><value>1 product found</value></data>
+  <data name="Search.NoResults" xml:space="preserve"><value>We couldn't find anything for “{0}”</value></data>
+  <data name="Search.NoResultsLead" xml:space="preserve"><value>Try another word, browse everything, or tell us what you have in mind and we'll make it for you.</value></data>
+  <data name="Search.SeeAll" xml:space="preserve"><value>All results for “{0}”</value></data>
+  <data name="Search.Browse" xml:space="preserve"><value>Browse categories</value></data>
+  <data name="Home.ReviewsTitle" xml:space="preserve"><value>What our customers say</value></data>
+  <data name="Footer.SecurePayment" xml:space="preserve"><value>Secure payment</value></data>
 </root>

@@ -29,6 +29,73 @@
     </a>
 </div>
 
+@if (Model.Sales is { } sales)
+{
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    var max = Math.Max(sales.MaxDailyOrders, 1);
+    var totalChart = sales.Last30Days.Sum(d => d.Orders);
+    <section class="panel stack mt-6 sales" aria-labelledby="sales-title">
+        <h2 id="sales-title" class="small eyebrow">Satışlar</h2>
+        <div class="sales__figures">
+            <div class="sales__figure">
+                <span class="muted small">Bu ay</span>
+                @if (sales.RevenueThisMonth.Count == 0)
+                {
+                    <strong class="sales__money">—</strong>
+                }
+                @foreach (var money in sales.RevenueThisMonth)
+                {
+                    <strong class="sales__money">@CrochetSweett.Web.Pricing.MoneyFormatter.Format(money, tr)</strong>
+                }
+                <span class="small">@sales.OrdersThisMonth sipariş</span>
+            </div>
+            <div class="sales__figure">
+                <span class="muted small">Geçen ay</span>
+                @if (sales.RevenueLastMonth.Count == 0)
+                {
+                    <strong class="sales__money sales__money--muted">—</strong>
+                }
+                @foreach (var money in sales.RevenueLastMonth)
+                {
+                    <strong class="sales__money sales__money--muted">@CrochetSweett.Web.Pricing.MoneyFormatter.Format(money, tr)</strong>
+                }
+                <span class="small">@sales.OrdersLastMonth sipariş</span>
+            </div>
+            <div class="sales__figure sales__figure--chart">
+                <span class="muted small">Son 30 gün · @totalChart sipariş</span>
+                <svg class="sales__chart" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Son 30 günün günlük sipariş sayısı">
+                    @for (var i = 0; i < sales.Last30Days.Count; i++)
+                    {
+                        var day = sales.Last30Days[i];
+                        var h = day.Orders == 0 ? 2 : Math.Max(6, 76.0 * day.Orders / max);
+                        <rect class="@(day.Orders == 0 ? "sales__bar sales__bar--empty" : "sales__bar")" x="@(i * 10 + 1)" y="@((80 - h).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))" width="8" height="@(h.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))" rx="2"><title>@day.Date.ToString("d MMMM", tr): @day.Orders sipariş</title></rect>
+                    }
+                </svg>
+                <span class="sales__axis small muted"><span>@sales.Last30Days[0].Date.ToString("d MMM", tr)</span><span>Bugün</span></span>
+            </div>
+        </div>
+        @if (sales.TopProducts.Count > 0)
+        {
+            <div class="stack stack--sm">
+                <h3 class="small eyebrow">Son 30 günün en çok satanları</h3>
+                <ol class="top-products">
+                    @foreach (var product in sales.TopProducts)
+                    {
+                        <li>
+                            <a asp-controller="Products" asp-action="Edit" asp-route-id="@product.ProductId">@product.Name</a>
+                            <span class="muted">@product.Quantity adet</span>
+                        </li>
+                    }
+                </ol>
+            </div>
+        }
+        else
+        {
+            <p class="muted small">Henüz satış yok. İlk sipariş geldiğinde burada ciro, grafik ve en çok satanlar görünecek.</p>
+        }
+    </section>
+}
+
 <section class="stack mt-6" aria-labelledby="pending-title">
     <h2 id="pending-title" class="small eyebrow">Bekleyen işler</h2>
     <div class="stat-grid">

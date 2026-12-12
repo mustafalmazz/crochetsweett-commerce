@@ -1,0 +1,47 @@
+@model CrochetSweett.Web.Controllers.CartPageModel
+@using CrochetSweett.Web.Pricing
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var cart = Model.Cart;
+}
+@* Yan panel (mini sepet): ürün sayfasında "Sepete ekle" sonrası htmx ile out-of-band doldurulur ve açılır.
+   Satırlar eklenme sırasının tersiyle: yeni eklenen en üstte görünsün. *@
+<ul class="mini-cart__lines" role="list">
+    @foreach (var line in cart.Lines.Where(l => l.IsAvailable).Reverse())
+    {
+        <li class="mini-cart__line">
+            <span class="frame frame--square mini-cart__image">
+                @if (line.Image is { } image)
+                {
+                    <img src="@image.ThumbUrl" alt="" width="@image.Width" height="@image.Height" loading="lazy" decoding="async" />
+                }
+            </span>
+            <span class="stack stack--sm mini-cart__info">
+                <a class="mini-cart__name" asp-controller="Catalog" asp-action="Product" asp-route-culture="@lang" asp-route-slug="@line.Slug">@line.Name</a>
+                @if (line.Options.Count > 0)
+                {
+                    <span class="small muted">@string.Join(" · ", line.Options)</span>
+                }
+                <span class="small muted">@T["MiniCart.Quantity", line.Quantity]</span>
+            </span>
+            <span class="mini-cart__total">@(line.LineTotal is { } total ? MoneyFormatter.Format(total) : "—")</span>
+        </li>
+    }
+</ul>
+
+<div class="mini-cart__foot stack">
+    @if (Model.FreeShipping is { } free)
+    {
+        <partial name="_FreeShipping" model="new CrochetSweett.Web.Controllers.FreeShippingModel(free, Model.FreeShippingCountry)" />
+    }
+    <div class="mini-cart__subtotal">
+        <span>@T["Cart.Subtotal"]</span>
+        <strong>@MoneyFormatter.Format(cart.Subtotal)</strong>
+    </div>
+    <p class="small muted">@T["MiniCart.ShippingNote"]</p>
+    <a class="btn btn--primary btn--lg btn--block" asp-controller="Checkout" asp-action="Index" asp-route-culture="@lang">@T["MiniCart.Checkout"]</a>
+    <div class="mini-cart__links">
+        <a class="btn btn--outline btn--block" asp-controller="Cart" asp-action="Index" asp-route-culture="@lang">@T["Cart.ViewCart"]</a>
+        <button type="button" class="link-button" data-drawer-close>@T["MiniCart.Continue"]</button>
+    </div>
+</div>

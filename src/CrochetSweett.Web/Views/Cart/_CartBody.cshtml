@@ -106,6 +106,16 @@
                 <p class="small muted">@T["Footer.Payments"]</p>
             </aside>
         </div>
+        @if (!cart.HasUnavailableLines)
+        {
+            <div class="sticky-bar" data-sticky-bar=".cart-summary .btn--primary" hidden>
+                <div class="sticky-bar__info">
+                    <span class="sticky-bar__name">@T["Cart.Subtotal"]</span>
+                    <span class="sticky-bar__price">@MoneyFormatter.Format(cart.Subtotal)</span>
+                </div>
+                <a class="btn btn--primary" asp-controller="Checkout" asp-action="Index" asp-route-culture="@lang">@T["Cart.Checkout"]</a>
+            </div>
+        }
     }
 </div>
 @if (Model.OobCartLink)

@@ -283,7 +283,8 @@ public sealed class AdminProductsTests(SiteFactory factory) : IClassFixture<Site
         Assert.Contains("class=\"preview-bar\"", trHtml, StringComparison.Ordinal);
         Assert.Contains("<meta name=\"robots\" content=\"noindex\"", trHtml, StringComparison.Ordinal);
         Assert.Contains(view.Details.NameTr, System.Net.WebUtility.HtmlDecode(trHtml), StringComparison.Ordinal);
-        Assert.DoesNotContain("hx-get", trHtml, StringComparison.Ordinal);
+        Assert.DoesNotContain("/price\"", trHtml, StringComparison.Ordinal); // canlı fiyat isteği yok (başlıktaki arama hx-get'i hariç)
+        Assert.DoesNotContain("hx-post", trHtml, StringComparison.Ordinal);
         Assert.DoesNotContain("application/ld+json", trHtml, StringComparison.Ordinal);
         Assert.DoesNotContain(" style=\"", trHtml, StringComparison.Ordinal);
 

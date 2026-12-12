@@ -79,7 +79,7 @@
 <body>
     <a class="skip-link" href="#main">@T["Nav.Skip"]</a>
 
-    <div class="announce">@T["Announce.Text"]</div>
+    <div class="announce"><span class="announce__long">@T["Announce.Text"]</span><span class="announce__short">@T["Announce.Short"]</span></div>
 
     <header class="site-header">
         <div class="container site-header__bar">
@@ -129,6 +129,9 @@
             </nav>
 
             <div class="header-tools">
+                <a class="icon-button" asp-controller="Catalog" asp-action="Search" asp-route-culture="@lang" data-search-open aria-label="@T["Search.Label"]">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                </a>
                 <details class="disclosure">
                     <summary class="pref-toggle" aria-label="@T["Nav.Preferences"]">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
@@ -215,10 +218,60 @@
             </div>
             <div class="site-footer__legal">
                 <span>&copy; @DateTime.UtcNow.Year CrochetSweett</span>
-                <span>@T["Footer.Payments"]</span>
+                <span class="pay-marks">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>
+                    <span>@T["Footer.SecurePayment"]</span>
+                    <span class="pay-mark">iyzico</span>
+                    <span class="pay-mark">VISA</span>
+                    <span class="pay-mark">Mastercard</span>
+                    <span class="pay-mark">TROY</span>
+                </span>
             </div>
         </div>
     </footer>
+
+    @* Arama paneli: başlıktaki büyüteç açar; yazdıkça öneriler htmx ile gelir. Enter tam sonuç sayfasına gider. *@
+    <dialog class="search-panel" data-search aria-label="@T["Search.Label"]">
+        <div class="container search-panel__inner">
+            <form class="search-form search-form--panel" method="get" role="search" asp-controller="Catalog" asp-action="Search" asp-route-culture="@lang">
+                <svg class="search-form__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                <label class="visually-hidden" for="search-q">@T["Search.Label"]</label>
+                <input id="search-q" class="search-form__input" type="search" name="q" maxlength="80" autocomplete="off" enterkeyhint="search"
+                       placeholder="@T["Search.Placeholder"]"
+                       hx-get="@Url.Action("Suggest", "Catalog", new { culture = lang })" hx-trigger="input changed delay:250ms, search"
+                       hx-target="#search-suggest" hx-swap="innerHTML" />
+                <button type="button" class="search-panel__close" data-search-close>@T["Lightbox.Close"]</button>
+            </form>
+            <div id="search-suggest" class="search-panel__results" aria-live="polite"></div>
+            @if (categories.Count > 0)
+            {
+                <div class="search-panel__quick">
+                    <span class="eyebrow">@T["Search.Browse"]</span>
+                    <div class="search-panel__chips">
+                        @foreach (var category in categories)
+                        {
+                            <a class="chip" asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@category.Slug">@category.Name</a>
+                        }
+                        <a class="chip" href="@SitePages.Path(SitePage.CustomOrder, lang)">@T["Nav.CustomOrder"]</a>
+                    </div>
+                </div>
+            }
+        </div>
+    </dialog>
+
+    @* Mini sepet: "Sepete ekle" başarılı olunca htmx içeriği doldurur ve site.js paneli açar. *@
+    <dialog class="side-sheet" id="mini-cart" data-drawer aria-labelledby="mini-cart-title">
+        <div class="side-sheet__head">
+            <p class="side-sheet__title" id="mini-cart-title">
+                <span class="side-sheet__check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></span>
+                @T["MiniCart.Title"]
+            </p>
+            <button type="button" class="side-sheet__close" data-drawer-close aria-label="@T["Lightbox.Close"]">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+        </div>
+        <div id="mini-cart-body" class="side-sheet__body"></div>
+    </dialog>
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>

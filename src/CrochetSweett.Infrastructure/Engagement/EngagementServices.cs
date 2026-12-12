@@ -163,6 +163,48 @@ internal sealed class ReviewService(AppDbContext db, CustomerPhotoUploader uploa
                 [.. r.Photos.OrderBy(p => p.SortOrder).Select(uploader.View)]))]);
     }
 
+    public async Task<ReviewHighlights> ListHighlightsAsync(string culture, int take, CancellationToken cancellationToken = default)
+    {
+        var turkish = string.Equals(culture, "tr", StringComparison.OrdinalIgnoreCase);
+        var published = db.Products.Where(p => p.Status == ProductStatus.Published).Select(p => p.Id);
+        var approved = db.ProductReviews.AsNoTracking()
+            .Where(r => r.Status == ReviewStatus.Approved && published.Contains(r.ProductId));
+
+        var stats = await approved
+            .GroupBy(_ => 1)
+            .Select(g => new { Count = g.Count(), Average = g.Average(r => (double)r.Rating) })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (stats is null || take <= 0)
+        {
+            return new ReviewHighlights(RatingSummary.None, []);
+        }
+
+        var reviews = await approved
+            .Where(r => r.Rating >= 4 && r.Body != string.Empty)
+            .OrderByDescending(r => r.PublishedAt).ThenByDescending(r => r.Id)
+            .Take(take)
+            .ToListAsync(cancellationToken);
+
+        var productIds = reviews.Select(r => r.ProductId).Distinct().ToList();
+        var products = await db.Products.AsNoTracking()
+            .Where(p => productIds.Contains(p.Id))
+            .Select(p => new { p.Id, Name = turkish ? p.Name.Tr : p.Name.En, Slug = turkish ? p.Slug.Tr : p.Slug.En })
+            .ToDictionaryAsync(p => p.Id, cancellationToken);
+
+        return new ReviewHighlights(
+            new RatingSummary(stats.Average, stats.Count),
+            [.. reviews
+                .Where(r => products.ContainsKey(r.ProductId) && products[r.ProductId].Slug.Length > 0)
+                .Select(r => new ReviewHighlight(
+                    r.Rating,
+                    r.AuthorName,
+                    r.CountryCode,
+                    r.Body,
+                    products[r.ProductId].Name,
+                    products[r.ProductId].Slug,
+                    r.Photos.OrderBy(p => p.SortOrder).Select(uploader.View).FirstOrDefault()))]);
+    }
+
     public async Task<IReadOnlyList<ReviewableLine>> ListReviewableAsync(string orderNumber, string? accessToken, CancellationToken cancellationToken = default)
     {
         var order = await FindOrderAsync(orderNumber, accessToken, cancellationToken);

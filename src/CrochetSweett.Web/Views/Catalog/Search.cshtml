@@ -1,0 +1,35 @@
+@model CrochetSweett.Web.Controllers.SearchPageModel
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+
+<section class="section section--tight">
+    <div class="container stack stack--xl">
+        <div class="stack">
+            <h1>@(Model.Query.Length == 0 ? T["Search.Title"] : T["Search.ResultsFor", Model.Query])</h1>
+            <form class="search-form" method="get" role="search" asp-controller="Catalog" asp-action="Search" asp-route-culture="@lang">
+                <label class="visually-hidden" for="search-page-q">@T["Search.Label"]</label>
+                <input id="search-page-q" class="search-form__input" type="search" name="q" value="@Model.Query" maxlength="80"
+                       placeholder="@T["Search.Placeholder"]" autocomplete="off" enterkeyhint="search" />
+                <button type="submit" class="btn btn--primary">@T["Search.Submit"]</button>
+            </form>
+            @if (Model.Query.Length > 0 && Model.Products.Count > 0)
+            {
+                <p class="muted">@T[Model.Products.Count == 1 ? "Search.CountOne" : "Search.Count", Model.Products.Count]</p>
+            }
+        </div>
+        @if (Model.Query.Length > 0 && Model.Products.Count == 0)
+        {
+            <partial name="_SearchEmpty" model="Model" />
+        }
+        else if (Model.Products.Count > 0)
+        {
+            <div class="grid-auto">
+                @foreach (var product in Model.Products)
+                {
+                    <partial name="_ProductCard" model="product" />
+                }
+            </div>
+        }
+    </div>
+</section>

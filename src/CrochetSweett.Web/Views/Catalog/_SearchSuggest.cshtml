@@ -1,0 +1,35 @@
+@model CrochetSweett.Web.Controllers.SearchPageModel
+@using CrochetSweett.Web.Pricing
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+@* Başlıktaki arama panelinin önerileri; kutuya yazdıkça htmx ile #search-suggest içine basılır. *@
+@if (Model.Query.Length == 0)
+{
+    return;
+}
+@if (Model.Products.Count == 0)
+{
+    <partial name="_SearchEmpty" model="Model" />
+}
+else
+{
+    <ul class="suggest" role="list">
+        @foreach (var product in Model.Products)
+        {
+            <li>
+                <a class="suggest__item" asp-controller="Catalog" asp-action="Product" asp-route-culture="@lang" asp-route-slug="@product.Slug">
+                    <span class="frame frame--square suggest__image">
+                        @if (product.Cover is { } cover)
+                        {
+                            <img src="@cover.ThumbUrl" alt="" width="@cover.Width" height="@cover.Height" loading="lazy" decoding="async" />
+                        }
+                    </span>
+                    <span class="suggest__name">@product.Name</span>
+                    <span class="suggest__price">@MoneyFormatter.Format(product.Price)</span>
+                </a>
+            </li>
+        }
+    </ul>
+    <a class="link-arrow suggest__all" asp-controller="Catalog" asp-action="Search" asp-route-culture="@lang" asp-route-q="@Model.Query">@T["Search.SeeAll", Model.Query]</a>
+}

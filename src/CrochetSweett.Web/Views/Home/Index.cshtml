@@ -4,6 +4,7 @@
 @inject IProductCatalog Products
 @inject ICurrencyContext Currencies
 @inject CrochetSweett.Application.Content.ISiteContentService SiteContent
+@inject CrochetSweett.Application.Engagement.IReviewService Reviews
 @{
     ViewData["Title"] = T["Home.Title"];
     var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
@@ -11,6 +12,8 @@
     var featured = await Products.ListFeaturedAsync(lang, Currencies.Current, 8, Context.RequestAborted);
     // Hero görselleri: fotoğrafı olan ilk iki öne çıkan ürün. Fotoğraf yoksa renkli çerçeve kalır.
     var heroImages = featured.Where(p => p.Cover is not null).Select(p => p.Cover!).Take(2).ToList();
+    var reviewHighlights = await Reviews.ListHighlightsAsync(lang, 8, Context.RequestAborted);
+    var turkish = lang == "tr";
 }
 
 <section class="hero">
@@ -105,6 +108,45 @@
                     <partial name="~/Views/Catalog/_ProductCard.cshtml" model="product" />
                 }
             </div>
+        </div>
+    </section>
+}
+
+@if (reviewHighlights.Items.Count > 0)
+{
+    var summary = reviewHighlights.Summary;
+    <section class="section mt-0" aria-labelledby="reviews-title">
+        <div class="container stack stack--lg">
+            <div class="section-head">
+                <div class="stack stack--sm">
+                    <h2 id="reviews-title">@T["Home.ReviewsTitle"]</h2>
+                    <p class="home-rating">
+                        <partial name="_Stars" model="summary.Rounded" />
+                        <strong>@summary.Average.ToString("0.0", System.Globalization.CultureInfo.CurrentCulture)</strong>
+                        <span class="muted">@T[summary.Count == 1 ? "Reviews.CountOne" : "Reviews.Count", summary.Count]</span>
+                    </p>
+                </div>
+            </div>
+            <ul class="quote-row" role="list" tabindex="0" aria-label="@T["Home.ReviewsTitle"]">
+                @foreach (var review in reviewHighlights.Items)
+                {
+                    var country = CrochetSweett.Application.Shopping.Countries.Find(review.CountryCode)?.Name(turkish);
+                    <li class="quote">
+                        <partial name="_Stars" model="(double)review.Rating" />
+                        <blockquote class="quote__body">@review.Body</blockquote>
+                        <div class="quote__foot">
+                            @if (review.Photo is { } photo)
+                            {
+                                <img class="quote__photo" src="@photo.ThumbUrl" alt="" width="48" height="48" loading="lazy" decoding="async" />
+                            }
+                            <span class="quote__who">
+                                <span><strong>@review.AuthorName</strong>@(country is null ? null : " · " + country)</span>
+                                <a asp-controller="Catalog" asp-action="Product" asp-route-culture="@lang" asp-route-slug="@review.ProductSlug">@review.ProductName</a>
+                            </span>
+                        </div>
+                    </li>
+                }
+            </ul>
         </div>
     </section>
 }

@@ -57,6 +57,245 @@
         input.value = String(Math.min(max, Math.max(min, next)));
     });
 
+    // Tam ekran ürün galerisi (<dialog data-lightbox>). Fotoğrafa tıklayınca o fotoğraftan açılır; kaydırma/oklar/klavye ile
+    // gezilir; fotoğrafa dokununca 2,2 kat yakınlaşır, parmakla ya da fareyle gezilir. JS yoksa bağlantı büyük fotoğrafı açar.
+    (function () {
+        var dialog = document.querySelector('[data-lightbox]');
+        if (!dialog || typeof dialog.showModal !== 'function') {
+            return;
+        }
+
+        var track = dialog.querySelector('[data-lightbox-track]');
+        var slides = track.querySelectorAll('.lightbox__slide');
+        var count = dialog.querySelector('[data-lightbox-count]');
+        var prev = dialog.querySelector('[data-lightbox-prev]');
+        var next = dialog.querySelector('[data-lightbox-next]');
+        var opener = null;
+
+        function current() {
+            return Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
+        }
+
+        function update() {
+            var i = current();
+            count.textContent = (i + 1) + ' / ' + slides.length;
+            if (prev) { prev.disabled = i === 0; }
+            if (next) { next.disabled = i === slides.length - 1; }
+        }
+
+        function unzoom() {
+            dialog.querySelectorAll('.lightbox__slide.is-zoomed').forEach(function (s) { s.classList.remove('is-zoomed'); });
+            track.classList.remove('is-locked');
+        }
+
+        function go(index, smooth) {
+            unzoom();
+            var i = Math.max(0, Math.min(slides.length - 1, index));
+            track.scrollTo({ left: i * track.clientWidth, behavior: smooth ? 'smooth' : 'instant' });
+            update();
+        }
+
+        document.addEventListener('click', function (event) {
+            var link = event.target instanceof Element ? event.target.closest('[data-lightbox-open]') : null;
+            if (!link || event.ctrlKey || event.metaKey || event.shiftKey) {
+                return;
+            }
+            event.preventDefault();
+            opener = link;
+            document.documentElement.classList.add('has-lightbox');
+            dialog.showModal();
+            go(parseInt(link.getAttribute('data-lightbox-open'), 10) || 0, false);
+        });
+
+        dialog.addEventListener('close', function () {
+            unzoom();
+            document.documentElement.classList.remove('has-lightbox');
+            if (opener) { opener.focus({ preventScroll: true }); }
+        });
+
+        dialog.querySelector('[data-lightbox-close]').addEventListener('click', function () { dialog.close(); });
+        if (prev) { prev.addEventListener('click', function () { go(current() - 1, true); }); }
+        if (next) { next.addEventListener('click', function () { go(current() + 1, true); }); }
+
+        var scrollTimer = 0;
+        track.addEventListener('scroll', function () {
+            window.clearTimeout(scrollTimer);
+            scrollTimer = window.setTimeout(update, 60);
+        }, { passive: true });
+
+        dialog.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowLeft') { event.preventDefault(); go(current() - 1, true); }
+            if (event.key === 'ArrowRight') { event.preventDefault(); go(current() + 1, true); }
+        });
+
+        track.addEventListener('click', function (event) {
+            var target = event.target instanceof Element ? event.target : null;
+            if (!target) {
+                return;
+            }
+            var slide = target.closest('.lightbox__slide');
+            if (target.tagName !== 'IMG') {
+                // Fotoğrafın dışındaki boşluğa tıklamak kapatır (yakınken önce uzaklaşır).
+                if (slide && slide.classList.contains('is-zoomed')) { unzoom(); } else { dialog.close(); }
+                return;
+            }
+            if (slide.classList.contains('is-zoomed')) {
+                unzoom();
+                return;
+            }
+            // Tıklanan nokta yakınlaştıktan sonra ekranın ortasında kalsın.
+            var rect = target.getBoundingClientRect();
+            var rx = (event.clientX - rect.left) / rect.width;
+            var ry = (event.clientY - rect.top) / rect.height;
+            var pan = slide.querySelector('.lightbox__pan');
+            slide.classList.add('is-zoomed');
+            track.classList.add('is-locked');
+            pan.scrollLeft = rx * target.offsetWidth - pan.clientWidth / 2;
+            pan.scrollTop = ry * target.offsetHeight - pan.clientHeight / 2;
+        });
+
+        // Fareyle: yakınken imleç fotoğrafı gezdirir (dokunmatikte parmakla kaydırma zaten çalışır).
+        track.addEventListener('mousemove', function (event) {
+            var slide = event.target instanceof Element ? event.target.closest('.lightbox__slide.is-zoomed') : null;
+            if (!slide) {
+                return;
+            }
+            var pan = slide.querySelector('.lightbox__pan');
+            var rect = pan.getBoundingClientRect();
+            pan.scrollLeft = ((event.clientX - rect.left) / rect.width) * (pan.scrollWidth - pan.clientWidth);
+            pan.scrollTop = ((event.clientY - rect.top) / rect.height) * (pan.scrollHeight - pan.clientHeight);
+        });
+
+        window.addEventListener('resize', function () {
+            if (dialog.open) { go(current(), false); }
+        });
+    })();
+
+    // Mini sepet (yan panel): sepete ekleme başarılı olunca (HX-Trigger: cart-added) açılır. Dışına tıklamak, Esc ve
+    // "Alışverişe devam et" kapatır.
+    (function () {
+        var drawer = document.querySelector('[data-drawer]');
+        if (!drawer || typeof drawer.showModal !== 'function') {
+            return;
+        }
+
+        function close() {
+            if (!drawer.open || drawer.classList.contains('is-closing')) {
+                return;
+            }
+            drawer.classList.add('is-closing');
+            window.setTimeout(function () {
+                drawer.classList.remove('is-closing');
+                drawer.close();
+            }, 220);
+        }
+
+        document.body.addEventListener('cart-added', function () {
+            if (!drawer.open) {
+                document.documentElement.classList.add('has-sheet');
+                drawer.showModal();
+            }
+        });
+
+        drawer.addEventListener('close', function () { document.documentElement.classList.remove('has-sheet'); });
+        drawer.addEventListener('cancel', function (event) { event.preventDefault(); close(); });
+        drawer.addEventListener('click', function (event) {
+            var target = event.target instanceof Element ? event.target : null;
+            // Dialog'un kendisine tıklanması = panelin dışındaki karartılmış alan.
+            if (target === drawer || (target && target.closest('[data-drawer-close]'))) {
+                close();
+            }
+        });
+    })();
+
+    // Telefonda yapışkan alt çubuk: [data-sticky-bar="seçici"] öğesi, seçicinin gösterdiği asıl düğme ekrandayken gizli,
+    // ekrandan çıkınca görünür. Sepet gövdesi htmx ile yenilenince yeni çubuk da bağlanır.
+    (function () {
+        if (!('IntersectionObserver' in window)) {
+            return;
+        }
+
+        var bound = new WeakSet();
+
+        function syncPrice(bar) {
+            var target = bar.querySelector('[data-sticky-price]');
+            var source = document.getElementById('price');
+            if (target && source) {
+                var current = source.querySelector('.price');
+                target.textContent = current ? current.textContent.trim() : '';
+            }
+        }
+
+        function bind(root) {
+            root.querySelectorAll('[data-sticky-bar]').forEach(function (bar) {
+                if (bound.has(bar)) {
+                    return;
+                }
+                var watched = document.querySelector(bar.getAttribute('data-sticky-bar'));
+                if (!watched) {
+                    return;
+                }
+                bound.add(bar);
+                bar.hidden = false;
+                syncPrice(bar);
+                new IntersectionObserver(function (entries) {
+                    bar.classList.toggle('is-visible', !entries[0].isIntersecting);
+                }).observe(watched);
+
+                var buy = bar.querySelector('[data-sticky-buy]');
+                if (buy) {
+                    buy.addEventListener('click', function () {
+                        var form = watched.form;
+                        if (form && !form.checkValidity()) {
+                            // Seçilmemiş zorunlu seçenek: formu gösterip tarayıcının uyarısını aç.
+                            form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            form.reportValidity();
+                            return;
+                        }
+                        watched.click();
+                    });
+                }
+            });
+        }
+
+        bind(document);
+        document.body.addEventListener('htmx:afterSettle', function (event) {
+            bind(document);
+            var price = document.querySelector('[data-sticky-bar] [data-sticky-price]');
+            if (price && event.target instanceof Element && event.target.id === 'price') {
+                syncPrice(price.closest('[data-sticky-bar]'));
+            }
+        });
+    })();
+
+    // Arama paneli (<dialog data-search>): başlıktaki büyüteç açar (JS yoksa arama sayfasına gider).
+    (function () {
+        var panel = document.querySelector('[data-search]');
+        if (!panel || typeof panel.showModal !== 'function') {
+            return;
+        }
+
+        var input = panel.querySelector('input[name="q"]');
+        document.addEventListener('click', function (event) {
+            var link = event.target instanceof Element ? event.target.closest('[data-search-open]') : null;
+            if (!link || event.ctrlKey || event.metaKey) {
+                return;
+            }
+            event.preventDefault();
+            document.documentElement.classList.add('has-sheet');
+            panel.showModal();
+            input.focus();
+            input.select();
+        });
+        panel.addEventListener('close', function () { document.documentElement.classList.remove('has-sheet'); });
+        panel.addEventListener('click', function (event) {
+            var target = event.target instanceof Element ? event.target : null;
+            if (target === panel || (target && target.closest('[data-search-close]'))) {
+                panel.close();
+            }
+        });
+    })();
+
     // Alpine bileşenleri. CSP build'de x-data yalnızca burada kayıtlı adlarla çalışır (ifade değerlendirmesi yok).
     document.addEventListener('alpine:init', function () {
         // Örnek: Alpine.data('quantity', function () { return { qty: 1, inc: function () { this.qty++; } }; });

@@ -28,6 +28,7 @@ public sealed class ImageOptions
         Application.Images.ImageSize.Thumb => 160,
         Application.Images.ImageSize.Card => 640,
         Application.Images.ImageSize.Detail => 1400,
+        Application.Images.ImageSize.Zoom => 2400,
         _ => throw new ArgumentOutOfRangeException(nameof(size), size, null),
     };
 }

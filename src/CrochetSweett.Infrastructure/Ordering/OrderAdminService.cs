@@ -15,6 +15,13 @@ internal sealed class OrderAdminService(AppDbContext db, IImageService images, T
     private const int ListLimit = 200;
 
     private static readonly OrderStatus[] ToPrepare = [OrderStatus.Paid, OrderStatus.InProduction];
+    private static readonly OrderStatus[] Sold = [OrderStatus.Paid, OrderStatus.InProduction, OrderStatus.Shipped, OrderStatus.Delivered];
+
+    /// <summary>Türkiye 2016'dan beri yaz saati uygulamıyor: sabit UTC+3 (sunucunun saat dilimi veritabanından bağımsız).</summary>
+    private static readonly TimeSpan TurkeyOffset = TimeSpan.FromHours(3);
+
+    private const int ChartDays = 30;
+    private const int TopProductCount = 5;
     private static readonly OrderStatus[] Closed = [OrderStatus.Delivered, OrderStatus.Cancelled, OrderStatus.Refunded];
 
     public async Task<IReadOnlyList<OrderListItem>> ListAsync(OrderFilter filter, CancellationToken cancellationToken = default)
@@ -61,6 +68,63 @@ internal sealed class OrderAdminService(AppDbContext db, IImageService images, T
 
         int Count(params OrderStatus[] statuses) => counts.Where(c => statuses.Contains(c.Status)).Sum(c => c.Count);
         return new OrderCounts(Count(ToPrepare), Count(OrderStatus.Shipped), Count(OrderStatus.PendingPayment));
+    }
+
+    public async Task<SalesSummary> SalesSummaryAsync(CancellationToken cancellationToken = default)
+    {
+        var now = time.GetUtcNow().ToOffset(TurkeyOffset);
+        var today = DateOnly.FromDateTime(now.DateTime);
+        var monthStart = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TurkeyOffset);
+        var lastMonthStart = monthStart.AddMonths(-1);
+        var chartStart = new DateTimeOffset(today.AddDays(1 - ChartDays).ToDateTime(TimeOnly.MinValue), TurkeyOffset);
+        var from = chartStart < lastMonthStart ? chartStart : lastMonthStart;
+
+        var orders = await db.Orders.AsNoTracking()
+            .Where(o => Sold.Contains(o.Status) && o.CreatedAt >= from)
+            .Select(o => new { o.CreatedAt, o.Currency, o.Total })
+            .ToListAsync(cancellationToken);
+
+        static IReadOnlyList<Money> Revenue<T>(IEnumerable<T> rows, Func<T, Currency> currency, Func<T, decimal> total) =>
+            [.. rows.GroupBy(currency).OrderBy(g => g.Key).Select(g => new Money(g.Sum(total), g.Key))];
+
+        var thisMonth = orders.Where(o => o.CreatedAt >= monthStart).ToList();
+        var lastMonth = orders.Where(o => o.CreatedAt >= lastMonthStart && o.CreatedAt < monthStart).ToList();
+
+        var perDay = orders
+            .Where(o => o.CreatedAt >= chartStart)
+            .GroupBy(o => DateOnly.FromDateTime(o.CreatedAt.ToOffset(TurkeyOffset).DateTime))
+            .ToDictionary(g => g.Key, g => g.Count());
+        List<SalesDay> days = [.. Enumerable.Range(0, ChartDays)
+            .Select(i => today.AddDays(i - ChartDays + 1))
+            .Select(d => new SalesDay(d, perDay.GetValueOrDefault(d)))];
+
+        var top = await db.Orders.AsNoTracking()
+            .Where(o => Sold.Contains(o.Status) && o.CreatedAt >= chartStart)
+            .SelectMany(o => o.Lines)
+            .Where(l => l.ProductId != null)
+            .GroupBy(l => l.ProductId!.Value)
+            .Select(g => new { ProductId = g.Key, Name = g.Max(l => l.ProductName), Quantity = g.Sum(l => l.Quantity) })
+            .OrderByDescending(x => x.Quantity).ThenBy(x => x.ProductId)
+            .Take(TopProductCount)
+            .ToListAsync(cancellationToken);
+
+        // Sipariş satırındaki ad müşterinin dilinde olabilir; panel Türkçe: güncel Türkçe ad (ürün silindiyse satırdaki ad).
+        var topIds = top.Select(t => t.ProductId).ToList();
+        var currentNames = await db.Products.AsNoTracking()
+            .Where(p => topIds.Contains(p.Id))
+            .Select(p => new { p.Id, p.Name.Tr })
+            .ToDictionaryAsync(p => p.Id, p => p.Tr, cancellationToken);
+
+        return new SalesSummary(
+            Revenue(thisMonth, o => o.Currency, o => o.Total),
+            Revenue(lastMonth, o => o.Currency, o => o.Total),
+            thisMonth.Count,
+            lastMonth.Count,
+            days,
+            [.. top.Select(t => new TopProduct(
+                t.ProductId,
+                currentNames.TryGetValue(t.ProductId, out var name) && name.Length > 0 ? name : t.Name ?? string.Empty,
+                t.Quantity))]);
     }
 
     public async Task<OrderAdminDetail?> GetAsync(int id, CancellationToken cancellationToken = default)

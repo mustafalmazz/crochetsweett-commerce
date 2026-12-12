@@ -8,6 +8,10 @@
         @if (Model.Cover is { } cover)
         {
             <img src="@cover.Url" alt="@cover.Alt" width="@cover.Width" height="@cover.Height" loading="lazy" decoding="async" />
+            @if (Model.HoverImage is { } hover)
+            {
+                <img class="product-card__alt" src="@hover.Url" alt="" width="@hover.Width" height="@hover.Height" loading="lazy" decoding="async" />
+            }
         }
         <span class="badge badge--sm badge--paper frame__badge">@T["Product.MadeToOrder"]</span>
     </div>

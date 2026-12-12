@@ -110,7 +110,8 @@
                     @for (var i = 0; i < Model.Images.Count; i++)
                     {
                         var image = Model.Images[i];
-                        <div class="frame gallery__slide" id="photo-@(i + 1)">
+                        @* JS yoksa bağlantı büyük fotoğrafı açar; varsa tam ekran galeri (dialog) açılır. *@
+                        <a class="frame gallery__slide" id="photo-@(i + 1)" href="@(image.ZoomUrl ?? image.Url)" data-lightbox-open="@i" aria-label="@T["Product.Enlarge", i + 1]">
                             @if (i == 0)
                             {
                                 <img src="@image.Url" alt="@image.Alt" width="@image.Width" height="@image.Height" loading="eager" fetchpriority="high" decoding="async" />
@@ -119,7 +120,10 @@
                             {
                                 <img src="@image.Url" alt="@image.Alt" width="@image.Width" height="@image.Height" loading="lazy" decoding="async" />
                             }
-                        </div>
+                            <span class="gallery__zoom-hint" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5M11 8v6M8 11h6" /></svg>
+                            </span>
+                        </a>
                     }
                 </div>
                 @if (Model.Images.Count > 1)
@@ -134,6 +138,36 @@
                         }
                     </div>
                 }
+
+                <dialog class="lightbox" data-lightbox aria-label="@T["Product.Gallery"]">
+                    <div class="lightbox__bar">
+                        <span class="lightbox__count" data-lightbox-count aria-live="polite">1 / @Model.Images.Count</span>
+                        <span class="lightbox__hint">@T["Lightbox.Hint"]</span>
+                        <button type="button" class="lightbox__btn" data-lightbox-close aria-label="@T["Lightbox.Close"]">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                        </button>
+                    </div>
+                    <div class="lightbox__track" data-lightbox-track>
+                        @for (var i = 0; i < Model.Images.Count; i++)
+                        {
+                            var image = Model.Images[i];
+                            <div class="lightbox__slide">
+                                <div class="lightbox__pan">
+                                    <img src="@(image.ZoomUrl ?? image.Url)" alt="@image.Alt" width="@image.Width" height="@image.Height" loading="lazy" decoding="async" />
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    @if (Model.Images.Count > 1)
+                    {
+                        <button type="button" class="lightbox__btn lightbox__nav lightbox__nav--prev" data-lightbox-prev aria-label="@T["Lightbox.Prev"]">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+                        </button>
+                        <button type="button" class="lightbox__btn lightbox__nav lightbox__nav--next" data-lightbox-next aria-label="@T["Lightbox.Next"]">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                        </button>
+                    }
+                </dialog>
             }
         </div>
 
@@ -240,7 +274,7 @@
                         }
                         else
                         {
-                            <button type="submit" class="btn btn--primary btn--lg"
+                            <button type="submit" class="btn btn--primary btn--lg" data-buy-button
                                     hx-post="@Url.Action("Add", "Cart", new { culture = lang })" hx-target="#cart-feedback" hx-swap="innerHTML"
                                     hx-disabled-elt="this">@T["Product.AddToCart"]</button>
                         }
@@ -249,6 +283,18 @@
                     <p class="small muted">@T["Footer.Payments"]</p>
                 </div>
             </form>
+
+            @if (!preview)
+            {
+                @* Telefonda asıl düğme ekrandan çıkınca alttan beliren çubuk; düğmesi asıl düğmeye tıklar (aynı form, aynı doğrulama). *@
+                <div class="sticky-bar" data-sticky-bar="[data-buy-button]" hidden>
+                    <div class="sticky-bar__info">
+                        <span class="sticky-bar__name">@Model.Name</span>
+                        <span class="sticky-bar__price" data-sticky-price></span>
+                    </div>
+                    <button type="button" class="btn btn--primary" data-sticky-buy>@T["Product.AddToCart"]</button>
+                </div>
+            }
 
             @if (!preview)
             {

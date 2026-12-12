@@ -64,7 +64,14 @@ public sealed class CartController(
         if (IsHtmx)
         {
             var count = await carts.CountAsync(result.CartId, cancellationToken);
-            return PartialView("_Added", new CartAddedModel(result.Added, message, count));
+            if (!result.Added)
+            {
+                return PartialView("_Added", new CartAddedModel(false, message, count));
+            }
+
+            // Başarı: yan panel (mini sepet) içeriği out-of-band gelir, "cart-added" olayı paneli açar.
+            Response.Headers["HX-Trigger"] = "cart-added";
+            return PartialView("_Added", new CartAddedModel(true, message, count) { MiniCart = await LoadAsync(cancellationToken) });
         }
 
         // JS'siz yol: her durumda sepet sayfası; mesaj (başarı ya da sorun) orada gösterilir.
@@ -127,7 +134,11 @@ public sealed record CartPageModel(Application.Shopping.CartView Cart, bool OobC
     public string? FreeShippingCountry { get; init; }
 }
 
-public sealed record CartAddedModel(bool Added, string Message, int Count);
+public sealed record CartAddedModel(bool Added, string Message, int Count)
+{
+    /// <summary>Başarıda yan paneldeki sepet.</summary>
+    public CartPageModel? MiniCart { get; init; }
+}
 
 /// <summary>Ücretsiz kargo çubuğu. Country: sepette tahmini ülke adı (ödeme adımında null; seçili ülke zaten belli).</summary>
 public sealed record FreeShippingModel(FreeShippingProgress Progress, string? Country);

@@ -144,7 +144,10 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
                 images.GetUrl(i.PublicId, ImageSize.Thumb),
                 i.Width,
                 i.Height,
-                AltOrName(Pick(i.Alt, turkish), name)))
+                AltOrName(Pick(i.Alt, turkish), name))
+            {
+                ZoomUrl = images.GetUrl(i.PublicId, ImageSize.Zoom),
+            })
             .ToList();
 
         var options = product.OptionGroups
@@ -234,6 +237,58 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         return [.. orderedIds.Where(byId.ContainsKey).Select(id => ToCard(byId[id], currency))];
     }
 
+    public async Task<IReadOnlyList<ProductCard>> SearchAsync(string culture, string? query, Currency currency, int take, CancellationToken cancellationToken = default)
+    {
+        var tokens = SearchText.Tokens(query);
+        if (tokens.Count == 0 || take <= 0)
+        {
+            return [];
+        }
+
+        var visible = await categories.ListVisibleAsync(culture, cancellationToken);
+        if (visible.Count == 0)
+        {
+            return [];
+        }
+
+        // El yapımı bir dükkânın ürün sayısı küçük: adlar belleğe alınıp sadeleştirilerek eşleştirilir (SQL collation'ına
+        // bağlı kalmadan "canta" → "Çanta", "isik" → "Işık").
+        var categoryNames = visible.ToDictionary(c => c.Id, c => SearchText.Fold(c.Name));
+        var visibleIds = categoryNames.Keys.ToList();
+        var turkish = CategoryCatalog.IsTurkish(culture);
+        var candidates = await Published(currency)
+            .Where(p => visibleIds.Contains(p.CategoryId))
+            .Select(p => new { p.Id, p.CategoryId, p.IsFeatured, p.SortOrder, Primary = turkish ? p.Name.Tr : p.Name.En, Other = turkish ? p.Name.En : p.Name.Tr })
+            .ToListAsync(cancellationToken);
+
+        var ranked = candidates
+            .Select(c => new
+            {
+                c.Id,
+                c.IsFeatured,
+                c.SortOrder,
+                Score = Math.Max(
+                    SearchText.Score(tokens, SearchText.Fold(c.Primary), categoryNames[c.CategoryId]),
+                    SearchText.Score(tokens, SearchText.Fold(c.Other), categoryNames[c.CategoryId])),
+            })
+            .Where(x => x.Score > 0)
+            .OrderByDescending(x => x.Score)
+            .ThenByDescending(x => x.IsFeatured)
+            .ThenBy(x => x.SortOrder)
+            .ThenBy(x => x.Id)
+            .Take(take)
+            .Select(x => x.Id)
+            .ToList();
+        if (ranked.Count == 0)
+        {
+            return [];
+        }
+
+        var rows = await Project(Published(currency).Where(p => ranked.Contains(p.Id)), turkish, currency).ToListAsync(cancellationToken);
+        var byId = rows.ToDictionary(r => r.Id);
+        return [.. ranked.Where(byId.ContainsKey).Select(id => ToCard(byId[id], currency))];
+    }
+
     public async Task<IReadOnlyList<ProductSitemapEntry>> ListForSitemapAsync(CancellationToken cancellationToken = default)
     {
         var visible = await categories.ListVisibleAsync("en", cancellationToken);
@@ -301,6 +356,7 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
             p.Images.OrderBy(i => i.SortOrder).Select(i => (int?)i.Width).FirstOrDefault(),
             p.Images.OrderBy(i => i.SortOrder).Select(i => (int?)i.Height).FirstOrDefault(),
             p.Images.OrderBy(i => i.SortOrder).Select(i => turkish ? i.Alt.Tr : i.Alt.En).FirstOrDefault(),
+            p.Images.OrderBy(i => i.SortOrder).Skip(1).Select(i => i.PublicId).FirstOrDefault(),
             p.ProductionDaysMax,
             db.ProductReviews.Where(r => r.ProductId == p.Id && r.Status == ReviewStatus.Approved).Average(r => (double?)r.Rating),
             db.ProductReviews.Count(r => r.ProductId == p.Id && r.Status == ReviewStatus.Approved)));
@@ -318,6 +374,10 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
                 AltOrName(row.CoverAlt, row.Name));
         }
 
+        var hover = row.HoverPublicId is null || cover is null
+            ? null
+            : new ProductImageView(images.GetUrl(row.HoverPublicId, ImageSize.Card), images.GetUrl(row.HoverPublicId, ImageSize.Thumb), cover.Width, cover.Height, string.Empty);
+
         return new ProductCard(
             row.Id,
             row.Name,
@@ -327,6 +387,7 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
             cover,
             row.ProductionDaysMax)
         {
+            HoverImage = hover,
             RatingAverage = row.RatingAverage ?? 0,
             RatingCount = row.RatingCount,
         };
@@ -346,6 +407,7 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         int? CoverWidth,
         int? CoverHeight,
         string? CoverAlt,
+        string? HoverPublicId,
         int ProductionDaysMax,
         double? RatingAverage,
         int RatingCount);

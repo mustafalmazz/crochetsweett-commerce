@@ -15,6 +15,9 @@ namespace CrochetSweett.Web.Controllers;
 /// <summary>Kategori sayfası modeli: kategori + o kategorideki yayındaki ürün kartları.</summary>
 public sealed record CategoryPageModel(CategoryView Category, IReadOnlyList<ProductCard> Products);
 
+/// <summary>Arama sayfası ve öneri listesi modeli.</summary>
+public sealed record SearchPageModel(string Query, IReadOnlyList<ProductCard> Products);
+
 /// <summary>Fiyat parçası (_Price) modeli. CompareAt sadece seçim taban fiyatı değiştirmediğinde dolu gelir.</summary>
 public sealed record PriceModel(Money Price, Money? CompareAt);
 
@@ -30,6 +33,8 @@ public sealed class CatalogController(
 {
     private const int DescriptionLength = 155;
     private const int RelatedCount = 4;
+    private const int SearchPageSize = 48;
+    private const int SuggestSize = 6;
 
     /// <summary>"Tüm ürünler": /en/shop, /tr/shop.</summary>
     [HttpGet("shop")]
@@ -45,6 +50,32 @@ public sealed class CatalogController(
 
         var cards = await products.ListAllAsync(culture, currencies.Current, cancellationToken);
         return View(cards);
+    }
+
+    /// <summary>Arama sonuçları: /en/search?q=, /tr/search?q= (dizine eklenmez).</summary>
+    [HttpGet("search")]
+    public async Task<IActionResult> Search(string? q, CancellationToken cancellationToken)
+    {
+        var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        var query = Clean(q);
+        ViewData["Title"] = query.Length == 0 ? localizer["Search.Title"].Value : localizer["Search.ResultsFor", query].Value;
+        ViewData["NoIndex"] = true;
+        ViewData["HeaderRule"] = true;
+        ViewData["AlternateUrl"] = Url.Action(nameof(Search), new { culture = OtherCulture(culture), q = query.Length == 0 ? null : query });
+
+        var cards = await products.SearchAsync(culture, query, currencies.Current, SearchPageSize, cancellationToken);
+        return View(new SearchPageModel(query, cards));
+    }
+
+    /// <summary>Başlıktaki arama kutusunun anlık önerileri (htmx parçası).</summary>
+    [HttpGet("search/suggest")]
+    public async Task<IActionResult> Suggest(string? q, CancellationToken cancellationToken)
+    {
+        var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        var query = Clean(q);
+        var cards = await products.SearchAsync(culture, query, currencies.Current, SuggestSize, cancellationToken);
+        Response.Headers.CacheControl = "no-store";
+        return PartialView("_SearchSuggest", new SearchPageModel(query, cards));
     }
 
     [HttpGet("c/{slug}")]
@@ -133,6 +164,12 @@ public sealed class CatalogController(
         return new PriceModel(price, null);
     }
 
+
+    private static string Clean(string? query)
+    {
+        var text = (query ?? string.Empty).Trim();
+        return text.Length > SearchText.MaxQueryLength ? text[..SearchText.MaxQueryLength] : text;
+    }
 
     private static string OtherCulture(string culture) =>
         culture == SiteCultures.Turkish ? SiteCultures.English : SiteCultures.Turkish;

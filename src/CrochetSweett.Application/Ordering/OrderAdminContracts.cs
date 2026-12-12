@@ -12,6 +12,12 @@ public interface IOrderAdminService
     /// <summary>Panel ve menü rozetleri için sayılar.</summary>
     Task<OrderCounts> CountsAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Panel satış özeti (Türkiye saatiyle): bu ay / geçen ay ciro (para birimi başına, kur dönüşümü yok) ve sipariş sayısı,
+    /// son 30 günün günlük sipariş sayısı, son 30 günde en çok satan ürünler. Ödenmiş siparişler sayılır (iptal/iade hariç).
+    /// </summary>
+    Task<SalesSummary> SalesSummaryAsync(CancellationToken cancellationToken = default);
+
     Task<OrderAdminDetail?> GetAsync(int id, CancellationToken cancellationToken = default);
 
     Task<OperationResult> ChangeStatusAsync(int id, OrderStatus target, string? note, string? version, CancellationToken cancellationToken = default);
@@ -32,6 +38,21 @@ public enum OrderFilter
 }
 
 public sealed record OrderCounts(int ToPrepare, int Shipped, int PendingPayment);
+
+public sealed record SalesSummary(
+    IReadOnlyList<Money> RevenueThisMonth,
+    IReadOnlyList<Money> RevenueLastMonth,
+    int OrdersThisMonth,
+    int OrdersLastMonth,
+    IReadOnlyList<SalesDay> Last30Days,
+    IReadOnlyList<TopProduct> TopProducts)
+{
+    public int MaxDailyOrders => Last30Days.Count == 0 ? 0 : Last30Days.Max(d => d.Orders);
+}
+
+public sealed record SalesDay(DateOnly Date, int Orders);
+
+public sealed record TopProduct(int ProductId, string Name, int Quantity);
 
 public sealed record OrderListItem(
     int Id,

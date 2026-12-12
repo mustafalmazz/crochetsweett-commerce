@@ -20,17 +20,20 @@ public sealed class DashboardController(
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
         var counts = await orders.CountsAsync(cancellationToken);
+        var sales = await orders.SalesSummaryAsync(cancellationToken);
         var pending = await engagement.CountsAsync(cancellationToken);
         var report = await readiness.CheckAsync(cancellationToken);
         var user = await users.GetUserAsync(User);
         var twoFactor = user is not null && await users.GetTwoFactorEnabledAsync(user);
-        return View(new DashboardPage(counts, ReadinessChecklist.Build(report, configuration, twoFactor), pending));
+        return View(new DashboardPage(counts, ReadinessChecklist.Build(report, configuration, twoFactor), pending) { Sales = sales });
     }
 }
 
 public sealed record DashboardPage(OrderCounts Counts, IReadOnlyList<ReadinessItem> Readiness, EngagementCounts Pending)
 {
     public int ReadyCount => Readiness.Count(i => i.Ok);
+
+    public SalesSummary? Sales { get; init; }
 }
 
 /// <summary>Controller: düzeltmenin yapıldığı admin ekranı (yoksa hosting ayarıdır, yayın rehberine bakılır).</summary>
