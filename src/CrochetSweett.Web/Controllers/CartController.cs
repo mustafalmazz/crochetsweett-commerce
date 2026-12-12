@@ -71,7 +71,8 @@ public sealed class CartController(
 
             // Başarı: yan panel (mini sepet) içeriği out-of-band gelir, "cart-added" olayı paneli açar.
             Response.Headers["HX-Trigger"] = "cart-added";
-            return PartialView("_Added", new CartAddedModel(true, message, count) { MiniCart = await LoadAsync(cancellationToken) });
+            // İlk eklemede sepet çerezi sadece yanıta yazıldı (istekte yok): sepet kimliği sonuçtan verilir.
+            return PartialView("_Added", new CartAddedModel(true, message, count) { MiniCart = await LoadAsync(cancellationToken, cartId: result.CartId) });
         }
 
         // JS'siz yol: her durumda sepet sayfası; mesaj (başarı ya da sorun) orada gösterilir.
@@ -93,9 +94,9 @@ public sealed class CartController(
         return RedirectToAction(nameof(Index), new { culture = CurrentCulture });
     }
 
-    private async Task<CartPageModel> LoadAsync(CancellationToken cancellationToken, bool oobCartLink = false)
+    private async Task<CartPageModel> LoadAsync(CancellationToken cancellationToken, bool oobCartLink = false, Guid? cartId = null)
     {
-        var view = await carts.GetAsync(CartCookie.Read(HttpContext), CurrentCulture, currencies.Current, cancellationToken);
+        var view = await carts.GetAsync(cartId ?? CartCookie.Read(HttpContext), CurrentCulture, currencies.Current, cancellationToken);
         if (view.IsEmpty)
         {
             return new CartPageModel(view, oobCartLink);
