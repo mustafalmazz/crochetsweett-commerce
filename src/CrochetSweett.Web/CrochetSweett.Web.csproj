@@ -16,6 +16,13 @@
     <ProjectReference Include="..\CrochetSweett.Infrastructure\CrochetSweett.Infrastructure.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Geliştirme görselleri (LocalImageService) ve geliştirme ayarları yayın paketine girmez. Klasör geliştirmede
+         Program.cs'teki ayrı UseStaticFiles ile sunulur. -->
+    <Content Remove="wwwroot\uploads-dev\**" />
+    <None Remove="wwwroot\uploads-dev\**" />
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="CrochetSweett.IntegrationTests" />
     <InternalsVisibleTo Include="CrochetSweett.UnitTests" />
   </ItemGroup>

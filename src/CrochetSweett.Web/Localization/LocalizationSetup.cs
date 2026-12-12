@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Localization.Routing;
 
@@ -25,6 +26,10 @@ public static class LocalizationSetup
                         ? new ProviderCultureResult(SiteCultures.Admin)
                         : null)),
                 new RouteDataRequestCultureProvider { RouteDataStringKey = SiteCultures.RouteKey, UIRouteDataStringKey = SiteCultures.RouteKey },
+
+                // Rota eşleşmediğinde (404) ya da hata sayfası yeniden çizilirken rota bilgisi yoktur: dil, özgün
+                // adresin ilk bölümünden okunur (/tr/olmayan-sayfa → Türkçe 404).
+                new CustomRequestCultureProvider(ctx => Task.FromResult(PathCulture(ctx))),
                 new AcceptLanguageHeaderRequestCultureProvider(),
             ];
         });
@@ -36,6 +41,20 @@ public static class LocalizationSetup
     /// Tarayıcının dil tercihine göre desteklenen dili seçer (kök adres yönlendirmesi için).
     /// Türkçe en yüksek öncelikli desteklenen dilse "tr", aksi halde varsayılan "en".
     /// </summary>
+    private static ProviderCultureResult? PathCulture(HttpContext context)
+    {
+        var path = context.Features.Get<IStatusCodeReExecuteFeature>()?.OriginalPath
+            ?? context.Features.Get<IExceptionHandlerPathFeature>()?.Path
+            ?? context.Request.Path.Value;
+        if (string.IsNullOrEmpty(path) || path.Length < 3 || path[0] != '/')
+        {
+            return null;
+        }
+
+        var segment = path.Length == 3 || path[3] == '/' ? path.Substring(1, 2) : null;
+        return SiteCultures.IsSupported(segment) ? new ProviderCultureResult(segment!) : null;
+    }
+
     public static string PickCulture(HttpRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);

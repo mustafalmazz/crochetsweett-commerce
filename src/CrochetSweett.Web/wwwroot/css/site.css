@@ -256,6 +256,7 @@
     .brand {
         font-family: var(--cs-font-display); font-weight: 800; font-size: 1.75rem; letter-spacing: -0.02em;
         color: var(--cs-ink); text-decoration: none; line-height: 1;
+        display: inline-flex; align-items: center; min-height: 44px; /* dokunma alanı */
     }
     .brand:hover { color: var(--cs-ink); }
 
@@ -779,6 +780,10 @@
 
     /* Hata sayfası */
     .error-page { min-height: 60dvh; display: grid; place-content: center; gap: var(--cs-space-4); text-align: center; padding: var(--cs-space-7) var(--cs-gutter); }
+    .error-page__search { display: flex; gap: var(--cs-space-2); width: min(420px, 100%); margin-inline: auto; }
+    .error-page__search .input { flex: 1; min-width: 0; }
+    .error-page__links { justify-content: center; }
+    .error-page > .brand { justify-self: center; margin-inline: auto; }
     .error-page__code { font-family: var(--cs-font-display); font-weight: 800; font-size: clamp(4rem, 3rem + 6vw, 8rem); line-height: 1; color: var(--cs-berry); }
 
     /* Örgü süsü (dekoratif dalga çizgisi) */
@@ -951,7 +956,7 @@
 
     /* Yıldızlar: dolu katman sınıfla kırpılır (r = puan × 2) */
     .stars { position: relative; display: inline-block; line-height: 1; letter-spacing: 0.08em; color: var(--cs-line-strong); white-space: nowrap; font-size: 1em; }
-    .stars__fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; color: var(--cs-sunflower); width: 0; }
+    .stars__fill { position: absolute; inset: 0 auto 0 0; overflow: hidden; color: #B5770A; width: 0; } /* koyu kehribar: krem zeminde 3,5:1 (ayçiçeği sarısı 1,7:1 kalıyordu) */
     .stars--r1 .stars__fill { width: 10%; }  .stars--r2 .stars__fill { width: 20%; }
     .stars--r3 .stars__fill { width: 30%; }  .stars--r4 .stars__fill { width: 40%; }
     .stars--r5 .stars__fill { width: 50%; }  .stars--r6 .stars__fill { width: 60%; }
@@ -1024,7 +1029,7 @@
     .star-input input { position: absolute; opacity: 0; width: 1px; height: 1px; }
     .star-input label { font-size: 2.25rem; line-height: 1; color: var(--cs-line-strong); cursor: pointer; padding: 0 2px; transition: color 0.12s, transform 0.12s var(--cs-ease); }
     .star-input label:hover, .star-input label:hover ~ label,
-    .star-input input:checked ~ label { color: var(--cs-sunflower); }
+    .star-input input:checked ~ label { color: #B5770A; }
     .star-input label:hover { transform: scale(1.12); }
     .star-input input:focus-visible + label { outline: 2px solid var(--cs-ink); outline-offset: 2px; border-radius: 4px; }
 

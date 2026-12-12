@@ -70,7 +70,7 @@
   <data name="Error.Title" xml:space="preserve"><value>Something went wrong</value></data>
   <data name="Error.NotFound" xml:space="preserve"><value>We couldn't find that page.</value></data>
   <data name="Error.Generic" xml:space="preserve"><value>Something went wrong on our side. Please try again in a moment.</value></data>
-  <data name="Error.BackHome" xml:space="preserve"><value>Back to the shop</value></data>
+  <data name="Error.BackHome" xml:space="preserve"><value>Back to home</value></data>
   <data name="Cart.Title" xml:space="preserve"><value>Your cart</value></data>
   <data name="Cart.Link" xml:space="preserve"><value>Cart, {0} items</value></data>
   <data name="Cart.Added" xml:space="preserve"><value>Added to your cart.</value></data>
@@ -398,4 +398,8 @@ You can always reach us by replying to this email.</value></data>
   <data name="Fav.Toggle" xml:space="preserve"><value>{0}: save to favourites</value></data>
   <data name="Fav.Add" xml:space="preserve"><value>Save to favourites</value></data>
   <data name="Fav.Remove" xml:space="preserve"><value>Remove from favourites</value></data>
+  <data name="Home.Description" xml:space="preserve"><value>Handmade crochet bags, wearables, amigurumi and accessories. Every piece is crocheted by hand and shipped worldwide.</value></data>
+  <data name="Shop.Description" xml:space="preserve"><value>All our handmade crochet pieces in one place. Every piece is crocheted by hand and shipped worldwide.</value></data>
+  <data name="Listing.CategoryDescription" xml:space="preserve"><value>{0}: handmade crochet pieces. Every piece is crocheted by hand and shipped worldwide.</value></data>
+  <data name="Error.NotFoundTitle" xml:space="preserve"><value>Page not found</value></data>
 </root>

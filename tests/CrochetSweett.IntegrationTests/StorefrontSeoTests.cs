@@ -153,6 +153,47 @@ public sealed class StorefrontSeoTests(SiteFactory factory) : IClassFixture<Site
         }
     }
 
+    [Theory]
+    [InlineData("en", "Every piece is crocheted by hand and shipped worldwide.")]
+    [InlineData("tr", "Her parça elde örülür, dünyanın her yerine gönderilir.")]
+    public async Task Home_page_has_description_and_self_canonical(string lang, string descriptionTail)
+    {
+        var html = WebUtility.HtmlDecode(await factory.CreateBrowser().GetStringAsync($"/{lang}"));
+
+        Assert.Matches($"<meta name=\"description\" content=\"[^\"]*{Regex.Escape(descriptionTail)}\"", html);
+        Assert.Contains($"<link rel=\"canonical\" href=\"https://localhost/{lang}\"", html, StringComparison.Ordinal);
+        Assert.Contains($"property=\"og:url\" content=\"https://localhost/{lang}\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Category_and_shop_pages_have_description_and_share_image()
+    {
+        var seed = await SeedAsync();
+        var category = WebUtility.HtmlDecode(await factory.CreateBrowser().GetStringAsync($"/en/c/{seed.CategorySlugEn}"));
+        var shop = WebUtility.HtmlDecode(await factory.CreateBrowser().GetStringAsync("/en/shop"));
+
+        Assert.Matches("<meta name=\"description\" content=\"[^\"]+: handmade crochet pieces[.] ", category);
+        Assert.Matches("property=\"og:image\" content=\"https?://", category);
+        Assert.Contains("<meta name=\"description\" content=\"All our handmade crochet pieces in one place.", shop, StringComparison.Ordinal);
+        Assert.Matches("property=\"og:image\" content=\"https?://", shop);
+    }
+
+    [Theory]
+    [InlineData("tr", "Sayfa bulunamadı")]
+    [InlineData("en", "Page not found")]
+    public async Task Not_found_page_offers_search_and_shop_links(string lang, string title)
+    {
+        using var response = await factory.CreateBrowser().GetAsync($"/{lang}/no-such-page-{Guid.NewGuid():N}");
+        var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Contains($"<title>{title} · CrochetSweett</title>", html, StringComparison.Ordinal);
+        Assert.Contains($"action=\"/{lang}/search\"", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"q\"", html, StringComparison.Ordinal);
+        Assert.Contains($"href=\"/{lang}/shop\"", html, StringComparison.Ordinal);
+        Assert.Contains("noindex", html, StringComparison.Ordinal);
+    }
+
     private async Task<Seed> SeedAsync(bool publish = true, int? categoryId = null, bool categoryVisible = true, bool withPrices = true)
     {
         await using var scope = factory.Services.CreateAsyncScope();

@@ -1,8 +1,10 @@
 ﻿@model int
 @{
-    ViewData["Title"] = T["Error.Title"];
+    var notFound = Model == 404;
+    ViewData["Title"] = notFound ? T["Error.NotFoundTitle"] : T["Error.Title"];
     Layout = null; // Hata sayfası bağımsızdır: layout'taki bir hata sonsuz döngü yaratmasın.
-    var message = Model == 404 ? T["Error.NotFound"] : T["Error.Generic"];
+    var message = notFound ? T["Error.NotFound"] : T["Error.Generic"];
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr" ? "tr" : "en";
 }
 <!DOCTYPE html>
 <html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
@@ -18,7 +20,23 @@
         <a class="brand" href="/">CrochetSweett</a>
         <p class="error-page__code">@Model</p>
         <h1>@message</h1>
-        <p><a class="btn btn--primary" href="/">@T["Error.BackHome"]</a></p>
+        @if (notFound)
+        {
+            @* Bulunamayan sayfada en olası ihtiyaç: ürünü aramak ya da koleksiyona dönmek. *@
+            <form class="error-page__search" method="get" action="/@lang/search" role="search">
+                <label class="visually-hidden" for="error-search">@T["Search.Label"]</label>
+                <input id="error-search" class="input" type="search" name="q" placeholder="@T["Search.Placeholder"]" maxlength="100" />
+                <button type="submit" class="btn btn--ink">@T["Search.Label"]</button>
+            </form>
+            <p class="cluster error-page__links">
+                <a class="btn btn--primary" href="/@lang/shop">@T["Nav.ShopAll"]</a>
+                <a class="btn btn--outline" href="/@lang">@T["Error.BackHome"]</a>
+            </p>
+        }
+        else
+        {
+            <p><a class="btn btn--primary" href="/@lang">@T["Error.BackHome"]</a></p>
+        }
     </main>
 </body>
 </html>

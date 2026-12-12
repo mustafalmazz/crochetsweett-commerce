@@ -70,7 +70,7 @@
   <data name="Error.Title" xml:space="preserve"><value>Bir sorun oluştu</value></data>
   <data name="Error.NotFound" xml:space="preserve"><value>Aradığınız sayfayı bulamadık.</value></data>
   <data name="Error.Generic" xml:space="preserve"><value>Bizim tarafımızda bir sorun oluştu. Lütfen biraz sonra tekrar deneyin.</value></data>
-  <data name="Error.BackHome" xml:space="preserve"><value>Mağazaya dön</value></data>
+  <data name="Error.BackHome" xml:space="preserve"><value>Ana sayfaya dön</value></data>
   <data name="Cart.Title" xml:space="preserve"><value>Sepetim</value></data>
   <data name="Cart.Link" xml:space="preserve"><value>Sepet, {0} ürün</value></data>
   <data name="Cart.Added" xml:space="preserve"><value>Sepetinize eklendi.</value></data>
@@ -398,4 +398,8 @@ Bu e-postayı yanıtlayarak bize her zaman ulaşabilirsiniz.</value></data>
   <data name="Fav.Toggle" xml:space="preserve"><value>{0}: favorilere ekle</value></data>
   <data name="Fav.Add" xml:space="preserve"><value>Favorilere ekle</value></data>
   <data name="Fav.Remove" xml:space="preserve"><value>Favorilerden çıkar</value></data>
+  <data name="Home.Description" xml:space="preserve"><value>El yapımı tığ işi çantalar, giysiler, amigurumi ve aksesuarlar. Her parça elde örülür, dünyanın her yerine gönderilir.</value></data>
+  <data name="Shop.Description" xml:space="preserve"><value>Tüm el yapımı tığ işi ürünlerimiz tek sayfada. Her parça elde örülür, dünyanın her yerine gönderilir.</value></data>
+  <data name="Listing.CategoryDescription" xml:space="preserve"><value>{0}: el yapımı tığ işi ürünler. Her parça elde örülür, dünyanın her yerine gönderilir.</value></data>
+  <data name="Error.NotFoundTitle" xml:space="preserve"><value>Sayfa bulunamadı</value></data>
 </root>

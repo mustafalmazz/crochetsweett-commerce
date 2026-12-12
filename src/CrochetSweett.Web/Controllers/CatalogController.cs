@@ -43,7 +43,7 @@ public sealed class CatalogController(
     {
         var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         ViewData["Title"] = localizer["Shop.Title"].Value;
-        ViewData["Description"] = localizer["Shop.Lead"].Value;
+        ViewData["Description"] = localizer["Shop.Description"].Value;
         ViewData["NavShopAll"] = true;
         ViewData["HeaderRule"] = true;
         ViewData["AlternateUrl"] = Url.Action(nameof(All), new { culture = OtherCulture(culture) });
@@ -52,6 +52,7 @@ public sealed class CatalogController(
         var order = ProductListing.Parse(sort);
         var cards = await products.ListAllAsync(culture, currencies.Current, cancellationToken);
         var visible = await categories.ListVisibleAsync(culture, cancellationToken);
+        SetShareImage(cards);
         return View(new ListingModel(ProductListing.Apply(cards, order), order, visible, null));
     }
 
@@ -93,6 +94,7 @@ public sealed class CatalogController(
 
         var otherCulture = OtherCulture(culture);
         ViewData["Title"] = category.Name;
+        ViewData["Description"] = localizer["Listing.CategoryDescription", category.Name].Value;
         ViewData["CategorySlug"] = category.Slug;
         ViewData["HeaderRule"] = true;
         ViewData["AlternateUrl"] = Url.Action(nameof(Category), new { culture = otherCulture, slug = category.AlternateSlug });
@@ -101,7 +103,17 @@ public sealed class CatalogController(
         var order = ProductListing.Parse(sort);
         var cards = await products.ListByCategoryAsync(culture, category.Id, currencies.Current, cancellationToken);
         var visible = await categories.ListVisibleAsync(culture, cancellationToken);
+        SetShareImage(cards);
         return View(new CategoryPageModel(category, new ListingModel(ProductListing.Apply(cards, order), order, visible, category.Slug)));
+    }
+
+    /// <summary>Paylaşım önizlemesi (og:image): listedeki ilk fotoğraflı ürün (öne çıkanlar önde gelir).</summary>
+    private void SetShareImage(IReadOnlyList<ProductCard> cards)
+    {
+        if (cards.FirstOrDefault(c => c.Cover is not null)?.Cover is { } cover)
+        {
+            ViewData["OgImage"] = HttpContext.Absolute(cover.Url);
+        }
     }
 
     [HttpGet("p/{slug}")]

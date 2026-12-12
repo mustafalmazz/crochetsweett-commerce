@@ -16,6 +16,11 @@
     var heroImages = featured.Where(p => p.Cover is not null).Select(p => p.Cover!).Take(1).ToList();
     var reviewHighlights = await Reviews.ListHighlightsAsync(lang, 8, Context.RequestAborted);
     var turkish = lang == "tr";
+    var shareImage = slides.Count > 0 ? slides[0].ImageUrl : heroImages.FirstOrDefault()?.Url;
+    if (shareImage is not null)
+    {
+        ViewData["OgImage"] = CrochetSweett.Web.Seo.PublicUrl.Absolute(Context, shareImage);
+    }
 }
 
 @if (slides.Count > 0)
