@@ -98,6 +98,7 @@ public static class DependencyInjection
         // Site içeriği ve müşteri etkileşimi (iletişim, özel sipariş, yorumlar)
         services.AddMemoryCache();
         services.AddScoped<ISiteContentService, SiteContentService>();
+        services.AddScoped<IHomeSlideService, HomeSlideService>();
         services.AddScoped<CustomerPhotoUploader>();
         services.AddScoped<IContactService, ContactService>();
         services.AddScoped<ICustomRequestService, CustomRequestService>();

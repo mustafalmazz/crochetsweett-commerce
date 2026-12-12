@@ -1,0 +1,27 @@
+@model IReadOnlyList<CrochetSweett.Application.Catalog.ProductCard>
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+}
+@* Favoriler: çerezdeki ürünler. Kalp kaldırılınca kart sayfadan site.js ile çıkar; liste boşalırsa boş durum görünür. *@
+<section class="section section--tight">
+    <div class="container stack stack--lg">
+        <h1>@T["Fav.Title"]</h1>
+        <div class="empty stack" data-fav-empty hidden="@(Model.Count > 0 ? "hidden" : null)">
+            <h2 class="h3">@T["Fav.EmptyTitle"]</h2>
+            <p>@T["Fav.EmptyText"]</p>
+            <p><a class="btn btn--primary" asp-controller="Catalog" asp-action="All" asp-route-culture="@lang">@T["Cart.StartShopping"]</a></p>
+        </div>
+        @if (Model.Count > 0)
+        {
+            <div class="stack" data-fav-page>
+                <p class="muted small">@T["Fav.Note"]</p>
+                <div class="grid-auto">
+                    @foreach (var product in Model)
+                    {
+                        <partial name="~/Views/Catalog/_ProductCard.cshtml" model="product" />
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</section>

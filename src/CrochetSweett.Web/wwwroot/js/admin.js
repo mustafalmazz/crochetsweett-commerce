@@ -28,6 +28,13 @@
         }
     });
 
+    // [data-print] düğmesi: sayfayı yazdırır (paket fişi).
+    document.addEventListener('click', function (event) {
+        if (event.target instanceof Element && event.target.closest('[data-print]')) {
+            window.print();
+        }
+    });
+
     // [data-dirty-watch] formu: alan değişince "kaydedilmemiş değişiklik" gösterilir; kaydetmeden sayfadan çıkarken
     // tarayıcı uyarır. Gönderilen form uyarıdan çıkar.
     var dirty = new Set();

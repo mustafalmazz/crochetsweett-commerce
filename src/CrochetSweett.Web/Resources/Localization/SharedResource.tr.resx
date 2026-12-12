@@ -385,4 +385,17 @@ Bu e-postayı yanıtlayarak bize her zaman ulaşabilirsiniz.</value></data>
   <data name="Listing.Sort.Newest" xml:space="preserve"><value>En yeni</value></data>
   <data name="Listing.Sort.PriceLow" xml:space="preserve"><value>Fiyat: düşükten yükseğe</value></data>
   <data name="Listing.Sort.PriceHigh" xml:space="preserve"><value>Fiyat: yüksekten düşüğe</value></data>
+  <data name="Showcase.Label" xml:space="preserve"><value>Öne çıkanlar</value></data>
+  <data name="Showcase.SlideOf" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Showcase.Go" xml:space="preserve"><value>{0}. görsele git</value></data>
+  <data name="Showcase.Prev" xml:space="preserve"><value>Önceki</value></data>
+  <data name="Showcase.Next" xml:space="preserve"><value>Sonraki</value></data>
+  <data name="Fav.Title" xml:space="preserve"><value>Favorilerim</value></data>
+  <data name="Fav.Description" xml:space="preserve"><value>Beğendiğiniz el yapımı ürünler bir arada.</value></data>
+  <data name="Fav.EmptyTitle" xml:space="preserve"><value>Henüz favoriniz yok</value></data>
+  <data name="Fav.EmptyText" xml:space="preserve"><value>Beğendiğiniz ürünlerdeki kalbe dokunun; burada bir arada görün.</value></data>
+  <data name="Fav.Note" xml:space="preserve"><value>Favorileriniz bu tarayıcıda saklanır.</value></data>
+  <data name="Fav.Toggle" xml:space="preserve"><value>{0}: favorilere ekle</value></data>
+  <data name="Fav.Add" xml:space="preserve"><value>Favorilere ekle</value></data>
+  <data name="Fav.Remove" xml:space="preserve"><value>Favorilerden çıkar</value></data>
 </root>

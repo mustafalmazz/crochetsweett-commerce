@@ -1,0 +1,109 @@
+@using System.Globalization
+@using CrochetSweett.Application.Ordering
+@using CrochetSweett.Application.Shopping
+@model OrderAdminDetail
+@{
+    Layout = null;
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+    var turkish = Model.Culture == "tr";
+    var address = Model.ShippingAddress;
+    var country = Countries.Find(address.CountryCode);
+    var placed = Model.PlacedAt.ToOffset(TimeSpan.FromHours(3)).ToString("d MMMM yyyy", turkish ? tr : CultureInfo.GetCultureInfo("en-GB"));
+    var itemCount = Model.Lines.Sum(l => l.Quantity);
+}
+@* Paket fişi: A4/A5 yazdırmaya uygun, tek sayfa. Müşteriye giden kısım (teşekkür) siparişin dilinde; satıcının iç notları
+   (kontrol kutuları) Türkçe. Fiyat yok. *@
+<!DOCTYPE html>
+<html lang="@(turkish ? "tr" : "en")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Paket fişi · @Model.Number</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+    <script src="~/js/admin.js" asp-append-version="true" defer></script>
+</head>
+<body class="slip-page">
+    <div class="slip-toolbar">
+        <a class="small" asp-action="Detail" asp-route-id="@Model.Id">← Sipariş @Model.Number</a>
+        <button type="button" class="btn btn--primary btn--sm" data-print>Yazdır</button>
+    </div>
+
+    <main class="slip">
+        <header class="slip__head">
+            <div>
+                <span class="brand">CrochetSweett</span>
+                <p class="slip__tag">@(turkish ? "El yapımı tığ işi" : "Handmade crochet")</p>
+            </div>
+            <dl class="slip__meta">
+                <div><dt>@(turkish ? "Sipariş" : "Order")</dt><dd>@Model.Number</dd></div>
+                <div><dt>@(turkish ? "Tarih" : "Date")</dt><dd>@placed</dd></div>
+                <div><dt>@(turkish ? "Ürün adedi" : "Items")</dt><dd>@itemCount</dd></div>
+            </dl>
+        </header>
+
+        <section class="slip__ship">
+            <h2>@(turkish ? "Teslimat adresi" : "Ship to")</h2>
+            <address class="prose-lines">@address.FullName
+@address.Line1@(address.Line2 is null ? null : "\n" + address.Line2)
+@address.PostalCode @address.City@(address.Region is null ? null : ", " + address.Region)
+@* Ülke adı İngilizce ve büyük harf: uluslararası kargo etiketlerinde beklenen biçim. *@@(country?.En.ToUpperInvariant() ?? address.CountryCode)</address>
+            <p>@address.Phone</p>
+        </section>
+
+        <table class="slip__items">
+            <thead>
+                <tr>
+                    <th scope="col" class="slip__check-col"><span class="visually-hidden">Paketlendi</span></th>
+                    <th scope="col">@(turkish ? "Ürün" : "Item")</th>
+                    <th scope="col" class="slip__qty">@(turkish ? "Adet" : "Qty")</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var line in Model.Lines)
+                {
+                    <tr>
+                        <td class="slip__check-col"><span class="slip__box" aria-hidden="true"></span></td>
+                        <td>
+                            <div class="slip__item">
+                                @if (line.ImageUrl is not null)
+                                {
+                                    <img src="@line.ImageUrl" alt="" width="48" height="48" />
+                                }
+                                <div>
+                                    <strong>@line.Name</strong>
+                                    @if (!string.IsNullOrWhiteSpace(line.Options))
+                                    {
+                                        <span class="slip__options">@line.Options</span>
+                                    }
+                                </div>
+                            </div>
+                        </td>
+                        <td class="slip__qty">@line.Quantity</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        @if (!string.IsNullOrWhiteSpace(Model.CustomerNote))
+        {
+            <section class="slip__note">
+                <h2>@(turkish ? "Müşteri notu" : "Customer note")</h2>
+                <p class="prose-lines">@Model.CustomerNote</p>
+            </section>
+        }
+
+        <footer class="slip__thanks">
+            <p class="slip__thanks-title">@(turkish ? "Teşekkür ederiz!" : "Thank you!")</p>
+            <p>@(turkish
+                ? "Parçanız elde, özenle örüldü. Bir sorunuz olursa sipariş e-postanızı yanıtlayarak ya da sitemizden bize yazabilirsiniz."
+                : "Your piece was crocheted by hand with care. If you have any questions, just reply to your order email or write to us on our website.")</p>
+            @if (Model.Lines.Any(l => l.ProductId is not null))
+            {
+                <p class="small">@(turkish ? "Memnun kaldıysanız sipariş sayfanızdan yorum yazmanız bize çok yardımcı olur." : "If you love it, a review from your order page would mean a lot to us.")</p>
+            }
+        </footer>
+    </main>
+</body>
+</html>

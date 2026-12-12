@@ -1,0 +1,78 @@
+@model IReadOnlyList<CrochetSweett.Application.Content.HomeSlideView>
+@using CrochetSweett.Domain.Content
+@using CrochetSweett.Web.Content
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var many = Model.Count > 1;
+    string Href(CrochetSweett.Application.Content.HomeSlideView slide) => slide.Link switch
+    {
+        SlideLink.Category when slide.TargetSlug is not null => Url.Action("Category", "Catalog", new { culture = lang, slug = slide.TargetSlug })!,
+        SlideLink.Product when slide.TargetSlug is not null => Url.Action("Product", "Catalog", new { culture = lang, slug = slide.TargetSlug })!,
+        SlideLink.CustomOrder => SitePages.Path(SitePage.CustomOrder, lang),
+        _ => Url.Action("All", "Catalog", new { culture = lang })!,
+    };
+    // Düğme yazısı boşsa gidilen yere uygun varsayılan.
+    string Label(CrochetSweett.Application.Content.HomeSlideView slide) => !string.IsNullOrWhiteSpace(slide.ButtonLabel)
+        ? slide.ButtonLabel
+        : T[slide.Link == SlideLink.CustomOrder ? "Nav.CustomOrder" : "Home.ShopCta"].Value;
+}
+@* Ana sayfa vitrini (adminden). Kendiliğinden dönmez: parmakla kaydırılır, oklar ve noktalarla gezilir (site.js).
+   JS yoksa da yatay kaydırma ve nokta bağlantıları çalışır. İlk görselin başlığı sayfanın h1'idir. *@
+<section class="showcase" aria-roledescription="@(many ? "carousel" : null)" aria-label="@T["Showcase.Label"]" data-showcase>
+    <div class="showcase__track" data-showcase-track tabindex="@(many ? "0" : null)">
+        @for (var i = 0; i < Model.Count; i++)
+        {
+            var slide = Model[i];
+            <div class="showcase__slide" id="showcase-@(i + 1)" role="@(many ? "group" : null)" aria-roledescription="@(many ? "slide" : null)" aria-label="@(many ? T["Showcase.SlideOf", i + 1, Model.Count].Value : null)">
+                <div class="container split showcase__inner">
+                    <div class="stack stack--lg showcase__copy">
+                        @if (i == 0)
+                        {
+                            <h1 class="showcase__title">@slide.Title</h1>
+                        }
+                        else
+                        {
+                            <h2 class="showcase__title">@slide.Title</h2>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(slide.Text))
+                        {
+                            <p class="lead">@slide.Text</p>
+                        }
+                        <div class="cluster">
+                            <a class="btn btn--primary btn--lg" href="@Href(slide)" tabindex="@(i == 0 ? null : "-1")" data-showcase-link>@Label(slide)</a>
+                        </div>
+                    </div>
+                    <div class="frame frame--xl showcase__media">
+                        @if (i == 0)
+                        {
+                            <img src="@slide.ImageUrl" alt="" width="@slide.ImageWidth" height="@slide.ImageHeight" fetchpriority="high" decoding="async" />
+                        }
+                        else
+                        {
+                            <img src="@slide.ImageUrl" alt="" width="@slide.ImageWidth" height="@slide.ImageHeight" loading="lazy" decoding="async" />
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    @if (many)
+    {
+        <div class="container showcase__controls">
+            <div class="showcase__dots">
+                @for (var i = 0; i < Model.Count; i++)
+                {
+                    <a href="#showcase-@(i + 1)" class="showcase__dot" data-showcase-dot="@i" aria-label="@T["Showcase.Go", i + 1]" aria-current="@(i == 0 ? "true" : null)"></a>
+                }
+            </div>
+            <div class="cluster">
+                <button type="button" class="showcase__arrow" data-showcase-prev aria-label="@T["Showcase.Prev"]" disabled="disabled">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6" /></svg>
+                </button>
+                <button type="button" class="showcase__arrow" data-showcase-next aria-label="@T["Showcase.Next"]">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                </button>
+            </div>
+        </div>
+    }
+</section>

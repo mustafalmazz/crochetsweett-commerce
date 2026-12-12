@@ -324,3 +324,61 @@
         .form-actions--sticky .form-actions__dirty { width: 100%; text-align: center; }
     }
 }
+
+/* Paket fişi (yazdırılabilir) */
+@layer components {
+    body.slip-page { background: var(--cs-linen); min-height: 100vh; padding: var(--cs-space-5) var(--cs-space-4) var(--cs-space-7); }
+    .slip-toolbar { width: 100%; max-width: 720px; margin: 0 auto var(--cs-space-4); display: flex; align-items: center; justify-content: space-between; gap: var(--cs-space-3); }
+    .slip {
+        width: 100%; max-width: 720px; margin-inline: auto; padding: var(--cs-space-7); background: var(--cs-white); color: var(--cs-ink);
+        border-radius: var(--cs-radius-lg); box-shadow: var(--cs-shadow-md); display: flex; flex-direction: column; gap: var(--cs-space-6);
+    }
+    .slip h2 { margin: 0 0 var(--cs-space-2); font-size: var(--cs-fs-sm); letter-spacing: 0.1em; text-transform: uppercase; color: var(--cs-text-muted); font-family: var(--cs-font-body); }
+    .slip__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--cs-space-5); padding-bottom: var(--cs-space-5); border-bottom: 2px solid var(--cs-ink); }
+    .slip__tag { margin: var(--cs-space-1) 0 0; color: var(--cs-text-muted); }
+    .slip__meta { margin: 0; display: grid; gap: var(--cs-space-1); }
+    .slip__meta div { display: flex; gap: var(--cs-space-3); justify-content: space-between; }
+    .slip__meta dt { color: var(--cs-text-muted); }
+    .slip__meta dd { margin: 0; font-weight: 700; }
+    .slip__ship address { font-style: normal; font-size: 1.125rem; line-height: 1.5; font-weight: 600; }
+    .slip__ship p { margin: var(--cs-space-1) 0 0; }
+    .slip__items { width: 100%; border-collapse: collapse; }
+    .slip__items th { text-align: left; font-size: var(--cs-fs-sm); color: var(--cs-text-muted); padding: var(--cs-space-2); border-bottom: 1px solid var(--cs-line); }
+    .slip__items td { padding: var(--cs-space-3) var(--cs-space-2); border-bottom: 1px solid var(--cs-line); vertical-align: middle; }
+    .slip__check-col { width: 36px; }
+    .slip__box { display: block; width: 18px; height: 18px; border: 2px solid var(--cs-ink); border-radius: 4px; }
+    .slip__qty { width: 64px; text-align: center; font-weight: 700; font-size: 1.125rem; }
+    .slip__item { display: flex; align-items: center; gap: var(--cs-space-3); }
+    .slip__item img { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; flex: none; }
+    .slip__options { display: block; font-size: var(--cs-fs-sm); color: var(--cs-text-body); }
+    .slip__note { padding: var(--cs-space-4); border: 1px dashed var(--cs-ink); border-radius: var(--cs-radius-md); }
+    .slip__note p { margin: 0; }
+    .slip__thanks { padding-top: var(--cs-space-5); border-top: 1px solid var(--cs-line); text-align: center; }
+    .slip__thanks p { margin: 0 0 var(--cs-space-2); }
+    .slip__thanks-title { font-family: var(--cs-font-display); font-size: var(--cs-fs-h3); font-weight: 700; }
+
+    @media (max-width: 640px) {
+        body.slip-page { padding: var(--cs-space-3); }
+        .slip { padding: var(--cs-space-5); }
+    }
+
+    @media print {
+        @page { margin: 14mm; }
+        body.slip-page { background: none; padding: 0; min-height: 0; }
+        .slip-toolbar { display: none; }
+        .slip { max-width: none; padding: 0; box-shadow: none; border-radius: 0; gap: 8mm; }
+        .slip__items tr { break-inside: avoid; }
+        .slip, .slip * { color: #000 !important; }
+    }
+}
+
+/* Ana sayfa vitrini */
+@layer components {
+    .slide-list { display: grid; gap: var(--cs-space-3); }
+    .slide-item { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cs-space-4); }
+    .slide-item img, .slide-photo img { width: 120px; height: 80px; object-fit: cover; border-radius: var(--cs-radius-sm); flex: none; }
+    .slide-item__body { flex: 1 1 240px; min-width: 0; }
+    .slide-item__actions { flex: none; }
+    .slide-photo { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--cs-space-4); }
+    .slide-photo .field { flex: 1 1 280px; }
+}

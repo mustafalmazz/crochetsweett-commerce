@@ -1,0 +1,55 @@
+@using CrochetSweett.Application.Content
+@using CrochetSweett.Domain.Content
+@model IReadOnlyList<HomeSlideAdminItem>
+@{
+    ViewData["Title"] = "Ana sayfa vitrini";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Ana sayfa vitrini</h1>
+        <p class="muted">Ana sayfanın en üstündeki büyük alan. En fazla @HomeSlide.MaxSlides görsel; birden fazlaysa ziyaretçi kaydırarak gezer (kendiliğinden dönmez). Hiç etkin görsel yoksa varsayılan karşılama görünür.</p>
+    </div>
+    @if (Model.Count < HomeSlide.MaxSlides)
+    {
+        <a class="btn btn--primary" asp-action="Create">Yeni görsel</a>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="panel stack">
+        <p><strong>Henüz vitrin görseli yok.</strong></p>
+        <p class="muted">İpucu: yatay ya da kare, aydınlık ve sade arka planlı bir fotoğraf seçin (en az 1600 px genişlik). Mevsimlik koleksiyon, yeni ürün ya da özel sipariş duyurusu için idealdir.</p>
+    </div>
+}
+else
+{
+    <div class="slide-list">
+        @foreach (var slide in Model)
+        {
+            <article class="panel slide-item">
+                <img src="@slide.ThumbUrl" alt="" width="120" height="120" loading="lazy" />
+                <div class="stack stack--sm slide-item__body">
+                    <div class="cluster">
+                        <strong>@slide.Input.TitleTr</strong>
+                        <span class="badge badge--sm @(slide.Input.IsActive ? "badge--sage" : "badge--paper")">@(slide.Input.IsActive ? "Yayında" : "Gizli")</span>
+                    </div>
+                    <span class="small muted">Sıra @slide.Input.SortOrder · Düğme: @slide.TargetName</span>
+                </div>
+                <div class="cluster slide-item__actions">
+                    <a class="btn btn--outline btn--sm" asp-action="Edit" asp-route-id="@slide.Id">Düzenle</a>
+                    <details class="disclosure">
+                        <summary class="btn btn--outline btn--sm">Sil</summary>
+                        <div class="disclosure__panel stack">
+                            <p>Görsel ve fotoğrafı silinsin mi?</p>
+                            <form method="post" asp-action="Delete" asp-route-id="@slide.Id">
+                                <button type="submit" class="btn btn--primary btn--sm">Evet, sil</button>
+                            </form>
+                        </div>
+                    </details>
+                </div>
+            </article>
+        }
+    </div>
+}

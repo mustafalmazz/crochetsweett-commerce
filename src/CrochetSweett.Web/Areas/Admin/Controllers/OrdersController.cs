@@ -21,6 +21,14 @@ public sealed class OrdersController(IOrderAdminService orders) : AdminControlle
         return order is null ? NotFound() : View(order);
     }
 
+    /// <summary>Yazdırılabilir paket fişi: adres, ürünler, seçenekler, müşteri notu (fiyat yok; hediye paketlerinde de kullanılabilir).</summary>
+    [HttpGet]
+    public async Task<IActionResult> Slip(int id, CancellationToken cancellationToken)
+    {
+        var order = await orders.GetAsync(id, cancellationToken);
+        return order is null ? NotFound() : View(order);
+    }
+
     [HttpPost]
     public async Task<IActionResult> Status(int id, OrderStatus to, string? note, string? version, CancellationToken cancellationToken) =>
         await RunAsync(id, orders.ChangeStatusAsync(id, to, note, version, cancellationToken), $"Sipariş \"{OrderStatusLabels.Of(to)}\" olarak işaretlendi.", cancellationToken);

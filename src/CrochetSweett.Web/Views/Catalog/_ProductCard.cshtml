@@ -3,30 +3,34 @@
 @{
     var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 }
-<a class="product-card" asp-controller="Catalog" asp-action="Product" asp-route-culture="@lang" asp-route-slug="@Model.Slug">
-    <div class="frame">
-        @if (Model.Cover is { } cover)
-        {
-            <img src="@cover.Url" alt="@cover.Alt" width="@cover.Width" height="@cover.Height" loading="lazy" decoding="async" />
-            @if (Model.HoverImage is { } hover)
+@* Kalp düğmesi bağlantının içinde olamaz (etkileşimli öge iç içe olmaz): kartın kardeşi, fotoğrafın köşesine konumlanır. *@
+<div class="product-card-wrap" data-fav-card="@Model.Id">
+    <a class="product-card" asp-controller="Catalog" asp-action="Product" asp-route-culture="@lang" asp-route-slug="@Model.Slug">
+        <div class="frame">
+            @if (Model.Cover is { } cover)
             {
-                <img class="product-card__alt" src="@hover.Url" alt="" width="@hover.Width" height="@hover.Height" loading="lazy" decoding="async" />
+                <img src="@cover.Url" alt="@cover.Alt" width="@cover.Width" height="@cover.Height" loading="lazy" decoding="async" />
+                @if (Model.HoverImage is { } hover)
+                {
+                    <img class="product-card__alt" src="@hover.Url" alt="" width="@hover.Width" height="@hover.Height" loading="lazy" decoding="async" />
+                }
             }
-        }
-    </div>
-    <span class="product-card__name">@Model.Name</span>
-    @if (Model.RatingCount > 0)
-    {
-        <span class="product-card__rating">
-            <partial name="_Stars" model="Model.RatingAverage" />
-            <span class="small muted">(@Model.RatingCount)</span>
-        </span>
-    }
-    <span class="product-card__price">
-        @MoneyFormatter.Format(Model.Price)
-        @if (Model.CompareAtPrice is { } compareAt)
+        </div>
+        <span class="product-card__name">@Model.Name</span>
+        @if (Model.RatingCount > 0)
         {
-            <span class="price-old">@MoneyFormatter.Format(compareAt)</span>
+            <span class="product-card__rating">
+                <partial name="_Stars" model="Model.RatingAverage" />
+                <span class="small muted">(@Model.RatingCount)</span>
+            </span>
         }
-    </span>
-</a>
+        <span class="product-card__price">
+            @MoneyFormatter.Format(Model.Price)
+            @if (Model.CompareAtPrice is { } compareAt)
+            {
+                <span class="price-old">@MoneyFormatter.Format(compareAt)</span>
+            }
+        </span>
+    </a>
+    <partial name="_FavButton" model="(Model.Id, Model.Name, false)" />
+</div>

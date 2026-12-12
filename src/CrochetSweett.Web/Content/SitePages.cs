@@ -9,6 +9,7 @@ public enum SitePage
     Faq,
     Contact,
     CustomOrder,
+    Favorites,
 }
 
 /// <summary>
@@ -25,6 +26,8 @@ public static class SitePages
     public const string ContactTr = "iletisim";
     public const string CustomOrderEn = "custom-order";
     public const string CustomOrderTr = "ozel-siparis";
+    public const string FavoritesEn = "favorites";
+    public const string FavoritesTr = "favoriler";
 
     public static string Slug(SitePage page, string culture)
     {
@@ -35,6 +38,7 @@ public static class SitePages
             SitePage.Faq => turkish ? FaqTr : FaqEn,
             SitePage.Contact => turkish ? ContactTr : ContactEn,
             SitePage.CustomOrder => turkish ? CustomOrderTr : CustomOrderEn,
+            SitePage.Favorites => turkish ? FavoritesTr : FavoritesEn,
             _ => throw new ArgumentOutOfRangeException(nameof(page), page, null),
         };
     }

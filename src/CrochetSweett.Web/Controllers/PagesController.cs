@@ -55,6 +55,29 @@ public sealed class PagesController(
     /// <summary>Gerçek kullanıcının göremediği alan; doluysa gönderen bottur.</summary>
     public const string HoneypotField = "website";
 
+    /// <summary>Favoriler: çerezdeki ürünler, en son eklenen önde. Yayından kalkan ürün listede görünmez.</summary>
+    [HttpGet(SitePages.FavoritesEn)]
+    [HttpGet(SitePages.FavoritesTr)]
+    public async Task<IActionResult> Favorites(CancellationToken cancellationToken)
+    {
+        if (WrongSlug(SitePage.Favorites) is { } redirect)
+        {
+            return redirect;
+        }
+
+        Prepare(SitePage.Favorites, "Fav.Title", "Fav.Description");
+        ViewData["NoIndex"] = true;
+        var ids = Catalog.Favorites.Parse(Request.Cookies[Catalog.Favorites.CookieName]);
+        if (ids.Count == 0)
+        {
+            return View(Array.Empty<ProductCard>());
+        }
+
+        var all = await products.ListAllAsync(Culture, currencies.Current, cancellationToken);
+        var byId = all.ToDictionary(p => p.Id);
+        return View(ids.Where(byId.ContainsKey).Select(id => byId[id]).ToList());
+    }
+
     [HttpGet(SitePages.AboutEn)]
     [HttpGet(SitePages.AboutTr)]
     public async Task<IActionResult> About(CancellationToken cancellationToken)

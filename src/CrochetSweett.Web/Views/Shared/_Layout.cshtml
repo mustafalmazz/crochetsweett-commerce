@@ -109,6 +109,7 @@
                             <a href="@SitePages.Path(SitePage.Faq, lang)">@T["Faq.Title"]</a>
                         }
                         <a href="@SitePages.Path(SitePage.Contact, lang)">@T["Contact.Title"]</a>
+                        <a href="@SitePages.Path(SitePage.Favorites, lang)">@T["Fav.Title"]</a>
                         <a asp-controller="Cart" asp-action="Index" asp-route-culture="@lang">@T["Cart.Title"]</a>
                         <a href="@alternateUrl" hreflang="@otherLang" lang="@otherLang">@T["Nav.OtherLanguage"]</a>
                     </div>
@@ -131,6 +132,11 @@
             <div class="header-tools">
                 <a class="icon-button" asp-controller="Catalog" asp-action="Search" asp-route-culture="@lang" data-search-open aria-label="@T["Search.Label"]">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                </a>
+                <a class="icon-button header-fav" href="@SitePages.Path(SitePage.Favorites, lang)" aria-label="@T["Fav.Title"]"
+                   aria-current="@(sitePage == SitePage.Favorites ? "page" : null)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" /></svg>
+                    <span class="icon-button__count" data-fav-count hidden></span>
                 </a>
                 <details class="disclosure">
                     <summary class="pref-toggle" aria-label="@T["Nav.Preferences"]">

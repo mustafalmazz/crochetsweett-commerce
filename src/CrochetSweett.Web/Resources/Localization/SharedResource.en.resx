@@ -385,4 +385,17 @@ You can always reach us by replying to this email.</value></data>
   <data name="Listing.Sort.Newest" xml:space="preserve"><value>Newest</value></data>
   <data name="Listing.Sort.PriceLow" xml:space="preserve"><value>Price: low to high</value></data>
   <data name="Listing.Sort.PriceHigh" xml:space="preserve"><value>Price: high to low</value></data>
+  <data name="Showcase.Label" xml:space="preserve"><value>Highlights</value></data>
+  <data name="Showcase.SlideOf" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Showcase.Go" xml:space="preserve"><value>Go to slide {0}</value></data>
+  <data name="Showcase.Prev" xml:space="preserve"><value>Previous</value></data>
+  <data name="Showcase.Next" xml:space="preserve"><value>Next</value></data>
+  <data name="Fav.Title" xml:space="preserve"><value>My favourites</value></data>
+  <data name="Fav.Description" xml:space="preserve"><value>Your saved handmade pieces in one place.</value></data>
+  <data name="Fav.EmptyTitle" xml:space="preserve"><value>No favourites yet</value></data>
+  <data name="Fav.EmptyText" xml:space="preserve"><value>Tap the heart on pieces you love to keep them here.</value></data>
+  <data name="Fav.Note" xml:space="preserve"><value>Your favourites are saved in this browser.</value></data>
+  <data name="Fav.Toggle" xml:space="preserve"><value>{0}: save to favourites</value></data>
+  <data name="Fav.Add" xml:space="preserve"><value>Save to favourites</value></data>
+  <data name="Fav.Remove" xml:space="preserve"><value>Remove from favourites</value></data>
 </root>

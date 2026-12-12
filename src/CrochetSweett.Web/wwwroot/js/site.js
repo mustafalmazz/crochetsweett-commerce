@@ -323,6 +323,120 @@
         window.location.assign(url.toString());
     });
 
+    // Favoriler: ürün kimlikleri "cs_fav" çerezinde (en son eklenen önde, en fazla 60). Sunucu sadece favoriler
+    // sayfasını çizerken okur; kalp durumları ve sayaç burada çerezden boyanır.
+    var FAV_COOKIE = 'cs_fav';
+    var FAV_MAX = 60;
+
+    function favRead() {
+        var match = document.cookie.match(/(?:^|;\s*)cs_fav=([^;]*)/);
+        return match ? match[1].split('.').filter(function (id) { return /^[1-9][0-9]{0,9}$/.test(id); }) : [];
+    }
+
+    function favWrite(ids) {
+        document.cookie = FAV_COOKIE + '=' + ids.slice(0, FAV_MAX).join('.') + '; path=/; max-age=31536000; samesite=lax'
+            + (location.protocol === 'https:' ? '; secure' : '');
+    }
+
+    function favSync() {
+        var ids = favRead();
+        document.querySelectorAll('[data-fav]').forEach(function (button) {
+            var on = ids.indexOf(button.getAttribute('data-fav')) !== -1;
+            button.setAttribute('aria-pressed', on ? 'true' : 'false');
+            button.title = button.getAttribute(on ? 'data-title-on' : 'data-title-off') || '';
+            button.hidden = false;
+        });
+        document.querySelectorAll('[data-fav-count]').forEach(function (badge) {
+            badge.textContent = String(ids.length);
+            badge.hidden = ids.length === 0;
+        });
+    }
+
+    document.addEventListener('click', function (event) {
+        var button = event.target instanceof Element ? event.target.closest('[data-fav]') : null;
+        if (!button) {
+            return;
+        }
+
+        event.preventDefault();
+        var id = button.getAttribute('data-fav');
+        var ids = favRead().filter(function (x) { return x !== id; });
+        var adding = button.getAttribute('aria-pressed') !== 'true';
+        if (adding) { ids.unshift(id); }
+        favWrite(ids);
+        favSync();
+
+        // Favoriler sayfasında kaldırılan kart listeden çıkar; liste boşalınca boş durum görünür.
+        var page = button.closest('[data-fav-page]');
+        if (page && !adding) {
+            var card = button.closest('[data-fav-card]');
+            if (card) { card.remove(); }
+            if (!page.querySelector('[data-fav-card]')) {
+                page.hidden = true;
+                var empty = document.querySelector('[data-fav-empty]');
+                if (empty) { empty.hidden = false; }
+            }
+        }
+    });
+
+    favSync();
+    document.addEventListener('htmx:afterSwap', favSync);
+
+    // Ana sayfa vitrini: oklar ve noktalar; kendiliğinden dönmez. Görünmeyen görsellerin düğmesi sekme sırasından çıkar.
+    document.querySelectorAll('[data-showcase]').forEach(function (root) {
+        var track = root.querySelector('[data-showcase-track]');
+        var slides = track ? track.children : [];
+        if (slides.length < 2) {
+            return;
+        }
+
+        var dots = root.querySelectorAll('[data-showcase-dot]');
+        var prev = root.querySelector('[data-showcase-prev]');
+        var next = root.querySelector('[data-showcase-next]');
+
+        function current() {
+            return Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
+        }
+
+        function sync() {
+            var i = current();
+            dots.forEach(function (dot, index) {
+                if (index === i) { dot.setAttribute('aria-current', 'true'); } else { dot.removeAttribute('aria-current'); }
+            });
+            Array.prototype.forEach.call(slides, function (slide, index) {
+                slide.querySelectorAll('[data-showcase-link]').forEach(function (link) {
+                    if (index === i) { link.removeAttribute('tabindex'); } else { link.setAttribute('tabindex', '-1'); }
+                });
+            });
+            if (prev) { prev.disabled = i === 0; }
+            if (next) { next.disabled = i === slides.length - 1; }
+        }
+
+        function go(index) {
+            var i = Math.max(0, Math.min(slides.length - 1, index));
+            track.scrollTo({ left: i * track.clientWidth });
+        }
+
+        var timer = 0;
+        track.addEventListener('scroll', function () {
+            window.clearTimeout(timer);
+            timer = window.setTimeout(sync, 80);
+        }, { passive: true });
+        if (prev) { prev.addEventListener('click', function () { go(current() - 1); }); }
+        if (next) { next.addEventListener('click', function () { go(current() + 1); }); }
+        dots.forEach(function (dot) {
+            dot.addEventListener('click', function (event) {
+                event.preventDefault(); // sayfa dikey kaymasın
+                go(parseInt(dot.getAttribute('data-showcase-dot'), 10) || 0);
+            });
+        });
+        track.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowLeft') { event.preventDefault(); go(current() - 1); }
+            if (event.key === 'ArrowRight') { event.preventDefault(); go(current() + 1); }
+        });
+        sync();
+    });
+
     // Alpine bileşenleri. CSP build'de x-data yalnızca burada kayıtlı adlarla çalışır (ifade değerlendirmesi yok).
     document.addEventListener('alpine:init', function () {
         // Örnek: Alpine.data('quantity', function () { return { qty: 1, inc: function () { this.qty++; } }; });

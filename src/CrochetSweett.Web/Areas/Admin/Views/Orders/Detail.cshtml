@@ -25,6 +25,10 @@
             <span class="muted">@Local(Model.PlacedAt) · @(Model.Culture == "tr" ? "Türkçe" : "İngilizce") sipariş</span>
         </p>
     </div>
+    @if (Model.Status is not OrderStatus.PendingPayment and not OrderStatus.Cancelled)
+    {
+        <a class="btn btn--outline btn--sm" asp-action="Slip" asp-route-id="@Model.Id" target="_blank" rel="noopener">Paket fişi yazdır ↗</a>
+    }
 </div>
 
 @if (!ViewData.ModelState.IsValid)

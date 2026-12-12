@@ -28,6 +28,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<FaqItem> FaqItems => Set<FaqItem>();
 
+    public DbSet<HomeSlide> HomeSlides => Set<HomeSlide>();
+
     public DbSet<ContactMessage> ContactMessages => Set<ContactMessage>();
 
     public DbSet<CustomRequest> CustomRequests => Set<CustomRequest>();

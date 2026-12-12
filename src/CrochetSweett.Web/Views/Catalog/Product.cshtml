@@ -286,6 +286,7 @@
                             <button type="submit" class="btn btn--primary btn--lg" data-buy-button
                                     hx-post="@Url.Action("Add", "Cart", new { culture = lang })" hx-target="#cart-feedback" hx-swap="innerHTML"
                                     hx-disabled-elt="this">@T["Product.AddToCart"]</button>
+                            <partial name="_FavButton" model="(Model.Id, Model.Name, true)" />
                         }
                     </div>
                     <div id="cart-feedback" aria-live="polite"></div>

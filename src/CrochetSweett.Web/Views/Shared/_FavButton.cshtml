@@ -1,0 +1,6 @@
+@model (int Id, string Name, bool Large)
+@* Favori düğmesi (kalp). Durumu (aria-pressed) site.js çerezden okur; JS yoksa düğme gizli kalır. *@
+<button type="button" class="fav-button@(Model.Large ? " fav-button--lg" : null)" data-fav="@Model.Id" aria-pressed="false"
+        aria-label="@T["Fav.Toggle", Model.Name]" title="@T["Fav.Add"]" data-title-on="@T["Fav.Remove"]" data-title-off="@T["Fav.Add"]" hidden>
+    <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" /></svg>
+</button>

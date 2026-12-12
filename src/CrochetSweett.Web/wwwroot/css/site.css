@@ -259,7 +259,7 @@
     }
     .brand:hover { color: var(--cs-ink); }
 
-    .main-nav { display: flex; flex-wrap: wrap; gap: var(--cs-space-2) 1.75rem; font-weight: 600; }
+    .main-nav { display: flex; flex-wrap: nowrap; white-space: nowrap; gap: var(--cs-space-2) 1.75rem; font-weight: 600; }
     .main-nav a {
         color: var(--cs-ink); text-decoration: none; padding-block: var(--cs-space-2);
         background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
@@ -336,7 +336,12 @@
         .header-tools { gap: var(--cs-space-2); }
     }
 
-    @media (max-width: 860px) {
+    /* Menü düğmesine geçiş: 4 kategoriyle başlığın doğal genişliği ~1070px. Daha çok kategoride geniş ekranda da
+       taşmasın diye ana menü sığmayanı gizler (kaydırma çubuğu göstermeden yatay kayar). */
+    .main-nav { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+    .main-nav::-webkit-scrollbar { display: none; }
+
+    @media (max-width: 1080px) {
         .site-header__bar { gap: var(--cs-space-2); }
         .brand { font-size: 1.375rem; margin-inline-end: auto; }
         .main-nav { display: none; }
@@ -632,8 +637,8 @@
     }
 
     /* Ürün sayfası: adet + sepete ekle */
-    .buy-row { display: flex; flex-wrap: wrap; gap: var(--cs-space-3); align-items: stretch; }
-    .buy-row > .btn { flex: 1 1 200px; }
+    .buy-row { display: flex; gap: var(--cs-space-3); align-items: stretch; }
+    .buy-row > .btn { flex: 1 1 0; min-width: 0; white-space: nowrap; padding-inline: var(--cs-space-3); }
     .stepper input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
     .stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .stepper button:disabled { opacity: 0.35; cursor: default; }
@@ -1245,7 +1250,7 @@
 @layer components {
     .search-form { display: flex; gap: var(--cs-space-3); align-items: center; max-width: 640px; }
     .search-form__input {
-        flex: 1; min-width: 0; min-height: 52px; padding: 0 var(--cs-space-4); font: inherit; font-size: var(--cs-fs-base);
+        flex: 1; min-width: 0; min-height: 56px; padding: 0 var(--cs-space-4); font: inherit; font-size: var(--cs-fs-base);
         color: var(--cs-ink); background: var(--cs-white); border: 1.5px solid var(--cs-line); border-radius: var(--cs-radius-pill);
     }
     .search-form__input:focus { outline: none; border-color: var(--cs-ink); box-shadow: 0 0 0 4px rgb(31 42 68 / 0.08); }
@@ -1366,4 +1371,65 @@
 
 @layer components {
     .option-picked { font-weight: 400; color: var(--cs-text-body); }
+}
+
+/* ---------- Ana sayfa vitrini (adminden) ---------- */
+@layer components {
+    .showcase { position: relative; padding-block: var(--cs-space-6) var(--cs-space-7); }
+    .showcase__track {
+        display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+        overscroll-behavior-x: contain; scrollbar-width: none;
+    }
+    .showcase__track::-webkit-scrollbar { display: none; }
+    .showcase__slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+    .showcase__inner { align-items: center; }
+    .showcase__title { font-size: clamp(2.25rem, 1.6rem + 2.8vw, 3.75rem); font-weight: 800; line-height: 1.02; letter-spacing: -0.03em; text-wrap: balance; margin: 0; }
+    .showcase__copy .lead { margin: 0; max-width: 44ch; }
+    .showcase__media { aspect-ratio: 4 / 5; max-height: 620px; width: 100%; margin-inline-start: auto; }
+    .showcase__controls { display: flex; align-items: center; justify-content: space-between; gap: var(--cs-space-4); margin-top: var(--cs-space-5); }
+    .showcase__dots { display: flex; gap: var(--cs-space-2); }
+    .showcase__dot { display: block; width: 10px; height: 10px; border-radius: var(--cs-radius-pill); background: var(--cs-line); transition: width 0.25s var(--cs-ease), background 0.25s var(--cs-ease); position: relative; }
+    .showcase__dot::after { content: ""; position: absolute; inset: -12px; } /* geniş dokunma alanı */
+    .showcase__dot[aria-current="true"] { width: 28px; background: var(--cs-ink); }
+    .showcase__arrow {
+        display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--cs-line); border-radius: var(--cs-radius-pill);
+        background: var(--cs-white); color: var(--cs-ink); cursor: pointer; transition: border-color 0.15s var(--cs-ease), opacity 0.15s var(--cs-ease);
+    }
+    .showcase__arrow:hover { border-color: var(--cs-ink); }
+    .showcase__arrow[disabled] { opacity: 0.35; cursor: default; border-color: var(--cs-line); }
+    .showcase__arrow svg { width: 20px; height: 20px; }
+    @media (max-width: 860px) {
+        .showcase { padding-block: var(--cs-space-4) var(--cs-space-6); }
+        .showcase__inner { gap: var(--cs-space-5); }
+        .showcase__media { aspect-ratio: 4 / 3; max-height: 420px; order: -1; }
+    }
+    @media (prefers-reduced-motion: reduce) { .showcase__track { scroll-behavior: auto; } }
+}
+
+/* ---------- Favoriler ---------- */
+@layer components {
+    .product-card-wrap { position: relative; display: flex; flex-direction: column; min-width: 0; }
+    .product-card-wrap > .product-card { flex: 1; }
+    .fav-button {
+        position: absolute; top: var(--cs-space-2); right: var(--cs-space-2); z-index: 1;
+        display: grid; place-items: center; width: 40px; height: 40px; padding: 0;
+        border: 0; border-radius: var(--cs-radius-pill); background: var(--cs-white); color: var(--cs-ink);
+        box-shadow: var(--cs-shadow-sm); cursor: pointer; transition: transform 0.15s var(--cs-ease), color 0.15s var(--cs-ease);
+    }
+    .fav-button[hidden] { display: none; }
+    .fav-button:hover { color: var(--cs-berry); }
+    .fav-button:active { transform: scale(0.92); }
+    .fav-button svg { width: 20px; height: 20px; fill: none; transition: fill 0.15s var(--cs-ease); }
+    .fav-button[aria-pressed="true"] { color: var(--cs-berry); }
+    .fav-button[aria-pressed="true"] svg { fill: currentColor; }
+    .fav-button--lg {
+        position: static; flex: none; width: 56px; height: 56px;
+        border: 1px solid var(--cs-line); box-shadow: none;
+    }
+    .fav-button--lg:hover { border-color: var(--cs-ink); }
+    .fav-button--lg svg { width: 22px; height: 22px; }
+    .icon-button[aria-current="page"] { background: var(--cs-linen); }
+    @media (max-width: 400px) {
+        .header-fav { display: none; } /* dar telefonda menüdeki "Favorilerim" bağlantısı yeterli */
+    }
 }

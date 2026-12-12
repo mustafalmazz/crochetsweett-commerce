@@ -34,6 +34,19 @@ internal sealed class FaqItemConfiguration : IEntityTypeConfiguration<FaqItem>
     }
 }
 
+internal sealed class HomeSlideConfiguration : IEntityTypeConfiguration<HomeSlide>
+{
+    public void Configure(EntityTypeBuilder<HomeSlide> builder)
+    {
+        builder.ToTable("HomeSlides");
+        builder.Property(s => s.ImagePublicId).HasMaxLength(200).IsUnicode(false);
+        builder.ComplexProperty(s => s.Title, b => b.MapColumns("Title", HomeSlide.TitleMaxLength));
+        builder.ComplexProperty(s => s.Text, b => b.MapColumns("Text", HomeSlide.TextMaxLength));
+        builder.ComplexProperty(s => s.ButtonLabel, b => b.MapColumns("Button", HomeSlide.ButtonMaxLength));
+        builder.HasIndex(s => new { s.IsActive, s.SortOrder });
+    }
+}
+
 internal sealed class ContactMessageConfiguration : IEntityTypeConfiguration<ContactMessage>
 {
     public void Configure(EntityTypeBuilder<ContactMessage> builder)

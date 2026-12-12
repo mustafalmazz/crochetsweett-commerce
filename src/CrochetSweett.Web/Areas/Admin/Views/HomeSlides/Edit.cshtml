@@ -1,0 +1,124 @@
+@using CrochetSweett.Domain.Content
+@using CrochetSweett.Web.Areas.Admin.Controllers
+@model HomeSlideEditPage
+@{
+    var input = Model.Input;
+    ViewData["Title"] = Model.Id is null ? "Yeni vitrin görseli" : "Vitrin görselini düzenle";
+}
+
+<div class="admin-page-head">
+    <div>
+        <a class="small" asp-action="Index">← Ana sayfa vitrini</a>
+        <h1>@ViewData["Title"]</h1>
+    </div>
+</div>
+
+<form method="post" asp-action="Save" asp-route-id="@Model.Id" enctype="multipart/form-data" class="panel stack stack--lg" novalidate data-dirty-watch>
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="All" class="alert alert--error" role="alert"></div>
+    }
+
+    <fieldset class="stack">
+        <legend class="small eyebrow">Fotoğraf</legend>
+        <div class="slide-photo">
+            @if (Model.ThumbUrl is not null)
+            {
+                <img src="@Model.ThumbUrl" alt="Şu anki fotoğraf" width="120" height="120" />
+            }
+            <label class="field">
+                <span class="field__label">@(Model.Id is null ? "Fotoğraf" : "Fotoğrafı değiştir (isteğe bağlı)")</span>
+                <input class="input" type="file" name="image" accept="image/jpeg,image/png,image/webp,image/heic,.heic" />
+                <span class="field__hint">JPG, PNG, WEBP ya da HEIC; en fazla 15 MB. Yatay ya da kare, en az 1600 px genişlik önerilir.</span>
+            </label>
+        </div>
+    </fieldset>
+
+    <fieldset class="stack">
+        <legend class="small eyebrow">Metin</legend>
+        <div class="form-grid">
+            <label class="field">
+                <span class="field__label">Başlık (Türkçe)</span>
+                <input class="input" name="TitleTr" value="@input.TitleTr" maxlength="@HomeSlide.TitleMaxLength" placeholder="Yeni sezon çantalar" />
+            </label>
+            <label class="field">
+                <span class="field__label">Başlık (İngilizce)</span>
+                <input class="input" name="TitleEn" value="@input.TitleEn" maxlength="@HomeSlide.TitleMaxLength" placeholder="New season bags" />
+            </label>
+            <label class="field">
+                <span class="field__label">Kısa metin (Türkçe, isteğe bağlı)</span>
+                <textarea class="textarea" name="TextTr" rows="3" maxlength="@HomeSlide.TextMaxLength">@input.TextTr</textarea>
+            </label>
+            <label class="field">
+                <span class="field__label">Kısa metin (İngilizce, isteğe bağlı)</span>
+                <textarea class="textarea" name="TextEn" rows="3" maxlength="@HomeSlide.TextMaxLength">@input.TextEn</textarea>
+            </label>
+        </div>
+    </fieldset>
+
+    <fieldset class="stack">
+        <legend class="small eyebrow">Düğme</legend>
+        <div class="form-grid">
+            <label class="field">
+                <span class="field__label">Düğme nereye gitsin?</span>
+                <select class="select" name="Link">
+                    <option value="@SlideLink.AllProducts" selected="@(input.Link == SlideLink.AllProducts)">Tüm ürünler</option>
+                    <option value="@SlideLink.Category" selected="@(input.Link == SlideLink.Category)">Bir kategori</option>
+                    <option value="@SlideLink.Product" selected="@(input.Link == SlideLink.Product)">Bir ürün</option>
+                    <option value="@SlideLink.CustomOrder" selected="@(input.Link == SlideLink.CustomOrder)">Özel sipariş sayfası</option>
+                </select>
+            </label>
+            <label class="field">
+                <span class="field__label">Kategori (bir kategori seçtiyseniz)</span>
+                <select class="select" name="CategoryId">
+                    <option value="">—</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Id" selected="@(input.CategoryId == category.Id)">@category.Name</option>
+                    }
+                </select>
+            </label>
+            <label class="field">
+                <span class="field__label">Ürün (bir ürün seçtiyseniz)</span>
+                <select class="select" name="ProductId">
+                    <option value="">—</option>
+                    @foreach (var product in Model.Products)
+                    {
+                        <option value="@product.Id" selected="@(input.ProductId == product.Id)">@product.Name</option>
+                    }
+                </select>
+                <span class="field__hint">Sadece yayındaki ürünler listelenir.</span>
+            </label>
+            <label class="field">
+                <span class="field__label">Düğme yazısı (Türkçe, isteğe bağlı)</span>
+                <input class="input" name="ButtonTr" value="@input.ButtonTr" maxlength="@HomeSlide.ButtonMaxLength" placeholder="Koleksiyonu keşfet" />
+            </label>
+            <label class="field">
+                <span class="field__label">Düğme yazısı (İngilizce, isteğe bağlı)</span>
+                <input class="input" name="ButtonEn" value="@input.ButtonEn" maxlength="@HomeSlide.ButtonMaxLength" placeholder="Shop the collection" />
+                <span class="field__hint">Boş bırakılırsa "Koleksiyonu keşfet" (özel siparişte "Özel sipariş") yazar.</span>
+            </label>
+        </div>
+    </fieldset>
+
+    <div class="form-grid">
+        <label class="field">
+            <span class="field__label">Sıra</span>
+            <input class="input" type="number" name="SortOrder" value="@input.SortOrder" min="0" max="99" />
+            <span class="field__hint">Küçük sayı önce gelir.</span>
+        </label>
+        <div class="field field--end">
+            <label class="check">
+                <input type="checkbox" name="IsActive" value="true" checked="@input.IsActive" />
+                Ana sayfada göster
+            </label>
+            <input type="hidden" name="IsActive" value="false" />
+        </div>
+    </div>
+
+    <div class="cluster form-actions form-actions--sticky">
+        <span class="form-actions__dirty">Kaydedilmemiş değişiklik var</span>
+        <a class="btn btn--outline" asp-action="Index">Vazgeç</a>
+        <button type="submit" class="btn btn--primary">Kaydet</button>
+    </div>
+</form>

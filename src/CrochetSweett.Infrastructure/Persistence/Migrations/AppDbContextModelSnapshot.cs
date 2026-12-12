@@ -414,6 +414,104 @@ namespace CrochetSweett.Infrastructure.Persistence.Migrations
                     b.ToTable("FaqItems", (string)null);
                 });
 
+            modelBuilder.Entity("CrochetSweett.Domain.Content.HomeSlide", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("ImageHeight")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ImagePublicId")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<int>("ImageWidth")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Link")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<int?>("LinkTargetId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "ButtonLabel", "CrochetSweett.Domain.Content.HomeSlide.ButtonLabel#LocalizedText", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<string>("En")
+                                .IsRequired()
+                                .HasMaxLength(40)
+                                .HasColumnType("nvarchar(40)")
+                                .HasColumnName("Button_En");
+
+                            b1.Property<string>("Tr")
+                                .IsRequired()
+                                .HasMaxLength(40)
+                                .HasColumnType("nvarchar(40)")
+                                .HasColumnName("Button_Tr");
+                        });
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Text", "CrochetSweett.Domain.Content.HomeSlide.Text#LocalizedText", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<string>("En")
+                                .IsRequired()
+                                .HasMaxLength(220)
+                                .HasColumnType("nvarchar(220)")
+                                .HasColumnName("Text_En");
+
+                            b1.Property<string>("Tr")
+                                .IsRequired()
+                                .HasMaxLength(220)
+                                .HasColumnType("nvarchar(220)")
+                                .HasColumnName("Text_Tr");
+                        });
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Title", "CrochetSweett.Domain.Content.HomeSlide.Title#LocalizedText", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<string>("En")
+                                .IsRequired()
+                                .HasMaxLength(80)
+                                .HasColumnType("nvarchar(80)")
+                                .HasColumnName("Title_En");
+
+                            b1.Property<string>("Tr")
+                                .IsRequired()
+                                .HasMaxLength(80)
+                                .HasColumnType("nvarchar(80)")
+                                .HasColumnName("Title_Tr");
+                        });
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsActive", "SortOrder");
+
+                    b.ToTable("HomeSlides", (string)null);
+                });
+
             modelBuilder.Entity("CrochetSweett.Domain.Content.LegalDocument", b =>
                 {
                     b.Property<int>("Id")
