@@ -78,6 +78,13 @@ public sealed class EmailComposer(INotificationData data, IStringLocalizer<Share
                     (T("Email.ShipTo"), AddressText(order.ShippingAddress)),
                     (T("Email.Note"), order.CustomerNote),
                 ]);
+
+                // Mesafeli satış: sözleşmenin teyidi için ön bilgilendirme formu ve sözleşme bağlantıları.
+                layout.Links(T("Email.Confirmed.Legal"), [
+                    (T("Legal.Title.PreInformation"), LegalUrl(baseUrl, order.Culture, CrochetSweett.Domain.Content.LegalDocumentKind.PreInformation)),
+                    (T("Legal.Title.DistanceSales"), LegalUrl(baseUrl, order.Culture, CrochetSweett.Domain.Content.LegalDocumentKind.DistanceSales)),
+                    (T("Legal.Title.Returns"), LegalUrl(baseUrl, order.Culture, CrochetSweett.Domain.Content.LegalDocumentKind.Returns)),
+                ]);
                 break;
 
             case EmailKind.OrderInProduction:
@@ -246,6 +253,9 @@ public sealed class EmailComposer(INotificationData data, IStringLocalizer<Share
     // ---- Yardımcılar
 
     private string T(string key, params object[] args) => args.Length == 0 ? localizer[key].Value : localizer[key, args].Value;
+
+    private static string LegalUrl(string baseUrl, string culture, CrochetSweett.Domain.Content.LegalDocumentKind kind) =>
+        $"{baseUrl}/{culture}/legal/{LegalPages.For(kind).SlugIn(culture)}";
 
     private static string Price(Money money) => MoneyFormatter.Format(money, CultureInfo.CurrentCulture);
 

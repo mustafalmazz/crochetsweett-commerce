@@ -1,0 +1,56 @@
+Bu form, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca, siparişinizi vermeden önce sizi bilgilendirmek için hazırlanmıştır. Siparişe ilişkin ürün, adet, seçenek, fiyat, kargo ücreti ve toplam tutar bilgileri ödeme sayfasındaki sipariş özetinde ve sipariş onay e-postanızda yer alır; bu form ile birlikte geçerlidir.
+
+# 1. Satıcı bilgileri
+
+- Ad soyad / unvan: {{SATICI_ADI}}
+- Adres: {{SATICI_ADRESI}}
+- Telefon: {{SATICI_TELEFONU}}
+- E-posta: {{SATICI_EPOSTASI}}
+- Vergi dairesi ve numarası: {{VERGI_DAIRESI_NO}}
+- MERSİS numarası: {{MERSIS_NO}}
+- İnternet sitesi: {{SITE_ADRESI}}
+
+# 2. Ürünlerin temel nitelikleri
+
+Ürünler el yapımı tığ işi ürünlerdir. Her ürünün malzemesi, ölçüleri, renk ve boy seçenekleri ve fotoğrafları ürün sayfasında yer alır. El yapımı oldukları için ürünler arasında renk tonu, ölçü ve ilmek bakımından küçük farklılıklar olabilir; bu farklılıklar ayıp sayılmaz. Ekranlar arasındaki renk ayarı farkları nedeniyle renkler fotoğraftakinden az da olsa farklı görünebilir.
+
+# 3. Fiyat ve ödeme
+
+- Ürün fiyatları ödeme sırasında seçtiğiniz para biriminde (TL, ABD doları veya euro) gösterilir ve vergiler dahildir.
+- Kargo ücreti teslimat ülkesine göre hesaplanır ve ödeme sayfasında, ödemeden önce ayrıca gösterilir. Belirli bir tutarın üzerindeki siparişlerde kargo ücretsiz olabilir; bu durum sipariş özetinde gösterilir.
+- Ödeme, iyzico Ödeme Hizmetleri A.Ş. altyapısıyla kredi veya banka kartıyla alınır. Kart bilgileriniz iyzico'nun güvenli sayfasında girilir; satıcı kart bilgilerinizi görmez ve saklamaz.
+- Türkiye dışına gönderilen siparişlerde teslimat ülkesinin gümrük vergisi, ithalat KDV'si ve benzeri masrafları fiyata dahil değildir ve varsa alıcı tarafından ödenir.
+
+# 4. Teslimat
+
+- Ürünler siparişten sonra ürün sayfasında belirtilen hazırlama süresi içinde kargoya verilir. Teslimat, her durumda sipariş tarihinden itibaren en geç 30 gün içinde yapılır.
+- Kargo firması: {{KARGO_FIRMASI}}. Kargoya verildiğinde takip numarası e-postayla gönderilir.
+- Ürün, siparişte belirttiğiniz teslimat adresine teslim edilir. Teslimat sırasında paketi kontrol etmeniz, hasarlı paketi teslim almadan tutanak tutturmanız önerilir.
+
+# 5. Cayma hakkı
+
+- Ürünü teslim aldığınız tarihten itibaren 14 gün içinde herhangi bir gerekçe göstermeden ve cezai şart ödemeden sözleşmeden cayabilirsiniz.
+- Cayma bildiriminizi bu süre içinde {{SATICI_EPOSTASI}} adresine e-postayla ya da sitedeki iletişim formuyla, sipariş numaranızı belirterek iletebilirsiniz.
+- Cayma bildiriminden itibaren 10 gün içinde ürünü satıcıya geri göndermeniz gerekir. İade gönderimi: {{IADE_KARGO_KOSULU}}
+- Ürün bedeli ve varsa teslimat masrafı dahil tüm ödemeleriniz, cayma bildiriminin satıcıya ulaştığı tarihten itibaren 14 gün içinde, ödemede kullandığınız kartla iade edilir. Bankanızın iadeyi hesabınıza yansıtma süresi bankaya göre değişebilir.
+- Ürünün olağan kullanımı dışında kullanılması veya hasar görmesi halinde değer kaybından alıcı sorumludur.
+
+# 6. Cayma hakkının kullanılamayacağı durumlar
+
+Özel sipariş yoluyla, sizin istekleriniz veya kişisel ihtiyaçlarınız doğrultusunda (sizin belirlediğiniz model, renk, ölçü ya da kişiselleştirmeyle) hazırlanan ürünlerde, Mesafeli Sözleşmeler Yönetmeliği'nin 15. maddesi uyarınca cayma hakkı kullanılamaz. Bu ürünler ayıplı olduklarında yasal haklarınız saklıdır.
+
+# 7. Ayıplı ürün
+
+Ürün ayıplı (kusurlu, hasarlı ya da siparişe uygun olmayan) çıkarsa, 6502 sayılı Kanun'un 11. maddesi uyarınca; sözleşmeden dönme, bedel indirimi, ücretsiz onarım veya ayıpsız benzeriyle değiştirme haklarınızdan birini kullanabilirsiniz. Bu durumda gönderim masrafları satıcıya aittir. Lütfen ürünü teslim aldıktan sonra kısa süre içinde fotoğrafıyla birlikte bize bildirin.
+
+# 8. Şikâyet ve itirazlar
+
+Şikâyetlerinizi önce {{SATICI_EPOSTASI}} adresine iletebilirsiniz. Uyuşmazlık halinde, Ticaret Bakanlığı'nca her yıl ilan edilen parasal sınırlar içinde yerleşim yerinizdeki veya işlemi yaptığınız yerdeki Tüketici Hakem Heyeti'ne, bu sınırların üzerinde Tüketici Mahkemesi'ne başvurabilirsiniz. Başvurular e-Devlet üzerinden Tüketici Bilgi Sistemi (TÜBİS) ile de yapılabilir.
+
+# 9. Kişisel veriler
+
+Kişisel verileriniz KVKK Aydınlatma Metni'nde açıklandığı şekilde işlenir.
+
+# 10. Onay
+
+Siparişi tamamlamadan önce bu formu okuduğunuzu ve sipariş özetinde belirtilen bilgilerle birlikte bilgilendirildiğinizi onaylarsınız. Bu formun ve mesafeli satış sözleşmesinin bağlantıları, sipariş özetiyle birlikte sipariş onay e-postanızda da yer alır.

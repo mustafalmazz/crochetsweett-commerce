@@ -402,4 +402,6 @@ Bu e-postayı yanıtlayarak bize her zaman ulaşabilirsiniz.</value></data>
   <data name="Shop.Description" xml:space="preserve"><value>Tüm el yapımı tığ işi ürünlerimiz tek sayfada. Her parça elde örülür, dünyanın her yerine gönderilir.</value></data>
   <data name="Listing.CategoryDescription" xml:space="preserve"><value>{0}: el yapımı tığ işi ürünler. Her parça elde örülür, dünyanın her yerine gönderilir.</value></data>
   <data name="Error.NotFoundTitle" xml:space="preserve"><value>Sayfa bulunamadı</value></data>
+  <data name="Reviews.ConsentBefore" xml:space="preserve"><value>Yorumu göndererek yorumunuzun, görünecek adınızın, ülkenizin ve fotoğraflarınızın ürün sayfasında yayınlanmasına izin vermiş olursunuz. Dilediğiniz zaman kaldırılmasını isteyebilirsiniz. Ayrıntılar:</value></data>
+  <data name="Email.Confirmed.Legal" xml:space="preserve"><value>Siparişiniz şu koşullara tabidir:</value></data>
 </root>

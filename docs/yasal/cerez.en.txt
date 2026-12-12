@@ -1,0 +1,26 @@
+This policy explains which cookies {{SITE_ADRESI}} uses and why. If this English version differs from the Turkish version, the Turkish version prevails.
+
+# What is a cookie?
+
+Cookies are small text files that a website saves in your browser. They let the site remember things like your cart or your preferences when you come back.
+
+# The cookies we use
+
+We only use cookies that are necessary for the website to work or that provide a feature you have explicitly asked for (cart, currency choice, favourites). We do not use advertising, marketing, tracking or analytics cookies, and we do not share our cookies with third parties. Because these cookies are necessary for the website to work, we do not ask for separate consent.
+
+- cs_cart: remembers your cart. Created when you add a product to your cart. Lasts 30 days.
+- cs_currency: remembers the currency you chose (TRY, USD, EUR). Created when you change the currency. Lasts 1 year.
+- cs_fav: remembers the products you saved to your favourites; it only contains product numbers. Created when you tap the heart. Lasts 1 year.
+- cs_af: protects forms against forged requests by checking that they were sent by you (security). Lasts until you close your browser.
+- cs_tmp: carries one-off messages such as "added to cart" to the next page. Lasts until you close your browser.
+- cs_admin, cs_2fa, cs_2fa_rm: used only for the seller signing in to the website's admin panel; never set for visitors.
+
+# Other technical connections
+
+Product photos load from Cloudinary's servers; your browser's IP address is technically sent to Cloudinary when they load, but Cloudinary does not set cookies in your browser through our website. Fonts and other website files load from our own server. WhatsApp links only open WhatsApp when you click them.
+
+# Managing cookies
+
+You can delete or block cookies in your browser settings. If you block necessary cookies, features such as the cart and checkout may not work.
+
+For details about your personal data, please see our Privacy Notice.

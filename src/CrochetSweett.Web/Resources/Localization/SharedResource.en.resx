@@ -402,4 +402,6 @@ You can always reach us by replying to this email.</value></data>
   <data name="Shop.Description" xml:space="preserve"><value>All our handmade crochet pieces in one place. Every piece is crocheted by hand and shipped worldwide.</value></data>
   <data name="Listing.CategoryDescription" xml:space="preserve"><value>{0}: handmade crochet pieces. Every piece is crocheted by hand and shipped worldwide.</value></data>
   <data name="Error.NotFoundTitle" xml:space="preserve"><value>Page not found</value></data>
+  <data name="Reviews.ConsentBefore" xml:space="preserve"><value>By submitting, you agree that your review, display name, country and photos are published on the product page. You can ask us to remove them at any time. Details:</value></data>
+  <data name="Email.Confirmed.Legal" xml:space="preserve"><value>Your order is subject to:</value></data>
 </root>

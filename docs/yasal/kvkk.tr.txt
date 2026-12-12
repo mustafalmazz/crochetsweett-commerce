@@ -1,0 +1,53 @@
+Bu aydınlatma metni, 6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") uyarınca, {{SITE_ADRESI}} sitesini ziyaret eden, sipariş veren, bize mesaj veya özel sipariş talebi gönderen ve yorum yazan kişileri, kişisel verilerinin nasıl işlendiği hakkında bilgilendirmek için hazırlanmıştır.
+
+# 1. Veri sorumlusu
+
+{{SATICI_ADI}}, {{SATICI_ADRESI}} · E-posta: {{SATICI_EPOSTASI}}
+
+# 2. Hangi verileri işliyoruz?
+
+- Kimlik ve iletişim: ad soyad, e-posta adresi, telefon numarası, teslimat adresi ve ülke.
+- Sipariş bilgileri: sipariş edilen ürünler ve seçenekleri, tutarlar, sipariş notu, sipariş ve kargo durumu, ödeme sonucu ve iyzico işlem numarası.
+- Mesaj ve talepler: iletişim formuyla gönderdiğiniz mesajlar; özel sipariş talebinizdeki açıklama, renk, ölçü, bütçe ve tarih bilgileri ile yüklediğiniz fotoğraflar.
+- Yorumlar: puanınız, yorumunuz, yorumda görünmesini istediğiniz ad, ülke ve yüklediğiniz fotoğraflar.
+- İşlem güvenliği: ödeme sırasında IP adresiniz; kötüye kullanımı önlemek için form gönderimlerinde IP adresiniz kısa süreli olarak (sunucu belleğinde, kalıcı kayıt tutulmadan) kullanılır.
+- Çerezler: sepetinizi, para birimi tercihinizi ve favorilerinizi hatırlamak ve güvenlik için kullanılan çerezler. Ayrıntılar Çerez Politikası'ndadır.
+
+Kart bilgileriniz sitemizde işlenmez ve saklanmaz; ödeme sayfası iyzico tarafından sunulur.
+
+# 3. Hangi amaçlarla ve hangi hukuki sebebe dayanarak?
+
+- Siparişinizi almak, ödemesini almak, hazırlamak, kargoya vermek ve size sipariş durumunu e-postayla bildirmek: sözleşmenin kurulması ve ifası (KVKK m. 5/2-c).
+- Özel sipariş talebinizi değerlendirmek, size teklif ve ödeme bağlantısı göndermek, mesajlarınızı yanıtlamak: sözleşmenin kurulmasından önceki adımlar ve sizin talebiniz (KVKK m. 5/2-c).
+- Fatura düzenlemek, ticari ve vergisel kayıtları tutmak, tüketici mevzuatındaki yükümlülükleri yerine getirmek: hukuki yükümlülük (KVKK m. 5/2-ç).
+- Dolandırıcılığı ve kötüye kullanımı önlemek, site güvenliğini sağlamak: meşru menfaat (KVKK m. 5/2-f).
+- Yorumunuzu ad, ülke ve fotoğrafınızla birlikte sitede yayımlamak: yayımlanması için yorumunuzu göndermeniz üzerine açık rızanız (KVKK m. 5/1). Yorumunuzun kaldırılmasını dilediğiniz zaman isteyebilirsiniz.
+
+# 4. Verileriniz kimlere aktarılır?
+
+Verileriniz yalnızca yukarıdaki amaçlar için gerekli olduğu ölçüde, hizmet aldığımız şu taraflara aktarılır:
+
+- iyzico Ödeme Hizmetleri A.Ş. (Türkiye): ödemenin alınması; ad, e-posta, telefon, adres ve IP adresi.
+- Kargo firması ({{KARGO_FIRMASI}}): teslimat; ad, telefon ve adres.
+- {{HOSTING_FIRMASI}}: sitenin ve veritabanının barındırılması.
+- Cloudinary Ltd. (ABD): ürün fotoğrafları ile özel sipariş ve yorumlarda yüklediğiniz fotoğrafların saklanması ve gösterilmesi. Sitedeki fotoğraflar Cloudinary sunucularından yüklendiği için tarayıcınızın IP adresi de teknik olarak Cloudinary'ye iletilir.
+- Brevo (Sendinblue SAS, Fransa): sipariş ve bildirim e-postalarının gönderilmesi; ad ve e-posta adresi ile e-posta içeriği.
+- Yetkili kamu kurum ve kuruluşları: hukuken zorunlu olduğu hallerde.
+
+Cloudinary ve Brevo yurt dışında bulunduğundan, bu aktarımlar KVKK'nın 9. maddesinde öngörülen usul ve şartlara uygun olarak yapılır.
+
+# 5. Verilerinizi ne kadar saklıyoruz?
+
+- Sipariş, fatura ve ödeme kayıtları: ilgili mevzuatta öngörülen süre boyunca (ticari defter ve belgeler için 10 yıl).
+- Sepet bilgileri: son işlemden itibaren 30 gün; ödenmemiş siparişler 3 gün sonra iptal edilir.
+- İletişim mesajları ve sonuçlanmayan özel sipariş talepleri: talebin sonuçlanmasından itibaren en fazla 2 yıl.
+- Yayımlanan yorumlar: kaldırılmasını isteyene ya da ürün satıştan kalkana kadar.
+- Sunucu kayıtları: 14 gün.
+
+Süresi dolan veriler silinir, yok edilir veya anonim hale getirilir.
+
+# 6. Haklarınız
+
+KVKK'nın 11. maddesi uyarınca; kişisel verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme, aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini, şartları oluştuğunda silinmesini veya yok edilmesini ve bu işlemlerin aktarıldığı kişilere bildirilmesini isteme, otomatik sistemlerle analiz sonucu aleyhinize bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zarara uğramanız halinde zararın giderilmesini talep etme haklarına sahipsiniz.
+
+Başvurularınızı {{SATICI_EPOSTASI}} adresine e-postayla ya da {{SATICI_ADRESI}} adresine yazılı olarak iletebilirsiniz. Başvurunuz en geç 30 gün içinde ücretsiz olarak sonuçlandırılır.

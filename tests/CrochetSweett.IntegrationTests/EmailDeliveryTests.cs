@@ -114,6 +114,14 @@ public sealed partial class EmailDeliveryTests : IClassFixture<EmailSiteFactory>
         Assert.Equal(key, link.Groups["key"].Value);
         Assert.Contains($"/en/orders/{number}?key={key}", customer.Html, StringComparison.Ordinal);
 
+        // Mesafeli satış teyidi: ön bilgilendirme, sözleşme ve iade metinlerinin bağlantıları (sipariş dilinde).
+        Assert.Contains("Your order is subject to:", customer.Text, StringComparison.Ordinal);
+        foreach (var slug in new[] { "pre-information-form", "distance-sales-agreement", "returns" })
+        {
+            Assert.Contains($"/en/legal/{slug}", customer.Text, StringComparison.Ordinal);
+            Assert.Contains($"/en/legal/{slug}\"", customer.Html, StringComparison.Ordinal);
+        }
+
         // Bağlantı gerçekten siparişi açar (anahtar korunup çözülebiliyor).
         var page = await GetHtmlAsync(_factory.CreateBrowser(), $"/en/orders/{link.Groups["no"].Value}?key={link.Groups["key"].Value}");
         Assert.Contains(number, page, StringComparison.Ordinal);
@@ -147,6 +155,8 @@ public sealed partial class EmailDeliveryTests : IClassFixture<EmailSiteFactory>
         Assert.Contains("Teşekkürler", customer.Text, StringComparison.Ordinal);
         Assert.Contains($"/tr/orders/{number}?key={key}", customer.Text, StringComparison.Ordinal);
         Assert.DoesNotContain("Thank you", customer.Text, StringComparison.Ordinal);
+        Assert.Contains("/tr/legal/mesafeli-satis-sozlesmesi", customer.Text, StringComparison.Ordinal);
+        Assert.Contains("/tr/legal/on-bilgilendirme-formu", customer.Text, StringComparison.Ordinal);
         Assert.StartsWith("<!DOCTYPE html><html lang=\"tr\">", customer.Html, StringComparison.Ordinal);
     }
 

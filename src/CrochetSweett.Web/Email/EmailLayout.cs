@@ -56,6 +56,22 @@ internal sealed class EmailLayout
         return this;
     }
 
+    /// <summary>Küçük metin + bağlantılar (ör. sipariş onayında sözleşme metinleri).</summary>
+    public EmailLayout Links(string intro, IEnumerable<(string Label, string Url)> links)
+    {
+        var list = links.ToList();
+        var anchors = string.Join(" · ", list.Select(l => $"<a href=\"{E(l.Url)}\" style=\"color:{Berry}\">{E(l.Label)}</a>"));
+        _html.Append(CultureInfo.InvariantCulture, $"<p style=\"margin:0 0 12px;font:400 13px/1.6 {FontStack};color:{Muted}\">{E(intro)} {anchors}</p>");
+        _text.AppendLine(intro);
+        foreach (var (label, url) in list)
+        {
+            _text.Append("- ").Append(label).Append(": ").AppendLine(url);
+        }
+
+        _text.AppendLine();
+        return this;
+    }
+
     /// <summary>Açık zeminli alıntı kutusu (müşteri mesajı, satıcı açıklaması).</summary>
     public EmailLayout Quote(string text)
     {

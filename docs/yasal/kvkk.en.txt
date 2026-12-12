@@ -1,0 +1,53 @@
+This privacy notice is provided under the Turkish Personal Data Protection Law No. 6698 ("KVKK") to explain how we process the personal data of people who visit {{SITE_ADRESI}}, place an order, send us a message or a custom order request, or write a review. If this English version differs from the Turkish version, the Turkish version prevails.
+
+# 1. Data controller
+
+{{SATICI_ADI}}, {{SATICI_ADRESI}} · Email: {{SATICI_EPOSTASI}}
+
+# 2. What data do we process?
+
+- Identity and contact: name, email address, phone number, delivery address and country.
+- Order details: products and options ordered, amounts, order note, order and shipping status, payment result and iyzico transaction number.
+- Messages and requests: messages you send through the contact form; the description, colours, size, budget and date in your custom order request, and any photos you upload.
+- Reviews: your rating, review, the name and country you choose to show, and any photos you upload.
+- Security: your IP address during payment; to prevent abuse, your IP address is also used briefly when you submit a form (in server memory, without being stored permanently).
+- Cookies: cookies that remember your cart, currency choice and favourites, and security cookies. See our Cookie Policy for details.
+
+Your card details are never processed or stored on our website; the payment page is provided by iyzico.
+
+# 3. Why and on what legal basis?
+
+- To take your order and payment, prepare and ship it, and email you about its status: forming and performing the contract (KVKK Art. 5/2-c).
+- To review your custom order request, send you a quote and payment link, and answer your messages: steps before a contract at your request (KVKK Art. 5/2-c).
+- To issue invoices, keep commercial and tax records and meet consumer law obligations: legal obligation (KVKK Art. 5/2-ç).
+- To prevent fraud and abuse and keep the website secure: legitimate interest (KVKK Art. 5/2-f).
+- To publish your review with your chosen name, country and photos: your explicit consent, given by submitting the review for publication (KVKK Art. 5/1). You can ask us to remove your review at any time.
+
+# 4. Who do we share your data with?
+
+We share your data only as far as needed for the purposes above, with these service providers:
+
+- iyzico Ödeme Hizmetleri A.Ş. (Türkiye): taking payment; name, email, phone, address and IP address.
+- Carrier ({{KARGO_FIRMASI}}): delivery; name, phone and address.
+- {{HOSTING_FIRMASI}}: hosting the website and database.
+- Cloudinary Ltd. (USA): storing and showing product photos and the photos you upload with custom order requests and reviews. Because the photos on our website load from Cloudinary's servers, your browser's IP address is technically sent to Cloudinary.
+- Brevo (Sendinblue SAS, France): sending order and notification emails; name, email address and email content.
+- Competent public authorities: where required by law.
+
+As Cloudinary and Brevo are located outside Türkiye, these transfers are made in line with the procedures and conditions of Article 9 of the KVKK.
+
+# 5. How long do we keep your data?
+
+- Order, invoice and payment records: for the period required by law (10 years for commercial books and records).
+- Cart data: 30 days after your last activity; unpaid orders are cancelled after 3 days.
+- Contact messages and custom order requests that do not lead to an order: up to 2 years after the request is closed.
+- Published reviews: until you ask us to remove them or the product is no longer sold.
+- Server logs: 14 days.
+
+When the period ends, the data is deleted, destroyed or anonymised.
+
+# 6. Your rights
+
+Under Article 11 of the KVKK, you have the right to learn whether your personal data is processed and to request information about it; to learn the purpose of processing and whether it is used accordingly; to know the third parties it is transferred to; to ask for incomplete or inaccurate data to be corrected and, where the conditions are met, deleted or destroyed, and for these actions to be notified to the third parties it was transferred to; to object to a result against you arising solely from automated analysis; and to claim compensation for damage caused by unlawful processing.
+
+You can send your request by email to {{SATICI_EPOSTASI}} or in writing to {{SATICI_ADRESI}}. We will respond free of charge within 30 days at the latest.

@@ -37,6 +37,10 @@ public sealed class ReviewTests : IClassFixture<PaymentSiteFactory>
         Assert.Contains("name=\"__RequestVerificationToken\"", html, StringComparison.Ordinal);
         Assert.Contains("Ada L.", html, StringComparison.Ordinal); // önerilen ad: soyad kısaltılmış
         Assert.DoesNotContain(" style=\"", html, StringComparison.Ordinal);
+
+        // Yayın onayı bilgilendirmesi ve gizlilik metnine bağlantı (KVKK açık rıza).
+        Assert.Contains("By submitting, you agree that your review, display name, country and photos are published", html, StringComparison.Ordinal);
+        Assert.Contains("/en/legal/privacy-notice", html, StringComparison.Ordinal);
     }
 
     [Fact]

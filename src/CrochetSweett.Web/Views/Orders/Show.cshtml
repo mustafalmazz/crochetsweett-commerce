@@ -249,6 +249,11 @@
                                         <button type="submit" class="btn btn--primary">@T["Reviews.Submit"]</button>
                                         <span class="small muted">@T["Reviews.ModerationNote"]</span>
                                     </div>
+                                    @* Yayın onayı (KVKK: açık rıza bilgilendirmeye dayalı ve belirli olmalı). *@
+                                    <p class="small muted">
+                                        @T["Reviews.ConsentBefore"]
+                                        <a asp-controller="Legal" asp-action="Show" asp-route-culture="@lang" asp-route-slug="@CrochetSweett.Web.Content.LegalPages.For(CrochetSweett.Domain.Content.LegalDocumentKind.Privacy).SlugIn(lang)" target="_blank" rel="noopener">@T["Legal.Title.Privacy"]</a>@T["Form.PrivacyAfter"]
+                                    </p>
                                 </form>
                             </details>
                         }

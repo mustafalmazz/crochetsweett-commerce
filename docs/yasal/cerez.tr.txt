@@ -1,0 +1,26 @@
+Bu politika, {{SITE_ADRESI}} sitesinde hangi çerezlerin neden kullanıldığını açıklar.
+
+# Çerez nedir?
+
+Çerezler, ziyaret ettiğiniz sitenin tarayıcınıza kaydettiği küçük metin dosyalarıdır. Siteyi tekrar ziyaret ettiğinizde sepetiniz veya tercihleriniz gibi bilgilerin hatırlanmasını sağlar.
+
+# Kullandığımız çerezler
+
+Sitemizde yalnızca sitenin çalışması için zorunlu olan ve sizin açıkça istediğiniz bir özelliği (sepet, para birimi seçimi, favoriler) sağlayan çerezler kullanılır. Reklam, pazarlama, izleme veya ziyaretçi istatistiği (analitik) çerezi kullanmıyoruz ve çerezlerimizi üçüncü taraflarla paylaşmıyoruz. Bu çerezler sitenin işleyişi için gerekli olduğundan ayrıca onayınız alınmaz.
+
+- cs_cart: Sepetinizi hatırlar. Ürünü sepete eklediğinizde oluşturulur. Süre: 30 gün.
+- cs_currency: Seçtiğiniz para birimini (TL, USD, EUR) hatırlar. Para birimini değiştirdiğinizde oluşturulur. Süre: 1 yıl.
+- cs_fav: Favorilere eklediğiniz ürünleri hatırlar; yalnızca ürün numaralarını içerir. Kalp simgesine dokunduğunuzda oluşturulur. Süre: 1 yıl.
+- cs_af: Formların sizin tarafınızdan gönderildiğini doğrulayarak sahte istekleri engeller (güvenlik). Süre: tarayıcı kapanana kadar.
+- cs_tmp: "Sepete eklendi" gibi tek seferlik bildirimleri bir sonraki sayfaya taşır. Süre: tarayıcı kapanana kadar.
+- cs_admin, cs_2fa, cs_2fa_rm: Yalnızca site yönetim paneline giriş yapan satıcı için kullanılır; ziyaretçilerde oluşturulmaz.
+
+# Diğer teknik bağlantılar
+
+Ürün fotoğrafları Cloudinary sunucularından yüklenir; bu sırada tarayıcınızın IP adresi teknik olarak Cloudinary'ye iletilir, ancak Cloudinary sitemiz aracılığıyla tarayıcınıza çerez yerleştirmez. Yazı tipleri ve diğer site dosyaları kendi sunucumuzdan yüklenir. WhatsApp bağlantıları yalnızca tıkladığınızda WhatsApp'ı açar.
+
+# Çerezleri nasıl yönetebilirsiniz?
+
+Tarayıcınızın ayarlarından çerezleri silebilir veya engelleyebilirsiniz. Zorunlu çerezleri engellerseniz sepet ve ödeme gibi özellikler çalışmayabilir.
+
+Kişisel verilerinize ilişkin ayrıntılı bilgi için KVKK Aydınlatma Metni'ni inceleyebilirsiniz.

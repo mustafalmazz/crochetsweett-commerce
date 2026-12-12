@@ -1,0 +1,57 @@
+# 1. Taraflar
+
+Satıcı:
+
+- Ad soyad / unvan: {{SATICI_ADI}}
+- Adres: {{SATICI_ADRESI}}
+- Telefon: {{SATICI_TELEFONU}}
+- E-posta: {{SATICI_EPOSTASI}}
+- Vergi dairesi ve numarası: {{VERGI_DAIRESI_NO}}
+- MERSİS numarası: {{MERSIS_NO}}
+
+Alıcı: Siparişi veren ve ödeme sayfasında adı, e-posta adresi, telefonu ve teslimat adresi belirtilen kişidir. Alıcının bilgileri sipariş özetinde ve sipariş onay e-postasında yer alır.
+
+# 2. Sözleşmenin konusu
+
+Bu sözleşmenin konusu, alıcının {{SITE_ADRESI}} internet sitesinden elektronik ortamda sipariş verdiği, nitelikleri ve satış fiyatı sipariş özetinde belirtilen ürünün satışı ve teslimidir. Taraflar, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği hükümlerine tabidir.
+
+# 3. Ürün, fiyat ve ödeme
+
+- Ürünün türü, adedi, seçenekleri (renk, boy vb.), vergiler dahil satış fiyatı, kargo ücreti ve toplam tutar sipariş özetinde belirtilmiştir.
+- Ödeme, iyzico Ödeme Hizmetleri A.Ş. altyapısıyla kartla peşin olarak yapılır. Sözleşme, ödemenin onaylanmasıyla kurulur.
+- Türkiye dışına gönderilen siparişlerde teslimat ülkesinin gümrük vergisi, ithalat KDV'si ve benzeri masrafları alıcıya aittir.
+
+# 4. Teslimat
+
+- Ürün, ürün sayfasında belirtilen hazırlama süresi içinde kargoya verilir ve her durumda sipariş tarihinden itibaren en geç 30 gün içinde teslim edilir.
+- Teslimat, alıcının sipariş sırasında belirttiği adrese {{KARGO_FIRMASI}} ile yapılır. Kargo takip numarası alıcıya e-postayla bildirilir.
+- Alıcının yanlış veya eksik adres vermesinden ya da teslimatın alıcıdan kaynaklanan nedenlerle yapılamamasından doğan gecikme ve ek masraflardan satıcı sorumlu değildir.
+- Satıcı, siparişin ifasının imkânsızlaştığını öğrenirse bunu öğrendiği tarihten itibaren 3 gün içinde alıcıya bildirir ve tahsil edilen tüm bedeli en geç 14 gün içinde iade eder.
+
+# 5. El yapımı ürünler
+
+Ürünler el yapımıdır. Fotoğraflardaki ürünle teslim edilen ürün arasında renk tonu, ölçü ve ilmek bakımından küçük farklılıklar olabilir; bu farklılıklar ayıp sayılmaz.
+
+# 6. Cayma hakkı
+
+- Alıcı, ürünü teslim aldığı tarihten itibaren 14 gün içinde herhangi bir gerekçe göstermeksizin ve cezai şart ödemeksizin sözleşmeden cayabilir.
+- Cayma bildirimi bu süre içinde {{SATICI_EPOSTASI}} adresine e-postayla veya sitedeki iletişim formuyla, sipariş numarası belirtilerek yapılır.
+- Alıcı, cayma bildiriminden itibaren 10 gün içinde ürünü satıcıya geri gönderir. İade gönderimi: {{IADE_KARGO_KOSULU}}
+- Satıcı, cayma bildiriminin kendisine ulaştığı tarihten itibaren 14 gün içinde, teslimat masrafları dahil tahsil ettiği tüm bedeli alıcının ödemede kullandığı kartla iade eder.
+- Alıcı, ürünün olağan kullanımı dışında kullanılmasından kaynaklanan değer kaybından sorumludur.
+
+# 7. Cayma hakkının istisnaları
+
+Alıcının istekleri veya kişisel ihtiyaçları doğrultusunda hazırlanan ürünlerde (özel sipariş yoluyla alıcının belirlediği model, renk, ölçü ya da kişiselleştirmeyle üretilen ürünler), Mesafeli Sözleşmeler Yönetmeliği'nin 15. maddesi uyarınca cayma hakkı kullanılamaz.
+
+# 8. Ayıplı ürün
+
+Teslim edilen ürün ayıplıysa alıcı, 6502 sayılı Kanun'un 11. maddesindeki seçimlik haklarından birini (sözleşmeden dönme, bedel indirimi, ücretsiz onarım, ayıpsız misliyle değiştirme) kullanabilir. Ayıplı ürünün gönderim masrafları satıcıya aittir.
+
+# 9. Uyuşmazlıkların çözümü
+
+Bu sözleşmeden doğan uyuşmazlıklarda, Ticaret Bakanlığı'nca her yıl ilan edilen parasal sınırlar içinde alıcının veya satıcının yerleşim yerindeki Tüketici Hakem Heyetleri, bu sınırların üzerinde Tüketici Mahkemeleri yetkilidir.
+
+# 10. Yürürlük
+
+Alıcı, siparişi tamamlamadan önce ön bilgilendirme formunu ve bu sözleşmeyi okuduğunu ve kabul ettiğini ödeme sayfasındaki onay kutusunu işaretleyerek beyan eder. Sözleşme, ödemenin onaylanmasıyla yürürlüğe girer. Sipariş özeti ve bu sözleşmenin bağlantısı, sipariş onayıyla birlikte alıcının e-posta adresine gönderilir; sipariş kaydı satıcı tarafından saklanır.

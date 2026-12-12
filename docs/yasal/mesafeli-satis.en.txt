@@ -1,0 +1,59 @@
+If this English version differs from the Turkish version, the Turkish version prevails.
+
+# 1. Parties
+
+Seller:
+
+- Name / trade name: {{SATICI_ADI}}
+- Address: {{SATICI_ADRESI}}
+- Phone: {{SATICI_TELEFONU}}
+- Email: {{SATICI_EPOSTASI}}
+- Tax office and number: {{VERGI_DAIRESI_NO}}
+- MERSIS number: {{MERSIS_NO}}
+
+Buyer: the person who places the order and whose name, email address, phone number and delivery address are given on the checkout page. The buyer's details are shown in the order summary and the order confirmation email.
+
+# 2. Subject
+
+This agreement covers the sale and delivery of the products ordered online by the buyer on {{SITE_ADRESI}}, whose characteristics and price are shown in the order summary. The parties are subject to Turkish Consumer Protection Law No. 6502 and the Regulation on Distance Contracts.
+
+# 3. Products, price and payment
+
+- The type, quantity, options (colour, size etc.), price including taxes, shipping cost and total amount are shown in the order summary.
+- Payment is made in full by card through iyzico Ödeme Hizmetleri A.Ş. The agreement is formed when the payment is confirmed.
+- For orders shipped outside Türkiye, customs duties, import VAT and similar charges of the delivery country are paid by the buyer.
+
+# 4. Delivery
+
+- The product is shipped within the preparation time shown on the product page and in any case delivered within 30 days of the order date at the latest.
+- Delivery is made by {{KARGO_FIRMASI}} to the address given by the buyer. The tracking number is sent to the buyer by email.
+- The seller is not responsible for delays or extra costs caused by a wrong or incomplete address or by reasons on the buyer's side.
+- If the seller learns that the order cannot be fulfilled, it informs the buyer within 3 days and refunds all amounts paid within 14 days at the latest.
+
+# 5. Handmade products
+
+The products are handmade. Small differences in colour shade, size and stitches between the photos and the delivered product may occur; these are not defects.
+
+# 6. Right of withdrawal
+
+- The buyer may withdraw from this agreement within 14 days of receiving the product, without giving any reason and without any penalty.
+- Withdrawal is notified within this period by email to {{SATICI_EPOSTASI}} or through the contact form on the website, stating the order number.
+- The buyer sends the product back to the seller within 10 days of the withdrawal notice. Return shipping: {{IADE_KARGO_KOSULU_EN}}
+- Within 14 days of receiving the withdrawal notice, the seller refunds all amounts paid, including the original shipping cost, to the card used for payment.
+- The buyer is responsible for any loss in value caused by using the product beyond normal examination.
+
+# 7. Exceptions to the right of withdrawal
+
+Under Article 15 of the Regulation on Distance Contracts, the right of withdrawal does not apply to products made to the buyer's specifications or personal needs (custom orders where the buyer chooses the design, colours, size or personalisation).
+
+# 8. Defective products
+
+If the delivered product is defective, the buyer may use one of the rights under Article 11 of Law No. 6502 (withdrawal from the contract, price reduction, free repair, replacement). Shipping costs for defective products are paid by the seller.
+
+# 9. Disputes
+
+Disputes arising from this agreement are handled by the Consumer Arbitration Committees in the place of residence of the buyer or the seller, within the monetary limits announced each year by the Turkish Ministry of Trade, and by the Consumer Courts above these limits.
+
+# 10. Entry into force
+
+By ticking the confirmation box on the checkout page, the buyer declares that they have read and accepted the pre-information form and this agreement before completing the order. The agreement enters into force when the payment is confirmed. Links to this agreement are sent to the buyer's email address with the order confirmation, and the seller keeps a record of it.

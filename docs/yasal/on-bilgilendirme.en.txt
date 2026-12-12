@@ -1,0 +1,56 @@
+This form is provided under Turkish Consumer Protection Law No. 6502 and the Regulation on Distance Contracts to inform you before you place your order. The product, quantity, options, price, shipping cost and total amount of your order are shown in the order summary on the checkout page and in your order confirmation email, and form part of this information. If this English version differs from the Turkish version, the Turkish version prevails.
+
+# 1. Seller
+
+- Name / trade name: {{SATICI_ADI}}
+- Address: {{SATICI_ADRESI}}
+- Phone: {{SATICI_TELEFONU}}
+- Email: {{SATICI_EPOSTASI}}
+- Tax office and number: {{VERGI_DAIRESI_NO}}
+- MERSIS number: {{MERSIS_NO}}
+- Website: {{SITE_ADRESI}}
+
+# 2. Main characteristics of the products
+
+Our products are handmade crochet pieces. The materials, measurements, colour and size options and photos of each product are shown on its product page. Because every piece is made by hand, small differences in colour shade, size and stitches may occur; these are not defects. Colours may also look slightly different from the photos because of screen settings.
+
+# 3. Price and payment
+
+- Prices are shown in the currency you choose (TRY, USD or EUR) and include taxes.
+- The shipping cost depends on the delivery country and is shown separately on the checkout page before you pay. Orders above a certain amount may ship free of charge; this is shown in the order summary.
+- Payment is taken by credit or debit card through iyzico Ödeme Hizmetleri A.Ş. You enter your card details on iyzico's secure page; the seller never sees or stores them.
+- For orders shipped outside Türkiye, customs duties, import VAT and similar charges of the delivery country are not included in the price and, if any, are paid by the buyer.
+
+# 4. Delivery
+
+- Products are shipped within the preparation time shown on the product page. In any case, delivery is made within 30 days of the order date at the latest.
+- Carrier: {{KARGO_FIRMASI}}. When your order ships, we email you the tracking number.
+- The product is delivered to the address you give when ordering. We recommend checking the parcel on delivery and having a damage report made before accepting a damaged parcel.
+
+# 5. Right of withdrawal
+
+- You may withdraw from the contract within 14 days of receiving the product, without giving any reason and without any penalty.
+- To withdraw, contact us within this period by email at {{SATICI_EPOSTASI}} or through the contact form on our website, stating your order number.
+- You must send the product back to the seller within 10 days of your withdrawal notice. Return shipping: {{IADE_KARGO_KOSULU_EN}}
+- All payments, including the original shipping cost, are refunded to the card used for payment within 14 days of the date your withdrawal notice reaches the seller. How long your bank takes to show the refund depends on your bank.
+- The buyer is responsible for any loss in value caused by handling the product beyond what is necessary to examine it.
+
+# 6. Exceptions to the right of withdrawal
+
+Under Article 15 of the Regulation on Distance Contracts, the right of withdrawal does not apply to products made to your specifications or clearly personalised (custom orders where you choose the design, colours, size or personalisation). Your legal rights for defective products remain unaffected.
+
+# 7. Defective products
+
+If a product is defective, damaged or does not match your order, under Article 11 of Law No. 6502 you may choose to withdraw from the contract, ask for a price reduction, free repair or replacement with a non-defective item. In this case all shipping costs are paid by the seller. Please contact us with a photo soon after receiving the product.
+
+# 8. Complaints
+
+You can first send any complaint to {{SATICI_EPOSTASI}}. In case of a dispute, you may apply to the Consumer Arbitration Committee (Tüketici Hakem Heyeti) within the monetary limits announced each year by the Turkish Ministry of Trade, or to the Consumer Courts above these limits.
+
+# 9. Personal data
+
+Your personal data is processed as described in our Privacy Notice.
+
+# 10. Confirmation
+
+Before completing your order, you confirm that you have read this form and been informed together with the details in the order summary. Links to this form and to the distance sales agreement are also included in your order confirmation email.

@@ -1,0 +1,36 @@
+We want every handmade piece to reach you in perfect condition. If something goes wrong, here is how we put it right. If this English version differs from the Turkish version, the Turkish version prevails.
+
+# Right of withdrawal (14 days)
+
+- You can return your order within 14 days of receiving it, without giving a reason.
+- Just email {{SATICI_EPOSTASI}} or use the contact form on our website, with your order number.
+- Send the product back within 10 days of telling us. Return shipping: {{IADE_KARGO_KOSULU_EN}}
+- Please send the product unused, with its tags and packaging. The buyer is responsible for any loss in value caused by use beyond normal examination.
+
+# Refunds
+
+Within 14 days of receiving your return notice, we refund everything you paid, including the original shipping cost, to the card you used. How long it takes to appear on your account depends on your bank.
+
+# Items that cannot be returned
+
+Custom orders made to your specifications (where you choose the design, colours, size or personalisation) cannot be returned under the right of withdrawal. If such an item is faulty, the "Faulty or damaged items" section below of course applies.
+
+# Faulty or damaged items
+
+- If your item arrives faulty, damaged or different from what you ordered, please write to us with a photo as soon as possible after receiving it.
+- If the parcel is visibly damaged, we recommend asking the courier for a damage report before accepting it.
+- We will agree on the solution you prefer (refund, replacement, repair or a discount), and we pay all shipping costs.
+
+# Exchanges
+
+If you would like a different colour or size, you can return the item under the right of withdrawal and place a new order.
+
+# International orders
+
+- The same time limits apply to returns from outside Türkiye.
+- Customs duties and import charges paid in your country may not be recoverable under that country's rules; as they are not paid to us, we cannot refund them.
+- Marking the parcel as a "return" helps avoid unnecessary customs charges.
+
+# Contact
+
+{{SATICI_ADI}} · {{SATICI_EPOSTASI}} · {{SATICI_TELEFONU}}

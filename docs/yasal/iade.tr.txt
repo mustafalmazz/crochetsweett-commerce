@@ -1,0 +1,36 @@
+El emeğiyle hazırladığımız ürünlerin size sorunsuz ulaşmasını istiyoruz. Bir sorun olursa aşağıdaki adımlarla kolayca çözebiliriz.
+
+# Cayma hakkı (14 gün)
+
+- Ürünü teslim aldığınız günden itibaren 14 gün içinde, gerekçe göstermeden iade edebilirsiniz.
+- Bunun için sipariş numaranızla birlikte {{SATICI_EPOSTASI}} adresine e-posta gönderin ya da sitemizdeki iletişim formunu kullanın.
+- Bildiriminizden sonra 10 gün içinde ürünü bize geri gönderin. İade gönderimi: {{IADE_KARGO_KOSULU}}
+- Ürünü kullanılmamış, etiketleri ve ambalajıyla birlikte göndermenizi rica ederiz. Olağan kullanım dışındaki kullanımdan doğan değer kaybından alıcı sorumludur.
+
+# Para iadesi
+
+İade bildiriminiz bize ulaştıktan sonra en geç 14 gün içinde, ürün bedeli ve ödediğiniz kargo ücreti dahil tüm ödemeniz, ödemede kullandığınız karta iade edilir. Tutarın hesabınıza yansıma süresi bankanıza göre değişebilir.
+
+# İade edilemeyen ürünler
+
+Özel sipariş yoluyla sizin isteğinize göre (sizin belirlediğiniz model, renk, ölçü ya da kişiselleştirmeyle) hazırlanan ürünlerde yasal olarak cayma hakkı yoktur. Bu ürünler kusurlu çıkarsa elbette aşağıdaki "Kusurlu veya hasarlı ürün" bölümü geçerlidir.
+
+# Kusurlu veya hasarlı ürün
+
+- Ürün kusurlu, hasarlı ya da siparişinizden farklı geldiyse lütfen teslim aldıktan sonra mümkün olan en kısa sürede fotoğrafıyla birlikte bize yazın.
+- Kargo paketi hasarlı geldiyse teslim almadan önce kargo görevlisine tutanak tutturmanızı öneririz.
+- Bu durumlarda dilediğiniz çözümü (para iadesi, değişim, onarım veya indirim) birlikte belirleriz; tüm gönderim masrafları bize aittir.
+
+# Değişim
+
+Farklı bir renk veya boy isterseniz, ürünü cayma hakkı çerçevesinde iade edip yeni sipariş verebilirsiniz.
+
+# Yurt dışı siparişler
+
+- Yurt dışından yapılan iadelerde de aynı süreler geçerlidir.
+- Teslimat ülkesinde ödenen gümrük vergisi ve ithalat masrafları, ilgili ülkenin kurallarına göre geri alınamayabilir; bunlar satıcıya ödenmediği için satıcı tarafından iade edilemez.
+- Gönderiyi "iade" olarak işaretlemeniz, gereksiz gümrük masraflarını önlemeye yardımcı olur.
+
+# İletişim
+
+{{SATICI_ADI}} · {{SATICI_EPOSTASI}} · {{SATICI_TELEFONU}}
