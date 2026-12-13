@@ -403,4 +403,14 @@ Bu e-postayı yanıtlayarak bize her zaman ulaşabilirsiniz.</value></data>
   <data name="Product.ShipBy" xml:space="preserve"><value>En geç {0} günü kargoda</value></data>
   <data name="Product.CraftHour" xml:space="preserve"><value>Yaklaşık 1 saatlik el emeği</value></data>
   <data name="Product.CraftHours" xml:space="preserve"><value>Yaklaşık {0} saatlik el emeği</value></data>
+  <data name="Pompom.Label" xml:space="preserve"><value>İpi çekin, size bir ürün seçelim</value></data>
+  <data name="Pompom.Hint" xml:space="preserve"><value>İpi çekin</value></data>
+  <data name="Pompom.Release" xml:space="preserve"><value>Bırakın!</value></data>
+  <data name="Pompom.Title" xml:space="preserve"><value>Sizin için çektik</value></data>
+  <data name="Pompom.Go" xml:space="preserve"><value>Ürüne bakın</value></data>
+  <data name="Pompom.Close" xml:space="preserve"><value>Kapat</value></data>
+  <data name="Order.Progress" xml:space="preserve"><value>Sipariş durumu</value></data>
+  <data name="Order.StepDone" xml:space="preserve"><value>tamamlandı</value></data>
+  <data name="Order.StepNow" xml:space="preserve"><value>şu an burada</value></data>
+  <data name="Order.StepNext" xml:space="preserve"><value>sırada</value></data>
 </root>

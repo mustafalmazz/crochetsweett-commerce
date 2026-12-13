@@ -23,6 +23,11 @@
     }
 }
 
+@if (featured.Count > 1)
+{
+    <partial name="_Pompom" model="featured" />
+}
+
 @if (slides.Count > 0)
 {
     <partial name="_Showcase" model="slides" />
@@ -152,3 +157,10 @@ else
 }
 
 <partial name="_HelpBand" model="await SiteContent.GetSiteInfoAsync(Context.RequestAborted)" />
+
+@section Scripts {
+    @if (featured.Count > 1)
+    {
+        <script src="~/js/pompom.js" asp-append-version="true" defer></script>
+    }
+}

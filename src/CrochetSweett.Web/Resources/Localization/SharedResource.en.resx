@@ -403,4 +403,14 @@ You can always reach us by replying to this email.</value></data>
   <data name="Product.ShipBy" xml:space="preserve"><value>Ships by {0}</value></data>
   <data name="Product.CraftHour" xml:space="preserve"><value>About 1 hour of handwork</value></data>
   <data name="Product.CraftHours" xml:space="preserve"><value>About {0} hours of handwork</value></data>
+  <data name="Pompom.Label" xml:space="preserve"><value>Pull the yarn and we will pick something for you</value></data>
+  <data name="Pompom.Hint" xml:space="preserve"><value>Pull me</value></data>
+  <data name="Pompom.Release" xml:space="preserve"><value>Let go!</value></data>
+  <data name="Pompom.Title" xml:space="preserve"><value>Picked for you</value></data>
+  <data name="Pompom.Go" xml:space="preserve"><value>See it</value></data>
+  <data name="Pompom.Close" xml:space="preserve"><value>Close</value></data>
+  <data name="Order.Progress" xml:space="preserve"><value>Order progress</value></data>
+  <data name="Order.StepDone" xml:space="preserve"><value>done</value></data>
+  <data name="Order.StepNow" xml:space="preserve"><value>current step</value></data>
+  <data name="Order.StepNext" xml:space="preserve"><value>coming up</value></data>
 </root>

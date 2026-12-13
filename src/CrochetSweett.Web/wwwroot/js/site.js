@@ -366,6 +366,14 @@
         favWrite(ids);
         favSync();
 
+        // Eklerken kalp iplikle çizilir gibi dolar (CSS; hareket azaltmada yok). Çıkarırken animasyon olmaz.
+        button.classList.remove('is-stitching');
+        if (adding) {
+            void button.offsetWidth;
+            button.classList.add('is-stitching');
+            window.setTimeout(function () { button.classList.remove('is-stitching'); }, 1000);
+        }
+
         // Favoriler sayfasında kaldırılan kart listeden çıkar; liste boşalınca boş durum görünür.
         var page = button.closest('[data-fav-page]');
         if (page && !adding) {

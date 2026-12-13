@@ -46,6 +46,11 @@
             <p class="lead">@T[leadKey]</p>
         </div>
 
+        @if (Model.Status is not (OrderStatus.Cancelled or OrderStatus.Refunded))
+        {
+            <partial name="_KnitProgress" model="Model.Status" />
+        }
+
         @if (notice is not null && pending)
         {
             <p class="alert @(notice == "pending" ? "alert--info" : "alert--error")" role="alert">@T["Order.Payment." + notice]</p>

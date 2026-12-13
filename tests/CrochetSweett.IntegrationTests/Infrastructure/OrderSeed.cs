@@ -19,7 +19,7 @@ internal static class OrderSeed
         var orderLines = lines.Select(l => l.ProductId is { } id
             ? new OrderLine(id, l.Name, string.Empty, null, new Money(l.UnitPrice, currency), l.Quantity, 5)
             : OrderLine.Custom(l.Name, "özel", null, new Money(l.UnitPrice, currency), 5)).ToList();
-        var (order, _) = Order.Place("en", "ada@example.com", Buyer, orderLines, Money.Zero(currency), null, now);
+        var (order, key) = Order.Place("en", "ada@example.com", Buyer, orderLines, Money.Zero(currency), null, now);
 
         switch (status)
         {
@@ -50,13 +50,19 @@ internal static class OrderSeed
 
         db.Orders.Add(order);
         await db.SaveChangesAsync();
-        return new PlacedOrder(order.Id, [.. order.Lines.Select(l => l.Id)]);
+        return new PlacedOrder(order.Id, [.. order.Lines.Select(l => l.Id)]) { Number = order.Number, Key = key };
     }
 
     /// <summary>Katalog ürününe bağlı satır; <paramref name="ProductId"/> null ise özel sipariş satırı (adet 1).</summary>
     public sealed record LineSpec(int? ProductId, string Name, int Quantity, decimal UnitPrice);
 
-    public sealed record PlacedOrder(int OrderId, IReadOnlyList<int> LineIds);
+    public sealed record PlacedOrder(int OrderId, IReadOnlyList<int> LineIds)
+    {
+        public string Number { get; init; } = string.Empty;
+
+        /// <summary>Misafir sipariş sayfasının gizli anahtarı (?key=).</summary>
+        public string Key { get; init; } = string.Empty;
+    }
 }
 
 /// <summary>Elle ilerletilen saat; sipariş/kayıt zamanları (CreatedAt) testin istediği ana sabitlenir.</summary>

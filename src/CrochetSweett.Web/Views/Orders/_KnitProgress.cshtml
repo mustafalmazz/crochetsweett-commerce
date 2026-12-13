@@ -1,0 +1,50 @@
+@model CrochetSweett.Domain.Ordering.OrderStatus
+@using CrochetSweett.Domain.Ordering
+@{
+    // Atkı gibi örülen sipariş takibi. done: tamamlanan adım sayısı; now: müşterinin bulunduğu adım (1-4, 0 = henüz yok).
+    // Bulunulan adım sürüyorsa (örülüyor, kargoda) parçası yarım örülüdür. İptal/iade siparişte bu görünüm çizilmez.
+    OrderStatus[] steps = [OrderStatus.Paid, OrderStatus.InProduction, OrderStatus.Shipped, OrderStatus.Delivered];
+    var (done, now) = Model switch
+    {
+        OrderStatus.Paid => (1, 1),
+        OrderStatus.InProduction => (1, 2),
+        OrderStatus.Shipped => (2, 3),
+        OrderStatus.Delivered => (4, 4),
+        _ => (0, 0),
+    };
+    var hookAt = Model == OrderStatus.Delivered ? -1 : Math.Max(now, 1);
+}
+<div class="knit">
+    <svg class="knit__defs" width="0" height="0" aria-hidden="true" focusable="false">
+        <defs>
+            <pattern id="knit-stitch" width="16" height="14" patternUnits="userSpaceOnUse">
+                <path class="knit__leaf" d="M7.6 15.5C4 13.5.9 9.5.9 4.5.9 1.2 3.6.6 5 3.6 6.4 6.6 7.6 11 7.6 15.5ZM8.4 15.5C12 13.5 15.1 9.5 15.1 4.5 15.1 1.2 12.4.6 11 3.6 9.6 6.6 8.4 11 8.4 15.5Z" />
+                <path class="knit__leaf" d="M7.6 1.5C4-.5.9-4.5.9-9.5h6.7ZM8.4 1.5C12-.5 15.1-4.5 15.1-9.5H8.4Z" />
+            </pattern>
+        </defs>
+    </svg>
+    <ol class="knit__steps" role="list" aria-label="@T["Order.Progress"]">
+        @for (var i = 1; i <= steps.Length; i++)
+        {
+            var complete = i <= done;
+            var partial = i == now && !complete;
+            <li class="knit__step@(complete ? " is-done" : partial ? " is-part" : null)@(i == now ? " is-now" : null)" aria-current="@(i == now ? "step" : null)">
+                <span class="knit__patch" aria-hidden="true">
+                    @if (complete || partial)
+                    {
+                        <span class="knit__wool"><svg width="100%" height="100%"><rect width="100%" height="100%" fill="url(#knit-stitch)" /></svg></span>
+                    }
+                    @if (i == steps.Length && !complete)
+                    {
+                        <svg class="knit__ball" viewBox="0 0 40 40" fill="none" stroke-linecap="round"><circle cx="20" cy="20" r="17" /><path d="M7 13c8-6 20-5 27 3M4.500 21c9-8 23-7 31 1M8 31C12 18 21 9 32 8M16 36.500C18 24 25 15 35 13" /></svg>
+                    }
+                    @if (i == hookAt)
+                    {
+                        <svg class="knit__hook@(now == 0 ? " knit__hook--start" : null)" viewBox="0 0 24 72" fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="knit__hook-shaft" d="M12 14v54" /><path class="knit__hook-tip" d="M12 18V8.500c0-5-7-5-7-.500 0 2.200 2 3.200 3.600 2.400" /></svg>
+                    }
+                </span>
+                <span class="knit__label">@T["Order.Status." + steps[i - 1]]<span class="visually-hidden">, @T[i == now ? "Order.StepNow" : complete ? "Order.StepDone" : "Order.StepNext"]</span></span>
+            </li>
+        }
+    </ol>
+</div>
