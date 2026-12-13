@@ -155,7 +155,7 @@
         -webkit-font-smoothing: antialiased;
     }
 
-    main { flex: 1 0 auto; }
+    main { flex: 1 0 auto; overflow-x: clip; } /* yana çekilen ponpon, dönen kart vb. sayfayı yana kaydırmasın */
 
     h1, h2, h3, .display {
         font-family: var(--cs-font-display);
@@ -364,14 +364,20 @@
         .pref-toggle { min-height: 40px; padding: 0 0.75rem; }
         .header-tools .disclosure__panel { right: calc(-1 * var(--cs-space-2)); min-width: min(300px, calc(100vw - 2 * var(--cs-gutter))); }
     }
-    @media (max-width: 420px) {
+    /* Telefon: dil/para düğmesi sadece küre ikonu (adı aria-label'da, seçili değerler açılan panelde). Üst bar 320px'e
+       kadar sığmalı; sığmazsa bütün sayfa yana kayar. */
+    @media (max-width: 480px) {
         .site-header__bar { gap: var(--cs-space-1); }
-        .header-tools .icon-button { width: 40px; height: 40px; }
-        .pref-toggle { padding: 0 0.6rem; }
+        .header-tools { gap: 0; }
+        .header-tools .icon-button { width: 42px; height: 44px; }
+        .pref-toggle { width: 42px; min-height: 44px; padding: 0; justify-content: center; border-color: transparent; background: transparent; }
+        .pref-toggle span { display: none; }
+        .header-tools .disclosure__panel { right: -46px; } /* sağında sepet düğmesi var; panel ekranın içinde kalsın */
+        .pref-toggle svg { width: 22px; height: 22px; }
     }
-    @media (max-width: 380px) {
-        .pref-toggle svg { display: none; }
-        .brand { font-size: 1.2rem; }
+    @media (max-width: 350px) {
+        .brand { font-size: 1.125rem; }
+        .header-tools .icon-button, .pref-toggle { width: 40px; }
     }
 
     /* Butonlar */

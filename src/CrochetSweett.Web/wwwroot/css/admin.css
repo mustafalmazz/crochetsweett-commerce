@@ -110,6 +110,7 @@
         }
         .admin-nav::-webkit-scrollbar { display: none; }
         .admin-nav a {
+            position: relative; /* içindeki gizli metin kayan menünün dışına taşıp sayfayı genişletmesin */
             flex: none; scroll-snap-align: start; white-space: nowrap;
             display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--cs-space-4);
             border-radius: var(--cs-radius-pill); font-size: var(--cs-fs-sm);
@@ -117,6 +118,10 @@
         .admin-nav a[aria-current="page"] { background: var(--cs-paper); color: var(--cs-ink); }
 
         .admin-main { padding: var(--cs-space-5) var(--cs-space-4); gap: var(--cs-space-4); }
+
+        /* Silme onayı vb. paneller dar ekranda düğmenin altında açılır; mutlak konumda ekranın soluna taşıyordu. */
+        .admin-main .disclosure[open] { flex-basis: 100%; }
+        .admin-main .disclosure__panel { position: static; min-width: 0; margin-top: var(--cs-space-2); }
 
         /* Dokunma hedefleri */
         .admin-main .btn { min-height: 44px; }
@@ -379,6 +384,7 @@
     .slide-item img, .slide-photo img { width: 120px; height: 80px; object-fit: cover; border-radius: var(--cs-radius-sm); flex: none; }
     .slide-item__body { flex: 1 1 240px; min-width: 0; }
     .slide-item__actions { flex: none; }
+    @media (max-width: 900px) { .slide-item__actions { flex: 1 1 100%; min-width: 0; } }
     .slide-photo { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--cs-space-4); }
     .slide-photo .field { flex: 1 1 280px; }
 }
