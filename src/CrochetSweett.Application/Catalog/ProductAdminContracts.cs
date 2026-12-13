@@ -161,6 +161,9 @@ public sealed class ProductDetailsInput
 
     public int ProductionDaysMax { get; set; } = 1;
 
+    /// <summary>Yaklaşık el emeği (saat); boş bırakılabilir.</summary>
+    public int? CraftHours { get; set; }
+
     public bool IsFeatured { get; set; }
 
     public int SortOrder { get; set; }

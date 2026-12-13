@@ -57,6 +57,80 @@ public sealed class ProductExtrasAndShippingBarTests(SiteFactory factory) : ICla
         Assert.Contains(second.NameTr, tr[tr.IndexOf("id=\"related-title\"", StringComparison.Ordinal)..], StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Craft_hours_saved_in_admin_appear_on_the_product_page_in_both_languages()
+    {
+        var seed = await StorefrontSeed.ProductAsync(factory);
+        var shopper = factory.CreateBrowser();
+        Assert.DoesNotContain("el emeği", await GetHtmlAsync(shopper, $"/tr/p/{seed.SlugTr}"), StringComparison.Ordinal);
+
+        using var saved = await SaveDetailsAsync(seed, "8");
+        Assert.Equal(HttpStatusCode.Redirect, saved.StatusCode);
+
+        var tr = await GetHtmlAsync(shopper, $"/tr/p/{seed.SlugTr}");
+        Assert.Contains("Yaklaşık 8 saatlik el emeği", tr, StringComparison.Ordinal);
+        var en = await GetHtmlAsync(shopper, $"/en/p/{seed.SlugEn}");
+        Assert.Contains("About 8 hours of handwork", en, StringComparison.Ordinal);
+
+        var admin = await NotificationProbe.AdminAsync(factory);
+        var edit = await GetHtmlAsync(admin, $"/admin/products/edit/{seed.ProductId}");
+        Assert.Contains("name=\"CraftHours\" value=\"8\"", edit, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Product_page_has_no_handwork_line_when_craft_hours_are_empty()
+    {
+        var seed = await StorefrontSeed.ProductAsync(factory);
+        using var saved = await SaveDetailsAsync(seed, string.Empty);
+        Assert.Equal(HttpStatusCode.Redirect, saved.StatusCode);
+        var shopper = factory.CreateBrowser();
+
+        Assert.DoesNotContain("el emeği", await GetHtmlAsync(shopper, $"/tr/p/{seed.SlugTr}"), StringComparison.Ordinal);
+        Assert.DoesNotContain("of handwork", await GetHtmlAsync(shopper, $"/en/p/{seed.SlugEn}"), StringComparison.Ordinal);
+        Assert.Contains("product-facts", await GetHtmlAsync(shopper, $"/en/p/{seed.SlugEn}"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Single_craft_hour_uses_the_singular_text()
+    {
+        var seed = await StorefrontSeed.ProductAsync(factory);
+        using var saved = await SaveDetailsAsync(seed, "1");
+        Assert.Equal(HttpStatusCode.Redirect, saved.StatusCode);
+
+        Assert.Contains("About 1 hour of handwork", await GetHtmlAsync(factory.CreateBrowser(), $"/en/p/{seed.SlugEn}"), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Craft_hours_above_the_limit_show_an_admin_error_and_are_not_saved()
+    {
+        var seed = await StorefrontSeed.ProductAsync(factory);
+        using var ok = await SaveDetailsAsync(seed, "8");
+        Assert.Equal(HttpStatusCode.Redirect, ok.StatusCode);
+
+        using var rejected = await SaveDetailsAsync(seed, "501");
+        var html = await ReadHtmlAsync(rejected);
+
+        Assert.Equal(HttpStatusCode.OK, rejected.StatusCode);
+        Assert.Contains("alert--error", html, StringComparison.Ordinal);
+        Assert.Contains("El emeği", html, StringComparison.Ordinal);
+        var tr = await GetHtmlAsync(factory.CreateBrowser(), $"/tr/p/{seed.SlugTr}");
+        Assert.Contains("Yaklaşık 8 saatlik el emeği", tr, StringComparison.Ordinal);
+        Assert.DoesNotContain("501", tr, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Craft_hours_form_requires_a_logged_in_admin()
+    {
+        var seed = await StorefrontSeed.ProductAsync(factory);
+        var anonymous = factory.CreateBrowser();
+        var token = await Forms.GetAntiforgeryTokenAsync(anonymous, "/admin/account/login");
+
+        using var response = await PostAsync(anonymous, $"/admin/products/details/{seed.ProductId}", token, new() { ["CraftHours"] = "9" });
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.DoesNotContain("Yaklaşık 9 saatlik", await GetHtmlAsync(anonymous, $"/tr/p/{seed.SlugTr}"), StringComparison.Ordinal);
+    }
+
     // ---- Ücretsiz kargo çubuğu
 
     [Fact]
@@ -182,6 +256,37 @@ public sealed class ProductExtrasAndShippingBarTests(SiteFactory factory) : ICla
     }
 
     // ---- Yardımcılar
+
+    /// <summary>Admin "Bilgiler" formunu gönderir; ürünün mevcut ad/slug/açıklama değerleri korunur.</summary>
+    private async Task<HttpResponseMessage> SaveDetailsAsync(StorefrontSeed.Seed seed, string craftHours)
+    {
+        var admin = await NotificationProbe.AdminAsync(factory);
+        var editUrl = $"/admin/products/edit/{seed.ProductId}";
+        var versionField = System.Text.RegularExpressions.Regex.Match(
+            await admin.GetStringAsync(editUrl),
+            "name=\"Version\" value=\"([^\"]*)\"",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+        Assert.True(versionField.Success, "Formda sürüm alanı yok.");
+        var version = versionField.Groups[1].Value;
+        var token = await Forms.GetAntiforgeryTokenAsync(admin, editUrl);
+
+        return await PostAsync(admin, $"/admin/products/details/{seed.ProductId}", token, new()
+        {
+            ["Version"] = version,
+            ["CategoryId"] = seed.CategoryId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["NameTr"] = seed.NameTr,
+            ["NameEn"] = seed.NameEn,
+            ["SlugTr"] = seed.SlugTr,
+            ["SlugEn"] = seed.SlugEn,
+            ["DescriptionTr"] = "Geniş.",
+            ["DescriptionEn"] = "Roomy.",
+            ["ProductionDaysMin"] = "5",
+            ["ProductionDaysMax"] = "7",
+            ["SortOrder"] = "0",
+            ["IsFeatured"] = "false",
+            ["CraftHours"] = craftHours,
+        });
+    }
 
     private async Task SetSizeInfoAsync(int productId, string en, string tr)
     {

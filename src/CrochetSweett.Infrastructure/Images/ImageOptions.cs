@@ -27,8 +27,13 @@ public sealed class ImageOptions
     {
         Application.Images.ImageSize.Thumb => 160,
         Application.Images.ImageSize.Card => 640,
+        Application.Images.ImageSize.Gallery => 1400,
         Application.Images.ImageSize.Detail => 1400,
         Application.Images.ImageSize.Zoom => 2400,
         _ => throw new ArgumentOutOfRangeException(nameof(size), size, null),
     };
+
+    /// <summary>Vitrin çerçevesine (4:5) kırpılan boyutlar; diğerleri orijinal oranını korur.</summary>
+    public static bool IsCropped(Application.Images.ImageSize size) =>
+        size is Application.Images.ImageSize.Thumb or Application.Images.ImageSize.Card or Application.Images.ImageSize.Gallery;
 }

@@ -203,6 +203,69 @@ public sealed class ProductTests
         Assert.Equal(["b", "a"], product.Images.Select(i => i.PublicId));
     }
 
+    [Fact]
+    public void Craft_hours_are_saved_and_null_clears_them()
+    {
+        var product = CompleteProduct();
+        Assert.Null(product.CraftHours);
+
+        UpdateCraftHours(product, 8);
+        Assert.Equal(8, product.CraftHours);
+
+        UpdateCraftHours(product, null);
+        Assert.Null(product.CraftHours);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(501)]
+    public void Craft_hours_out_of_range_are_rejected_and_keep_the_old_value(int hours)
+    {
+        var product = CompleteProduct();
+        UpdateCraftHours(product, 8);
+
+        Assert.Throws<DomainException>(() => UpdateCraftHours(product, hours));
+
+        Assert.Equal(8, product.CraftHours);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(500)]
+    public void Craft_hours_boundaries_are_valid(int hours)
+    {
+        var product = CompleteProduct();
+
+        UpdateCraftHours(product, hours);
+
+        Assert.Equal(hours, product.CraftHours);
+    }
+
+    [Fact]
+    public void Copy_carries_craft_hours()
+    {
+        var source = CompleteProduct();
+        UpdateCraftHours(source, 12);
+
+        var copy = Product.CopyAsDraft(source, new LocalizedText("Copy", "Kopya"), new LocalizedText("copy", "kopya"));
+
+        Assert.Equal(12, copy.CraftHours);
+    }
+
+    private static void UpdateCraftHours(Product product, int? hours) =>
+        product.UpdateDetails(
+            product.CategoryId,
+            product.Name,
+            product.Slug,
+            product.Description,
+            product.CareNotes,
+            product.ProductionDaysMin,
+            product.ProductionDaysMax,
+            product.IsFeatured,
+            product.SortOrder,
+            craftHours: hours);
+
     private static Product CompleteProduct()
     {
         var product = Product.CreateDraft(1, new LocalizedText("Sunburst Bag", "Güneş Çanta"));

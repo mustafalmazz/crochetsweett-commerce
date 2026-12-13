@@ -84,13 +84,19 @@ public sealed record ProductDetail(
 {
     /// <summary>Ölçüler ve malzeme (boş olabilir).</summary>
     public string SizeInfo { get; init; } = string.Empty;
+
+    /// <summary>Yaklaşık el emeği (saat); girilmemişse null.</summary>
+    public int? CraftHours { get; init; }
 }
 
-/// <summary>Url: ImageSize.Card (kart) veya ImageSize.Detail (ürün sayfası); ThumbUrl: ImageSize.Thumb.</summary>
+/// <summary>Url: ImageSize.Card (kart) veya ImageSize.Gallery (ürün sayfası); ThumbUrl: ImageSize.Thumb.</summary>
 public sealed record ProductImageView(string Url, string ThumbUrl, int Width, int Height, string Alt)
 {
     /// <summary>Tam ekran galeri için büyük boy (ürün sayfasında dolu; yoksa Url kullanılır).</summary>
     public string? ZoomUrl { get; init; }
+
+    /// <summary>Fotoğraf inene kadar görünen küçük bulanık ön izleme (yoksa null).</summary>
+    public string? PlaceholderUrl { get; init; }
 }
 
 public sealed record OptionGroupView(int Id, string Name, OptionDisplay Display, bool IsRequired, IReadOnlyList<OptionValueView> Values);

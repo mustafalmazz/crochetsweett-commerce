@@ -10,6 +10,7 @@ public sealed class Product : Entity, IAuditable
 {
     public const int MaxProductionDays = 120;
     public const int SizeInfoMaxLength = 1000;
+    public const int MaxCraftHours = 500;
 
     private readonly List<ProductPrice> _prices = [];
     private readonly List<ProductImage> _images = [];
@@ -42,6 +43,9 @@ public sealed class Product : Entity, IAuditable
     public int ProductionDaysMin { get; private set; }
 
     public int ProductionDaysMax { get; private set; }
+
+    /// <summary>Yaklaşık el emeği (saat). İsteğe bağlı; vitrinde "yaklaşık 8 saatte örüldü" olarak görünür.</summary>
+    public int? CraftHours { get; private set; }
 
     public bool IsFeatured { get; private set; }
 
@@ -104,6 +108,7 @@ public sealed class Product : Entity, IAuditable
             Status = ProductStatus.Draft,
             ProductionDaysMin = source.ProductionDaysMin,
             ProductionDaysMax = source.ProductionDaysMax,
+            CraftHours = source.CraftHours,
             IsFeatured = false,
             SortOrder = source.SortOrder,
         };
@@ -138,7 +143,8 @@ public sealed class Product : Entity, IAuditable
         int productionDaysMax,
         bool isFeatured,
         int sortOrder,
-        LocalizedText? sizeInfo = null)
+        LocalizedText? sizeInfo = null,
+        int? craftHours = null)
     {
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(slug);
@@ -155,6 +161,11 @@ public sealed class Product : Entity, IAuditable
         if (productionDaysMin < 1 || productionDaysMax < productionDaysMin || productionDaysMax > MaxProductionDays)
         {
             throw new DomainException($"Üretim süresi 1-{MaxProductionDays} gün arasında olmalı ve en az, en çoktan büyük olmamalı.");
+        }
+
+        if (craftHours is < 1 or > MaxCraftHours)
+        {
+            throw new DomainException($"El emeği 1-{MaxCraftHours} saat arasında olmalı ya da boş bırakılmalı.");
         }
 
         RejectIfPublished(
@@ -174,6 +185,7 @@ public sealed class Product : Entity, IAuditable
         SizeInfo = sizeInfo ?? SizeInfo;
         ProductionDaysMin = productionDaysMin;
         ProductionDaysMax = productionDaysMax;
+        CraftHours = craftHours;
         IsFeatured = isFeatured;
         SortOrder = sortOrder;
     }

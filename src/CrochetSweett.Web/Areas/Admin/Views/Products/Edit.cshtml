@@ -174,6 +174,11 @@
       <span class="field__label">Üretim süresi, en çok (gün)</span>
       <input class="input" type="number" name="ProductionDaysMax" value="@details.ProductionDaysMax" min="1" max="@Product.MaxProductionDays" />
     </label>
+    <label class="field">
+      <span class="field__label">El emeği (saat, isteğe bağlı)</span>
+      <input class="input" type="number" name="CraftHours" value="@details.CraftHours" min="1" max="@Product.MaxCraftHours" />
+      <span class="field__hint">Ürün sayfasında “Yaklaşık 8 saatlik el emeği” olarak görünür. Boşsa hiç görünmez.</span>
+    </label>
     <div class="field field--end">
       <label class="check"><input type="checkbox" name="IsFeatured" value="true" checked="@details.IsFeatured" /> Ana sayfada öne çıkar</label>
       <input type="hidden" name="IsFeatured" value="false" />

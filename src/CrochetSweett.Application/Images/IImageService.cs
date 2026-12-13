@@ -12,6 +12,11 @@ public interface IImageService
     Task DeleteAsync(string publicId, CancellationToken cancellationToken = default);
 
     string GetUrl(string publicId, ImageSize size);
+
+    /// <summary>
+    /// Fotoğraf inene kadar arkada görünen çok küçük, bulanık ön izleme (birkaç yüz bayt). Depo üretemiyorsa null.
+    /// </summary>
+    string? GetPlaceholderUrl(string publicId) => null;
 }
 
 public sealed record UploadedImage(string PublicId, int Width, int Height);
@@ -19,13 +24,16 @@ public sealed record UploadedImage(string PublicId, int Width, int Height);
 /// <summary>Sitede kullanılan görsel boyutları. Genişlikler implementasyonda tanımlıdır.</summary>
 public enum ImageSize
 {
-    /// <summary>Admin listeleri, küçük önizleme (~160px).</summary>
+    /// <summary>Küçük önizleme (160x200, ürüne odaklı kırpma).</summary>
     Thumb,
 
-    /// <summary>Ürün kartı (~600px).</summary>
+    /// <summary>Ürün kartı (640x800, ürüne odaklı kırpma).</summary>
     Card,
 
-    /// <summary>Ürün sayfası ana görsel (~1200px).</summary>
+    /// <summary>Ürün sayfası galerisi (1400x1750, ürüne odaklı kırpma).</summary>
+    Gallery,
+
+    /// <summary>Kırpılmamış geniş görsel: vitrin, hakkımızda (~1400px).</summary>
     Detail,
 
     /// <summary>Tam ekran galeri ve yakınlaştırma (~2400px; ilmekler seçilsin).</summary>

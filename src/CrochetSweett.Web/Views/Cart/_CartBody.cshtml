@@ -1,4 +1,5 @@
 @model CrochetSweett.Web.Controllers.CartPageModel
+@inject TimeProvider Clock
 @using CrochetSweett.Web.Pricing
 @{
     var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
@@ -92,7 +93,7 @@
                 </dl>
                 @if (cart.ProductionDaysMax > 0)
                 {
-                    <p class="badge badge--sage badge--dot">@T["Cart.ProductionNote", cart.ProductionDaysMax]</p>
+                    <p class="badge badge--sage badge--dot">@T["Product.ShipBy", ShipBy.Text(Clock.GetUtcNow(), cart.ProductionDaysMax, System.Globalization.CultureInfo.CurrentCulture)]</p>
                 }
                 @if (cart.HasUnavailableLines)
                 {

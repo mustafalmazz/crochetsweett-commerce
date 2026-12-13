@@ -55,9 +55,6 @@
   <data name="Home.CategoryMore" xml:space="preserve"><value>İncele</value></data>
   <data name="Catalog.Empty" xml:space="preserve"><value>Yeni ürünler tığda. Çok yakında burada.</value></data>
   <data name="Home.Featured" xml:space="preserve"><value>Yeni tığdan çıkanlar</value></data>
-  <data name="Product.ShipsRange" xml:space="preserve"><value>{0}–{1} günde kargoda</value></data>
-  <data name="Product.ShipsDays" xml:space="preserve"><value>{0} günde kargoda</value></data>
-  <data name="Product.ShipsOneDay" xml:space="preserve"><value>1 günde kargoda</value></data>
   <data name="Product.Gallery" xml:space="preserve"><value>Ürün fotoğrafları</value></data>
   <data name="Product.ShowPhoto" xml:space="preserve"><value>{0}. fotoğrafı göster</value></data>
   <data name="Product.OptionNone" xml:space="preserve"><value>Yok</value></data>
@@ -95,7 +92,6 @@
   <data name="Cart.Subtotal" xml:space="preserve"><value>Ara toplam</value></data>
   <data name="Cart.Shipping" xml:space="preserve"><value>Kargo</value></data>
   <data name="Cart.ShippingAtCheckout" xml:space="preserve"><value>Ödeme adımında hesaplanır</value></data>
-  <data name="Cart.ProductionNote" xml:space="preserve"><value>{0} gün içinde kargoda.</value></data>
   <data name="Cart.Checkout" xml:space="preserve"><value>Ödemeye geç</value></data>
   <data name="Cart.RemoveUnavailableFirst" xml:space="preserve"><value>Devam etmek için mevcut olmayan ürünleri çıkarın.</value></data>
   <data name="Checkout.Title" xml:space="preserve"><value>Ödeme</value></data>
@@ -404,4 +400,7 @@ Bu e-postayı yanıtlayarak bize her zaman ulaşabilirsiniz.</value></data>
   <data name="Error.NotFoundTitle" xml:space="preserve"><value>Sayfa bulunamadı</value></data>
   <data name="Reviews.ConsentBefore" xml:space="preserve"><value>Yorumu göndererek yorumunuzun, görünecek adınızın, ülkenizin ve fotoğraflarınızın ürün sayfasında yayınlanmasına izin vermiş olursunuz. Dilediğiniz zaman kaldırılmasını isteyebilirsiniz. Ayrıntılar:</value></data>
   <data name="Email.Confirmed.Legal" xml:space="preserve"><value>Siparişiniz şu koşullara tabidir:</value></data>
+  <data name="Product.ShipBy" xml:space="preserve"><value>En geç {0} günü kargoda</value></data>
+  <data name="Product.CraftHour" xml:space="preserve"><value>Yaklaşık 1 saatlik el emeği</value></data>
+  <data name="Product.CraftHours" xml:space="preserve"><value>Yaklaşık {0} saatlik el emeği</value></data>
 </root>

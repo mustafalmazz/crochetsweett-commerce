@@ -3,6 +3,7 @@
 @using CrochetSweett.Application.Shopping
 @using CrochetSweett.Domain.Ordering
 @using CrochetSweett.Web.Pricing
+@inject TimeProvider Clock
 @{
     var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     var turkish = lang == "tr";
@@ -131,9 +132,10 @@
                         <dd>@MoneyFormatter.Format(Model.Total)</dd>
                     </div>
                 </dl>
-                @if (Model.ProductionDaysMax > 0)
+                @* Kargo sözü: ödeme bekliyorsa bugünden, ödendiyse sipariş gününden. Kargolanmış/iptal siparişte anlamı yok. *@
+                @if (Model.ProductionDaysMax > 0 && Model.Status is (OrderStatus.PendingPayment or OrderStatus.Paid or OrderStatus.InProduction))
                 {
-                    <p class="badge badge--sage badge--dot">@T["Cart.ProductionNote", Model.ProductionDaysMax]</p>
+                    <p class="badge badge--sage badge--dot">@T["Product.ShipBy", ShipBy.Text(pending ? Clock.GetUtcNow() : Model.PlacedAt, Model.ProductionDaysMax, culture)]</p>
                 }
                 @if (pending)
                 {

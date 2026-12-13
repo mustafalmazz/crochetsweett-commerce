@@ -1,4 +1,5 @@
 @model CrochetSweett.Application.Shopping.CheckoutSummary
+@inject TimeProvider Clock
 @using CrochetSweett.Web.Pricing
 @* Ödeme sayfasındaki toplamlar. Ülke değişince htmx ile (outerHTML) yenilenir. *@
 <div id="checkout-totals" class="stack" aria-live="polite">
@@ -33,6 +34,6 @@
     }
     @if (Model.Cart.ProductionDaysMax > 0)
     {
-        <p class="badge badge--sage badge--dot">@T["Cart.ProductionNote", Model.Cart.ProductionDaysMax]</p>
+        <p class="badge badge--sage badge--dot">@T["Product.ShipBy", ShipBy.Text(Clock.GetUtcNow(), Model.Cart.ProductionDaysMax, System.Globalization.CultureInfo.CurrentCulture)]</p>
     }
 </div>

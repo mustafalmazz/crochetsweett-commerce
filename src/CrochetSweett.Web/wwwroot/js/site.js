@@ -441,4 +441,124 @@
     document.addEventListener('alpine:init', function () {
         // Örnek: Alpine.data('quantity', function () { return { qty: 1, inc: function () { this.qty++; } }; });
     });
+
+    // Yumuşak yüklenme: fotoğraf inene kadar arkadaki küçük bulanık ön izleme görünür, sonra fotoğraf belirir.
+    // Gizleyen sınıfı sadece bu kod ekler; JS yoksa fotoğraf her zaman görünür.
+    function softLoad(root) {
+        root.querySelectorAll('.frame__blur:not([data-soft])').forEach(function (blur) {
+            blur.setAttribute('data-soft', '');
+            var photo = blur.nextElementSibling;
+            if (!(photo instanceof HTMLImageElement)) {
+                return;
+            }
+            var done = function () {
+                photo.classList.remove('is-loading');
+                window.setTimeout(function () { blur.classList.add('is-done'); }, 500);
+            };
+            if (photo.complete) {
+                blur.classList.add('is-done');
+                return;
+            }
+            if (photo.getAttribute('fetchpriority') !== 'high') {
+                photo.classList.add('is-loading');
+            }
+            photo.addEventListener('load', done, { once: true });
+            photo.addEventListener('error', done, { once: true });
+        });
+    }
+    softLoad(document);
+    document.addEventListener('htmx:afterSettle', function () { softLoad(document); });
+
+    // Ürün galerisi: küçük resimler şeridi kaydırır (adres ve geçmiş değişmez), görünen fotoğrafın küçüğü işaretlenir,
+    // fareyle üzerine gelince fotoğraf imlecin olduğu yerden yakınlaşır.
+    (function () {
+        var strip = document.querySelector('[data-gallery]');
+        if (!strip) {
+            return;
+        }
+        var slides = Array.prototype.slice.call(strip.querySelectorAll('.gallery__slide'));
+        var thumbs = Array.prototype.slice.call(document.querySelectorAll('.gallery__thumb'));
+
+        function mark(index) {
+            thumbs.forEach(function (thumb, i) {
+                if (i === index) {
+                    thumb.setAttribute('aria-current', 'true');
+                } else {
+                    thumb.removeAttribute('aria-current');
+                }
+            });
+        }
+
+        thumbs.forEach(function (thumb, i) {
+            thumb.addEventListener('click', function (event) {
+                if (!slides[i] || event.ctrlKey || event.metaKey) {
+                    return;
+                }
+                event.preventDefault();
+                strip.scrollBy({ left: slides[i].getBoundingClientRect().left - strip.getBoundingClientRect().left });
+            });
+        });
+
+        if (thumbs.length > 0) {
+            mark(0);
+            if ('IntersectionObserver' in window) {
+                var observer = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) {
+                            mark(slides.indexOf(entry.target));
+                        }
+                    });
+                }, { root: strip, threshold: 0.6 });
+                slides.forEach(function (slide) { observer.observe(slide); });
+            }
+        }
+
+        slides.forEach(function (slide) {
+            var photo = slide.querySelector('.gallery__photo');
+            if (!photo) {
+                return;
+            }
+            slide.addEventListener('pointermove', function (event) {
+                if (event.pointerType !== 'mouse') {
+                    return;
+                }
+                var box = slide.getBoundingClientRect();
+                photo.style.transformOrigin = ((event.clientX - box.left) / box.width * 100) + '% ' + ((event.clientY - box.top) / box.height * 100) + '%';
+                slide.classList.add('is-zooming');
+            });
+            slide.addEventListener('pointerleave', function () { slide.classList.remove('is-zooming'); });
+        });
+    })();
+
+    // Sayfa geçişi: tıklanan ürün kartının fotoğrafı ürün sayfasındaki büyük fotoğrafa dönüşür (destekleyen tarayıcıda).
+    // Aynı ad sayfada tek öğede olabilir; bu yüzden ad sadece ayrılırken, sadece gidilen ürünün kartına verilir.
+    (function () {
+        var named = [];
+        function name(element, value) {
+            element.style.viewTransitionName = value;
+            named.push(element);
+        }
+        window.addEventListener('pageswap', function (event) {
+            named.forEach(function (element) { element.style.viewTransitionName = ''; });
+            named = [];
+            var target = event.viewTransition && event.activation && event.activation.entry && event.activation.entry.url;
+            if (!target) {
+                return;
+            }
+            var path = new URL(target).pathname;
+            var card = Array.prototype.find.call(document.querySelectorAll('a.product-card'), function (link) {
+                var box = link.getBoundingClientRect();
+                return link.pathname === path && box.bottom > 0 && box.top < window.innerHeight;
+            });
+            var frame = card && card.querySelector('.frame');
+            if (!frame) {
+                return;
+            }
+            var gallery = document.querySelector('.gallery__slide');
+            if (gallery) {
+                name(gallery, 'none');
+            }
+            name(frame, 'product-photo');
+        });
+    })();
 })();

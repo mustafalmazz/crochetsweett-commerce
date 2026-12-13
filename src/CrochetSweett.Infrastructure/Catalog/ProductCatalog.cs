@@ -140,13 +140,14 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         var name = Pick(product.Name, turkish);
         var imageViews = product.Images
             .Select(i => new ProductImageView(
-                images.GetUrl(i.PublicId, ImageSize.Detail),
+                images.GetUrl(i.PublicId, ImageSize.Gallery),
                 images.GetUrl(i.PublicId, ImageSize.Thumb),
                 i.Width,
                 i.Height,
                 AltOrName(Pick(i.Alt, turkish), name))
             {
                 ZoomUrl = images.GetUrl(i.PublicId, ImageSize.Zoom),
+                PlaceholderUrl = images.GetPlaceholderUrl(i.PublicId),
             })
             .ToList();
 
@@ -176,6 +177,7 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
             options)
         {
             SizeInfo = Pick(product.SizeInfo, turkish),
+            CraftHours = product.CraftHours,
         };
     }
 
@@ -371,7 +373,10 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
                 images.GetUrl(row.CoverPublicId, ImageSize.Thumb),
                 width,
                 height,
-                AltOrName(row.CoverAlt, row.Name));
+                AltOrName(row.CoverAlt, row.Name))
+            {
+                PlaceholderUrl = images.GetPlaceholderUrl(row.CoverPublicId),
+            };
         }
 
         var hover = row.HoverPublicId is null || cover is null

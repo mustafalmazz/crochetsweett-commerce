@@ -13,7 +13,7 @@
     var country = Countries.Find(address.CountryCode);
     var canShip = Model.NextStatuses.Contains(OrderStatus.Shipped);
     var buttons = Model.NextStatuses.Where(s => s is not OrderStatus.Shipped and not OrderStatus.Paid).ToList();
-    var shipBy = Model.PlacedAt.AddDays(Model.ProductionDaysMax);
+    var shipBy = CrochetSweett.Web.Catalog.ShipBy.Text(Model.PlacedAt, Model.ProductionDaysMax, tr);
 }
 
 <div class="admin-page-head">
@@ -54,7 +54,7 @@
                 <h2 id="next-title" class="small eyebrow">Sonraki adım</h2>
                 @if (Model.Status is OrderStatus.Paid or OrderStatus.InProduction && Model.ProductionDaysMax > 0)
                 {
-                    <p class="field__hint">Söz verilen kargoya veriliş: en geç <strong>@shipBy.ToOffset(TimeSpan.FromHours(3)).ToString("d MMMM", tr)</strong> (@Model.ProductionDaysMax gün).</p>
+                    <p class="field__hint">Söz verilen kargoya veriliş: en geç <strong>@shipBy</strong> (@Model.ProductionDaysMax gün).</p>
                 }
                 @if (canShip)
                 {

@@ -55,9 +55,6 @@
   <data name="Home.CategoryMore" xml:space="preserve"><value>Browse</value></data>
   <data name="Catalog.Empty" xml:space="preserve"><value>New pieces are on the hook. Check back soon.</value></data>
   <data name="Home.Featured" xml:space="preserve"><value>Fresh off the hook</value></data>
-  <data name="Product.ShipsRange" xml:space="preserve"><value>Ships in {0}–{1} days</value></data>
-  <data name="Product.ShipsDays" xml:space="preserve"><value>Ships in {0} days</value></data>
-  <data name="Product.ShipsOneDay" xml:space="preserve"><value>Ships in 1 day</value></data>
   <data name="Product.Gallery" xml:space="preserve"><value>Product photos</value></data>
   <data name="Product.ShowPhoto" xml:space="preserve"><value>Show photo {0}</value></data>
   <data name="Product.OptionNone" xml:space="preserve"><value>None</value></data>
@@ -95,7 +92,6 @@
   <data name="Cart.Subtotal" xml:space="preserve"><value>Subtotal</value></data>
   <data name="Cart.Shipping" xml:space="preserve"><value>Shipping</value></data>
   <data name="Cart.ShippingAtCheckout" xml:space="preserve"><value>Calculated at checkout</value></data>
-  <data name="Cart.ProductionNote" xml:space="preserve"><value>Ships within {0} days.</value></data>
   <data name="Cart.Checkout" xml:space="preserve"><value>Go to checkout</value></data>
   <data name="Cart.RemoveUnavailableFirst" xml:space="preserve"><value>Remove the unavailable items to continue.</value></data>
   <data name="Checkout.Title" xml:space="preserve"><value>Checkout</value></data>
@@ -404,4 +400,7 @@ You can always reach us by replying to this email.</value></data>
   <data name="Error.NotFoundTitle" xml:space="preserve"><value>Page not found</value></data>
   <data name="Reviews.ConsentBefore" xml:space="preserve"><value>By submitting, you agree that your review, display name, country and photos are published on the product page. You can ask us to remove them at any time. Details:</value></data>
   <data name="Email.Confirmed.Legal" xml:space="preserve"><value>Your order is subject to:</value></data>
+  <data name="Product.ShipBy" xml:space="preserve"><value>Ships by {0}</value></data>
+  <data name="Product.CraftHour" xml:space="preserve"><value>About 1 hour of handwork</value></data>
+  <data name="Product.CraftHours" xml:space="preserve"><value>About {0} hours of handwork</value></data>
 </root>

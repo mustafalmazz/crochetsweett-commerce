@@ -54,12 +54,31 @@ internal sealed class CloudinaryImageService : IImageService
         IsLegacyLocal(publicId)
             ? LocalImageService.UrlPrefix + Uri.EscapeDataString(publicId[LocalImageService.PublicIdPrefix.Length..])
             : _cloudinary.Api.UrlImgUp
-            .Transform(new Transformation()
-                .Width(ImageOptions.WidthOf(size).ToString(CultureInfo.InvariantCulture))
-                .Crop("limit")
-                .FetchFormat("auto")
-                .Quality("auto"))
+            .Transform(Resize(size).FetchFormat("auto").Quality("auto"))
             .BuildUrl(publicId);
+
+    public string? GetPlaceholderUrl(string publicId) =>
+        IsLegacyLocal(publicId)
+            ? null
+            : _cloudinary.Api.UrlImgUp
+            .Transform(Fill(32).Effect("blur:200").FetchFormat("auto").Quality("auto"))
+            .BuildUrl(publicId);
+
+    private static Transformation Resize(ImageSize size)
+    {
+        var width = ImageOptions.WidthOf(size);
+        return ImageOptions.IsCropped(size)
+            ? Fill(width)
+            : new Transformation().Width(width.ToString(CultureInfo.InvariantCulture)).Crop("limit");
+    }
+
+    /// <summary>4:5 kırpma; gravity "auto" fotoğraftaki ürünü bulup çerçevede tutar.</summary>
+    private static Transformation Fill(int width) =>
+        new Transformation()
+            .Width(width.ToString(CultureInfo.InvariantCulture))
+            .Height((width * 5 / 4).ToString(CultureInfo.InvariantCulture))
+            .Crop("fill")
+            .Gravity("auto");
 
     /// <summary>
     /// Geliştirmede Cloudinary'ye geçmeden önce yerel klasöre yüklenmiş görseller ("local/..."): sadece

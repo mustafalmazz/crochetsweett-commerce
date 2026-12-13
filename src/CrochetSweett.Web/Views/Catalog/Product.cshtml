@@ -6,6 +6,7 @@
 @using CrochetSweett.Web.Content
 @using CrochetSweett.Web.Pricing
 @using CrochetSweett.Web.Seo
+@inject TimeProvider Clock
 @{
     var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     var preview = ViewData["Preview"] is true;
@@ -56,11 +57,7 @@
         jsonLd = System.Text.Json.JsonSerializer.Serialize(product);
     }
 
-    var ships = Model.ProductionDaysMax == 1
-        ? T["Product.ShipsOneDay"]
-        : Model.ProductionDaysMin == Model.ProductionDaysMax
-            ? T["Product.ShipsDays", Model.ProductionDaysMax]
-            : T["Product.ShipsRange", Model.ProductionDaysMin, Model.ProductionDaysMax];
+    var shipBy = ShipBy.Text(Clock.GetUtcNow(), Model.ProductionDaysMax, culture);
 }
 
 @section Scripts {
@@ -106,19 +103,23 @@
             }
             else
             {
-                <div class="gallery__strip" tabindex="0" role="region" aria-label="@T["Product.Gallery"]">
+                <div class="gallery__strip" data-gallery tabindex="0" role="region" aria-label="@T["Product.Gallery"]">
                     @for (var i = 0; i < Model.Images.Count; i++)
                     {
                         var image = Model.Images[i];
                         @* JS yoksa bağlantı büyük fotoğrafı açar; varsa tam ekran galeri (dialog) açılır. *@
                         <a class="frame gallery__slide" id="photo-@(i + 1)" href="@(image.ZoomUrl ?? image.Url)" data-lightbox-open="@i" aria-label="@T["Product.Enlarge", i + 1]">
+                            @if (image.PlaceholderUrl is { } placeholder)
+                            {
+                                <img class="frame__blur" src="@placeholder" alt="" aria-hidden="true" width="32" height="40" decoding="async" />
+                            }
                             @if (i == 0)
                             {
-                                <img src="@image.Url" alt="@image.Alt" width="@image.Width" height="@image.Height" loading="eager" fetchpriority="high" decoding="async" />
+                                <img class="gallery__photo" src="@image.Url" alt="@image.Alt" width="@image.Width" height="@image.Height" loading="eager" fetchpriority="high" decoding="async" />
                             }
                             else
                             {
-                                <img src="@image.Url" alt="@image.Alt" width="@image.Width" height="@image.Height" loading="lazy" decoding="async" />
+                                <img class="gallery__photo" src="@image.Url" alt="@image.Alt" width="@image.Width" height="@image.Height" loading="lazy" decoding="async" />
                             }
                             <span class="gallery__zoom-hint" aria-hidden="true">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5M11 8v6M8 11h6" /></svg>
@@ -192,7 +193,19 @@
                 }
             </div>
 
-            <span class="badge badge--sage badge--dot">@ships</span>
+            <ul class="product-facts" role="list">
+                <li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" /><circle cx="7.5" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></svg>
+                    <strong>@T["Product.ShipBy", shipBy]</strong>
+                </li>
+                @if (Model.CraftHours is { } hours)
+                {
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
+                        <span>@T[hours == 1 ? "Product.CraftHour" : "Product.CraftHours", hours]</span>
+                    </li>
+                }
+            </ul>
 
             <p class="prose-lines">@Model.Description</p>
 

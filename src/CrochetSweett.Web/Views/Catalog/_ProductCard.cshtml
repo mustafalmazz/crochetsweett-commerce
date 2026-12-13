@@ -9,7 +9,11 @@
         <div class="frame">
             @if (Model.Cover is { } cover)
             {
-                <img src="@cover.Url" alt="@cover.Alt" width="@cover.Width" height="@cover.Height" loading="lazy" decoding="async" />
+                @if (cover.PlaceholderUrl is { } placeholder)
+                {
+                    <img class="frame__blur" src="@placeholder" alt="" aria-hidden="true" width="32" height="40" decoding="async" />
+                }
+                <img class="product-card__photo" src="@cover.Url" alt="@cover.Alt" width="@cover.Width" height="@cover.Height" loading="lazy" decoding="async" />
                 @if (Model.HoverImage is { } hover)
                 {
                     <img class="product-card__alt" src="@hover.Url" alt="" width="@hover.Width" height="@hover.Height" loading="lazy" decoding="async" />
