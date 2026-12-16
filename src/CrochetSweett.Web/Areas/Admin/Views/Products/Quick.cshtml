@@ -1,0 +1,104 @@
+@using System.Globalization
+@model ProductQuickPage
+@{
+    ViewData["Title"] = "Hızlı ürün ekle";
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+
+    // Hata varsa mesaj alanın hemen altında gösterilir.
+    string? ErrorOf(string key) =>
+        ViewData.ModelState.TryGetValue(key, out var entry) && entry.Errors.Count > 0 ? entry.Errors[0].ErrorMessage : null;
+
+    var nameError = ErrorOf("NameTr");
+    var categoryError = ErrorOf("CategoryId");
+    var priceError = ErrorOf("PriceTry");
+    var priceText = ViewData.ModelState.TryGetValue("PriceTry", out var priceEntry) && priceEntry.AttemptedValue is { } attempted
+        ? attempted
+        : Model.Input.PriceTry?.ToString("0.##", tr) ?? string.Empty;
+}
+
+<div class="admin-page-head">
+  <div>
+    <a class="small" asp-action="Index">← Ürünler</a>
+    <h1>Hızlı ürün ekle</h1>
+    <p class="muted">Fotoğrafı seçin, adını ve fiyatını yazın, kaydedin. Ürün taslak olarak kaydolur; vitrinde görünmez. Kalanını sonra tamamlarsınız.</p>
+  </div>
+</div>
+
+@if (Model.Categories.Count == 0)
+{
+  <p class="empty">Ürün eklemek için önce bir kategori oluşturun. <a asp-controller="Categories" asp-action="Create">Kategori ekle</a></p>
+}
+else
+{
+  <form method="post" asp-action="Quick" enctype="multipart/form-data" class="panel stack stack--lg quick-form" novalidate>
+    @* Form geneli hata (ör. beklenmeyen sorun) yokken hiçbir şey çizilmez; "All" boşken style="display:none" basardı (CSP). *@
+    @if (!ViewData.ModelState.IsValid)
+    {
+      <div class="alert alert--error stack stack--sm" role="alert">
+        <p>Kaydedilemedi. Aşağıda kırmızı yazan yerleri düzeltin.</p>
+        @if (ViewData.ModelState.TryGetValue(string.Empty, out var general))
+        {
+          @foreach (var error in general.Errors)
+          {
+            <p>@error.ErrorMessage</p>
+          }
+        }
+      </div>
+    }
+
+    <div class="field">
+      <label class="field__label" for="photos">Fotoğraflar</label>
+      <input class="input quick-form__file" type="file" id="photos" name="photos" accept="image/*" multiple data-photo-input />
+      <span class="field__hint">Telefonda kamera ya da galeri açılır; birden çok fotoğraf seçebilirsiniz. İlk fotoğraf kapak olur.</span>
+      @if (Model.PhotosLost)
+      {
+        <span class="field__error" role="alert">Fotoğrafları tekrar seçin: tarayıcı, seçtiğiniz dosyaları hata sonrası saklamaz. Diğer yazdıklarınız duruyor.</span>
+      }
+      <ul class="photo-previews" data-photo-previews aria-label="Seçilen fotoğraflar"></ul>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="NameTr">Ürünün adı</label>
+      <input class="input@(nameError is null ? "" : " input-validation-error")" id="NameTr" name="NameTr" value="@Model.Input.NameTr" maxlength="160" autocomplete="off" aria-invalid="@(nameError is null ? "false" : "true")" />
+      @if (nameError is not null)
+      {
+        <span class="field__error" role="alert">@nameError</span>
+      }
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="CategoryId">Kategori</label>
+      <select class="select@(categoryError is null ? "" : " input-validation-error")" id="CategoryId" name="CategoryId" aria-invalid="@(categoryError is null ? "false" : "true")">
+        <option value="">Seçin</option>
+        @foreach (var category in Model.Categories)
+        {
+          <option value="@category.Id" selected="@(Model.Input.CategoryId == category.Id)">@category.NameTr</option>
+        }
+      </select>
+      @if (categoryError is not null)
+      {
+        <span class="field__error" role="alert">@categoryError</span>
+      }
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="PriceTry">Fiyatı (TL)</label>
+      <input class="input@(priceError is null ? "" : " input-validation-error")" id="PriceTry" name="PriceTry" type="text" inputmode="decimal" value="@priceText" placeholder="ör. 450" autocomplete="off" aria-invalid="@(priceError is null ? "false" : "true")" />
+      <span class="field__hint">Dolar ve avro fiyatlarını sonra &quot;Fiyatlar&quot; bölümünden girersiniz.</span>
+      @if (priceError is not null)
+      {
+        <span class="field__error" role="alert">@priceError</span>
+      }
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="DescriptionTr">Kısa açıklama <span class="muted">(isteğe bağlı)</span></label>
+      <textarea class="textarea" id="DescriptionTr" name="DescriptionTr" rows="3">@Model.Input.DescriptionTr</textarea>
+    </div>
+
+    <div class="cluster form-actions form-actions--sticky">
+      <button type="submit" class="btn btn--primary">Taslak olarak kaydet</button>
+      <a class="btn btn--outline" asp-action="Index">Vazgeç</a>
+    </div>
+  </form>
+}

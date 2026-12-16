@@ -12,7 +12,10 @@
     <h1>Ürünler</h1>
     <p class="muted">Taslaklar vitrinde görünmez. Bir ürünü yayınlamak için tüm eksikleri tamamlayın.</p>
   </div>
-  <a class="btn btn--primary btn--sm" asp-action="Create">+ Yeni ürün</a>
+  <div class="head-actions">
+    <a class="btn btn--primary btn--quick" asp-action="Quick">+ Hızlı ekle</a>
+    <a class="btn btn--outline btn--sm" asp-action="Create">+ Yeni ürün</a>
+  </div>
 </div>
 
 <form method="get" asp-action="Index" class="panel cluster">
@@ -58,7 +61,7 @@
   }
   else
   {
-    <p class="empty">Henüz ürün yok. "Yeni ürün" ile ilk taslağı oluşturun; fiyat, görsel ve açıklamayı sonra tamamlarsınız.</p>
+    <p class="empty">Henüz ürün yok. "Hızlı ekle" ile fotoğraf, ad ve fiyatı girip ilk taslağı oluşturun; kalanını sonra tamamlarsınız.</p>
   }
 }
 else

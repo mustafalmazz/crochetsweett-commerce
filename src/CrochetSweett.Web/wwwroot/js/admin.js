@@ -57,15 +57,90 @@
         }
     });
 
-    // Bölüm sekmeleri: başlığı ekranın üst kısmını geçmiş son bölümün sekmesi vurgulanır.
+    // Bölüm sekmeleri. Geniş ekranda: başlığı ekranın üst kısmını geçmiş son bölümün sekmesi vurgulanır (kaydırma).
+    // Telefonda (en çok 900 px): gerçek sekme; aynı anda tek bölüm görünür, seçim adreste (#bolum) ve oturumda saklanır,
+    // hata olan bölüm kendiliğinden açılır. JS yoksa hiçbir bölüm gizlenmez (gizleme sadece .is-tabbed ile).
     var tabs = document.querySelector('[data-section-tabs]');
     if (tabs) {
         var pairs = Array.prototype.slice.call(tabs.querySelectorAll('a[href^="#"]'))
             .map(function (link) { return { link: link, section: document.getElementById(link.getAttribute('href').slice(1)) }; })
             .filter(function (pair) { return pair.section; });
+        var tabHost = tabs.parentElement;
+        var narrow = window.matchMedia('(max-width: 900px)');
+        var storeKey = 'cs-tab-' + (tabs.getAttribute('data-tab-key') || window.location.pathname);
+        var editUrl = tabs.getAttribute('data-edit-url');
+        var errorSection = tabs.getAttribute('data-error-section');
+
+        var findPair = function (id) {
+            return pairs.filter(function (pair) { return pair.section.id === id; })[0] || null;
+        };
+        var recall = function () {
+            try { return window.sessionStorage.getItem(storeKey); } catch (e) { return null; }
+        };
+        var remember = function (id) {
+            try { window.sessionStorage.setItem(storeKey, id); } catch (e) { /* saklanamazsa sorun değil */ }
+        };
+        var show = function (id) {
+            var target = findPair(id) || pairs[0];
+            pairs.forEach(function (pair) {
+                var on = pair === target;
+                pair.section.classList.toggle('is-active', on);
+                pair.link.classList.toggle('is-current', on);
+                if (on) { pair.link.setAttribute('aria-current', 'true'); } else { pair.link.removeAttribute('aria-current'); }
+            });
+            tabs.scrollLeft = Math.max(0, target.link.offsetLeft - (tabs.clientWidth - target.link.offsetWidth) / 2);
+            remember(target.section.id);
+            if (window.history && window.history.replaceState) {
+                // Hata sayfası bir POST adresinde olabilir; yenilenebilsin diye düzenleme adresine #bölüm yazılır.
+                window.history.replaceState(null, '', (editUrl || window.location.pathname + window.location.search) + '#' + target.section.id);
+            }
+        };
+        var enterTabs = function () {
+            var hash = window.location.hash.slice(1);
+            var start = (errorSection && findPair(errorSection) && errorSection)
+                || (findPair(hash) && hash)
+                || (recall() && findPair(recall()) && recall())
+                || pairs[0].section.id;
+            tabHost.classList.add('is-tabbed');
+            if (errorSection && findPair(errorSection)) { findPair(errorSection).link.classList.add('is-error'); }
+            show(start);
+            errorSection = null; // sadece ilk açılışta
+        };
+        var leaveTabs = function () {
+            tabHost.classList.remove('is-tabbed');
+            pairs.forEach(function (pair) { pair.section.classList.remove('is-active'); });
+        };
+
+        document.addEventListener('click', function (event) {
+            if (!tabHost.classList.contains('is-tabbed') || !(event.target instanceof Element)) {
+                return;
+            }
+
+            var link = event.target.closest('[data-section-tabs] a[href^="#"], a[data-tab-link]');
+            var id = link ? link.getAttribute('href').slice(1) : '';
+            if (!link || !findPair(id)) {
+                return;
+            }
+
+            event.preventDefault();
+            show(id);
+            var top = tabs.getBoundingClientRect().top + window.pageYOffset - 130; // üstteki yapışkan menünün altı
+            if (window.pageYOffset > top) {
+                window.scrollTo(0, Math.max(0, top));
+            }
+        });
+        window.addEventListener('hashchange', function () {
+            var pair = findPair(window.location.hash.slice(1));
+            if (pair && tabHost.classList.contains('is-tabbed')) { show(pair.section.id); }
+        });
+
         var pending = false;
         var spy = function () {
             pending = false;
+            if (tabHost.classList.contains('is-tabbed')) {
+                return;
+            }
+
             var line = window.innerHeight * 0.3;
             var current = pairs[0];
             pairs.forEach(function (pair) {
@@ -82,6 +157,72 @@
         window.addEventListener('scroll', schedule, { passive: true });
         document.addEventListener('scroll', schedule, { passive: true, capture: true });
         window.addEventListener('resize', schedule);
-        spy();
+
+        var applyMode = function () {
+            if (narrow.matches) { enterTabs(); } else { leaveTabs(); spy(); }
+        };
+        if (narrow.addEventListener) { narrow.addEventListener('change', applyMode); }
+        applyMode();
+    }
+
+    // Hızlı ürün ekleme: seçilen fotoğrafların küçük önizlemesi. Büyük fotoğrafı doğrudan <img>'e vermek telefonu
+    // yavaşlatır (ve CSP blob: göstermeye izin vermez); bu yüzden 160 px'lik küçük bir kare çizilip data: adresi olarak gösterilir.
+    var photoInput = document.querySelector('[data-photo-input]');
+    var photoList = document.querySelector('[data-photo-previews]');
+    if (photoInput && photoList) {
+        var photoRun = 0;
+        var thumbnail = function (file) {
+            if (!window.createImageBitmap) {
+                return Promise.resolve(null);
+            }
+
+            return window.createImageBitmap(file).then(function (bitmap) {
+                var size = 160;
+                var side = Math.min(bitmap.width, bitmap.height);
+                var canvas = document.createElement('canvas');
+                canvas.width = size;
+                canvas.height = size;
+                canvas.getContext('2d').drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, size, size);
+                if (bitmap.close) { bitmap.close(); }
+                return canvas.toDataURL('image/jpeg', 0.7);
+            }).catch(function () { return null; }); // ör. HEIC: önizleme olmadan da yüklenir
+        };
+
+        photoInput.addEventListener('change', function () {
+            var run = ++photoRun;
+            var files = Array.prototype.slice.call(photoInput.files || []);
+            photoList.textContent = '';
+
+            var frames = files.map(function (file, index) {
+                var item = document.createElement('li');
+                item.className = 'photo-previews__item';
+                var frame = document.createElement('span');
+                frame.className = 'photo-previews__thumb';
+                var name = document.createElement('span');
+                name.className = 'photo-previews__name';
+                name.textContent = (index === 0 ? 'Kapak · ' : '') + file.name;
+                item.appendChild(frame);
+                item.appendChild(name);
+                photoList.appendChild(item);
+                return frame;
+            });
+
+            // Sırayla: aynı anda onlarca büyük fotoğrafı çözmek telefonun belleğini zorlar.
+            files.reduce(function (chain, file, index) {
+                return chain.then(function () { return thumbnail(file); }).then(function (url) {
+                    if (run !== photoRun) { return; }
+                    if (url) {
+                        var img = document.createElement('img');
+                        img.alt = '';
+                        img.width = 80;
+                        img.height = 80;
+                        img.src = url;
+                        frames[index].appendChild(img);
+                    } else {
+                        frames[index].textContent = 'Önizleme yok';
+                    }
+                });
+            }, Promise.resolve());
+        });
     }
 })();
