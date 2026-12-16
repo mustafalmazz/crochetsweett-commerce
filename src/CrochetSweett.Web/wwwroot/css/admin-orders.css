@@ -1,0 +1,29 @@
+/* Sipariş ekranı: müşteriye ulaşma düğmeleri, güvenli iptal onayı, barkod okuyucu. admin.css'in token'larını kullanır. */
+@layer components {
+    .order-contact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cs-space-2); }
+    .order-contact .btn { gap: var(--cs-space-2); min-height: 48px; }
+    .order-contact svg { width: 18px; height: 18px; flex: none; }
+
+    .tracking-field { display: flex; gap: var(--cs-space-2); align-items: stretch; }
+    .tracking-field .input { flex: 1; min-width: 0; }
+
+    .confirm-action > summary { list-style: none; cursor: pointer; }
+    .confirm-action > summary::-webkit-details-marker { display: none; }
+    .confirm-action[open] > summary { opacity: 0.6; }
+    .confirm-action__box {
+        display: flex; flex-direction: column; gap: var(--cs-space-3); margin-top: var(--cs-space-3);
+        padding: var(--cs-space-4); border-radius: var(--cs-radius-md); background: var(--cs-berry-soft); color: var(--cs-berry-on);
+    }
+
+    .scanner { width: min(480px, calc(100vw - 2rem)); padding: var(--cs-space-4); border: 0; border-radius: var(--cs-radius-lg); }
+    .scanner::backdrop { background: rgb(31 42 68 / 0.6); }
+    .scanner video { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--cs-radius-md); background: var(--cs-ink); }
+    .scanner__bar { display: flex; align-items: center; justify-content: space-between; gap: var(--cs-space-3); margin-top: var(--cs-space-3); }
+
+    @media (max-width: 640px) {
+        /* Telefonda sıradaki adım tek, büyük ve tam genişlik düğme. */
+        .next-step .btn { width: 100%; min-height: 52px; font-size: var(--cs-fs-base); }
+        .next-step .cluster { flex-direction: column; align-items: stretch; }
+        .next-step .cluster > form, .next-step .cluster > details { width: 100%; }
+    }
+}

@@ -14,7 +14,20 @@
     var canShip = Model.NextStatuses.Contains(OrderStatus.Shipped);
     var buttons = Model.NextStatuses.Where(s => s is not OrderStatus.Shipped and not OrderStatus.Paid).ToList();
     var shipBy = CrochetSweett.Web.Catalog.ShipBy.Text(Model.PlacedAt, Model.ProductionDaysMax, tr);
+    var whatsApp = ContactLinks.WhatsAppNumber(address.Phone, address.CountryCode);
+    var addressText = string.Join("\n", new[]
+    {
+        address.FullName,
+        address.Line1,
+        address.Line2,
+        $"{address.PostalCode} {address.City}{(address.Region is null ? null : ", " + address.Region)}",
+        country?.Tr ?? address.CountryCode,
+        address.Phone,
+    }.Where(l => !string.IsNullOrWhiteSpace(l)));
 }
+
+<link rel="stylesheet" href="~/css/admin-orders.css" asp-append-version="true" />
+<script src="~/js/admin-orders.js" asp-append-version="true" defer></script>
 
 <div class="admin-page-head">
     <div>
@@ -50,7 +63,7 @@
     <div class="stack stack--lg">
         @if (canShip || buttons.Count > 0)
         {
-            <section class="panel stack" aria-labelledby="next-title">
+            <section class="panel stack next-step" aria-labelledby="next-title">
                 <h2 id="next-title" class="small eyebrow">Sonraki adım</h2>
                 @if (Model.Status is OrderStatus.Paid or OrderStatus.InProduction && Model.ProductionDaysMax > 0)
                 {
@@ -63,7 +76,7 @@
                         <div class="form-grid">
                             <label class="field">
                                 <span class="field__label">Kargo firması</span>
-                                <input class="input" name="carrier" list="carriers" maxlength="100" autocomplete="off" />
+                                <input class="input" name="carrier" list="carriers" maxlength="100" autocomplete="off" data-remember="carrier" />
                                 <datalist id="carriers">
                                     <option value="PTT Kargo"></option>
                                     <option value="Yurtiçi Kargo"></option>
@@ -74,10 +87,13 @@
                                     <option value="FedEx"></option>
                                 </datalist>
                             </label>
-                            <label class="field">
-                                <span class="field__label">Takip numarası</span>
-                                <input class="input" name="trackingNumber" maxlength="100" autocomplete="off" />
-                            </label>
+                            <div class="field">
+                                <label class="field__label" for="tracking-number">Takip numarası</label>
+                                <div class="tracking-field">
+                                    <input class="input" id="tracking-number" name="trackingNumber" maxlength="100" autocomplete="off" inputmode="text" />
+                                    <button type="button" class="btn btn--outline" data-scan="#tracking-number" hidden>Barkodu okut</button>
+                                </div>
+                            </div>
                         </div>
                         <div class="cluster">
                             <button type="submit" class="btn btn--primary">Kargoya verdim</button>
@@ -90,11 +106,27 @@
                         @foreach (var next in buttons)
                         {
                             var danger = next is OrderStatus.Cancelled or OrderStatus.Refunded;
-                            <form method="post" asp-action="Status" asp-route-id="@Model.Id">
-                                <input type="hidden" name="version" value="@Model.Version" />
-                                <input type="hidden" name="to" value="@next" />
-                                <button type="submit" class="btn btn--sm @(danger ? "btn--outline" : "btn--ink")">@OrderStatusLabels.Action(next)</button>
-                            </form>
+                            if (danger)
+                            {
+                                @* Telefonda yanlışlıkla dokunulmasın: iptal/iade ikinci bir onay ister. *@
+                                <details class="confirm-action">
+                                    <summary class="btn btn--sm btn--outline">@OrderStatusLabels.Action(next)</summary>
+                                    <form method="post" asp-action="Status" asp-route-id="@Model.Id" class="confirm-action__box">
+                                        <input type="hidden" name="version" value="@Model.Version" />
+                                        <input type="hidden" name="to" value="@next" />
+                                        <p>Sipariş "@OrderStatusLabels.Of(next)" olarak işaretlenecek. Bu geri alınamaz.</p>
+                                        <button type="submit" class="btn btn--sm btn--ink">Evet, @OrderStatusLabels.Action(next).ToLower(tr)</button>
+                                    </form>
+                                </details>
+                            }
+                            else
+                            {
+                                <form method="post" asp-action="Status" asp-route-id="@Model.Id">
+                                    <input type="hidden" name="version" value="@Model.Version" />
+                                    <input type="hidden" name="to" value="@next" />
+                                    <button type="submit" class="btn btn--sm btn--ink">@OrderStatusLabels.Action(next)</button>
+                                </form>
+                            }
                         }
                     </div>
                     @if (buttons.Contains(OrderStatus.Refunded) || buttons.Contains(OrderStatus.Cancelled))
@@ -156,7 +188,29 @@
 @address.Line1@(address.Line2 is null ? null : "\n" + address.Line2)
 @address.PostalCode @address.City@(address.Region is null ? null : ", " + address.Region)
 @(country?.Tr ?? address.CountryCode) (@(country?.En ?? address.CountryCode))</address>
-            <p><a href="tel:@address.Phone">@address.Phone</a><br /><a href="mailto:@Model.Email">@Model.Email</a></p>
+            <p class="break"><a href="tel:@ContactLinks.Tel(address.Phone)">@address.Phone</a><br /><a href="mailto:@Model.Email">@Model.Email</a></p>
+            <div class="order-contact">
+                <a class="btn btn--outline btn--sm" href="tel:@ContactLinks.Tel(address.Phone)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" /></svg>
+                    Ara
+                </a>
+                @if (whatsApp is not null)
+                {
+                    <a class="btn btn--outline btn--sm" href="@CrochetSweett.Web.Content.SitePages.WhatsApp(whatsApp, ContactLinks.WhatsAppGreeting(Model.Number, Model.Culture))" target="_blank" rel="noopener">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7Z" /></svg>
+                        WhatsApp
+                    </a>
+                }
+                <a class="btn btn--outline btn--sm" href="mailto:@Model.Email?subject=@Uri.EscapeDataString(Model.Number)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></svg>
+                    E-posta
+                </a>
+                <button type="button" class="btn btn--outline btn--sm" data-copy="#copy-address" data-copied="Kopyalandı ✓">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>
+                    Adresi kopyala
+                </button>
+            </div>
+            <textarea id="copy-address" class="visually-hidden" readonly tabindex="-1" aria-hidden="true">@addressText</textarea>
             @if (Model.TrackingNumber is not null)
             {
                 <p><strong>Kargo:</strong> @Model.Carrier · @Model.TrackingNumber</p>
@@ -202,3 +256,14 @@
         }
     </div>
 </div>
+
+@if (canShip)
+{
+    <dialog class="scanner" data-scanner aria-label="Barkod okut">
+        <video muted playsinline></video>
+        <div class="scanner__bar">
+            <p class="small" role="status" data-scanner-status data-wait="Kamera açılıyor…" data-ready="Barkodu çerçeveye getirin." data-denied="Kamera izni verilmedi. Numarayı elle yazabilirsiniz." data-fail="Bu tarayıcı barkod okuyamıyor. Numarayı elle yazın."></p>
+            <form method="dialog"><button class="btn btn--outline btn--sm">Kapat</button></form>
+        </div>
+    </dialog>
+}

@@ -40,7 +40,10 @@ public sealed class SecurityHeadersMiddleware(RequestDelegate next, IWebHostEnvi
         headers.XContentTypeOptions = "nosniff";
         headers.XFrameOptions = "DENY";
         headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
-        headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=(), payment=()";
+        // Kamera sadece yönetim panelinde (kargo barkodu okuma); vitrinde kapalı.
+        headers["Permissions-Policy"] = context.Request.Path.StartsWithSegments("/admin", StringComparison.OrdinalIgnoreCase)
+            ? "camera=(self), microphone=(), geolocation=(), payment=()"
+            : "camera=(), microphone=(), geolocation=(), payment=()";
         headers["Cross-Origin-Opener-Policy"] = "same-origin";
 
         return next(context);
