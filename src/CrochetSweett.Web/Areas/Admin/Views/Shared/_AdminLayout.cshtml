@@ -3,7 +3,12 @@
 @{
     var controller = ViewContext.RouteData.Values["controller"] as string;
     var signedIn = User.Identity?.IsAuthenticated == true;
+
+    // Ana menü grupları: alt sayfa açıkken kendi grubunun sekmesi vurgulanır (ör. Kategoriler açıkken Ayarlar).
+    var customerPages = new[] { "Customers", "Messages", "CustomRequests", "Reviews" };
+    var settingsPages = new[] { "Settings", "SiteContent", "HomeSlides", "Categories", "Shipping", "Faq", "Legal", "Security", "Emails", "Activity" };
     string? Current(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+    string? InGroup(string[] pages) => pages.Contains(controller, StringComparer.OrdinalIgnoreCase) ? "page" : null;
 
     // Menü rozetleri: giriş yapılmışsa her admin sayfasında iki ek sayım sorgusu.
     var counts = signedIn ? await Engagement.CountsAsync() : new CrochetSweett.Application.Engagement.EngagementCounts(0, 0, 0, 0);
@@ -13,9 +18,7 @@
         : Microsoft.AspNetCore.Html.HtmlString.Empty;
     Microsoft.AspNetCore.Html.IHtmlContent Badge(int count) => BadgeOf("admin-nav__badge", count);
 
-    // "Daha fazla" sekmesi: açık sayfa o panelin içindeyse sekme de vurgulanır.
-    var tabControllers = new[] { "Dashboard", "Orders", "Products", "Messages" };
-    var moreIsCurrent = signedIn && !tabControllers.Contains(controller, StringComparer.OrdinalIgnoreCase);
+    var customersWaiting = counts.UnhandledMessages + counts.NewRequests + counts.PendingReviews;
 }
 <!DOCTYPE html>
 <html lang="tr">
@@ -36,25 +39,10 @@
             <nav class="admin-nav" aria-label="Yönetim menüsü">
                 <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" aria-current="@Current("Dashboard")">Panel</a>
 
-                <span class="admin-nav__label">Satış</span>
-                <a asp-area="Admin" asp-controller="Orders" asp-action="Index" aria-current="@Current("Orders")">Siparişler</a>
-                <a asp-area="Admin" asp-controller="CustomRequests" asp-action="Index" aria-current="@Current("CustomRequests")">Özel siparişler @Badge(counts.NewRequests)</a>
-                <a asp-area="Admin" asp-controller="Messages" asp-action="Index" aria-current="@Current("Messages")">Mesajlar @Badge(counts.UnhandledMessages)</a>
-                <a asp-area="Admin" asp-controller="Reviews" asp-action="Index" aria-current="@Current("Reviews")">Yorumlar @Badge(counts.PendingReviews)</a>
-
-                <span class="admin-nav__label">Katalog</span>
-                <a asp-area="Admin" asp-controller="Categories" asp-action="Index" aria-current="@Current("Categories")">Kategoriler</a>
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index" aria-current="@Current("Orders")">Siparişler @Badge(toPrepare)</a>
                 <a asp-area="Admin" asp-controller="Products" asp-action="Index" aria-current="@Current("Products")">Ürünler</a>
-                <a asp-area="Admin" asp-controller="Shipping" asp-action="Index" aria-current="@Current("Shipping")">Kargo</a>
-
-                <span class="admin-nav__label">Site</span>
-                <a asp-area="Admin" asp-controller="SiteContent" asp-action="Index" aria-current="@Current("SiteContent")">Site içeriği</a>
-                <a asp-area="Admin" asp-controller="HomeSlides" asp-action="Index" aria-current="@Current("HomeSlides")">Ana sayfa vitrini</a>
-                <a asp-area="Admin" asp-controller="Faq" asp-action="Index" aria-current="@Current("Faq")">SSS</a>
-                <a asp-area="Admin" asp-controller="Legal" asp-action="Index" aria-current="@Current("Legal")">Yasal metinler</a>
-                <a asp-area="Admin" asp-controller="Emails" asp-action="Index" aria-current="@Current("Emails")">E-postalar</a>
-                <a asp-area="Admin" asp-controller="Security" asp-action="Index" aria-current="@Current("Security")">Güvenlik</a>
-                <a asp-area="Admin" asp-controller="Activity" asp-action="Index" aria-current="@Current("Activity")">Kayıtlar</a>
+                <a asp-area="Admin" asp-controller="Customers" asp-action="Index" aria-current="@InGroup(customerPages)">Müşteriler @Badge(customersWaiting)</a>
+                <a asp-area="Admin" asp-controller="Settings" asp-action="Index" aria-current="@InGroup(settingsPages)">Ayarlar</a>
             </nav>
             <div class="admin-side__foot">
                 <a asp-area="" asp-controller="Home" asp-action="Index" asp-route-culture="tr" target="_blank" rel="noopener">Siteyi aç ↗</a>
@@ -67,9 +55,14 @@
         @* Telefon (900 px ve altı): ince üst başlık + sabit alt sekmeler. Masaüstünde CSS ile gizlenir. *@
         <header class="admin-top">
             <a class="brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">CrochetSweett</a>
-            <a class="admin-top__site" asp-area="" asp-controller="Home" asp-action="Index" asp-route-culture="tr" target="_blank" rel="noopener" aria-label="Siteyi aç (yeni sekmede)">
-                <partial name="_AdminIcon" model="@("external")" />
-            </a>
+            <div class="admin-top__actions">
+                <a class="admin-top__site" asp-area="" asp-controller="Home" asp-action="Index" asp-route-culture="tr" target="_blank" rel="noopener" aria-label="Siteyi aç (yeni sekmede)">
+                    <partial name="_AdminIcon" model="@("external")" />
+                </a>
+                <button type="button" class="admin-top__site" data-more-open aria-haspopup="dialog" aria-expanded="false" aria-controls="admin-more" aria-label="Menü">
+                    <partial name="_AdminIcon" model="@("more")" />
+                </button>
+            </div>
         </header>
 
         <nav class="admin-tabbar" aria-label="Alt menü">
@@ -85,14 +78,14 @@
                 <span class="admin-tabbar__icon"><partial name="_AdminIcon" model="@("products")" /></span>
                 <span class="admin-tabbar__label">Ürünler</span>
             </a>
-            <a class="admin-tabbar__item" asp-area="Admin" asp-controller="Messages" asp-action="Index" aria-current="@Current("Messages")">
-                <span class="admin-tabbar__icon"><partial name="_AdminIcon" model="@("messages")" />@BadgeOf("admin-tabbar__badge", counts.UnhandledMessages)</span>
-                <span class="admin-tabbar__label">Mesajlar</span>
+            <a class="admin-tabbar__item" asp-area="Admin" asp-controller="Customers" asp-action="Index" aria-current="@InGroup(customerPages)">
+                <span class="admin-tabbar__icon"><partial name="_AdminIcon" model="@("people")" />@BadgeOf("admin-tabbar__badge", customersWaiting)</span>
+                <span class="admin-tabbar__label">Müşteriler</span>
             </a>
-            <button type="button" class="admin-tabbar__item @(moreIsCurrent ? "is-current" : null)" data-more-open aria-haspopup="dialog" aria-expanded="false" aria-controls="admin-more">
-                <span class="admin-tabbar__icon"><partial name="_AdminIcon" model="@("more")" /></span>
-                <span class="admin-tabbar__label">Daha fazla</span>
-            </button>
+            <a class="admin-tabbar__item" asp-area="Admin" asp-controller="Settings" asp-action="Index" aria-current="@InGroup(settingsPages)">
+                <span class="admin-tabbar__icon"><partial name="_AdminIcon" model="@("settings")" /></span>
+                <span class="admin-tabbar__label">Ayarlar</span>
+            </a>
         </nav>
 
         <dialog id="admin-more" class="admin-more" aria-labelledby="admin-more-title">
@@ -104,24 +97,25 @@
                     </button>
                 </div>
                 <div class="admin-more__body">
-                    <section class="admin-more__group" aria-labelledby="more-sales">
-                        <h3 id="more-sales">Satış</h3>
+                    <section class="admin-more__group" aria-labelledby="more-customers">
+                        <h3 id="more-customers">Müşteriler</h3>
+                        <a asp-area="Admin" asp-controller="Messages" asp-action="Index" aria-current="@Current("Messages")">Mesajlar @Badge(counts.UnhandledMessages)</a>
                         <a asp-area="Admin" asp-controller="CustomRequests" asp-action="Index" aria-current="@Current("CustomRequests")">Özel siparişler @Badge(counts.NewRequests)</a>
                         <a asp-area="Admin" asp-controller="Reviews" asp-action="Index" aria-current="@Current("Reviews")">Yorumlar @Badge(counts.PendingReviews)</a>
                     </section>
-                    <section class="admin-more__group" aria-labelledby="more-catalog">
-                        <h3 id="more-catalog">Katalog</h3>
+                    <section class="admin-more__group" aria-labelledby="more-settings">
+                        <h3 id="more-settings">Ayarlar</h3>
+                        <a asp-area="Admin" asp-controller="SiteContent" asp-action="Index" aria-current="@Current("SiteContent")">Mağaza bilgileri</a>
+                        <a asp-area="Admin" asp-controller="HomeSlides" asp-action="Index" aria-current="@Current("HomeSlides")">Ana sayfa</a>
                         <a asp-area="Admin" asp-controller="Categories" asp-action="Index" aria-current="@Current("Categories")">Kategoriler</a>
                         <a asp-area="Admin" asp-controller="Shipping" asp-action="Index" aria-current="@Current("Shipping")">Kargo</a>
-                    </section>
-                    <section class="admin-more__group" aria-labelledby="more-site">
-                        <h3 id="more-site">Site</h3>
-                        <a asp-area="Admin" asp-controller="SiteContent" asp-action="Index" aria-current="@Current("SiteContent")">Site içeriği</a>
-                        <a asp-area="Admin" asp-controller="HomeSlides" asp-action="Index" aria-current="@Current("HomeSlides")">Ana sayfa vitrini</a>
                         <a asp-area="Admin" asp-controller="Faq" asp-action="Index" aria-current="@Current("Faq")">SSS</a>
+                    </section>
+                    <section class="admin-more__group" aria-labelledby="more-tech">
+                        <h3 id="more-tech">Teknik</h3>
                         <a asp-area="Admin" asp-controller="Legal" asp-action="Index" aria-current="@Current("Legal")">Yasal metinler</a>
-                        <a asp-area="Admin" asp-controller="Emails" asp-action="Index" aria-current="@Current("Emails")">E-postalar</a>
                         <a asp-area="Admin" asp-controller="Security" asp-action="Index" aria-current="@Current("Security")">Güvenlik</a>
+                        <a asp-area="Admin" asp-controller="Emails" asp-action="Index" aria-current="@Current("Emails")">E-postalar</a>
                         <a asp-area="Admin" asp-controller="Activity" asp-action="Index" aria-current="@Current("Activity")">Kayıtlar</a>
                     </section>
                 </div>

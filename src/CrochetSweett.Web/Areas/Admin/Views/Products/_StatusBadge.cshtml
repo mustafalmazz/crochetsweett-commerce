@@ -2,12 +2,12 @@
 @switch (Model)
 {
     case CrochetSweett.Domain.Catalog.ProductStatus.Published:
-        <span class="badge badge--sm badge--sage">Yayında</span>
+        <span class="badge badge--sm badge--sage">@CrochetSweett.Web.Areas.Admin.ProductStatusLabels.For(Model)</span>
         break;
     case CrochetSweett.Domain.Catalog.ProductStatus.Archived:
-        <span class="badge badge--sm badge--berry">Arşivde</span>
+        <span class="badge badge--sm badge--berry">@CrochetSweett.Web.Areas.Admin.ProductStatusLabels.For(Model)</span>
         break;
     default:
-        <span class="badge badge--sm badge--sun">Taslak</span>
+        <span class="badge badge--sm badge--sun">@CrochetSweett.Web.Areas.Admin.ProductStatusLabels.For(Model)</span>
         break;
 }

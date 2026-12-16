@@ -1,0 +1,58 @@
+@{
+    ViewData["Title"] = "Ayarlar";
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Ayarlar</h1>
+        <p class="muted">Mağazanızın bilgilerini, görünümünü ve kargo ücretlerini buradan düzenlersiniz.</p>
+    </div>
+</div>
+
+<div class="hub-grid">
+    <a class="hub-card" asp-controller="SiteContent" asp-action="Index">
+        <span class="hub-card__title">Mağaza bilgileri</span>
+        <span class="hub-card__text">Hakkımızda yazısı, WhatsApp, e-posta ve Instagram bilgileriniz.</span>
+    </a>
+    <a class="hub-card" asp-controller="HomeSlides" asp-action="Index">
+        <span class="hub-card__title">Ana sayfa</span>
+        <span class="hub-card__text">Sitenin en üstünde görünen büyük fotoğraflar.</span>
+    </a>
+    <a class="hub-card" asp-controller="Categories" asp-action="Index">
+        <span class="hub-card__title">Kategoriler</span>
+        <span class="hub-card__text">Ürünlerin gruplandığı başlıklar (ör. Çantalar, Amigurumi).</span>
+    </a>
+    <a class="hub-card" asp-controller="Shipping" asp-action="Index">
+        <span class="hub-card__title">Kargo</span>
+        <span class="hub-card__text">Ülke ve bölgelere göre kargo ücretleri.</span>
+    </a>
+    <a class="hub-card" asp-controller="Faq" asp-action="Index">
+        <span class="hub-card__title">SSS</span>
+        <span class="hub-card__text">Müşterilerin sık sorduğu soruların cevapları.</span>
+    </a>
+</div>
+
+<details class="advanced hub-tech">
+    <summary class="advanced__summary">Teknik</summary>
+    <div class="advanced__body">
+        <p class="muted small">Genelde dokunmanız gerekmez; yasal metinler, güvenlik ve kayıtlar.</p>
+        <div class="hub-grid">
+            <a class="hub-card" asp-controller="Legal" asp-action="Index">
+                <span class="hub-card__title">Yasal metinler</span>
+                <span class="hub-card__text">Mesafeli satış, gizlilik gibi zorunlu metinler.</span>
+            </a>
+            <a class="hub-card" asp-controller="Security" asp-action="Index">
+                <span class="hub-card__title">Güvenlik</span>
+                <span class="hub-card__text">İki adımlı doğrulama: şifre çalınsa bile hesabınız korunur.</span>
+            </a>
+            <a class="hub-card" asp-controller="Emails" asp-action="Index">
+                <span class="hub-card__title">E-postalar</span>
+                <span class="hub-card__text">Müşterilere giden ve size gelen e-postaların listesi.</span>
+            </a>
+            <a class="hub-card" asp-controller="Activity" asp-action="Index">
+                <span class="hub-card__title">Kayıtlar</span>
+                <span class="hub-card__text">Sitede kimin ne yaptığının geçmişi.</span>
+            </a>
+        </div>
+    </div>
+</details>

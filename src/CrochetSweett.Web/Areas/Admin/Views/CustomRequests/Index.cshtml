@@ -17,7 +17,7 @@
 <div class="admin-page-head">
     <div>
         <h1>Özel siparişler</h1>
-        <p class="muted">Müşterilerin "özel sipariş" formundan gönderdiği talepler. Müşteriyle e-posta ya da WhatsApp'tan konuşun, durumu ve notlarınızı talepte tutun. Rozetteki sayı henüz bakılmamış taleplerdir.</p>
+        <p class="muted">Müşterilerin "özel sipariş" formundan istediği ürünler. Müşteriyle e-posta ya da WhatsApp'tan konuşun, notlarınızı talepte tutun.</p>
     </div>
 </div>
 
@@ -36,7 +36,7 @@
 
 @if (Model.Items.Count == 0)
 {
-    <p class="empty">@(Model.Filter == CustomRequestFilter.Closed ? "Kapanmış talep yok." : "Açık talep yok.")</p>
+    <p class="empty">@(Model.Filter == CustomRequestFilter.Closed ? "Kapanmış talep yok." : "Açık talep yok. Müşteri sitedeki özel sipariş formunu doldurunca burada görünür; yapmanız gereken bir şey yok.")</p>
 }
 else
 {
