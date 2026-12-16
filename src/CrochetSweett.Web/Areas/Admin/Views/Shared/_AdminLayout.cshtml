@@ -1,20 +1,27 @@
 @inject CrochetSweett.Application.Engagement.IEngagementAdminService Engagement
+@inject CrochetSweett.Application.Ordering.IOrderAdminService OrderAdmin
 @{
     var controller = ViewContext.RouteData.Values["controller"] as string;
     var signedIn = User.Identity?.IsAuthenticated == true;
     string? Current(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "page" : null;
 
-    // Menü rozetleri: giriş yapılmışsa her admin sayfasında tek ek sorgu.
+    // Menü rozetleri: giriş yapılmışsa her admin sayfasında iki ek sayım sorgusu.
     var counts = signedIn ? await Engagement.CountsAsync() : new CrochetSweett.Application.Engagement.EngagementCounts(0, 0, 0, 0);
-    Microsoft.AspNetCore.Html.IHtmlContent Badge(int count) => count > 0
-        ? new Microsoft.AspNetCore.Html.HtmlString($"<span class=\"admin-nav__badge\">{count.ToString(System.Globalization.CultureInfo.InvariantCulture)}<span class=\"visually-hidden\"> bekleyen</span></span>")
+    var toPrepare = signedIn ? (await OrderAdmin.CountsAsync()).ToPrepare : 0;
+    Microsoft.AspNetCore.Html.IHtmlContent BadgeOf(string cssClass, int count) => count > 0
+        ? new Microsoft.AspNetCore.Html.HtmlString($"<span class=\"{cssClass}\">{count.ToString(System.Globalization.CultureInfo.InvariantCulture)}<span class=\"visually-hidden\"> bekleyen</span></span>")
         : Microsoft.AspNetCore.Html.HtmlString.Empty;
+    Microsoft.AspNetCore.Html.IHtmlContent Badge(int count) => BadgeOf("admin-nav__badge", count);
+
+    // "Daha fazla" sekmesi: açık sayfa o panelin içindeyse sekme de vurgulanır.
+    var tabControllers = new[] { "Dashboard", "Orders", "Products", "Messages" };
+    var moreIsCurrent = signedIn && !tabControllers.Contains(controller, StringComparer.OrdinalIgnoreCase);
 }
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
     <title>@ViewData["Title"] · Yönetim</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -56,6 +63,76 @@
                 </form>
             </div>
         </aside>
+
+        @* Telefon (900 px ve altı): ince üst başlık + sabit alt sekmeler. Masaüstünde CSS ile gizlenir. *@
+        <header class="admin-top">
+            <a class="brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">CrochetSweett</a>
+            <a class="admin-top__site" asp-area="" asp-controller="Home" asp-action="Index" asp-route-culture="tr" target="_blank" rel="noopener" aria-label="Siteyi aç (yeni sekmede)">
+                <partial name="_AdminIcon" model="@("external")" />
+            </a>
+        </header>
+
+        <nav class="admin-tabbar" aria-label="Alt menü">
+            <a class="admin-tabbar__item" asp-area="Admin" asp-controller="Dashboard" asp-action="Index" aria-current="@Current("Dashboard")">
+                <span class="admin-tabbar__icon"><partial name="_AdminIcon" model="@("home")" /></span>
+                <span class="admin-tabbar__label">Panel</span>
+            </a>
+            <a class="admin-tabbar__item" asp-area="Admin" asp-controller="Orders" asp-action="Index" aria-current="@Current("Orders")">
+                <span class="admin-tabbar__icon"><partial name="_AdminIcon" model="@("orders")" />@BadgeOf("admin-tabbar__badge", toPrepare)</span>
+                <span class="admin-tabbar__label">Siparişler</span>
+            </a>
+            <a class="admin-tabbar__item" asp-area="Admin" asp-controller="Products" asp-action="Index" aria-current="@Current("Products")">
+                <span class="admin-tabbar__icon"><partial name="_AdminIcon" model="@("products")" /></span>
+                <span class="admin-tabbar__label">Ürünler</span>
+            </a>
+            <a class="admin-tabbar__item" asp-area="Admin" asp-controller="Messages" asp-action="Index" aria-current="@Current("Messages")">
+                <span class="admin-tabbar__icon"><partial name="_AdminIcon" model="@("messages")" />@BadgeOf("admin-tabbar__badge", counts.UnhandledMessages)</span>
+                <span class="admin-tabbar__label">Mesajlar</span>
+            </a>
+            <button type="button" class="admin-tabbar__item @(moreIsCurrent ? "is-current" : null)" data-more-open aria-haspopup="dialog" aria-expanded="false" aria-controls="admin-more">
+                <span class="admin-tabbar__icon"><partial name="_AdminIcon" model="@("more")" /></span>
+                <span class="admin-tabbar__label">Daha fazla</span>
+            </button>
+        </nav>
+
+        <dialog id="admin-more" class="admin-more" aria-labelledby="admin-more-title">
+            <div class="admin-more__sheet">
+                <div class="admin-more__head">
+                    <h2 id="admin-more-title">Daha fazla</h2>
+                    <button type="button" class="admin-more__close" data-more-close autofocus aria-label="Kapat">
+                        <partial name="_AdminIcon" model="@("close")" />
+                    </button>
+                </div>
+                <div class="admin-more__body">
+                    <section class="admin-more__group" aria-labelledby="more-sales">
+                        <h3 id="more-sales">Satış</h3>
+                        <a asp-area="Admin" asp-controller="CustomRequests" asp-action="Index" aria-current="@Current("CustomRequests")">Özel siparişler @Badge(counts.NewRequests)</a>
+                        <a asp-area="Admin" asp-controller="Reviews" asp-action="Index" aria-current="@Current("Reviews")">Yorumlar @Badge(counts.PendingReviews)</a>
+                    </section>
+                    <section class="admin-more__group" aria-labelledby="more-catalog">
+                        <h3 id="more-catalog">Katalog</h3>
+                        <a asp-area="Admin" asp-controller="Categories" asp-action="Index" aria-current="@Current("Categories")">Kategoriler</a>
+                        <a asp-area="Admin" asp-controller="Shipping" asp-action="Index" aria-current="@Current("Shipping")">Kargo</a>
+                    </section>
+                    <section class="admin-more__group" aria-labelledby="more-site">
+                        <h3 id="more-site">Site</h3>
+                        <a asp-area="Admin" asp-controller="SiteContent" asp-action="Index" aria-current="@Current("SiteContent")">Site içeriği</a>
+                        <a asp-area="Admin" asp-controller="HomeSlides" asp-action="Index" aria-current="@Current("HomeSlides")">Ana sayfa vitrini</a>
+                        <a asp-area="Admin" asp-controller="Faq" asp-action="Index" aria-current="@Current("Faq")">SSS</a>
+                        <a asp-area="Admin" asp-controller="Legal" asp-action="Index" aria-current="@Current("Legal")">Yasal metinler</a>
+                        <a asp-area="Admin" asp-controller="Emails" asp-action="Index" aria-current="@Current("Emails")">E-postalar</a>
+                        <a asp-area="Admin" asp-controller="Security" asp-action="Index" aria-current="@Current("Security")">Güvenlik</a>
+                        <a asp-area="Admin" asp-controller="Activity" asp-action="Index" aria-current="@Current("Activity")">Kayıtlar</a>
+                    </section>
+                </div>
+                <div class="admin-more__foot">
+                    <a asp-area="" asp-controller="Home" asp-action="Index" asp-route-culture="tr" target="_blank" rel="noopener">Siteyi aç ↗</a>
+                    <form method="post" asp-area="Admin" asp-controller="Account" asp-action="Logout">
+                        <button type="submit" class="btn btn--outline btn--sm">Çıkış yap</button>
+                    </form>
+                </div>
+            </div>
+        </dialog>
     }
     <main id="main" class="admin-main">
         @if (TempData[AdminControllerBase.FlashKey] is string flash)

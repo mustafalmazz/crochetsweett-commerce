@@ -28,6 +28,44 @@
         }
     });
 
+    // Telefon alt menüsü "Daha fazla": native <dialog> (Esc, odak tuzağı, arka plan kilidi tarayıcıdan gelir).
+    // Panel dışına dokunma kapatır; kapanınca odak açan sekmeye döner. Geniş ekrana geçilirse panel kapanır.
+    var more = document.getElementById('admin-more');
+    if (more && typeof more.showModal === 'function') {
+        var opener = null;
+        var wide = window.matchMedia('(min-width: 901px)');
+        var closeMore = function () { if (more.open) { more.close(); } };
+
+        document.addEventListener('click', function (event) {
+            var target = event.target instanceof Element ? event.target : null;
+            if (!target) {
+                return;
+            }
+
+            var open = target.closest('[data-more-open]');
+            if (open) {
+                opener = open;
+                open.setAttribute('aria-expanded', 'true');
+                more.showModal();
+            } else if (target.closest('[data-more-close]') || target === more) {
+                // target === more: yarı saydam arka plana (::backdrop) dokunuldu
+                closeMore();
+            }
+        });
+
+        more.addEventListener('close', function () {
+            if (opener) {
+                opener.setAttribute('aria-expanded', 'false');
+                opener.focus();
+            }
+        });
+
+        var onWide = function (query) { if (query.matches) { closeMore(); } };
+        if (wide.addEventListener) {
+            wide.addEventListener('change', onWide);
+        }
+    }
+
     // [data-print] düğmesi: sayfayı yazdırır (paket fişi).
     document.addEventListener('click', function (event) {
         if (event.target instanceof Element && event.target.closest('[data-print]')) {

@@ -356,7 +356,7 @@ public sealed class ActivityDashboardAlertTests(SiteFactory factory) : IClassFix
         await Write(ActivityLevel.Error, "yeni-hata-" + id);
 
         var html = await GetHtmlAsync(admin, "/admin");
-        Assert.Contains("Son 7 günde bakmanız gereken 1 sorun kaydedildi.", html, StringComparison.Ordinal);
+        Assert.Contains("Son 7 günde 1 sorun kaydedildi", html, StringComparison.Ordinal);
         Assert.Contains("/admin/Activity?problems=true", html, StringComparison.OrdinalIgnoreCase);
     }
 }
