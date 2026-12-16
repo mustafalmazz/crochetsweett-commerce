@@ -16,6 +16,13 @@ namespace CrochetSweett.Web.Areas.Admin.Controllers;
 public sealed class ProductsController(IProductAdminService products, ICategoryAdminService categories) : AdminControllerBase
 {
     private const int MaxImageBytes = 16 * 1024 * 1024;
+    private const int MaxQuickBytes = 120 * 1024 * 1024; // hızlı ekleme: birden çok fotoğraf tek istekte
+
+    /// <summary>Hızlı eklemeden sonra düzenleme sayfasında "Taslak kaydedildi" kutusunu açar (TempData).</summary>
+    public const string QuickDraftKey = "QuickDraft";
+
+    /// <summary>Hızlı eklemede kaydedilemeyen adımların (ör. yüklenemeyen fotoğraf) özeti (TempData).</summary>
+    public const string QuickWarningKey = "QuickWarning";
 
     [HttpGet]
     public async Task<IActionResult> Index(int? categoryId, ProductStatus? status, string? query, CancellationToken cancellationToken)
@@ -58,6 +65,117 @@ public sealed class ProductsController(IProductAdminService products, ICategoryA
     [HttpGet]
     public async Task<IActionResult> Create(CancellationToken cancellationToken) =>
         View(new ProductCreatePage { Input = new ProductCreateInput(), Categories = await categories.ListAsync(cancellationToken) });
+
+    // ---- Hızlı ekleme (telefondan: fotoğraf + ad + kategori + TL fiyatı → taslak)
+
+    [HttpGet]
+    public async Task<IActionResult> Quick(CancellationToken cancellationToken) =>
+        View(new ProductQuickPage { Input = new ProductQuickInput(), Categories = await categories.ListAsync(cancellationToken) });
+
+    /// <summary>
+    /// Tek formdan taslak oluşturur: ürün, açıklama, TRY fiyatı, sonra fotoğraflar sırayla (mevcut AddImageAsync yolu).
+    /// Ürün oluştuktan sonraki adımlardan biri başarısız olursa ürün yine kalır; sorun düzenleme sayfasında uyarı olarak gösterilir.
+    /// </summary>
+    [HttpPost]
+    [RequestSizeLimit(MaxQuickBytes)]
+    [RequestFormLimits(MultipartBodyLengthLimit = MaxQuickBytes)]
+    public async Task<IActionResult> Quick(ProductQuickInput input, IFormFileCollection? photos, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        var files = photos?.Where(f => f.Length > 0).ToList() ?? [];
+        var name = input.NameTr?.Trim() ?? string.Empty;
+
+        if (ModelState.TryGetValue(nameof(ProductQuickInput.PriceTry), out var priceEntry) && priceEntry.Errors.Count > 0)
+        {
+            priceEntry.Errors.Clear();
+            ModelState.AddModelError(nameof(ProductQuickInput.PriceTry), "Fiyatı rakamla yazın, örneğin 450 ya da 450,50.");
+        }
+        else if (input.PriceTry is <= 0)
+        {
+            ModelState.AddModelError(nameof(ProductQuickInput.PriceTry), "Fiyat sıfırdan büyük olmalı.");
+        }
+
+        if (name.Length == 0)
+        {
+            ModelState.AddModelError(nameof(ProductQuickInput.NameTr), "Ürünün adını yazın.");
+        }
+
+        if (input.CategoryId is not > 0)
+        {
+            ModelState.Remove(nameof(ProductQuickInput.CategoryId)); // bağlama hatası varsa kendi mesajımız gösterilsin
+            ModelState.AddModelError(nameof(ProductQuickInput.CategoryId), "Kategori seçin.");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return await QuickPageAsync(input, files.Count > 0, cancellationToken);
+        }
+
+        var created = await products.CreateDraftAsync(new ProductCreateInput { CategoryId = input.CategoryId!.Value, NameTr = name, NameEn = string.Empty }, cancellationToken);
+        if (!Apply(created))
+        {
+            return await QuickPageAsync(input, files.Count > 0, cancellationToken);
+        }
+
+        var id = created.Id!.Value;
+        var warnings = new List<string>();
+
+        if (!string.IsNullOrWhiteSpace(input.DescriptionTr) && await products.GetAsync(id, cancellationToken) is { } forDescription)
+        {
+            var details = forDescription.Details;
+            details.DescriptionTr = input.DescriptionTr.Trim();
+            var described = await products.UpdateDetailsAsync(id, details, cancellationToken);
+            if (!described.Succeeded)
+            {
+                warnings.Add("Açıklama kaydedilemedi (" + FirstMessage(described) + "). Bilgiler bölümünden yazabilirsiniz.");
+            }
+        }
+
+        if (input.PriceTry is { } price && await products.GetAsync(id, cancellationToken) is { } forPrice)
+        {
+            var priced = await products.SetPricesAsync(
+                id,
+                new ProductPricesInput { Version = forPrice.Version, Prices = [new PriceInput { Currency = Currency.TRY, Amount = price }] },
+                cancellationToken);
+            if (!priced.Succeeded)
+            {
+                warnings.Add("Fiyat kaydedilemedi (" + FirstMessage(priced) + "). Fiyatlar bölümünden girebilirsiniz.");
+            }
+        }
+
+        foreach (var file in files)
+        {
+            var current = await products.GetAsync(id, cancellationToken);
+            if (current is null)
+            {
+                break;
+            }
+
+            OperationResult uploaded;
+            try
+            {
+                await using var stream = file.OpenReadStream();
+                uploaded = await products.AddImageAsync(id, stream, file.FileName, current.Version, cancellationToken);
+            }
+            catch (IOException)
+            {
+                uploaded = OperationResult.Fail("Image", "Dosya okunamadı.");
+            }
+
+            if (!uploaded.Succeeded)
+            {
+                warnings.Add($"Fotoğraf yüklenemedi: {file.FileName} ({FirstMessage(uploaded)})");
+            }
+        }
+
+        TempData[QuickDraftKey] = true;
+        if (warnings.Count > 0)
+        {
+            TempData[QuickWarningKey] = string.Join(" ", warnings);
+        }
+
+        return RedirectToAction(nameof(Edit), new { id });
+    }
 
     [HttpPost]
     public async Task<IActionResult> Create(ProductCreateInput input, CancellationToken cancellationToken)
@@ -230,12 +348,23 @@ public sealed class ProductsController(IProductAdminService products, ICategoryA
         return await EditPageAsync(id, details, prices, cancellationToken);
     }
 
+    private async Task<IActionResult> QuickPageAsync(ProductQuickInput input, bool photosLost, CancellationToken cancellationToken) =>
+        View("Quick", new ProductQuickPage { Input = input, Categories = await categories.ListAsync(cancellationToken), PhotosLost = photosLost });
+
+    private static string FirstMessage(OperationResult result) => result.Errors.Values.FirstOrDefault() ?? "bilinmeyen hata";
+
     private async Task<IActionResult> EditPageAsync(int id, ProductDetailsInput? details, IReadOnlyList<PriceInput>? prices, CancellationToken cancellationToken)
     {
         var product = await products.GetAsync(id, cancellationToken);
         if (product is null)
         {
             return NotFound();
+        }
+
+        // Hata varsa telefonda o bölüm sekmesi kendiliğinden açılır (admin.js).
+        if (!ModelState.IsValid)
+        {
+            ViewData["ErrorSection"] = ProductSections.ForAction(RouteData.Values["action"] as string);
         }
 
         return View("Edit", new ProductEditPage
@@ -263,6 +392,74 @@ public sealed class ProductIndexPage
 
 /// <summary>"Sil" onay kutusu (JS'siz <c>details</c>). Sadece ilgili kimlikler dolu gönderilir.</summary>
 public sealed record ConfirmDeleteModel(string Action, int ProductId, string Version, string Label, int? ImageId = null, int? GroupId = null, int? ValueId = null);
+
+/// <summary>Hızlı ekleme formu. Alanlar nullable: boş alan için İngilizce "required" mesajı yerine kendi Türkçe mesajımız kullanılır.</summary>
+public sealed class ProductQuickInput
+{
+    public int? CategoryId { get; set; }
+
+    public string? NameTr { get; set; }
+
+    /// <summary>TL fiyatı; "450", "450,50", "1.250,50" gibi yazımlar kabul edilir.</summary>
+    public decimal? PriceTry { get; set; }
+
+    public string? DescriptionTr { get; set; }
+}
+
+public sealed class ProductQuickPage
+{
+    public required ProductQuickInput Input { get; init; }
+
+    public required IReadOnlyList<CategoryListItem> Categories { get; init; }
+
+    /// <summary>Hata yüzünden form yeniden çizildi ve fotoğraf seçilmişti: tarayıcı dosyaları saklamaz, yeniden seçilmeli.</summary>
+    public bool PhotosLost { get; init; }
+}
+
+/// <summary>Düzenleme sayfasının bölüm kimlikleri (sekmeler) ve bunların hata/eksik eşlemesi.</summary>
+public static class ProductSections
+{
+    public const string Status = "status";
+    public const string Details = "details";
+    public const string Prices = "prices";
+    public const string Images = "images";
+    public const string Options = "options";
+
+    /// <summary>Başarısız POST'un hangi bölümde gösterileceği; bilinmiyorsa null.</summary>
+    public static string? ForAction(string? action) => action?.ToUpperInvariant() switch
+    {
+        "DETAILS" => Details,
+        "PRICES" => Prices,
+        "UPLOADIMAGE" or "IMAGEALT" or "REMOVEIMAGE" or "MOVEIMAGE" => Images,
+        "ADDGROUP" or "UPDATEGROUP" or "REMOVEGROUP" or "ADDVALUE" or "UPDATEVALUE" or "REMOVEVALUE" => Options,
+        "STATUS" or "DUPLICATE" => Status,
+        _ => null,
+    };
+
+    /// <summary>Yayın eksiği cümlesini (Product.GetPublishProblems) ilgili bölüme bağlar.</summary>
+    public static string ForProblem(string problem)
+    {
+        ArgumentNullException.ThrowIfNull(problem);
+        if (problem.Contains("görsel", StringComparison.Ordinal))
+        {
+            return Images;
+        }
+
+        if (problem.EndsWith("fiyatı girilmeli.", StringComparison.Ordinal))
+        {
+            return Prices;
+        }
+
+        if (problem.StartsWith("Ürün adı", StringComparison.Ordinal)
+            || problem.StartsWith("Adres", StringComparison.Ordinal)
+            || problem.StartsWith("Açıklama", StringComparison.Ordinal))
+        {
+            return Details;
+        }
+
+        return Options;
+    }
+}
 
 public sealed class ProductCreatePage
 {

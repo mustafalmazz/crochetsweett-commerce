@@ -2,6 +2,7 @@
 @using CrochetSweett.Application.Catalog
 @using CrochetSweett.Domain.Catalog
 @using CrochetSweett.Domain.Common
+@using CrochetSweett.Web.Areas.Admin.Controllers
 @model ProductEditPage
 @{
     var product = Model.Product;
@@ -12,6 +13,12 @@
     ViewData["Title"] = string.IsNullOrWhiteSpace(product.Details.NameTr) ? "Ürünü düzenle" : product.Details.NameTr;
 
     // Başarısız POST'ta kullanıcının yazdığı ham metin korunur; yoksa değer tr kültüründe "0.##" ile yazılır.
+    bool SlugHasError(string key) => ViewData.ModelState.TryGetValue(key, out var slugEntry) && slugEntry.Errors.Count > 0;
+
+    // Eski fiyat dolu ya da hatalıysa "Gelişmiş" açık gelir (satıcı neyin kayıtlı olduğunu görsün).
+    bool CompareAtOpen() => Model.Prices.Any(p => p.CompareAtAmount is not null)
+        || ViewData.ModelState.Keys.Any(k => k.EndsWith(".CompareAtAmount", StringComparison.Ordinal) && ViewData.ModelState[k]!.Errors.Count > 0);
+
     string AmountText(string key, decimal? value) =>
         ViewData.ModelState.TryGetValue(key, out var entry) && entry?.AttemptedValue is { } attempted
             ? attempted
@@ -23,20 +30,53 @@
     <a class="small" asp-action="Index">← Ürünler</a>
     <h1>@ViewData["Title"]</h1>
   </div>
-  <div class="cluster">
+  <div class="head-actions">
     <a class="btn btn--outline btn--sm" asp-action="Preview" asp-route-id="@product.Id" target="_blank" rel="noopener">Önizle ↗</a>
-    @if (product.Status == ProductStatus.Published && !string.IsNullOrEmpty(product.Details.SlugTr))
-    {
-      <a class="btn btn--outline btn--sm" asp-area="" asp-controller="Catalog" asp-action="Product" asp-route-culture="tr" asp-route-slug="@product.Details.SlugTr" target="_blank" rel="noopener">Vitrinde gör ↗</a>
-    }
-    <form method="post" asp-action="Duplicate" asp-route-id="@product.Id">
-      <button type="submit" class="btn btn--outline btn--sm">Kopyala</button>
-    </form>
+    @* Seyrek kullanılanlar tek menüde: telefonda üç düğme alt alta satır kaplamasın. *@
+    <details class="disclosure more-menu">
+      <summary class="btn btn--outline btn--sm">⋯ Diğer</summary>
+      <div class="disclosure__panel stack stack--sm">
+        @if (product.Status == ProductStatus.Published && !string.IsNullOrEmpty(product.Details.SlugTr))
+        {
+          <a class="btn btn--outline btn--sm" asp-area="" asp-controller="Catalog" asp-action="Product" asp-route-culture="tr" asp-route-slug="@product.Details.SlugTr" target="_blank" rel="noopener">Vitrinde gör ↗</a>
+        }
+        <form method="post" asp-action="Duplicate" asp-route-id="@product.Id">
+          <button type="submit" class="btn btn--outline btn--sm">Kopyala</button>
+        </form>
+      </div>
+    </details>
   </div>
 </div>
 
-@* Bölüm sekmeleri: uzun sayfada bölümlere atlar; üstte sabit kalır, görünen bölüm vurgulanır (admin.js). *@
-<nav class="section-tabs" aria-label="Ürün bölümleri" data-section-tabs>
+@if (TempData[ProductsController.QuickDraftKey] is true)
+{
+  <section class="panel stack stack--sm quick-saved" aria-labelledby="quick-saved-title">
+    @if (product.PublishProblems.Count == 0)
+    {
+      <p id="quick-saved-title"><strong>Taslak kaydedildi.</strong> Yayınlamaya hazır.</p>
+      <p><a href="#@ProductSections.Status" data-tab-link>Yayınla</a></p>
+    }
+    else
+    {
+      <p id="quick-saved-title"><strong>Taslak kaydedildi. Yayınlamak için kalanlar:</strong></p>
+      <ul class="quick-saved__list">
+        @foreach (var problem in product.PublishProblems)
+        {
+          <li><a href="#@ProductSections.ForProblem(problem)" data-tab-link>@problem</a></li>
+        }
+      </ul>
+    }
+  </section>
+}
+
+@if (TempData[ProductsController.QuickWarningKey] is string quickWarning)
+{
+  <p class="alert alert--error" role="alert">@quickWarning</p>
+}
+
+@* Bölüm sekmeleri. Masaüstünde uzun sayfada bölümlere atlar (üstte sabit, görünen bölüm vurgulanır); telefonda gerçek
+   sekme gibi çalışır, aynı anda tek bölüm görünür (admin.js; JS yoksa hepsi görünür kalır). *@
+<nav class="section-tabs" aria-label="Ürün bölümleri" data-section-tabs data-error-section="@ViewData["ErrorSection"]" data-edit-url="@Url.Action("Edit", new { id = product.Id })" data-tab-key="product-@product.Id">
   <a href="#status">Durum</a>
   <a href="#details">Bilgiler</a>
   <a href="#prices">Fiyatlar</a>
@@ -51,7 +91,7 @@
 }
 
 @* a) Durum *@
-<section id="status" class="panel stack" aria-labelledby="status-title">
+<section id="status" class="panel stack" aria-labelledby="status-title" data-tab-panel>
   <div class="cluster">
     <h2 id="status-title" class="small eyebrow">Durum</h2>
     <partial name="_StatusBadge" model="product.Status" />
@@ -103,7 +143,7 @@
 </section>
 
 @* b) Bilgiler *@
-<form id="details" method="post" asp-action="Details" asp-route-id="@product.Id" class="panel stack stack--lg" novalidate aria-labelledby="details-title" data-dirty-watch>
+<form id="details" method="post" asp-action="Details" asp-route-id="@product.Id" class="panel stack stack--lg" novalidate aria-labelledby="details-title" data-dirty-watch data-tab-panel>
   <h2 id="details-title" class="small eyebrow">Bilgiler</h2>
   <input type="hidden" name="Version" value="@product.Version" />
 
@@ -118,27 +158,12 @@
       </select>
     </label>
     <label class="field">
-      <span class="field__label">Sıra</span>
-      <input class="input" type="number" name="SortOrder" value="@details.SortOrder" min="0" max="999" />
-      <span class="field__hint">Küçük sayı önce gelir.</span>
-    </label>
-    <label class="field">
       <span class="field__label">Ad (Türkçe)</span>
       <input class="input" name="NameTr" value="@details.NameTr" maxlength="160" />
     </label>
     <label class="field">
       <span class="field__label">Ad (İngilizce)</span>
       <input class="input" name="NameEn" value="@details.NameEn" maxlength="160" />
-    </label>
-    <label class="field">
-      <span class="field__label">Adres (Türkçe)</span>
-      <input class="input" name="SlugTr" value="@details.SlugTr" maxlength="80" />
-      <span class="field__hint">Boş bırakırsanız addan üretilir. Vitrinde /tr/p/<em>adres</em> olarak görünür.</span>
-    </label>
-    <label class="field">
-      <span class="field__label">Adres (İngilizce)</span>
-      <input class="input" name="SlugEn" value="@details.SlugEn" maxlength="80" />
-      <span class="field__hint">Adresi değiştirmek eski bağlantıları bozar.</span>
     </label>
     <label class="field">
       <span class="field__label">Açıklama (Türkçe)</span>
@@ -185,6 +210,28 @@
     </div>
   </div>
 
+  @* Seyrek değişen alanlar: kapalı <details> içindeki alanlar yine forma dahildir ve gönderilir. *@
+  <details class="advanced" open="@(SlugHasError("SlugTr") || SlugHasError("SlugEn"))">
+    <summary class="advanced__summary">Gelişmiş</summary>
+    <div class="form-grid advanced__body">
+      <label class="field">
+        <span class="field__label">Sıra</span>
+        <input class="input" type="number" name="SortOrder" value="@details.SortOrder" min="0" max="999" />
+        <span class="field__hint">Küçük sayı önce gelir.</span>
+      </label>
+      <label class="field">
+        <span class="field__label">Adres (Türkçe)</span>
+        <input class="input" name="SlugTr" value="@details.SlugTr" maxlength="80" />
+        <span class="field__hint">Boş bırakırsanız addan üretilir. Vitrinde /tr/p/<em>adres</em> olarak görünür.</span>
+      </label>
+      <label class="field">
+        <span class="field__label">Adres (İngilizce)</span>
+        <input class="input" name="SlugEn" value="@details.SlugEn" maxlength="80" />
+        <span class="field__hint">Adresi değiştirmek eski bağlantıları bozar.</span>
+      </label>
+    </div>
+  </details>
+
   <div class="cluster form-actions form-actions--sticky">
     <span class="form-actions__dirty">Kaydedilmemiş değişiklik var</span>
     <button type="submit" class="btn btn--primary">Bilgileri kaydet</button>
@@ -192,7 +239,7 @@
 </form>
 
 @* c) Fiyatlar *@
-<form id="prices" method="post" asp-action="Prices" asp-route-id="@product.Id" class="panel stack stack--lg" novalidate aria-labelledby="prices-title" data-dirty-watch>
+<form id="prices" method="post" asp-action="Prices" asp-route-id="@product.Id" class="panel stack stack--lg" novalidate aria-labelledby="prices-title" data-dirty-watch data-tab-panel>
   <h2 id="prices-title" class="small eyebrow">Fiyatlar</h2>
   <p class="field__hint">Her para birimi ayrı girilir, kur dönüşümü yapılmaz. Boş bırakılan para biriminde ürün satılamaz. Eski fiyat (opsiyonel) indirim gösterimi içindir ve satış fiyatından büyük olmalıdır.</p>
   <input type="hidden" name="Version" value="@product.Version" />
@@ -206,12 +253,23 @@
         <span class="field__label">Fiyat (@row.Currency)</span>
         <input class="input" type="text" inputmode="decimal" name="Prices[@i].Amount" value="@AmountText($"Prices[{i}].Amount", row.Amount)" autocomplete="off" />
       </label>
-      <label class="field">
-        <span class="field__label">Eski fiyat (@row.Currency)</span>
-        <input class="input" type="text" inputmode="decimal" name="Prices[@i].CompareAtAmount" value="@AmountText($"Prices[{i}].CompareAtAmount", row.CompareAtAmount)" autocomplete="off" />
-      </label>
     }
   </div>
+
+  @* Eski fiyat (indirim gösterimi) seyrek kullanılır; kapalı <details> içindeki alanlar yine gönderilir. *@
+  <details class="advanced" open="@CompareAtOpen()">
+    <summary class="advanced__summary">Gelişmiş: eski fiyat (indirim göstermek için)</summary>
+    <div class="form-grid advanced__body">
+      @for (var i = 0; i < Model.Prices.Count; i++)
+      {
+        var row = Model.Prices[i];
+        <label class="field">
+          <span class="field__label">Eski fiyat (@row.Currency)</span>
+          <input class="input" type="text" inputmode="decimal" name="Prices[@i].CompareAtAmount" value="@AmountText($"Prices[{i}].CompareAtAmount", row.CompareAtAmount)" autocomplete="off" />
+        </label>
+      }
+    </div>
+  </details>
 
   <div class="cluster form-actions form-actions--sticky">
     <span class="form-actions__dirty">Kaydedilmemiş değişiklik var</span>
@@ -220,7 +278,7 @@
 </form>
 
 @* d) Görseller *@
-<section id="images" class="panel stack stack--lg" aria-labelledby="images-title">
+<section id="images" class="panel stack stack--lg" aria-labelledby="images-title" data-tab-panel>
   <h2 id="images-title" class="small eyebrow">Görseller</h2>
   <p class="field__hint">İlk görsel kapak görselidir. En fazla @ProductImage.MaxPerProduct görsel eklenebilir (JPG, PNG, WEBP veya HEIC, en fazla 15 MB).</p>
 
@@ -294,7 +352,7 @@
 </section>
 
 @* e) Seçenekler *@
-<section id="options" class="stack stack--lg" aria-labelledby="options-title">
+<section id="options" class="stack stack--lg" aria-labelledby="options-title" data-tab-panel>
   <div class="stack stack--sm">
     <h2 id="options-title" class="small eyebrow">Seçenekler</h2>
     <p class="field__hint">Renk, boyut gibi seçimler. Bir değerde fiyat farkı girerseniz tüm para birimlerinde girilmelidir (fark yoksa hepsini boş bırakın).</p>
