@@ -24,7 +24,7 @@ Vitrin rotaları `/{culture}/...` (en|tr); admin `/admin/...` (her zaman TR, `Ad
 - Sürekli çalışan arka plan servisi yazma (hosting uygulamayı uyutabilir). Zamanlanmış işler endpoint + hosting cron'u.
 - Görseller sadece `IImageService` üzerinden; DB'de tam URL değil Cloudinary public_id saklanır.
 - Vitrin metinleri TR ve EN resx dosyalarından gelir (`@T["Key"]`); iki dosyada aynı anahtarlar (test denetler). Admin metinleri doğrudan Türkçe.
-- Fiyatlar `Money` (tutar + para birimi); para birimi başına ayrı fiyat, kur dönüşümü yok.
+- Fiyatlar `Money` (tutar + para birimi). Satıcı USD girer; TRY/EUR fiyatları TCMB kuruyla otomatik hesaplanıp ayrı satır olarak saklanır (bkz. HAFIZA 2026-12-16 kararı). Siparişte o anki tutar saklanır.
 - CSP sıkı: inline script/style, `style=""`, `on*=""` yok. Yeni dış kaynak gerekirse `SecurityHeadersMiddleware`'e bilinçli eklenir.
 - String karşılaştırma ve formatlamada kültür/`StringComparison` açıkça belirtilir (Türkçe "İ/ı" tuzağı).
 - MediatR, AutoMapper vb. ticari lisanslı kütüphaneler kullanılmaz. Yeni paket eklemeden önce kullanıcıya danışılır.
