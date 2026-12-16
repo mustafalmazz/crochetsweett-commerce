@@ -109,7 +109,7 @@ public sealed class StorefrontCatalogTests(SiteFactory factory) : IClassFixture<
 
         var html = await GetHtmlAsync("/en");
 
-        Assert.Contains("Fresh off the hook", html, StringComparison.Ordinal);
+        Assert.Contains("Our picks", html, StringComparison.Ordinal);
         Assert.Contains(seed.NameEn, html, StringComparison.Ordinal);
     }
 

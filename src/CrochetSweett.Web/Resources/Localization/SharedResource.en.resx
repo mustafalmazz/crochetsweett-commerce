@@ -53,7 +53,7 @@
   <data name="Home.Categories" xml:space="preserve"><value>Shop by category</value></data>
   <data name="Home.CategoryMore" xml:space="preserve"><value>Browse</value></data>
   <data name="Catalog.Empty" xml:space="preserve"><value>New pieces are on the hook. Check back soon.</value></data>
-  <data name="Home.Featured" xml:space="preserve"><value>Fresh off the hook</value></data>
+  <data name="Home.Featured" xml:space="preserve"><value>Our picks</value></data>
   <data name="Product.Gallery" xml:space="preserve"><value>Product photos</value></data>
   <data name="Product.ShowPhoto" xml:space="preserve"><value>Show photo {0}</value></data>
   <data name="Product.OptionNone" xml:space="preserve"><value>None</value></data>
@@ -412,4 +412,7 @@ You can always reach us by replying to this email.</value></data>
   <data name="Order.StepDone" xml:space="preserve"><value>done</value></data>
   <data name="Order.StepNow" xml:space="preserve"><value>current step</value></data>
   <data name="Order.StepNext" xml:space="preserve"><value>coming up</value></data>
+  <data name="Home.StoryMore" xml:space="preserve"><value>Read our story</value></data>
+  <data name="Home.Bestsellers" xml:space="preserve"><value>Most loved</value></data>
+  <data name="Home.NewArrivals" xml:space="preserve"><value>Fresh off the hook</value></data>
 </root>

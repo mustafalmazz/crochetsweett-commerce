@@ -15,6 +15,13 @@ public interface IProductCatalog
     /// <summary>Ana sayfa: öne çıkanlar (IsFeatured), yoksa en yeniler.</summary>
     Task<IReadOnlyList<ProductCard>> ListFeaturedAsync(string culture, Currency currency, int take, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Ana sayfanın ikinci ürün sırası. Son <see cref="HomeShelf.BestsellerDays"/> günde ödenmiş siparişlerde en az
+    /// <see cref="HomeShelf.MinBestsellers"/> farklı ürün satıldıysa en çok satanlar (adet), yoksa en yeni ürünler.
+    /// <paramref name="excludeIds"/> (ilk sırada zaten gösterilenler) dışarıda kalır; <see cref="HomeShelf.MinProducts"/>'tan azsa sıra boştur.
+    /// </summary>
+    Task<HomeShelf> GetHomeShelfAsync(string culture, Currency currency, IReadOnlyCollection<int> excludeIds, int take, CancellationToken cancellationToken = default);
+
     Task<ProductDetail?> FindBySlugAsync(string culture, string slug, Currency currency, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -43,6 +50,21 @@ public interface IProductCatalog
     /// boş metinler boş string kalır; o para biriminde fiyat yoksa Price = 0 ve <see cref="ProductPreview.HasPrice"/> false.
     /// </summary>
     Task<ProductPreview?> FindForPreviewAsync(int productId, string culture, Currency currency, CancellationToken cancellationToken = default);
+}
+
+public enum HomeShelfKind
+{
+    Bestsellers,
+    NewArrivals,
+}
+
+public sealed record HomeShelf(HomeShelfKind Kind, IReadOnlyList<ProductCard> Products)
+{
+    public const int BestsellerDays = 90;
+    public const int MinBestsellers = 3;
+    public const int MinProducts = 2;
+
+    public static HomeShelf Empty { get; } = new(HomeShelfKind.NewArrivals, []);
 }
 
 public sealed record ProductSitemapEntry(string SlugEn, string SlugTr, DateTimeOffset UpdatedAt);

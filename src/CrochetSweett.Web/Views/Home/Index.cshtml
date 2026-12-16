@@ -15,6 +15,9 @@
     var slides = await Slides.ListActiveAsync(lang, Context.RequestAborted);
     var heroImages = featured.Where(p => p.Cover is not null).Select(p => p.Cover!).Take(1).ToList();
     var reviewHighlights = await Reviews.ListHighlightsAsync(lang, 8, Context.RequestAborted);
+    var shelf = await Products.GetHomeShelfAsync(lang, Currencies.Current, featured.Select(p => p.Id).ToList(), 4, Context.RequestAborted);
+    var about = await SiteContent.GetAboutAsync(lang, Context.RequestAborted);
+    var story = CrochetSweett.Web.Content.AboutExcerpt.From(about?.Body);
     var turkish = lang == "tr";
     var shareImage = slides.Count > 0 ? slides[0].ImageUrl : heroImages.FirstOrDefault()?.Url;
     if (shareImage is not null)
@@ -109,6 +112,45 @@ else
             </div>
             <div class="grid-auto">
                 @foreach (var product in featured)
+                {
+                    <partial name="~/Views/Catalog/_ProductCard.cshtml" model="product" />
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@if (story is not null)
+{
+    <section class="section section--linen home-story" aria-labelledby="story-title">
+        <div class="container home-story__inner @(about!.ImageUrl is null ? "home-story__inner--text" : null)">
+            @if (about.ImageUrl is not null)
+            {
+                <div class="frame home-story__photo">
+                    <img src="@about.ImageUrl" alt="@T["About.PhotoAlt"]" width="@about.ImageWidth" height="@about.ImageHeight" loading="lazy" decoding="async" />
+                </div>
+            }
+            <div class="stack">
+                <span class="eyebrow">@T["About.Eyebrow"]</span>
+                <h2 id="story-title">@T["About.Heading"]</h2>
+                <p class="lead home-story__text">@story</p>
+                <a class="link-arrow" href="@CrochetSweett.Web.Content.SitePages.Path(CrochetSweett.Web.Content.SitePage.About, lang)">@T["Home.StoryMore"]</a>
+            </div>
+        </div>
+    </section>
+}
+
+@if (shelf.Products.Count > 0)
+{
+    var bestsellers = shelf.Kind == HomeShelfKind.Bestsellers;
+    <section class="section mt-0" aria-labelledby="shelf-title">
+        <div class="container stack stack--lg">
+            <div class="section-head">
+                <h2 id="shelf-title">@T[bestsellers ? "Home.Bestsellers" : "Home.NewArrivals"]</h2>
+                <a class="link-arrow" asp-controller="Catalog" asp-action="All" asp-route-culture="@lang" asp-route-sort="@(bestsellers ? null : "new")">@T["Nav.SeeAll"]</a>
+            </div>
+            <div class="grid-auto">
+                @foreach (var product in shelf.Products)
                 {
                     <partial name="~/Views/Catalog/_ProductCard.cshtml" model="product" />
                 }

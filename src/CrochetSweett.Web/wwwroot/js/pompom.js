@@ -22,7 +22,7 @@
     }
 
     var still = window.matchMedia('(prefers-reduced-motion: reduce)');
-    var RADIUS = 28;        // ponponun yarıçapı (CSS ile aynı)
+    var RADIUS = 24;        // ponponun yarıçapı (CSS: 54 px düğme, görünen yün ~48 px)
     var MAX_PULL = 130;     // ip en fazla bu kadar esner
     var TRIGGER = 38;       // bu kadar çekilip bırakılırsa ürün çıkar
     var rest = 0;           // ipin dinlenme boyu (CSS'teki --pompom-length)

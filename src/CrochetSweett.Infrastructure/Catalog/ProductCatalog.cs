@@ -3,13 +3,14 @@ using CrochetSweett.Application.Images;
 using CrochetSweett.Domain.Catalog;
 using CrochetSweett.Domain.Common;
 using CrochetSweett.Domain.Engagement;
+using CrochetSweett.Domain.Ordering;
 using CrochetSweett.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace CrochetSweett.Infrastructure.Catalog;
 
 /// <summary>Vitrin ürün okuma. Sadece yayındaki ürünler ve görünür kategoriler; tüm okumalar izlemesiz.</summary>
-internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categories, IImageService images) : IProductCatalog
+internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categories, IImageService images, TimeProvider time) : IProductCatalog
 {
     public async Task<IReadOnlyList<ProductCard>> ListByCategoryAsync(string culture, int categoryId, Currency currency, CancellationToken cancellationToken = default)
     {
@@ -65,6 +66,64 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         }
 
         return [.. rows.Select(r => ToCard(r, currency))];
+    }
+
+    /// <summary>En çok satanlarda bakılan en fazla ürün (küçük katalog; hepsi bellekte süzülür).</summary>
+    private const int BestsellerScan = 60;
+
+    public async Task<HomeShelf> GetHomeShelfAsync(string culture, Currency currency, IReadOnlyCollection<int> excludeIds, int take, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(excludeIds);
+        if (take <= 0)
+        {
+            return HomeShelf.Empty;
+        }
+
+        var visible = await categories.ListVisibleAsync(culture, cancellationToken);
+        var visibleIds = visible.Select(c => c.Id).ToList();
+        if (visibleIds.Count == 0)
+        {
+            return HomeShelf.Empty;
+        }
+
+        var turkish = CategoryCatalog.IsTurkish(culture);
+        var candidates = Published(currency).Where(p => visibleIds.Contains(p.CategoryId));
+        var excluded = excludeIds.ToList();
+
+        // En çok satanlar: ödenmiş (iptal/iade edilmemiş) siparişlerdeki adet. "Satılan ürün" sayısı ilk sıradakiler dahil sayılır.
+        var since = time.GetUtcNow().AddDays(-HomeShelf.BestsellerDays);
+        OrderStatus[] sold = [OrderStatus.Paid, OrderStatus.InProduction, OrderStatus.Shipped, OrderStatus.Delivered];
+        var ranking = await db.Orders.AsNoTracking()
+            .Where(o => sold.Contains(o.Status) && o.CreatedAt >= since)
+            .SelectMany(o => o.Lines)
+            .Where(l => l.ProductId != null)
+            .GroupBy(l => l.ProductId!.Value)
+            .Select(g => new { ProductId = g.Key, Quantity = g.Sum(l => l.Quantity) })
+            .OrderByDescending(r => r.Quantity).ThenBy(r => r.ProductId)
+            .Take(BestsellerScan)
+            .ToListAsync(cancellationToken);
+
+        // Satılmış ama artık yayında olmayan (ya da bu para biriminde fiyatı olmayan) ürünler sayılmaz.
+        var rankedIds = ranking.Select(r => r.ProductId).ToList();
+        var sellable = await candidates.Where(p => rankedIds.Contains(p.Id)).Select(p => p.Id).ToListAsync(cancellationToken);
+        rankedIds = [.. rankedIds.Where(sellable.Contains)];
+
+        if (rankedIds.Count >= HomeShelf.MinBestsellers)
+        {
+            var ids = rankedIds.Where(id => !excluded.Contains(id)).Take(take).ToList();
+            var rows = await Project(candidates.Where(p => ids.Contains(p.Id)), turkish, currency).ToListAsync(cancellationToken);
+            var ordered = rows.OrderBy(r => ids.IndexOf(r.Id)).Select(r => ToCard(r, currency)).ToList();
+            return ordered.Count >= HomeShelf.MinProducts ? new HomeShelf(HomeShelfKind.Bestsellers, ordered) : HomeShelf.Empty;
+        }
+
+        var newest = await Project(
+                candidates.Where(p => !excluded.Contains(p.Id)).OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id).Take(take),
+                turkish,
+                currency)
+            .ToListAsync(cancellationToken);
+        return newest.Count >= HomeShelf.MinProducts
+            ? new HomeShelf(HomeShelfKind.NewArrivals, [.. newest.Select(r => ToCard(r, currency))])
+            : HomeShelf.Empty;
     }
 
     public async Task<IReadOnlyList<ProductCard>> ListRelatedAsync(string culture, int productId, int categoryId, Currency currency, int take, CancellationToken cancellationToken = default)

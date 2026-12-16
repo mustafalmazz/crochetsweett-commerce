@@ -53,7 +53,7 @@
   <data name="Home.Categories" xml:space="preserve"><value>Kategoriler</value></data>
   <data name="Home.CategoryMore" xml:space="preserve"><value>İncele</value></data>
   <data name="Catalog.Empty" xml:space="preserve"><value>Yeni ürünler tığda. Çok yakında burada.</value></data>
-  <data name="Home.Featured" xml:space="preserve"><value>Yeni tığdan çıkanlar</value></data>
+  <data name="Home.Featured" xml:space="preserve"><value>Seçtiklerimiz</value></data>
   <data name="Product.Gallery" xml:space="preserve"><value>Ürün fotoğrafları</value></data>
   <data name="Product.ShowPhoto" xml:space="preserve"><value>{0}. fotoğrafı göster</value></data>
   <data name="Product.OptionNone" xml:space="preserve"><value>Yok</value></data>
@@ -412,4 +412,7 @@ Bu e-postayı yanıtlayarak bize her zaman ulaşabilirsiniz.</value></data>
   <data name="Order.StepDone" xml:space="preserve"><value>tamamlandı</value></data>
   <data name="Order.StepNow" xml:space="preserve"><value>şu an burada</value></data>
   <data name="Order.StepNext" xml:space="preserve"><value>sırada</value></data>
+  <data name="Home.StoryMore" xml:space="preserve"><value>Hikâyemizin devamı</value></data>
+  <data name="Home.Bestsellers" xml:space="preserve"><value>En çok sevilenler</value></data>
+  <data name="Home.NewArrivals" xml:space="preserve"><value>Yeni tığdan çıkanlar</value></data>
 </root>
