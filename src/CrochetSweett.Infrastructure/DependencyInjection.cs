@@ -134,7 +134,7 @@ public static class DependencyInjection
         });
         services.AddScoped<IPaymentService, PaymentService>();
         // Fiyatlar dolar girilir; TL/euro TCMB kuruyla hesaplanır.
-        services.AddHttpClient<IExchangeRateSource, TcmbRateSource>(client => client.Timeout = TimeSpan.FromSeconds(15));
+        services.AddHttpClient<IExchangeRateSource, TcmbRateSource>(client => client.Timeout = TimeSpan.FromSeconds(30));
         services.AddScoped<IExchangeRateService, ExchangeRateService>();
         services.AddScoped<IMaintenanceService, MaintenanceService>();
         services.AddScoped<ISiteReadiness, SiteReadiness>();

@@ -34,7 +34,17 @@ public sealed class ProductTests
         var product = CompleteProduct();
         product.RemovePrice(Currency.EUR);
 
-        Assert.Contains(product.GetPublishProblems(), p => p.Contains("EUR", StringComparison.Ordinal));
+        Assert.Contains(product.GetPublishProblems(), p => p.Contains("euro", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Missing_dollar_price_is_the_only_price_problem()
+    {
+        var product = CompleteProduct();
+        product.RemovePrice(Currency.USD);
+
+        Assert.Single(product.GetPublishProblems(), p => p.Contains("fiyat", StringComparison.Ordinal));
+        Assert.Contains("Dolar fiyatı girilmeli.", product.GetPublishProblems());
     }
 
     [Fact]

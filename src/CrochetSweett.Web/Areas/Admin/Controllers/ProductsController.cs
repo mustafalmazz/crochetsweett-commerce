@@ -471,7 +471,7 @@ public static class ProductSections
             return Images;
         }
 
-        if (problem.EndsWith("fiyatı girilmeli.", StringComparison.Ordinal))
+        if (problem.Contains("fiyat", StringComparison.Ordinal))
         {
             return Prices;
         }

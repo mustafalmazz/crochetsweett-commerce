@@ -405,12 +405,14 @@ public sealed class Product : Entity, IAuditable
             problems.Add("Açıklama iki dilde de girilmeli.");
         }
 
-        foreach (var currency in Enum.GetValues<Currency>())
+        // Satıcı dolar girer; TL/euro kurla hesaplanır (UsdPricing). Dolar varken TL/euro yoksa kur henüz alınamamıştır.
+        if (BasePriceIn(Currency.USD) is null)
         {
-            if (BasePriceIn(currency) is null)
-            {
-                problems.Add($"{currency} fiyatı girilmeli.");
-            }
+            problems.Add("Dolar fiyatı girilmeli.");
+        }
+        else if (UsdPricing.Derived.Any(c => BasePriceIn(c) is null))
+        {
+            problems.Add("TL ve euro fiyatı döviz kuru alınınca hesaplanacak; biraz sonra fiyatı tekrar kaydedin.");
         }
 
         if (_images.Count == 0)

@@ -24,7 +24,7 @@
 <div class="admin-page-head">
     <div>
         <h1>Kargo ücretleri</h1>
-        <p class="muted">Müşteri ödeme sayfasında ülkesini seçince bu ücret eklenir. Her bölgede üç para birimi ayrı girilir (kur dönüşümü yok).
+        <p class="muted">Müşteri ödeme sayfasında ülkesini seçince bu ücret eklenir. Ücreti dolar olarak girin; TL ve euro karşılığı kurla otomatik hesaplanır.
             Ücretsiz kargo sınırı isteğe bağlıdır: sepet tutarı bu sınıra ulaşınca kargo ücretsiz olur.</p>
     </div>
 </div>
@@ -68,7 +68,7 @@
             <div class="field">
                 <label class="field__label" for="free-@zone.Id">Şu tutarın üstü ücretsiz (dolar, $)</label>
                 <input class="input" id="free-@zone.Id" type="text" inputmode="decimal" name="FreeAboveUSD" value="@Text(failed, "FreeAboveUSD", Value(form, "FreeAboveUSD"))" autocomplete="off" placeholder="Sınır yok" data-usd-price />
-                <partial name="_UsdHint" />
+                <span class="field__hint"><strong data-usd-preview aria-live="polite"></strong></span>
             </div>
         </div>
         @if (zone.Rates.Where(r => r.Currency != Currency.USD && r.Amount is not null).ToList() is { Count: > 0 } derivedRates)

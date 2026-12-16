@@ -2,8 +2,8 @@ namespace CrochetSweett.Domain.Common;
 
 /// <summary>
 /// Tutar + para birimi. Farklı para birimlerindeki tutarlar asla birbirine eklenemez veya karşılaştırılamaz;
-/// denenirse <see cref="CurrencyMismatchException"/> fırlatılır. Kur dönüşümü bilerek yoktur:
-/// her fiyat her para birimi için ayrı girilir.
+/// denenirse <see cref="CurrencyMismatchException"/> fırlatılır. Her para biriminin fiyatı ayrı saklanır; satıcı dolar girer,
+/// TL/euro karşılığı kurla önceden hesaplanıp kaydedilir (<see cref="UsdPricing"/>), sepette/siparişte dönüşüm yapılmaz.
 /// </summary>
 public readonly record struct Money
 {
