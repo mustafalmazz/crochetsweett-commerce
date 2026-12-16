@@ -170,9 +170,25 @@ internal sealed partial class SiteContentService(
 
     public async Task<OperationResult> DeleteFaqAsync(int id, CancellationToken cancellationToken = default)
     {
-        var deleted = await db.FaqItems.Where(f => f.Id == id).ExecuteDeleteAsync(cancellationToken);
+        // ExecuteDelete değil: silme, işlem kaydına (ActivityLog) girsin.
+        var item = await db.FaqItems.FirstOrDefaultAsync(f => f.Id == id, cancellationToken);
+        if (item is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        db.FaqItems.Remove(item);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return OperationResult.NotFound(); // bu arada başka biri sildi
+        }
+
         cache.Remove(InfoCacheKey);
-        return deleted == 0 ? OperationResult.NotFound() : OperationResult.Success(id);
+        return OperationResult.Success(id);
     }
 
     // ---- Yardımcılar

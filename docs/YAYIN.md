@@ -139,7 +139,8 @@ Anahtar yanlışsa adres "bulunamadı" der; doğruysa kısa bir özet döner (ka
 
 ## 9. Sorun olursa
 
-- **Günlükler:** `App_Data/logs/log-TARİH.txt`. Ödeme sorunlarında "iyzico" kelimesini arayın.
+- **Önce admin > Kayıtlar:** kim, ne zaman, neyi değiştirdi; ödeme ve e-posta sorunları, hatalı girişler, beklenmeyen hatalar. "Sadece dikkat gerektirenler" ile süzün.
+- **Teknik günlük:** `App_Data/logs/log-TARİH.txt` (14 gün). Kaydın ayrıntısındaki **Takip no**yu bu dosyada aratınca aynı isteğin tüm satırları bulunur. Ödeme sorunlarında "iyzico" kelimesini arayın.
 - **"500" hatası, site hiç açılmıyor:** genelde bağlantı cümlesi ya da eksik ayar. Geçici olarak `web.config`'te `stdoutLogEnabled="true"` yapıp `logs` klasörüne bakın, sonra tekrar `false` yapın.
 - **Ödeme sayfasına gidilmiyor:** admin paneli "Yayına hazırlık"ta iyzico satırına bakın; anahtarlar ya da canlı/sandbox adresi yanlış olabilir.
 - **Admin oturumu sık düşüyor:** `App_Data` yazma izni eksik olabilir (oturum anahtarları kaydedilemiyor).

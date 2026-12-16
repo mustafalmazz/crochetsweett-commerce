@@ -1,0 +1,144 @@
+@using System.Globalization
+@using CrochetSweett.Application.Activity
+@using CrochetSweett.Web.Areas.Admin.Controllers
+@model ActivityListPage
+@{
+    ViewData["Title"] = "Kayıtlar";
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+    var filter = Model.Filter;
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Kayıtlar</h1>
+        <p class="muted">Sitede kim, ne zaman, ne yaptı. Kayıtlar kendiliğinden tutulur, değiştirilemez ve bir yıl saklanır.</p>
+    </div>
+</div>
+
+<form method="get" asp-action="Index" class="panel activity-filter">
+    <div class="field activity-filter__search">
+        <label class="field__label" for="filter-query">Ara</label>
+        <input class="input" type="search" id="filter-query" name="query" value="@filter.Query" maxlength="100" placeholder="Sipariş no, ürün adı, işlem…" />
+    </div>
+    <div class="field">
+        <label class="field__label" for="filter-category">Tür</label>
+        <select class="select" id="filter-category" name="category">
+            <option value="">Tümü</option>
+            @foreach (var category in Enum.GetValues<ActivityCategory>())
+            {
+                <option value="@category" selected="@(filter.Category == category)">@ActivityLabels.Of(category)</option>
+            }
+        </select>
+    </div>
+    <div class="field">
+        <label class="field__label" for="filter-from">Başlangıç</label>
+        <input class="input" type="date" id="filter-from" name="from" value="@filter.From?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+    </div>
+    <div class="field">
+        <label class="field__label" for="filter-to">Bitiş</label>
+        <input class="input" type="date" id="filter-to" name="to" value="@filter.To?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+    </div>
+    <label class="check activity-filter__problems">
+        <input type="checkbox" name="problems" value="true" checked="@filter.Problems" />
+        <span>Sadece dikkat gerektirenler</span>
+    </label>
+    <div class="cluster">
+        <button type="submit" class="btn btn--outline btn--sm">Filtrele</button>
+        @if (filter.IsActive)
+        {
+            <a class="small" asp-action="Index">Temizle</a>
+        }
+    </div>
+</form>
+
+@if (Model.Page.Items.Count == 0)
+{
+    <p class="empty">@(Model.Page.Page > 1 ? "Bu sayfada kayıt yok." : filter.IsActive ? "Bu filtreye uyan kayıt yok." : "Henüz kayıt yok. Siparişler, değişiklikler ve girişler burada görünecek.")</p>
+}
+
+@foreach (var day in Model.Days)
+{
+    <section class="activity-day" aria-label="@ActivityLabels.Day(day.Key, Model.Today, tr)">
+        <h2 class="activity-day__title">@ActivityLabels.Day(day.Key, Model.Today, tr)</h2>
+        <ul class="activity">
+            @foreach (var item in day)
+            {
+                var local = item.At.ToOffset(ActivityLabels.TurkeyOffset);
+                var target = ActivityLabels.Target(item);
+                <li class="activity__row">
+                    <time class="activity__time" datetime="@local.ToString("O", CultureInfo.InvariantCulture)">@local.ToString("HH:mm", tr)</time>
+                    <div class="activity__body">
+                        <p class="activity__what">
+                            @if (ActivityLabels.Level(item.Level) is { } level)
+                            {
+                                <span class="badge badge--sm @level.Badge">@level.Text</span>
+                            }
+                            <strong>@item.Summary</strong>
+                            @if (target is { } link)
+                            {
+                                <a asp-controller="@link.Controller" asp-action="@link.Action" asp-route-id="@link.Id">@(item.Subject ?? "Aç")</a>
+                            }
+                            else if (item.Subject is not null)
+                            {
+                                <span>@item.Subject</span>
+                            }
+                        </p>
+                        <p class="activity__meta">@ActivityLabels.Of(item.Category) · @item.Actor</p>
+                        @if (item.Changes.Count > 0 || item.Ip is not null || item.TraceId is not null)
+                        {
+                            <details class="activity__details">
+                                <summary>@(item.Changes.Count > 0 ? $"Ayrıntı ({item.Changes.Count})" : "Ayrıntı")</summary>
+                                <dl class="activity__changes">
+                                    @foreach (var change in item.Changes)
+                                    {
+                                        <div>
+                                            <dt>@change.Field</dt>
+                                            <dd>
+                                                @if (change.Old is not null)
+                                                {
+                                                    <del>@change.Old</del>
+                                                }
+                                                @if (change.Old is not null && change.New is not null)
+                                                {
+                                                    <span aria-hidden="true">→</span>
+                                                }
+                                                @if (change.New is not null)
+                                                {
+                                                    <ins>@change.New</ins>
+                                                }
+                                            </dd>
+                                        </div>
+                                    }
+                                    <div><dt>Tam zaman</dt><dd>@local.ToString("d MMMM yyyy HH:mm:ss", tr)</dd></div>
+                                    @if (item.Ip is not null)
+                                    {
+                                        <div><dt>IP adresi</dt><dd>@item.Ip</dd></div>
+                                    }
+                                    @if (item.TraceId is not null)
+                                    {
+                                        <div><dt>Takip no</dt><dd class="activity__trace">@item.TraceId</dd></div>
+                                    }
+                                </dl>
+                            </details>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@if (Model.Page.Page > 1 || Model.Page.HasNext)
+{
+    <nav class="activity-pager" aria-label="Sayfalar">
+        @if (Model.Page.Page > 1)
+        {
+            <a class="btn btn--outline btn--sm" asp-action="Index" asp-all-route-data="filter.RouteFor(Model.Page.Page - 1)" rel="prev">← Daha yeni</a>
+        }
+        <span class="small muted">Sayfa @Model.Page.Page</span>
+        @if (Model.Page.HasNext)
+        {
+            <a class="btn btn--outline btn--sm" asp-action="Index" asp-all-route-data="filter.RouteFor(Model.Page.Page + 1)" rel="next">Daha eski →</a>
+        }
+    </nav>
+}

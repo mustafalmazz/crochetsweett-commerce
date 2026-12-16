@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using CrochetSweett.Application.Activity;
+using CrochetSweett.Web.Activity;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -7,7 +9,7 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace CrochetSweett.Web.Areas.Admin.Controllers;
 
 [AllowAnonymous]
-public sealed class AccountController(SignInManager<IdentityUser> signInManager) : AdminControllerBase
+public sealed class AccountController(SignInManager<IdentityUser> signInManager, IActivityLog activity) : AdminControllerBase
 {
     public const string LoginRateLimitPolicy = "admin-login";
 
@@ -36,14 +38,21 @@ public sealed class AccountController(SignInManager<IdentityUser> signInManager)
         var result = await signInManager.PasswordSignInAsync(input.Email, input.Password, input.RememberMe, lockoutOnFailure: true);
         if (result.Succeeded)
         {
+            await NoteAsync(ActivityLevel.Info, "Yönetim paneline giriş yapıldı", input.Email);
             return RedirectToLocal(input.ReturnUrl);
         }
 
         if (result.RequiresTwoFactor)
         {
+            await NoteAsync(ActivityLevel.Info, "Şifre doğru girildi, doğrulama kodu bekleniyor", input.Email);
+
             // Şifre doğru; Identity kısa ömürlü "2FA bekleniyor" çerezini yazdı. Kod adımına geç.
             return RedirectToAction(nameof(LoginTwoFactor), new { returnUrl = input.ReturnUrl, rememberMe = input.RememberMe });
         }
+
+        // Hesabı olmayan bir adres olduğu gibi yazılmaz: yanlış kutuya yazılmış bir şifre de olabilir.
+        var known = await signInManager.UserManager.FindByNameAsync(input.Email) is not null;
+        await NoteFailureAsync(result, "Hatalı giriş denemesi", known ? input.Email : "kayıtlı olmayan bir e-posta");
 
         // Hangi bilginin yanlış olduğu söylenmez (kullanıcı adı tahminine karşı).
         ModelState.AddModelError(string.Empty, result.IsLockedOut
@@ -69,7 +78,8 @@ public sealed class AccountController(SignInManager<IdentityUser> signInManager)
     {
         ArgumentNullException.ThrowIfNull(input);
 
-        if (await signInManager.GetTwoFactorAuthenticationUserAsync() is null)
+        var user = await signInManager.GetTwoFactorAuthenticationUserAsync();
+        if (user is null)
         {
             // Bekleme çerezi yok ya da süresi doldu: baştan giriş.
             return RedirectToAction(nameof(Login), new { returnUrl = input.ReturnUrl });
@@ -87,9 +97,14 @@ public sealed class AccountController(SignInManager<IdentityUser> signInManager)
 
         if (result.Succeeded)
         {
+            await NoteAsync(
+                input.UseRecoveryCode ? ActivityLevel.Warning : ActivityLevel.Info,
+                input.UseRecoveryCode ? "Kurtarma koduyla giriş yapıldı" : "Doğrulama koduyla giriş yapıldı",
+                user.Email);
             return RedirectToLocal(input.ReturnUrl);
         }
 
+        await NoteFailureAsync(result, "Şifre doğru ama doğrulama kodu hatalı", user.Email);
         ModelState.AddModelError(string.Empty, result.IsLockedOut
             ? "Çok fazla hatalı deneme. Lütfen 15 dakika sonra tekrar deneyin."
             : "Kod hatalı. Uygulamadaki güncel kodu girin.");
@@ -99,9 +114,27 @@ public sealed class AccountController(SignInManager<IdentityUser> signInManager)
     [HttpPost]
     public async Task<IActionResult> Logout()
     {
+        if (User.Identity is { IsAuthenticated: true, Name: var name })
+        {
+            await NoteAsync(ActivityLevel.Info, "Yönetim panelinden çıkış yapıldı", name);
+        }
+
         await signInManager.SignOutAsync();
         return RedirectToAction(nameof(Login));
     }
+
+    private Task NoteAsync(ActivityLevel level, string summary, string? email) =>
+        activity.WriteAsync(new ActivityEntry(ActivityCategory.Security, level, summary) { Actor = email });
+
+    private Task NoteFailureAsync(Microsoft.AspNetCore.Identity.SignInResult result, string summary, string? account) =>
+        activity.WriteAsync(result.IsLockedOut
+            ? new ActivityEntry(ActivityCategory.Security, ActivityLevel.Error, "Çok sayıda hatalı deneme: hesap 15 dakika kilitlendi")
+            {
+                Subject = account,
+                Actor = HttpActivityActor.UnknownName,
+                QuietFor = TimeSpan.FromMinutes(15),
+            }
+            : new ActivityEntry(ActivityCategory.Security, ActivityLevel.Warning, summary) { Subject = account, Actor = HttpActivityActor.UnknownName });
 
     private IActionResult RedirectToLocal(string? returnUrl) =>
         Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToAction(nameof(DashboardController.Index), "Dashboard");

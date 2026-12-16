@@ -1,3 +1,4 @@
+using CrochetSweett.Application.Activity;
 using CrochetSweett.Application.Engagement;
 using CrochetSweett.Application.Maintenance;
 using CrochetSweett.Application.Ordering;
@@ -14,9 +15,14 @@ public sealed class DashboardController(
     IOrderAdminService orders,
     IEngagementAdminService engagement,
     ISiteReadiness readiness,
+    IActivityLog activity,
+    TimeProvider time,
     IConfiguration configuration,
     UserManager<IdentityUser> users) : AdminControllerBase
 {
+    /// <summary>Paneldeki uyarı son bu kadar günün sorunlarını sayar.</summary>
+    public const int ErrorDays = 7;
+
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
         var counts = await orders.CountsAsync(cancellationToken);
@@ -25,7 +31,7 @@ public sealed class DashboardController(
         var report = await readiness.CheckAsync(cancellationToken);
         var user = await users.GetUserAsync(User);
         var twoFactor = user is not null && await users.GetTwoFactorEnabledAsync(user);
-        return View(new DashboardPage(counts, ReadinessChecklist.Build(report, configuration, twoFactor), pending) { Sales = sales });
+        return View(new DashboardPage(counts, ReadinessChecklist.Build(report, configuration, twoFactor), pending) { Sales = sales, RecentErrors = await activity.CountErrorsSinceAsync(time.GetUtcNow().AddDays(-ErrorDays), cancellationToken) });
     }
 }
 
@@ -34,6 +40,8 @@ public sealed record DashboardPage(OrderCounts Counts, IReadOnlyList<ReadinessIt
     public int ReadyCount => Readiness.Count(i => i.Ok);
 
     public SalesSummary? Sales { get; init; }
+
+    public int RecentErrors { get; init; }
 }
 
 /// <summary>Controller: düzeltmenin yapıldığı admin ekranı (yoksa hosting ayarıdır, yayın rehberine bakılır).</summary>

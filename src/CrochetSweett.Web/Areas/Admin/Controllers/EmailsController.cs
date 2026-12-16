@@ -1,3 +1,4 @@
+using CrochetSweett.Application.Activity;
 using CrochetSweett.Application.Notifications;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,7 +8,7 @@ namespace CrochetSweett.Web.Areas.Admin.Controllers;
 /// E-posta durumu: ayar var mı, son gönderilenler ve hatalar, deneme e-postası. Satıcı "müşteriye mail gitti mi?"
 /// sorusunu buradan yanıtlar.
 /// </summary>
-public sealed class EmailsController(IEmailOutbox outbox, IEmailSender sender) : AdminControllerBase
+public sealed class EmailsController(IEmailOutbox outbox, IEmailSender sender, IActivityLog activity) : AdminControllerBase
 {
     private const int ListSize = 100;
 
@@ -34,10 +35,12 @@ public sealed class EmailsController(IEmailOutbox outbox, IEmailSender sender) :
                     "<p style=\"font-family:Segoe UI,Arial,sans-serif\">Merhaba! E-posta ayarlarınız çalışıyor. Sipariş, kargo ve teklif e-postaları bu ayarlarla gönderilecek.</p>",
                     "Merhaba! E-posta ayarlarınız çalışıyor. Sipariş, kargo ve teklif e-postaları bu ayarlarla gönderilecek."),
                 cancellationToken);
+            await activity.WriteAsync(new ActivityEntry(ActivityCategory.Email, ActivityLevel.Info, "Deneme e-postası gönderildi"));
             Flash($"Deneme e-postası {to} adresine gönderildi. Gelen kutunuzu (ve istenmeyen klasörünü) kontrol edin.");
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
+            await activity.WriteAsync(new ActivityEntry(ActivityCategory.Email, ActivityLevel.Warning, "Deneme e-postası gönderilemedi"));
             Flash("Deneme gönderilemedi: " + ex.Message);
         }
 

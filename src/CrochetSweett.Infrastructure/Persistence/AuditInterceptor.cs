@@ -1,6 +1,5 @@
 using CrochetSweett.Domain.Common;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace CrochetSweett.Infrastructure.Persistence;
@@ -12,8 +11,6 @@ namespace CrochetSweett.Infrastructure.Persistence;
 /// </summary>
 internal sealed class AuditInterceptor(TimeProvider timeProvider) : SaveChangesInterceptor
 {
-    private const int MaxDepth = 8;
-
     public override ValueTask<InterceptionResult<int>> SavingChangesAsync(
         DbContextEventData eventData,
         InterceptionResult<int> result,
@@ -57,47 +54,10 @@ internal sealed class AuditInterceptor(TimeProvider timeProvider) : SaveChangesI
                 continue;
             }
 
-            if (FindAuditableRoot(entry, entries, 0) is { State: not EntityState.Added and not EntityState.Deleted } root)
+            if (EntityRoots.Find(entry, entries) is { State: not EntityState.Added and not EntityState.Deleted } root)
             {
                 ((IAuditable)root.Entity).UpdatedAt = now;
             }
         }
-    }
-
-    /// <summary>Yabancı anahtarları izleyerek alt kayıttan sahibine çıkar; ilk IAuditable kaydı döner.</summary>
-    private static EntityEntry? FindAuditableRoot(EntityEntry entry, List<EntityEntry> all, int depth)
-    {
-        if (entry.Entity is IAuditable)
-        {
-            return entry;
-        }
-
-        if (depth >= MaxDepth)
-        {
-            return null;
-        }
-
-        foreach (var foreignKey in entry.Metadata.GetForeignKeys())
-        {
-            // Silinen kayıtta güncel değer sıfırlanmış olabilir; orijinal değer sahibini gösterir.
-            var values = foreignKey.Properties
-                .Select(p => entry.State == EntityState.Deleted ? entry.Property(p.Name).OriginalValue : entry.Property(p.Name).CurrentValue)
-                .ToArray();
-            if (values.Any(v => v is null))
-            {
-                continue;
-            }
-
-            var principal = all.FirstOrDefault(e =>
-                e.Metadata == foreignKey.PrincipalEntityType
-                && foreignKey.PrincipalKey.Properties.Select(p => e.Property(p.Name).CurrentValue).SequenceEqual(values));
-
-            if (principal is not null && FindAuditableRoot(principal, all, depth + 1) is { } root)
-            {
-                return root;
-            }
-        }
-
-        return null;
     }
 }

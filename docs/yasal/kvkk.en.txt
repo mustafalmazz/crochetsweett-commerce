@@ -42,6 +42,7 @@ As Cloudinary and Brevo are located outside Türkiye, these transfers are made i
 - Cart data: 30 days after your last activity; unpaid orders are cancelled after 3 days.
 - Contact messages and custom order requests that do not lead to an order: up to 2 years after the request is closed.
 - Published reviews: until you ask us to remove them or the product is no longer sold.
+- Activity records (order number and changes to payment and order status; they do not contain your name, address or contact details): 1 year.
 - Server logs: 14 days.
 
 When the period ends, the data is deleted, destroyed or anonymised.

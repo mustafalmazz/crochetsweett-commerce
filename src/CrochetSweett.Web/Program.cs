@@ -1,9 +1,11 @@
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using System.Threading.RateLimiting;
+using CrochetSweett.Application.Activity;
 using CrochetSweett.Infrastructure;
 using CrochetSweett.Infrastructure.Identity;
 using CrochetSweett.Infrastructure.Persistence;
+using CrochetSweett.Web.Activity;
 using CrochetSweett.Web.Areas.Admin.Controllers;
 using CrochetSweett.Web.Email;
 using CrochetSweett.Web.Localization;
@@ -56,6 +58,8 @@ builder.Services.Configure<WebEncoderOptions>(options =>
     options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
 
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<IActivityActor, HttpActivityActor>();
+builder.Services.AddExceptionHandler<ErrorActivityHandler>();
 builder.Services.AddScoped<ICurrencyContext, CurrencyContext>();
 
 builder.Services.ConfigureApplicationCookie(options =>
@@ -102,6 +106,15 @@ builder.Services.Configure<CookieTempDataProviderOptions>(options =>
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.OnRejected = async (context, _) =>
+    {
+        // Yönetim girişinde hız sınırına takılan (şifre deneyen) satıcıya görünsün; form sınırları sadece teknik günlükte kalır.
+        if (context.HttpContext.Request.Path.StartsWithSegments("/admin", StringComparison.OrdinalIgnoreCase))
+        {
+            await context.HttpContext.RequestServices.GetRequiredService<IActivityLog>().WriteAsync(
+                new ActivityEntry(ActivityCategory.Security, ActivityLevel.Warning, "Çok hızlı giriş denemesi engellendi") { QuietFor = TimeSpan.FromMinutes(5) });
+        }
+    };
     options.AddPolicy(AccountController.LoginRateLimitPolicy, context =>
         RateLimitPartition.GetFixedWindowLimiter(
             context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
@@ -150,7 +163,7 @@ else
 app.UseStatusCodePagesWithReExecute("/error/{0}");
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseHttpsRedirection();
-app.UseSerilogRequestLogging();
+app.UseRequestLog();
 app.UseMiddleware<EmailFlushMiddleware>();
 
 app.UseRouting();

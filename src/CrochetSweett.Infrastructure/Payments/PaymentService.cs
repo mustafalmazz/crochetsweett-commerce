@@ -1,3 +1,4 @@
+using CrochetSweett.Application.Activity;
 using CrochetSweett.Application.Notifications;
 using CrochetSweett.Application.Payments;
 using CrochetSweett.Domain.Common;
@@ -18,10 +19,13 @@ namespace CrochetSweett.Infrastructure.Payments;
 internal sealed partial class PaymentService(
     AppDbContext db,
     IPaymentGateway gateway,
+    IActivityLog activity,
     TimeProvider time,
     ILogger<PaymentService> logger) : IPaymentService
 {
     private const int ItemNameMaxLength = 100;
+    private const string ForeignResult = "Bu siparişe ait olmayan bir ödeme sonucu geldi; yok sayıldı";
+    private const string Unconfirmed = "Ödeme sonucu iyzico'dan doğrulanamadı; tekrar sorulacak";
 
     /// <summary>Müşteri bu süre içinde hâlâ iyzico sayfasında olabilir; daha yeni denemeler zamanlanmış işte sorulmaz.</summary>
     private static readonly TimeSpan ReconcileAfter = TimeSpan.FromMinutes(20);
@@ -47,6 +51,7 @@ internal sealed partial class PaymentService(
         if (!gateway.IsConfigured)
         {
             LogNotConfigured(logger);
+            await NoteAsync(ActivityLevel.Error, "Müşteri ödeme yapamadı: iyzico ayarları girilmemiş", order.Number);
             return PaymentStart.Fail(PaymentStartProblem.Unavailable);
         }
 
@@ -62,6 +67,7 @@ internal sealed partial class PaymentService(
         {
             order.FailPayment(conversationId);
             await TrySaveAsync(cancellationToken);
+            await NoteAsync(ActivityLevel.Error, "iyzico ödeme sayfası açılamadı", order.Number);
             return PaymentStart.Fail(PaymentStartProblem.Unavailable);
         }
 
@@ -102,6 +108,7 @@ internal sealed partial class PaymentService(
             if (result.Status != GatewayPaymentStatus.Unknown)
             {
                 LogForeignResult(logger, order.Number);
+                await NoteAsync(ActivityLevel.Warning, ForeignResult, order.Number);
             }
 
             return result.Status == GatewayPaymentStatus.Unknown ? PaymentOutcome.Unconfirmed : PaymentOutcome.Failed;
@@ -152,6 +159,7 @@ internal sealed partial class PaymentService(
                     || !BelongsTo(order, result))
                 {
                     LogForeignResult(logger, order.Number);
+                    await NoteAsync(ActivityLevel.Warning, ForeignResult, order.Number);
                     unresolved++;
                     continue;
                 }
@@ -190,10 +198,12 @@ internal sealed partial class PaymentService(
 
             case GatewayPaymentStatus.InReview:
                 LogInReview(logger, order.Number, result.PaymentId);
+                await NoteAsync(ActivityLevel.Warning, "Ödeme iyzico incelemesinde; sonuç gelince işlenecek", order.Number, result.PaymentId);
                 return PaymentOutcome.Unconfirmed;
 
             default:
                 LogUnconfirmed(logger, order.Number, result.Error);
+                await NoteAsync(ActivityLevel.Warning, Unconfirmed, order.Number, result.PaymentId);
                 return PaymentOutcome.Unconfirmed;
         }
     }
@@ -203,6 +213,7 @@ internal sealed partial class PaymentService(
         if (result.PaymentId is null || result.Paid is not { } paid)
         {
             LogUnconfirmed(logger, order.Number, "Ödeme kimliği ya da tutar yok.");
+            await NoteAsync(ActivityLevel.Warning, Unconfirmed, order.Number, result.PaymentId);
             return PaymentOutcome.Unconfirmed;
         }
 
@@ -217,6 +228,7 @@ internal sealed partial class PaymentService(
             // Para çekildi ama tutar tutmuyor: sipariş ödenmiş sayılmaz, satıcı iyzico panelinden incelemeli.
             LogAmountMismatch(logger, order.Number, result.PaymentId, ex.Message);
             await TrySaveAsync(cancellationToken);
+            await NoteAsync(ActivityLevel.Error, "Para alındı ama tutar siparişle uyuşmuyor; iyzico panelinden kontrol edin", order.Number, result.PaymentId);
             return PaymentOutcome.Unconfirmed;
         }
 
@@ -242,6 +254,7 @@ internal sealed partial class PaymentService(
         {
             // Sipariş zaten ödenmişken ikinci bir deneme de başarılı: müşteri iki kez ödedi, birinin iadesi gerekir.
             LogDoublePayment(logger, order.Number, result.PaymentId);
+            await NoteAsync(ActivityLevel.Error, "Sipariş iki kez ödendi; fazla ödemeyi iyzico panelinden iade edin", order.Number, result.PaymentId);
         }
 
         if (confirmed && wasPending && order.CartId is { } cartId)
@@ -251,6 +264,15 @@ internal sealed partial class PaymentService(
 
         return confirmed ? PaymentOutcome.Paid : PaymentOutcome.AlreadyPaid;
     }
+
+    /// <summary>Satıcının göreceği işlem kaydı. Saatlik iş aynı durumu tekrar tekrar sorar; aynı uyarı günde bir yazılır.</summary>
+    private Task NoteAsync(ActivityLevel level, string summary, string orderNumber, string? paymentId = null) =>
+        activity.WriteAsync(new ActivityEntry(ActivityCategory.Payment, level, summary)
+        {
+            Subject = orderNumber,
+            Changes = paymentId is null ? [] : [new ActivityChange("iyzico ödeme no", null, paymentId)],
+            QuietFor = TimeSpan.FromDays(1),
+        });
 
     private static bool BelongsTo(Order order, GatewayResult result) =>
         result.BasketId is null || string.Equals(result.BasketId, order.Number, StringComparison.Ordinal);

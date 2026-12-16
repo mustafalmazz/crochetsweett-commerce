@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using CrochetSweett.Application.Activity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -10,6 +11,7 @@ public sealed partial class AdminSeeder(
     UserManager<IdentityUser> userManager,
     RoleManager<IdentityRole> roleManager,
     IOptions<AdminOptions> options,
+    IActivityLog activity,
     ILogger<AdminSeeder> logger)
 {
     public const string AdminRole = "Admin";
@@ -40,6 +42,7 @@ public sealed partial class AdminSeeder(
         EnsureSucceeded(await userManager.CreateAsync(user, password), "Admin kullanıcısı oluşturulamadı");
         EnsureSucceeded(await userManager.AddToRoleAsync(user, AdminRole), "Admin rolü atanamadı");
         LogAdminCreated(logger);
+        await activity.WriteAsync(new ActivityEntry(ActivityCategory.Security, ActivityLevel.Info, "İlk yönetici hesabı oluşturuldu") { Subject = email });
     }
 
     private static void EnsureSucceeded(IdentityResult result, string message)

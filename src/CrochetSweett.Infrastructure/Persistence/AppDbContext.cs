@@ -38,6 +38,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     internal DbSet<Email.OutboxEmail> OutboxEmails => Set<Email.OutboxEmail>();
 
+    internal DbSet<Activity.ActivityRecord> ActivityLog => Set<Activity.ActivityRecord>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

@@ -14,6 +14,11 @@
     </div>
 </div>
 
+@if (Model.RecentErrors > 0)
+{
+    <p class="alert alert--info">Son @DashboardController.ErrorDays günde bakmanız gereken @Model.RecentErrors sorun kaydedildi. <a asp-controller="Activity" asp-action="Index" asp-route-problems="true">Kayıtları aç</a></p>
+}
+
 <div class="stat-grid">
     <a class="panel stat" asp-controller="Orders" asp-action="Index" asp-route-filter="@OrderFilter.ToPrepare">
         <span class="stat__value">@counts.ToPrepare</span>

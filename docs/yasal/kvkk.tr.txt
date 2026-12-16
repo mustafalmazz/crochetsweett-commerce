@@ -43,6 +43,7 @@ Cloudinary ve Brevo yurt dışında bulunduğundan, bu aktarımlar KVKK'nın 9. 
 - İletişim mesajları ve sonuçlanmayan özel sipariş talepleri: talebin sonuçlanmasından itibaren en fazla 2 yıl.
 - Yayımlanan yorumlar: kaldırılmasını isteyene ya da ürün satıştan kalkana kadar.
 - Sunucu kayıtları: 14 gün.
+- İşlem kayıtları (sipariş numarası ile ödeme ve sipariş durumu değişiklikleri; adınız, adresiniz ve iletişim bilgileriniz yer almaz): 1 yıl.
 
 Süresi dolan veriler silinir, yok edilir veya anonim hale getirilir.
 

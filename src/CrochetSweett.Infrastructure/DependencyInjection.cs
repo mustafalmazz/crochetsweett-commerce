@@ -1,3 +1,4 @@
+using CrochetSweett.Application.Activity;
 using CrochetSweett.Application.Catalog;
 using CrochetSweett.Application.Content;
 using CrochetSweett.Application.Engagement;
@@ -7,6 +8,7 @@ using CrochetSweett.Application.Notifications;
 using CrochetSweett.Application.Ordering;
 using CrochetSweett.Application.Payments;
 using CrochetSweett.Application.Shopping;
+using CrochetSweett.Infrastructure.Activity;
 using CrochetSweett.Infrastructure.Catalog;
 using CrochetSweett.Infrastructure.Shopping;
 using CrochetSweett.Infrastructure.Identity;
@@ -22,6 +24,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace CrochetSweett.Infrastructure;
 
@@ -37,9 +40,12 @@ public static class DependencyInjection
             ?? throw new InvalidOperationException($"ConnectionStrings:{ConnectionStringName} ayarlanmamış.");
 
         services.AddSingleton<AuditInterceptor>();
+        services.TryAddSingleton<IActivityActor, SystemActivityActor>();
+        services.AddSingleton<ActivityInterceptor>();
+        services.AddSingleton<IActivityLog, ActivityLog>();
         services.AddDbContext<AppDbContext>((sp, options) => options
             .UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure(maxRetryCount: 3))
-            .AddInterceptors(sp.GetRequiredService<AuditInterceptor>()));
+            .AddInterceptors(sp.GetRequiredService<AuditInterceptor>(), sp.GetRequiredService<ActivityInterceptor>()));
 
         services
             .AddIdentity<IdentityUser, IdentityRole>(options =>

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Text;
+using CrochetSweett.Application.Activity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,7 +11,7 @@ namespace CrochetSweett.Web.Areas.Admin.Controllers;
 /// İki adımlı doğrulama (authenticator uygulaması: Google Authenticator, Microsoft Authenticator vb.).
 /// Kurtarma kodları sadece üretildiği anda bir kez gösterilir; sayfa önbelleğe alınmaz.
 /// </summary>
-public sealed class SecurityController(UserManager<IdentityUser> users, SignInManager<IdentityUser> signInManager) : AdminControllerBase
+public sealed class SecurityController(UserManager<IdentityUser> users, SignInManager<IdentityUser> signInManager, IActivityLog activity) : AdminControllerBase
 {
     private const int RecoveryCodeCount = 10;
     private const string Issuer = "CrochetSweett";
@@ -51,6 +52,7 @@ public sealed class SecurityController(UserManager<IdentityUser> users, SignInMa
         await users.SetTwoFactorEnabledAsync(user, enabled: true);
         var codes = await users.GenerateNewTwoFactorRecoveryCodesAsync(user, RecoveryCodeCount) ?? [];
         await signInManager.RefreshSignInAsync(user); // güvenlik damgası değişti; oturum kopmasın
+        await NoteAsync(ActivityLevel.Info, "İki adımlı doğrulama açıldı");
         return RecoveryCodes(codes);
     }
 
@@ -61,11 +63,13 @@ public sealed class SecurityController(UserManager<IdentityUser> users, SignInMa
         var user = await CurrentUserAsync();
         if (!await users.GetTwoFactorEnabledAsync(user) || !await IsValidCodeAsync(user, input.Code))
         {
+            await NoteAsync(ActivityLevel.Warning, "Kurtarma kodları yenilenmek istendi ama kod hatalıydı");
             Flash("Kod doğrulanamadı; kurtarma kodları değiştirilmedi.");
             return RedirectToAction(nameof(Index));
         }
 
         var codes = await users.GenerateNewTwoFactorRecoveryCodesAsync(user, RecoveryCodeCount) ?? [];
+        await NoteAsync(ActivityLevel.Warning, "Kurtarma kodları yenilendi");
         return RecoveryCodes(codes);
     }
 
@@ -76,6 +80,7 @@ public sealed class SecurityController(UserManager<IdentityUser> users, SignInMa
         var user = await CurrentUserAsync();
         if (!await IsValidCodeAsync(user, input.Code))
         {
+            await NoteAsync(ActivityLevel.Warning, "İki adımlı doğrulama kapatılmak istendi ama kod hatalıydı");
             Flash("Kod doğrulanamadı; iki adımlı doğrulama açık kaldı.");
             return RedirectToAction(nameof(Index));
         }
@@ -84,9 +89,13 @@ public sealed class SecurityController(UserManager<IdentityUser> users, SignInMa
         await users.ResetAuthenticatorKeyAsync(user); // eski telefon kaydı bir daha işe yaramasın
         await signInManager.ForgetTwoFactorClientAsync();
         await signInManager.RefreshSignInAsync(user);
+        await NoteAsync(ActivityLevel.Warning, "İki adımlı doğrulama kapatıldı");
         Flash("İki adımlı doğrulama kapatıldı.");
         return RedirectToAction(nameof(Index));
     }
+
+    private Task NoteAsync(ActivityLevel level, string summary) =>
+        activity.WriteAsync(new ActivityEntry(ActivityCategory.Security, level, summary));
 
     private ViewResult RecoveryCodes(IEnumerable<string> codes)
     {
