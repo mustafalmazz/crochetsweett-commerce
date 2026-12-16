@@ -471,7 +471,7 @@ public static class ProductSections
             return Images;
         }
 
-        if (problem.Contains("fiyat", StringComparison.Ordinal))
+        if (problem.StartsWith("Dolar fiyatı", StringComparison.Ordinal) || problem.StartsWith("TL ve euro fiyatı", StringComparison.Ordinal))
         {
             return Prices;
         }

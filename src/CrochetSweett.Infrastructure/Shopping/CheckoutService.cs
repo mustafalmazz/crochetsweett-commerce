@@ -205,6 +205,8 @@ internal sealed class ShippingAdminService(AppDbContext db, IExchangeRateService
     {
         ArgumentNullException.ThrowIfNull(rates);
 
+        // Kur, değişiklikten ÖNCE alınır: ilk alımda kur servisi aynı DbContext ile (işlem kaydı susturulmuş) kaydeder.
+        var current = await exchangeRates.EnsureAsync(cancellationToken);
         var zone = await db.ShippingZones.FirstOrDefaultAsync(z => z.Id == zoneId, cancellationToken);
         if (zone is null)
         {
@@ -227,7 +229,7 @@ internal sealed class ShippingAdminService(AppDbContext db, IExchangeRateService
             return OperationResult.Fail("Amount_USD", ex.Message);
         }
 
-        if (await exchangeRates.EnsureAsync(cancellationToken) is { } current)
+        if (current is not null)
         {
             zone.ApplyUsdPricing(current);
         }

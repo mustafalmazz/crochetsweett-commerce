@@ -302,6 +302,8 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
     {
         ArgumentNullException.ThrowIfNull(input);
 
+        // Kur, değişiklikten ÖNCE alınır: ilk alımda kur servisi aynı DbContext ile (işlem kaydı susturulmuş) kaydeder.
+        var rates = await exchangeRates.EnsureAsync(cancellationToken);
         var product = await LoadAsync(id, cancellationToken);
         if (product is null)
         {
@@ -357,7 +359,7 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
             }
         }
 
-        if (await exchangeRates.EnsureAsync(cancellationToken) is { } rates)
+        if (rates is not null)
         {
             try
             {
@@ -570,6 +572,8 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
     {
         ArgumentNullException.ThrowIfNull(input);
 
+        // Kur, değişiklikten ÖNCE alınır: ilk alımda kur servisi aynı DbContext ile (işlem kaydı susturulmuş) kaydeder.
+        var rates = await exchangeRates.EnsureAsync(cancellationToken);
         var product = await LoadAsync(id, cancellationToken);
         if (product is null)
         {
@@ -581,7 +585,6 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
             return OperationResult.Conflict();
         }
 
-        var rates = await exchangeRates.EnsureAsync(cancellationToken);
         if (!TryBuildAdjustments(input, rates, out var adjustments, out var error))
         {
             return error!;
@@ -602,6 +605,8 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
     {
         ArgumentNullException.ThrowIfNull(input);
 
+        // Kur, değişiklikten ÖNCE alınır: ilk alımda kur servisi aynı DbContext ile (işlem kaydı susturulmuş) kaydeder.
+        var rates = await exchangeRates.EnsureAsync(cancellationToken);
         var product = await LoadAsync(id, cancellationToken);
         if (product is null)
         {
@@ -613,7 +618,6 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
             return OperationResult.Conflict();
         }
 
-        var rates = await exchangeRates.EnsureAsync(cancellationToken);
         if (!TryBuildAdjustments(input, rates, out var adjustments, out var error))
         {
             return error!;
