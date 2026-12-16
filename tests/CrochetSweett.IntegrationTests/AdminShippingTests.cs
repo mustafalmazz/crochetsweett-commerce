@@ -28,7 +28,11 @@ public sealed class AdminShippingTests(SiteFactory factory) : IClassFixture<Site
         Assert.Contains("ABD ve Kanada", html, StringComparison.Ordinal);
         Assert.Contains("Dünyanın geri kalanı", html, StringComparison.Ordinal);
         Assert.Contains("Almanya", html, StringComparison.Ordinal);
-        Assert.Contains("value=\"1200\"", html, StringComparison.Ordinal);
+        // Avrupa: satıcı yalnız dolar ücretini (30 $) görür/düzenler; TL ve euro karşılığı bilgi olarak yazılır.
+        Assert.Contains("name=\"AmountUSD\" value=\"30\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"AmountTRY\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"AmountEUR\"", html, StringComparison.Ordinal);
+        Assert.Contains("₺1.200", html, StringComparison.Ordinal);
         Assert.DoesNotContain(" style=\"", html, StringComparison.Ordinal);
     }
 
@@ -70,25 +74,26 @@ public sealed class AdminShippingTests(SiteFactory factory) : IClassFixture<Site
 
         using var missing = await ShopClient.PostAsync(admin, "/admin/shipping/save/2", token, new()
         {
-            ["AmountTRY"] = "1300",
             ["AmountUSD"] = "",
+            ["FreeAboveUSD"] = "75",
+            ["AmountTRY"] = "1300", // eski alanlar artık yok sayılır; dolar boşken TL tek başına yetmez
             ["AmountEUR"] = "28",
         });
         var html = await ReadHtmlAsync(missing);
         Assert.Equal(HttpStatusCode.OK, missing.StatusCode);
-        Assert.Contains("USD kargo ücreti girilmeli", html, StringComparison.Ordinal);
-        Assert.Contains("value=\"1300\"", html, StringComparison.Ordinal);
+        Assert.Contains("Kargo ücretini dolar olarak girin", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"FreeAboveUSD\" value=\"75\"", html, StringComparison.Ordinal);
 
         using var negative = await ShopClient.PostAsync(admin, "/admin/shipping/save/2", token, new()
         {
-            ["AmountTRY"] = "-5",
-            ["AmountUSD"] = "30",
-            ["AmountEUR"] = "28",
+            ["AmountUSD"] = "-5",
         });
         Assert.Contains("negatif olamaz", await ReadHtmlAsync(negative), StringComparison.Ordinal);
 
         // Hiçbiri kaydedilmedi.
-        Assert.Contains("value=\"1200\"", await GetHtmlAsync(admin, "/admin/shipping"), StringComparison.Ordinal);
+        var after = await GetHtmlAsync(admin, "/admin/shipping");
+        Assert.Contains("name=\"AmountUSD\" value=\"30\"", after, StringComparison.Ordinal);
+        Assert.Contains("₺1.200", after, StringComparison.Ordinal);
     }
 
     private async Task<HttpClient> LoggedInAsync()

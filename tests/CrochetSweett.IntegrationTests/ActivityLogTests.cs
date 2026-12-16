@@ -34,6 +34,12 @@ public sealed class ActivityLogTests : IClassFixture<PaymentSiteFactory>
     [Fact]
     public async Task Changing_a_product_price_writes_a_single_record_with_old_and_new_values()
     {
+        // Kur önceden alınmış olsun (ilk kur alımının kayıt davranışı PricingTests'te ayrıca sınanır).
+        await using (var rateScope = _factory.Services.CreateAsyncScope())
+        {
+            Assert.NotNull(await rateScope.ServiceProvider.GetRequiredService<CrochetSweett.Application.Pricing.IExchangeRateService>().EnsureAsync());
+        }
+
         var seed = await StorefrontSeed.ProductAsync(_factory);
         var admin = await NotificationProbe.AdminAsync(_factory);
         var lastId = await LastIdAsync(_factory);
@@ -42,12 +48,8 @@ public sealed class ActivityLogTests : IClassFixture<PaymentSiteFactory>
         using var response = await PostAsync(admin, $"/admin/products/prices/{seed.ProductId}", await Forms.GetAntiforgeryTokenAsync(admin, editUrl), new()
         {
             ["Version"] = await ProductVersionAsync(seed.ProductId),
-            ["Prices[0].Currency"] = "TRY",
-            ["Prices[0].Amount"] = "1950",
-            ["Prices[1].Currency"] = "USD",
-            ["Prices[1].Amount"] = "60",
-            ["Prices[2].Currency"] = "EUR",
-            ["Prices[2].Amount"] = "55",
+            ["Prices[0].Currency"] = "USD",
+            ["Prices[0].Amount"] = "70",
         });
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
@@ -57,8 +59,11 @@ public sealed class ActivityLogTests : IClassFixture<PaymentSiteFactory>
         Assert.Equal("Ürün güncellendi", record.Summary);
         Assert.Equal(seed.NameTr, record.Subject);
         Assert.Equal(SiteFactory.AdminEmail, record.Actor);
-        Assert.Contains(new ActivityChange("Fiyat (TRY)", "2.000,00", "1.950,00"), record.Changes);
-        Assert.DoesNotContain(record.Changes, c => c.Field.Contains("USD", StringComparison.Ordinal) || c.Field.Contains("EUR", StringComparison.Ordinal));
+
+        // Dolar 60 → 70; TL ve euro kurla (1 $ = 40 ₺ = 0,9 €) aynı kayıtta: 2.800 ₺, 63 €.
+        Assert.Contains(new ActivityChange("Fiyat (USD)", "60,00", "70,00"), record.Changes);
+        Assert.Contains(new ActivityChange("Fiyat (TRY)", "2.000,00", "2.800,00"), record.Changes);
+        Assert.Contains(new ActivityChange("Fiyat (EUR)", "55,00", "63,00"), record.Changes);
     }
 
     [Fact]
