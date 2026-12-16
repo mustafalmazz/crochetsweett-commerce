@@ -42,6 +42,55 @@ public sealed record DashboardPage(OrderCounts Counts, IReadOnlyList<ReadinessIt
     public SalesSummary? Sales { get; init; }
 
     public int RecentErrors { get; init; }
+
+    /// <summary>Panelin "Yapılacaklar" listesi: sadece sayısı sıfırdan büyük işler.</summary>
+    public IReadOnlyList<TodoItem> Todos => TodoList.Build(Counts.ToPrepare, Pending, RecentErrors, Readiness.Count(i => !i.Ok));
+}
+
+/// <summary>Yapılacaklar satırı. <paramref name="Anchor"/> doluysa aynı sayfadaki bölüme kaydırır; değilse <paramref name="Controller"/> ekranına gider.</summary>
+public sealed record TodoItem(string Icon, string Text, string? Controller = null, string? Filter = null, string? Problems = null, string? Anchor = null);
+
+/// <summary>Satıcıya "şimdi ne yapmalıyım" cümleleri. Türkçede sayıdan sonra isim çoğul olmaz, bu yüzden tek cümle kalıbı yeter.</summary>
+public static class TodoList
+{
+    public static IReadOnlyList<TodoItem> Build(int toPrepare, EngagementCounts pending, int recentErrors, int missingReadiness)
+    {
+        ArgumentNullException.ThrowIfNull(pending);
+        var items = new List<TodoItem>();
+        if (toPrepare > 0)
+        {
+            items.Add(new("orders", $"{Format(toPrepare)} sipariş hazırlanacak", "Orders", OrderFilter.ToPrepare.ToString()));
+        }
+
+        if (pending.UnhandledMessages > 0)
+        {
+            items.Add(new("messages", $"{Format(pending.UnhandledMessages)} mesaj yanıt bekliyor", "Messages"));
+        }
+
+        if (pending.NewRequests > 0)
+        {
+            items.Add(new("yarn", $"{Format(pending.NewRequests)} yeni özel sipariş talebi var", "CustomRequests"));
+        }
+
+        if (pending.PendingReviews > 0)
+        {
+            items.Add(new("star", $"{Format(pending.PendingReviews)} yorum onayınızı bekliyor", "Reviews"));
+        }
+
+        if (recentErrors > 0)
+        {
+            items.Add(new("alert", $"Son {DashboardController.ErrorDays} günde {Format(recentErrors)} sorun kaydedildi", "Activity", Problems: "true"));
+        }
+
+        if (missingReadiness > 0)
+        {
+            items.Add(new("list", $"Yayına hazırlık listesinde {Format(missingReadiness)} eksik var", Anchor: "readiness"));
+        }
+
+        return items;
+    }
+
+    private static string Format(int count) => count.ToString(System.Globalization.CultureInfo.InvariantCulture);
 }
 
 /// <summary>Controller: düzeltmenin yapıldığı admin ekranı (yoksa hosting ayarıdır, yayın rehberine bakılır).</summary>

@@ -66,8 +66,8 @@ public sealed partial class AdminEngagementTests(PaymentSiteFactory factory) : I
             Assert.Contains($"href=\"{href}\"", dashboard, StringComparison.Ordinal);
         }
 
-        Assert.Contains("Bekleyen işler", dashboard, StringComparison.Ordinal);
-        Assert.Matches(@"stat__value"">[1-9]\d*</span>\s*<span>Yeni mesaj", dashboard);
+        Assert.Contains("Yapılacaklar", dashboard, StringComparison.Ordinal);
+        Assert.Matches(@"[1-9]\d* mesaj yanıt bekliyor", dashboard);
         Assert.Matches(@"admin-nav__badge"">[1-9]\d*<span class=""visually-hidden""> bekleyen", dashboard);
         Assert.NotEmpty(message.Name);
     }

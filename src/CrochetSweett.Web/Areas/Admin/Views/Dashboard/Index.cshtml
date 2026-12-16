@@ -10,14 +10,49 @@
 <div class="admin-page-head">
     <div>
         <h1>Hoş geldiniz</h1>
-        <p class="muted">@(counts.ToPrepare > 0 ? $"Hazırlanacak {counts.ToPrepare} sipariş var." : "Hazırlanacak sipariş yok.")</p>
+        <p class="muted">Bugün sizi bekleyenler aşağıda.</p>
     </div>
 </div>
 
-@if (Model.RecentErrors > 0)
-{
-    <p class="alert alert--info">Son @DashboardController.ErrorDays günde bakmanız gereken @Model.RecentErrors sorun kaydedildi. <a asp-controller="Activity" asp-action="Index" asp-route-problems="true">Kayıtları aç</a></p>
-}
+<section class="panel todo" aria-labelledby="todo-title">
+    <h2 id="todo-title" class="small eyebrow">Yapılacaklar</h2>
+    @if (Model.Todos.Count == 0)
+    {
+        <div class="todo__empty">
+            <span class="todo__icon todo__icon--ok"><partial name="_AdminIcon" model="@("leaf")" /></span>
+            <div class="stack stack--sm">
+                <strong>Her şey yolunda</strong>
+                <span class="muted">Bekleyen iş yok.</span>
+            </div>
+        </div>
+    }
+    else
+    {
+        <ul class="todo__list" role="list">
+            @foreach (var todo in Model.Todos)
+            {
+                <li>
+                    @if (todo.Anchor is not null)
+                    {
+                        <a class="todo__row" href="#@todo.Anchor">
+                            <span class="todo__icon"><partial name="_AdminIcon" model="@todo.Icon" /></span>
+                            <span class="todo__text">@todo.Text</span>
+                            <span class="todo__go"><partial name="_AdminIcon" model="@("chevron")" /></span>
+                        </a>
+                    }
+                    else
+                    {
+                        <a class="todo__row" asp-controller="@todo.Controller" asp-action="Index" asp-route-filter="@todo.Filter" asp-route-problems="@todo.Problems">
+                            <span class="todo__icon"><partial name="_AdminIcon" model="@todo.Icon" /></span>
+                            <span class="todo__text">@todo.Text</span>
+                            <span class="todo__go"><partial name="_AdminIcon" model="@("chevron")" /></span>
+                        </a>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</section>
 
 <div class="stat-grid">
     <a class="panel stat" asp-controller="Orders" asp-action="Index" asp-route-filter="@OrderFilter.ToPrepare">
@@ -101,25 +136,7 @@
     </section>
 }
 
-<section class="stack mt-6" aria-labelledby="pending-title">
-    <h2 id="pending-title" class="small eyebrow">Bekleyen işler</h2>
-    <div class="stat-grid">
-        <a class="panel stat" asp-controller="Messages" asp-action="Index">
-            <span class="stat__value">@Model.Pending.UnhandledMessages</span>
-            <span>Yeni mesaj</span>
-        </a>
-        <a class="panel stat" asp-controller="CustomRequests" asp-action="Index">
-            <span class="stat__value">@Model.Pending.NewRequests</span>
-            <span>Yeni özel sipariş</span>
-        </a>
-        <a class="panel stat" asp-controller="Reviews" asp-action="Index">
-            <span class="stat__value">@Model.Pending.PendingReviews</span>
-            <span>Onay bekleyen yorum</span>
-        </a>
-    </div>
-</section>
-
-<section class="panel stack mt-6" aria-labelledby="readiness-title">
+<section id="readiness" class="panel stack mt-6" aria-labelledby="readiness-title">
     <div class="cluster cluster--between">
         <h2 id="readiness-title" class="small eyebrow">Yayına hazırlık</h2>
         <span class="badge badge--sm @(allReady ? "badge--sage" : "badge--sun")">@Model.ReadyCount / @Model.Readiness.Count tamam</span>
