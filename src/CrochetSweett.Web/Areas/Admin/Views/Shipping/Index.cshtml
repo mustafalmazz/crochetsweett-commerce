@@ -1,11 +1,11 @@
 @using System.Globalization
 @using CrochetSweett.Application.Shopping
+@using CrochetSweett.Domain.Common
 @using CrochetSweett.Web.Areas.Admin.Controllers
 @model ShippingPageModel
 @{
     ViewData["Title"] = "Kargo ücretleri";
     var tr = CultureInfo.GetCultureInfo("tr-TR");
-    string[] currencies = ["TRY", "USD", "EUR"];
     var symbols = new Dictionary<string, string> { ["TRY"] = "₺", ["USD"] = "$", ["EUR"] = "€" };
 
     // Başarısız kayıtta kullanıcının yazdığı ham metin korunur.
@@ -58,21 +58,23 @@
             </div>
         }
 
+        @* Satıcı dolar girer; TL ve euro ücretleri (ve ücretsiz kargo sınırları) kurla hesaplanır. *@
         <div class="form-grid">
-            @foreach (var currency in currencies)
-            {
-                var amountName = "Amount" + currency;
-                var freeName = "FreeAbove" + currency;
-                <label class="field">
-                    <span class="field__label">Kargo ücreti (@symbols[currency])</span>
-                    <input class="input" type="text" inputmode="decimal" name="@amountName" value="@Text(failed, amountName, Value(form, amountName))" autocomplete="off" required />
-                </label>
-                <label class="field">
-                    <span class="field__label">Şu tutarın üstü ücretsiz (@symbols[currency])</span>
-                    <input class="input" type="text" inputmode="decimal" name="@freeName" value="@Text(failed, freeName, Value(form, freeName))" autocomplete="off" placeholder="Sınır yok" />
-                </label>
-            }
+            <div class="field">
+                <label class="field__label" for="amount-@zone.Id">Kargo ücreti (dolar, $)</label>
+                <input class="input" id="amount-@zone.Id" type="text" inputmode="decimal" name="AmountUSD" value="@Text(failed, "AmountUSD", Value(form, "AmountUSD"))" autocomplete="off" required data-usd-price />
+                <partial name="_UsdHint" />
+            </div>
+            <div class="field">
+                <label class="field__label" for="free-@zone.Id">Şu tutarın üstü ücretsiz (dolar, $)</label>
+                <input class="input" id="free-@zone.Id" type="text" inputmode="decimal" name="FreeAboveUSD" value="@Text(failed, "FreeAboveUSD", Value(form, "FreeAboveUSD"))" autocomplete="off" placeholder="Sınır yok" data-usd-price />
+                <partial name="_UsdHint" />
+            </div>
         </div>
+        @if (zone.Rates.Where(r => r.Currency != Currency.USD && r.Amount is not null).ToList() is { Count: > 0 } derivedRates)
+        {
+            <p class="small muted">Şu an: @string.Join(" · ", derivedRates.Select(r => symbols[r.Currency.ToString()] + r.Amount!.Value.ToString("#,0", tr) + (r.FreeAbove is { } f ? " (" + symbols[r.Currency.ToString()] + f.ToString("#,0", tr) + " üstü ücretsiz)" : "")))</p>
+        }
 
         <div class="cluster form-actions">
             <button type="submit" class="btn btn--primary">Kaydet</button>
