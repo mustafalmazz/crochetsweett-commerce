@@ -1,0 +1,32 @@
+@model CrochetSweett.Application.Engagement.EngagementCounts
+@{
+    ViewData["Title"] = "Müşteriler";
+    var total = Model.UnhandledMessages + Model.NewRequests + Model.PendingReviews;
+}
+
+<div class="admin-page-head">
+    <div>
+        <h1>Müşteriler</h1>
+        <p class="muted">Müşterilerden gelen her şey burada: mesajlar, özel sipariş istekleri ve ürün yorumları.</p>
+    </div>
+</div>
+
+@if (total == 0)
+{
+    <p class="empty">Şu an bekleyen bir şey yok. Müşteriler yazdığında burada ve menüde sayı görünür.</p>
+}
+
+<div class="hub-grid">
+    <a class="hub-card" asp-controller="Messages" asp-action="Index">
+        <span class="hub-card__title">Mesajlar @if (Model.UnhandledMessages > 0) { <span class="tabs__count">@Model.UnhandledMessages<span class="visually-hidden"> bekleyen</span></span> }</span>
+        <span class="hub-card__text">İletişim formundan gelen sorular. Yanıtlayıp "Yanıtlandı" işaretleyin.</span>
+    </a>
+    <a class="hub-card" asp-controller="CustomRequests" asp-action="Index">
+        <span class="hub-card__title">Özel sipariş talepleri @if (Model.NewRequests > 0) { <span class="tabs__count">@Model.NewRequests<span class="visually-hidden"> bekleyen</span></span> }</span>
+        <span class="hub-card__text">Müşterinin kendisi için özel yapılmasını istediği ürünler.</span>
+    </a>
+    <a class="hub-card" asp-controller="Reviews" asp-action="Index">
+        <span class="hub-card__title">Yorumlar @if (Model.PendingReviews > 0) { <span class="tabs__count">@Model.PendingReviews<span class="visually-hidden"> bekleyen</span></span> }</span>
+        <span class="hub-card__text">Ürünlere yazılan yorumlar. Onayladıklarınız sitede görünür.</span>
+    </a>
+</div>

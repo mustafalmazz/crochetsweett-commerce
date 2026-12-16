@@ -14,7 +14,10 @@
 
 @if (Model.Count == 0)
 {
-    <p class="empty">Henüz soru yok.</p>
+    <div class="empty stack">
+        <p>Henüz soru yok. Müşterilerin sık sorduğu bir soruyu (ör. kargo süresi) ekleyerek başlayın.</p>
+        <p><a class="btn btn--primary" asp-action="Create">Yeni soru</a></p>
+    </div>
 }
 else
 {

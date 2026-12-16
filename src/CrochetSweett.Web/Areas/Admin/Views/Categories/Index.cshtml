@@ -13,7 +13,10 @@
 
 @if (Model.Count == 0)
 {
-    <p class="empty">Henüz kategori yok. İlk kategoriyi ekleyerek başlayın (ör. Çantalar).</p>
+    <div class="empty stack">
+        <p>Henüz kategori yok. Ürünler kategorilere konur; ilk kategoriyi ekleyerek başlayın (ör. Çantalar).</p>
+        <p><a class="btn btn--primary" asp-action="Create">+ Yeni kategori</a></p>
+    </div>
 }
 else
 {

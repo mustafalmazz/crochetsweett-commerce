@@ -4,7 +4,7 @@
 @{
     ViewData["Title"] = "Panel";
     var counts = Model.Counts;
-    var allReady = Model.ReadyCount == Model.Readiness.Count;
+    var allReady = Model.SellerReady;
 }
 
 <div class="admin-page-head">
@@ -136,33 +136,23 @@
     </section>
 }
 
-<section id="readiness" class="panel stack mt-6" aria-labelledby="readiness-title">
-    <div class="cluster cluster--between">
-        <h2 id="readiness-title" class="small eyebrow">Yayına hazırlık</h2>
-        <span class="badge badge--sm @(allReady ? "badge--sage" : "badge--sun")">@Model.ReadyCount / @Model.Readiness.Count tamam</span>
-    </div>
-    @if (allReady)
-    {
-        <p>Her şey hazır. Site satışa açık.</p>
-    }
-    else
-    {
-        <p class="muted">Siteyi satışa açmadan önce aşağıdaki eksikleri tamamlayın. Hosting ayarı gerektirenler yayın rehberinde (docs/YAYIN.md) adım adım anlatılıyor.</p>
-    }
-    <ul class="checklist" role="list">
-        @foreach (var item in Model.Readiness.OrderBy(i => i.Ok))
+@if (!allReady)
+{
+    <section id="readiness" class="panel stack mt-6" aria-labelledby="readiness-title">
+        <div class="cluster cluster--between">
+            <h2 id="readiness-title" class="small eyebrow">Yayına hazırlık</h2>
+            <span class="badge badge--sm badge--sun">@Model.ReadyCount / @Model.SellerItems.Count tamam</span>
+        </div>
+        <p class="muted">Mağazanızı açmadan önce yapmanız gerekenler. Hepsi bitince bu liste kaybolur.</p>
+        <partial name="_Checklist" model="Model.SellerItems" />
+
+        @if (Model.TechnicalItems.Count > 0)
         {
-            <li class="checklist__item @(item.Ok ? "checklist__item--ok" : "checklist__item--todo")">
-                <span class="checklist__mark" aria-hidden="true">@(item.Ok ? "✓" : "!")</span>
-                <div class="stack stack--sm">
-                    <strong>@item.Title <span class="visually-hidden">@(item.Ok ? "(tamam)" : "(eksik)")</span></strong>
-                    <span class="small">@item.Detail</span>
-                    @if (!item.Ok && item.Controller is not null)
-                    {
-                        <a class="small" asp-controller="@item.Controller" asp-action="Index">@item.LinkText →</a>
-                    }
-                </div>
-            </li>
+            <details class="readiness-tech">
+                <summary>Yayına alırken yazılımcı yapacak</summary>
+                <p class="muted small">Bunlar hosting ve hesap anahtarlarıyla ilgilidir; sizin bir şey yapmanız gerekmez. Adım adım anlatım docs/YAYIN.md dosyasındadır.</p>
+                <partial name="_Checklist" model="Model.TechnicalItems" />
+            </details>
         }
-    </ul>
-</section>
+    </section>
+}

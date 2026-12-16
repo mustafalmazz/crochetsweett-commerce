@@ -10,7 +10,7 @@
 <div class="admin-page-head">
   <div>
     <h1>Ürünler</h1>
-    <p class="muted">Taslaklar vitrinde görünmez. Bir ürünü yayınlamak için tüm eksikleri tamamlayın.</p>
+    <p class="muted">Satmak istediğiniz ürünler burada. "Gizli" ürünler vitrinde görünmez; hazır olunca "Satışta" yapın.</p>
   </div>
   <div class="head-actions">
     <a class="btn btn--primary btn--quick" asp-action="Quick">+ Hızlı ekle</a>
@@ -37,9 +37,10 @@
     <label class="field__label" for="filter-status">Durum</label>
     <select class="select" id="filter-status" name="status">
       <option value="">Tümü</option>
-      <option value="@nameof(ProductStatus.Draft)" selected="@(Model.Status == ProductStatus.Draft)">Taslak</option>
-      <option value="@nameof(ProductStatus.Published)" selected="@(Model.Status == ProductStatus.Published)">Yayında</option>
-      <option value="@nameof(ProductStatus.Archived)" selected="@(Model.Status == ProductStatus.Archived)">Arşivde</option>
+      @foreach (var status in new[] { ProductStatus.Draft, ProductStatus.Published, ProductStatus.Archived })
+      {
+        <option value="@status" selected="@(Model.Status == status)">@CrochetSweett.Web.Areas.Admin.ProductStatusLabels.WithHint(status)</option>
+      }
     </select>
   </div>
   <div class="field field--end">
@@ -61,7 +62,10 @@
   }
   else
   {
-    <p class="empty">Henüz ürün yok. "Hızlı ekle" ile fotoğraf, ad ve fiyatı girip ilk taslağı oluşturun; kalanını sonra tamamlarsınız.</p>
+    <div class="empty stack">
+      <p>Henüz ürün yok. "Hızlı ekle" ile fotoğraf, ad ve fiyatı girin; ürün önce gizli kalır, kalanını sonra tamamlarsınız.</p>
+      <p><a class="btn btn--primary" asp-action="Quick">+ İlk ürünü ekle</a></p>
+    </div>
   }
 }
 else

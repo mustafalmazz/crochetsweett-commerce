@@ -37,14 +37,23 @@ public sealed class DashboardController(
 
 public sealed record DashboardPage(OrderCounts Counts, IReadOnlyList<ReadinessItem> Readiness, EngagementCounts Pending)
 {
-    public int ReadyCount => Readiness.Count(i => i.Ok);
+    /// <summary>Satıcının kendi yapabileceği maddeler.</summary>
+    public IReadOnlyList<ReadinessItem> SellerItems => Readiness.Where(i => !i.Technical).ToList();
+
+    /// <summary>Yayına alırken yazılımcının yapacağı maddeler (anahtarlar, hosting ayarları).</summary>
+    public IReadOnlyList<ReadinessItem> TechnicalItems => Readiness.Where(i => i.Technical).ToList();
+
+    public int ReadyCount => SellerItems.Count(i => i.Ok);
+
+    /// <summary>Satıcı maddelerinin hepsi tamamsa liste panelde gösterilmez.</summary>
+    public bool SellerReady => SellerItems.All(i => i.Ok);
 
     public SalesSummary? Sales { get; init; }
 
     public int RecentErrors { get; init; }
 
     /// <summary>Panelin "Yapılacaklar" listesi: sadece sayısı sıfırdan büyük işler.</summary>
-    public IReadOnlyList<TodoItem> Todos => TodoList.Build(Counts.ToPrepare, Pending, RecentErrors, Readiness.Count(i => !i.Ok));
+    public IReadOnlyList<TodoItem> Todos => TodoList.Build(Counts.ToPrepare, Pending, RecentErrors, SellerItems.Count(i => !i.Ok));
 }
 
 /// <summary>Yapılacaklar satırı. <paramref name="Anchor"/> doluysa aynı sayfadaki bölüme kaydırır; değilse <paramref name="Controller"/> ekranına gider.</summary>
@@ -94,7 +103,7 @@ public static class TodoList
 }
 
 /// <summary>Controller: düzeltmenin yapıldığı admin ekranı (yoksa hosting ayarıdır, yayın rehberine bakılır).</summary>
-public sealed record ReadinessItem(string Title, bool Ok, string Detail, string? Controller = null, string? LinkText = null);
+public sealed record ReadinessItem(string Title, bool Ok, string Detail, string? Controller = null, string? LinkText = null, bool Technical = false);
 
 /// <summary>Panel listesi. Metinler satıcı için: teknik terim yerine ne olacağını söyler.</summary>
 public static class ReadinessChecklist
@@ -118,13 +127,15 @@ public static class ReadinessChecklist
                     ? "Anahtarlar girilmemiş: müşteriler sipariş verebilir ama ödeme yapamaz."
                     : report.PaymentsLive
                         ? "Canlı modda; gerçek ödeme alınıyor."
-                        : "Test modunda (sandbox): gerçek ödeme alınmaz. Yayında canlı anahtarlar ve canlı adres ayarlanmalı."),
+                        : "Test modunda (sandbox): gerçek ödeme alınmaz. Yayında canlı anahtarlar ve canlı adres ayarlanmalı.",
+                Technical: true),
             new(
                 "Ürün görselleri (Cloudinary)",
                 report.ImagesInCloud,
                 report.ImagesInCloud
                     ? "Görseller Cloudinary'de saklanıyor."
-                    : "Cloudinary ayarlı değil; görseller bu bilgisayardaki klasöre yazılıyor (sadece geliştirme için)."),
+                    : "Cloudinary ayarlı değil; görseller bu bilgisayardaki klasöre yazılıyor (sadece geliştirme için).",
+                Technical: true),
             new(
                 "Yasal metinler",
                 report.MissingLegal.Count == 0,
@@ -132,7 +143,8 @@ public static class ReadinessChecklist
                     ? "Beş metnin de Türkçe ve İngilizcesi dolu."
                     : "Eksik: " + string.Join(", ", report.MissingLegal.Select(k => LegalPages.For(k).AdminTitle)) + ". Avukat ya da mali müşavirin onayladığı metinleri girin.",
                 "Legal",
-                "Yasal metinlere git"),
+                "Yasal metinlere git",
+                Technical: true),
             new(
                 "Kargo ücretleri",
                 report.UneditedShippingZones.Count == 0,
@@ -142,9 +154,9 @@ public static class ReadinessChecklist
                 "Shipping",
                 "Kargo ücretlerine git"),
             new(
-                "Yayındaki ürünler",
+                "Satıştaki ürünler",
                 report.PublishedProducts > 0,
-                report.PublishedProducts > 0 ? $"{report.PublishedProducts} ürün yayında." : "Henüz yayında ürün yok.",
+                report.PublishedProducts > 0 ? $"{report.PublishedProducts} ürün satışta." : "Henüz satışta ürün yok. Bir ürün ekleyip fotoğrafını yükleyin ve \"Satışta\" yapın.",
                 "Products",
                 "Ürünlere git"),
             new(
@@ -172,7 +184,8 @@ public static class ReadinessChecklist
                         ? "Müşteri e-postaları gidiyor; yeni sipariş, mesaj, talep ve yorumlar size de bildiriliyor."
                         : "Müşteri e-postaları gidiyor ama size bildirim gidecek adres yok. Site içeriğinde iletişim e-postası girin.",
                 "Emails",
-                "E-postalara git"),
+                "E-postalara git",
+                Technical: true),
             new(
                 "İki adımlı doğrulama",
                 twoFactorEnabled,
@@ -186,13 +199,15 @@ public static class ReadinessChecklist
                 Uri.TryCreate(siteUrl, UriKind.Absolute, out var site) && site.Scheme == Uri.UriSchemeHttps,
                 string.IsNullOrWhiteSpace(siteUrl)
                     ? "Hosting'de \"Site:PublicBaseUrl\" ayarlanmamış (ör. https://crochetsweett.com). Arama motorları ve paylaşım bağlantıları için gerekli."
-                    : siteUrl),
+                    : siteUrl,
+                Technical: true),
             new(
                 "Zamanlanmış bakım",
                 jobKey is { Length: >= MinimumJobKeyLength },
                 jobKey is { Length: >= MinimumJobKeyLength }
                     ? "Anahtar ayarlı. Hosting'in cron'u /jobs/maintenance adresini saatte bir çağırmalı."
-                    : "Hosting'de \"Jobs:Key\" ayarlanmamış: yarım kalan ödemeler tekrar sorulmaz, ödenmeyen siparişler iptal edilmez, eski sepetler silinmez."),
+                    : "Hosting'de \"Jobs:Key\" ayarlanmamış: yarım kalan ödemeler tekrar sorulmaz, ödenmeyen siparişler iptal edilmez, eski sepetler silinmez.",
+                Technical: true),
         ];
     }
 }

@@ -1,0 +1,17 @@
+@model IReadOnlyList<CrochetSweett.Web.Areas.Admin.Controllers.ReadinessItem>
+<ul class="checklist" role="list">
+    @foreach (var item in Model.OrderBy(i => i.Ok))
+    {
+        <li class="checklist__item @(item.Ok ? "checklist__item--ok" : "checklist__item--todo")">
+            <span class="checklist__mark" aria-hidden="true">@(item.Ok ? "✓" : "!")</span>
+            <div class="stack stack--sm">
+                <strong>@item.Title <span class="visually-hidden">@(item.Ok ? "(tamam)" : "(eksik)")</span></strong>
+                <span class="small">@item.Detail</span>
+                @if (!item.Ok && item.Controller is not null)
+                {
+                    <a class="small" asp-controller="@item.Controller" asp-action="Index">@item.LinkText →</a>
+                }
+            </div>
+        </li>
+    }
+</ul>

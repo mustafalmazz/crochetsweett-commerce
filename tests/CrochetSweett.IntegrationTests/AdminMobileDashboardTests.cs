@@ -19,7 +19,7 @@ public sealed class AdminMobileNavTests(SiteFactory factory) : IClassFixture<Sit
 {
     private static readonly string[] MoreLinks =
     [
-        "/admin/CustomRequests", "/admin/Reviews",
+        "/admin/Messages", "/admin/CustomRequests", "/admin/Reviews",
         "/admin/Categories", "/admin/Shipping",
         "/admin/SiteContent", "/admin/HomeSlides", "/admin/Faq", "/admin/Legal", "/admin/Emails", "/admin/Security", "/admin/Activity",
     ];
@@ -41,13 +41,13 @@ public sealed class AdminMobileNavTests(SiteFactory factory) : IClassFixture<Sit
         var html = await GetHtmlAsync(admin, "/admin/orders");
         var bar = Section(html, "<nav class=\"admin-tabbar\"", "</nav>");
 
-        foreach (var label in new[] { "Panel", "Siparişler", "Ürünler", "Mesajlar", "Daha fazla" })
+        foreach (var label in new[] { "Panel", "Siparişler", "Ürünler", "Müşteriler", "Ayarlar" })
         {
             Assert.Contains($"<span class=\"admin-tabbar__label\">{label}</span>", bar, StringComparison.Ordinal);
         }
 
         Assert.Equal(5, Regex.Count(bar, "class=\"admin-tabbar__item"));
-        foreach (var href in new[] { "/admin", "/admin/Orders", "/admin/Products", "/admin/Messages" })
+        foreach (var href in new[] { "/admin", "/admin/Orders", "/admin/Products", "/admin/Customers", "/admin/Settings" })
         {
             Assert.Contains($"href=\"{href}\"", bar, StringComparison.Ordinal);
         }
@@ -56,8 +56,9 @@ public sealed class AdminMobileNavTests(SiteFactory factory) : IClassFixture<Sit
         var current = Regex.Matches(bar, "aria-current=\"page\"");
         Assert.Single(current);
         Assert.Contains("/admin/Orders", Regex.Match(bar, "<a [^>]*aria-current=\"page\"[^>]*>").Value, StringComparison.Ordinal);
-        Assert.Contains("data-more-open", bar, StringComparison.Ordinal);
-        Assert.Contains("aria-haspopup=\"dialog\"", bar, StringComparison.Ordinal);
+        // "Daha fazla" paneli artık üst başlıktaki menü düğmesinden açılır.
+        Assert.DoesNotContain("data-more-open", bar, StringComparison.Ordinal);
+        Assert.Contains("data-more-open", Section(html, "<header class=\"admin-top\"", "</header>"), StringComparison.Ordinal);
         Assert.DoesNotContain(" style=\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain(" onclick=", html, StringComparison.Ordinal);
     }
@@ -75,7 +76,7 @@ public sealed class AdminMobileNavTests(SiteFactory factory) : IClassFixture<Sit
             Assert.Contains($"href=\"{href}\"", panel, StringComparison.Ordinal);
         }
 
-        foreach (var group in new[] { ">Satış<", ">Katalog<", ">Site<" })
+        foreach (var group in new[] { ">Müşteriler<", ">Ayarlar<", ">Teknik<" })
         {
             Assert.Contains(group, panel, StringComparison.Ordinal);
         }
@@ -104,8 +105,9 @@ public sealed class AdminMobileNavTests(SiteFactory factory) : IClassFixture<Sit
         var panel = Section(html, "<dialog id=\"admin-more\"", "</dialog>");
 
         Assert.Matches(@"href=""/admin/Orders""[\s\S]*?admin-tabbar__badge"">1<span class=""visually-hidden""> bekleyen</span></span>[\s\S]*?Siparişler", bar);
-        Assert.Matches(@"href=""/admin/Messages""[\s\S]*?admin-tabbar__badge"">1<span class=""visually-hidden""> bekleyen</span></span>[\s\S]*?Mesajlar", bar);
-        Assert.Equal(2, Regex.Count(bar, "admin-tabbar__badge")); // Panel, Ürünler ve Daha fazla rozetsiz
+        // Müşteriler rozeti: 1 mesaj + 1 özel sipariş talebi.
+        Assert.Matches(@"href=""/admin/Customers""[\s\S]*?admin-tabbar__badge"">2<span class=""visually-hidden""> bekleyen</span></span>[\s\S]*?Müşteriler", bar);
+        Assert.Equal(2, Regex.Count(bar, "admin-tabbar__badge")); // Panel, Ürünler ve Ayarlar rozetsiz
         Assert.Matches(@"Özel siparişler\s*<span class=""admin-nav__badge"">1<", panel);
         Assert.DoesNotMatch(@"Yorumlar\s*<span class=""admin-nav__badge""", panel); // onay bekleyen yorum yok: rozet yok
     }
@@ -197,7 +199,9 @@ public sealed class AdminDashboardTodoEmptyTests(AllReadySiteFactory ready) : IC
         Assert.Contains("Bekleyen iş yok.", html, StringComparison.Ordinal);
         Assert.DoesNotContain("todo__row", html, StringComparison.Ordinal);
         Assert.DoesNotContain("🌿", html, StringComparison.Ordinal);
-        Assert.Contains("Her şey hazır. Site satışa açık.", html, StringComparison.Ordinal);
+        // Satıcı maddeleri tamam: hazırlık listesi (teknik maddeler dahil) panelden kalkar.
+        Assert.DoesNotContain("id=\"readiness\"", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Yayına hazırlık", html, StringComparison.Ordinal);
     }
 }
 
