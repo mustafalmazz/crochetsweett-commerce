@@ -1,0 +1,19 @@
+@using System.Globalization
+@using CrochetSweett.Application.Pricing
+@inject IExchangeRateService ExchangeRates
+@* Dolar fiyatı alanının altında: TL/euro karşılığı otomatik hesaplanır; yazarken canlı önizleme (admin.js, [data-usd-price]). *@
+@{
+    var rates = await ExchangeRates.CurrentAsync();
+    var tr = CultureInfo.GetCultureInfo("tr-TR");
+}
+@if (rates is null)
+{
+    <span class="field__hint">TL ve euro fiyatı, döviz kuru alınınca otomatik hesaplanır.</span>
+}
+else
+{
+    <span class="field__hint usd-hint" data-usd-rates data-try="@rates.UsdTry.ToString(CultureInfo.InvariantCulture)" data-eur="@rates.UsdEur.ToString(CultureInfo.InvariantCulture)">
+        TL ve euro fiyatı kurla otomatik hesaplanır (1 $ = @rates.UsdTry.ToString("0.00", tr) ₺).
+        <strong class="usd-hint__preview" data-usd-preview aria-live="polite"></strong>
+    </span>
+}

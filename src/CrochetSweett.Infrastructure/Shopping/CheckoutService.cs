@@ -1,5 +1,6 @@
 using CrochetSweett.Application.Common;
 using CrochetSweett.Application.Images;
+using CrochetSweett.Application.Pricing;
 using CrochetSweett.Application.Shopping;
 using CrochetSweett.Domain.Common;
 using CrochetSweett.Domain.Ordering;
@@ -186,7 +187,7 @@ internal sealed class OrderTracking(AppDbContext db, IImageService images) : IOr
     }
 }
 
-internal sealed class ShippingAdminService(AppDbContext db) : IShippingAdminService
+internal sealed class ShippingAdminService(AppDbContext db, IExchangeRateService exchangeRates) : IShippingAdminService
 {
     private static readonly Currency[] Offered = [Currency.TRY, Currency.USD, Currency.EUR];
 
@@ -210,22 +211,29 @@ internal sealed class ShippingAdminService(AppDbContext db) : IShippingAdminServ
             return OperationResult.NotFound();
         }
 
-        foreach (var currency in Offered)
+        // Satıcı dolar girer; TL ve euro ücretleri (ve ücretsiz kargo sınırları) kurla hesaplanır.
+        var usd = rates.FirstOrDefault(r => r.Currency == Currency.USD);
+        if (usd?.Amount is not { } amount)
         {
-            var rate = rates.FirstOrDefault(r => r.Currency == currency);
-            if (rate?.Amount is not { } amount)
-            {
-                return OperationResult.Fail($"Amount_{currency}", $"{currency} kargo ücreti girilmeli (ücretsizse 0).");
-            }
+            return OperationResult.Fail("Amount_USD", "Kargo ücretini dolar olarak girin (ücretsizse 0).");
+        }
 
-            try
-            {
-                zone.SetRate(currency, amount, rate.FreeAbove);
-            }
-            catch (Exception ex) when (ex is DomainException or ArgumentException)
-            {
-                return OperationResult.Fail($"Amount_{currency}", $"{currency}: {ex.Message}");
-            }
+        try
+        {
+            zone.SetRate(Currency.USD, amount, usd.FreeAbove);
+        }
+        catch (Exception ex) when (ex is DomainException or ArgumentException)
+        {
+            return OperationResult.Fail("Amount_USD", ex.Message);
+        }
+
+        if (await exchangeRates.EnsureAsync(cancellationToken) is { } current)
+        {
+            zone.ApplyUsdPricing(current);
+        }
+        else if (Offered.Any(c => zone.RateIn(c) is null))
+        {
+            return OperationResult.Fail("Amount_USD", "Döviz kuru şu an alınamadı; TL ve euro ücretleri hesaplanamadı. Biraz sonra tekrar kaydedin.");
         }
 
         db.Entry(zone).Property(z => z.UpdatedAt).IsModified = true;

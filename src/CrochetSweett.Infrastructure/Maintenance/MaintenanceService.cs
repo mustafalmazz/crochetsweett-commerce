@@ -2,6 +2,7 @@ using System.Globalization;
 using CrochetSweett.Application.Activity;
 using CrochetSweett.Application.Maintenance;
 using CrochetSweett.Application.Payments;
+using CrochetSweett.Application.Pricing;
 using CrochetSweett.Application.Shopping;
 using CrochetSweett.Domain.Ordering;
 using CrochetSweett.Infrastructure.Persistence;
@@ -19,6 +20,7 @@ internal sealed partial class MaintenanceService(
     IPaymentService payments,
     ICartService carts,
     IActivityLog activity,
+    IExchangeRateService exchangeRates,
     TimeProvider time,
     ILogger<MaintenanceService> logger) : IMaintenanceService
 {
@@ -35,6 +37,8 @@ internal sealed partial class MaintenanceService(
 
     public async Task<MaintenanceReport> RunAsync(CancellationToken cancellationToken = default)
     {
+        // Kur değiştiyse TL/euro fiyatları yenilenir; alınamazsa son kurla devam edilir (kendi kaydını yazar).
+        await exchangeRates.RefreshAsync(cancellationToken: cancellationToken);
         var reconciliation = await payments.ReconcilePendingAsync(cancellationToken);
         var cancelled = await CancelUnpaidOrdersAsync(cancellationToken);
         var cartsDeleted = await carts.PurgeAbandonedAsync(time.GetUtcNow() - CartRetention, cancellationToken);

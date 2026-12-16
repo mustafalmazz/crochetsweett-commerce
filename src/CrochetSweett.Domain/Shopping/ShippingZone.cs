@@ -81,6 +81,32 @@ public sealed class ShippingZone : Entity, IAuditable
     }
 
     /// <summary>Bu ara toplam için kargo ücreti. Bu para biriminde ücret girilmemişse null.</summary>
+    /// <summary>TL ve euro kargo ücretlerini (ve ücretsiz kargo sınırlarını) dolar ücretinden kurla hesaplar. Değiştiyse true.</summary>
+    public bool ApplyUsdPricing(ExchangeRates rates)
+    {
+        ArgumentNullException.ThrowIfNull(rates);
+        if (RateIn(Currency.USD) is not { } usd)
+        {
+            return false;
+        }
+
+        var changed = false;
+        foreach (var currency in UsdPricing.Derived)
+        {
+            var amount = UsdPricing.Convert(usd.Amount, currency, rates);
+            decimal? freeAbove = usd.FreeAbove is { } limit ? UsdPricing.Convert(limit, currency, rates) : null;
+            if (RateIn(currency) is { } existing && existing.Amount == amount && existing.FreeAbove == freeAbove)
+            {
+                continue;
+            }
+
+            SetRate(currency, amount, freeAbove);
+            changed = true;
+        }
+
+        return changed;
+    }
+
     public Money? Quote(Money subtotal)
     {
         var rate = RateIn(subtotal.Currency);

@@ -16,12 +16,24 @@ namespace CrochetSweett.Infrastructure.Activity;
 /// </summary>
 internal sealed partial class ActivityInterceptor(IActivityActor actor, TimeProvider time, ILogger<ActivityInterceptor> logger) : SaveChangesInterceptor
 {
+    private static readonly AsyncLocal<bool> Muted = new();
+
+    /// <summary>
+    /// Toplu otomatik işlerde (kurla bütün fiyatların yenilenmesi) kayıt başına satır yazılmaz; iş kendi özet kaydını yazar.
+    /// <c>using (ActivityInterceptor.Mute()) { ... }</c> bloğu içindeki kayıtlar için geçerlidir.
+    /// </summary>
+    public static IDisposable Mute()
+    {
+        Muted.Value = true;
+        return new Unmute();
+    }
+
     public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
         DbContextEventData eventData,
         InterceptionResult<int> result,
         CancellationToken cancellationToken = default)
     {
-        if (eventData.Context is AppDbContext db)
+        if (eventData.Context is AppDbContext db && !Muted.Value)
         {
             try
             {
@@ -42,7 +54,7 @@ internal sealed partial class ActivityInterceptor(IActivityActor actor, TimeProv
 
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
     {
-        if (eventData.Context is AppDbContext db)
+        if (eventData.Context is AppDbContext db && !Muted.Value)
         {
             Record(db, [.. db.ChangeTracker.Entries()], ActivityNames.None);
         }
@@ -151,4 +163,9 @@ internal sealed partial class ActivityInterceptor(IActivityActor actor, TimeProv
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Değişiklik işlem kaydına çevrilemedi; değişikliğin kendisi kaydediliyor.")]
     private static partial void LogDescribeFailed(ILogger logger, Exception exception);
+
+    private sealed class Unmute : IDisposable
+    {
+        public void Dispose() => Muted.Value = false;
+    }
 }

@@ -1,6 +1,7 @@
 using CrochetSweett.Application.Catalog;
 using CrochetSweett.Application.Common;
 using CrochetSweett.Application.Images;
+using CrochetSweett.Application.Pricing;
 using CrochetSweett.Domain.Catalog;
 using CrochetSweett.Domain.Common;
 using CrochetSweett.Infrastructure.Persistence;
@@ -15,7 +16,7 @@ namespace CrochetSweett.Infrastructure.Catalog;
 /// önce ürünü yükler, formdaki sürümü (<see cref="RowVersions"/>) doğrular, domain metodunu çağırır ve kaydeder.
 /// İş kuralları domain'dedir; burada sadece yükleme, veritabanı gerektiren denetimler ve hata çevirisi vardır.
 /// </summary>
-internal sealed partial class ProductAdminService(AppDbContext db, IImageService images, ILogger<ProductAdminService> logger) : IProductAdminService
+internal sealed partial class ProductAdminService(AppDbContext db, IImageService images, IExchangeRateService exchangeRates, ILogger<ProductAdminService> logger) : IProductAdminService
 {
     /// <summary>Fiyat alanlarının makul üst sınırı (veritabanı kolonunu taşırmasın).</summary>
     private const decimal MaxAmount = 99_999_999m;
@@ -302,10 +303,15 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
             return OperationResult.Conflict();
         }
 
+        // Satıcı sadece dolar girer; TL ve euro kurla hesaplanır (başka para birimi gönderilse de dikkate alınmaz).
         for (var i = 0; i < input.Prices.Count; i++)
         {
             var row = input.Prices[i];
             var amountField = $"Prices[{i}].Amount";
+            if (row.Currency != Currency.USD)
+            {
+                continue;
+            }
 
             if (row.Amount is null)
             {
@@ -338,6 +344,18 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
             catch (DomainException ex)
             {
                 return OperationResult.Fail(amountField, ex.Message);
+            }
+        }
+
+        if (await exchangeRates.EnsureAsync(cancellationToken) is { } rates)
+        {
+            try
+            {
+                product.ApplyUsdPricing(rates);
+            }
+            catch (DomainException ex)
+            {
+                return OperationResult.Fail("Prices[0].Amount", ex.Message);
             }
         }
 
@@ -546,7 +564,8 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
             return OperationResult.Conflict();
         }
 
-        if (!TryBuildAdjustments(input, out var adjustments, out var error))
+        var rates = await exchangeRates.EnsureAsync(cancellationToken);
+        if (!TryBuildAdjustments(input, rates, out var adjustments, out var error))
         {
             return error!;
         }
@@ -554,7 +573,11 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
         var swatch = NormalizeSwatch(input.SwatchHex);
         return await ApplyAsync(
             product,
-            () => product.AddOptionValue(groupId, new LocalizedText(input.LabelEn, input.LabelTr), swatch, adjustments),
+            () =>
+            {
+                product.AddOptionValue(groupId, new LocalizedText(input.LabelEn, input.LabelTr), swatch, adjustments);
+                ApplyRates(product, rates);
+            },
             cancellationToken);
     }
 
@@ -573,7 +596,8 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
             return OperationResult.Conflict();
         }
 
-        if (!TryBuildAdjustments(input, out var adjustments, out var error))
+        var rates = await exchangeRates.EnsureAsync(cancellationToken);
+        if (!TryBuildAdjustments(input, rates, out var adjustments, out var error))
         {
             return error!;
         }
@@ -581,7 +605,11 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
         var swatch = NormalizeSwatch(input.SwatchHex);
         return await ApplyAsync(
             product,
-            () => product.UpdateOptionValue(groupId, valueId, new LocalizedText(input.LabelEn, input.LabelTr), swatch, input.SortOrder, input.IsAvailable, adjustments),
+            () =>
+            {
+                product.UpdateOptionValue(groupId, valueId, new LocalizedText(input.LabelEn, input.LabelTr), swatch, input.SortOrder, input.IsAvailable, adjustments);
+                ApplyRates(product, rates);
+            },
             cancellationToken);
     }
 
@@ -736,7 +764,17 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
     private static string? NormalizeSwatch(string? swatchHex) =>
         string.IsNullOrWhiteSpace(swatchHex) ? null : swatchHex.Trim();
 
-    private static bool TryBuildAdjustments(OptionValueInput input, out List<Money> adjustments, out OperationResult? error)
+    /// <summary>Kur alınabildiyse TL/euro fiyatlarını ve seçenek farklarını dolardan hesaplar.</summary>
+    private static void ApplyRates(Product product, ExchangeRates? rates)
+    {
+        if (rates is not null)
+        {
+            product.ApplyUsdPricing(rates);
+        }
+    }
+
+    /// <summary>Seçenek fiyat farkı sadece dolar olarak alınır; kur varsa TL/euro karşılığı da hesaplanıp eklenir.</summary>
+    private static bool TryBuildAdjustments(OptionValueInput input, ExchangeRates? rates, out List<Money> adjustments, out OperationResult? error)
     {
         adjustments = [];
         error = null;
@@ -744,7 +782,7 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
         for (var i = 0; i < input.Adjustments.Count; i++)
         {
             var row = input.Adjustments[i];
-            if (row.Amount is not { } amount)
+            if (row.Currency != Currency.USD || row.Amount is not { } amount)
             {
                 continue;
             }
@@ -756,6 +794,10 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
             }
 
             adjustments.Add(new Money(amount, row.Currency));
+            if (rates is not null)
+            {
+                adjustments.AddRange(UsdPricing.Derived.Select(c => new Money(UsdPricing.Convert(amount, c, rates), c)));
+            }
         }
 
         return true;

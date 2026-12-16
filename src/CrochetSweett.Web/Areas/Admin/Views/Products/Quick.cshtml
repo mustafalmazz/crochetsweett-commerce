@@ -10,10 +10,10 @@
 
     var nameError = ErrorOf("NameTr");
     var categoryError = ErrorOf("CategoryId");
-    var priceError = ErrorOf("PriceTry");
-    var priceText = ViewData.ModelState.TryGetValue("PriceTry", out var priceEntry) && priceEntry.AttemptedValue is { } attempted
+    var priceError = ErrorOf("PriceUsd");
+    var priceText = ViewData.ModelState.TryGetValue("PriceUsd", out var priceEntry) && priceEntry.AttemptedValue is { } attempted
         ? attempted
-        : Model.Input.PriceTry?.ToString("0.##", tr) ?? string.Empty;
+        : Model.Input.PriceUsd?.ToString("0.##", tr) ?? string.Empty;
 }
 
 <div class="admin-page-head">
@@ -82,9 +82,9 @@ else
     </div>
 
     <div class="field">
-      <label class="field__label" for="PriceTry">Fiyatı (TL)</label>
-      <input class="input@(priceError is null ? "" : " input-validation-error")" id="PriceTry" name="PriceTry" type="text" inputmode="decimal" value="@priceText" placeholder="ör. 450" autocomplete="off" aria-invalid="@(priceError is null ? "false" : "true")" />
-      <span class="field__hint">Dolar ve avro fiyatlarını sonra &quot;Fiyatlar&quot; bölümünden girersiniz.</span>
+      <label class="field__label" for="PriceUsd">Fiyatı (dolar, $)</label>
+      <input class="input@(priceError is null ? "" : " input-validation-error")" id="PriceUsd" name="PriceUsd" type="text" inputmode="decimal" value="@priceText" placeholder="ör. 25" autocomplete="off" data-usd-price aria-invalid="@(priceError is null ? "false" : "true")" />
+      <partial name="_UsdHint" />
       @if (priceError is not null)
       {
         <span class="field__error" role="alert">@priceError</span>

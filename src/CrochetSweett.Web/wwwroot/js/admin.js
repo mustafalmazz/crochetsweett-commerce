@@ -264,3 +264,55 @@
         });
     }
 })();
+
+// Dolar fiyatı yazılırken TL/euro karşılığını gösterir. Yuvarlama sunucudakiyle aynı (UsdPricing):
+// TL 100 ve üstünde 10'un katına, altında tama; euro tama yukarı.
+(function () {
+    'use strict';
+
+    function convert(usd, perUsd, isTry) {
+        if (!usd) {
+            return 0;
+        }
+        var raw = usd * perUsd;
+        var step = isTry && raw >= 100 ? 10 : 1;
+        return Math.ceil(raw / step - 1e-9) * step;
+    }
+
+    function parse(text) {
+        var value = String(text || '').trim().replace(/\s/g, '');
+        if (!value) {
+            return NaN;
+        }
+        // "1.250,50" ve "1,250.50" ikisi de: son ayraç ondalık sayılır.
+        var lastComma = value.lastIndexOf(',');
+        var lastDot = value.lastIndexOf('.');
+        var decimal = lastComma > lastDot ? ',' : '.';
+        var thousands = decimal === ',' ? /\./g : /,/g;
+        return Number(value.replace(thousands, '').replace(decimal, '.'));
+    }
+
+    function update(input) {
+        var scope = input.closest('.field, td, tr, fieldset, form');
+        var hint = scope ? scope.querySelector('[data-usd-preview]') : null;
+        var rates = document.querySelector('[data-usd-rates]');
+        if (!hint || !rates) {
+            return;
+        }
+        var usd = parse(input.value);
+        if (!(usd > 0)) {
+            hint.textContent = '';
+            return;
+        }
+        var nf = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
+        hint.textContent = '≈ ₺' + nf.format(convert(usd, Number(rates.getAttribute('data-try')), true)) +
+            ' · €' + nf.format(convert(usd, Number(rates.getAttribute('data-eur')), false));
+    }
+
+    document.addEventListener('input', function (event) {
+        if (event.target instanceof HTMLInputElement && event.target.hasAttribute('data-usd-price')) {
+            update(event.target);
+        }
+    });
+    document.querySelectorAll('input[data-usd-price]').forEach(update);
+}());

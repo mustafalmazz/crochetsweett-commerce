@@ -1,3 +1,4 @@
+using CrochetSweett.Application.Pricing;
 using CrochetSweett.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -32,8 +33,12 @@ public class SiteFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Images:AllowLocalFallback", "true");
         builder.UseSetting("Jobs:Key", JobKey);
         builder.UseSetting("RateLimits:FormScale", "100");
+        builder.ConfigureTestServices(services => services.AddSingleton<IExchangeRateSource>(Rates));
         builder.ConfigureTestServices(ConfigureServices);
     }
+
+    /// <summary>Sahte kur kaynağı (TCMB'ye gidilmez).</summary>
+    public FakeExchangeRateSource Rates { get; } = new();
 
     /// <summary>Türeyen fixture'lar servisleri sahteleriyle değiştirir (ör. ödeme sağlayıcısı).</summary>
     protected virtual void ConfigureServices(IServiceCollection services)

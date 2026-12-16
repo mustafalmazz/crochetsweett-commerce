@@ -7,6 +7,7 @@ using CrochetSweett.Application.Maintenance;
 using CrochetSweett.Application.Notifications;
 using CrochetSweett.Application.Ordering;
 using CrochetSweett.Application.Payments;
+using CrochetSweett.Application.Pricing;
 using CrochetSweett.Application.Shopping;
 using CrochetSweett.Infrastructure.Activity;
 using CrochetSweett.Infrastructure.Catalog;
@@ -20,6 +21,7 @@ using CrochetSweett.Infrastructure.Maintenance;
 using CrochetSweett.Infrastructure.Ordering;
 using CrochetSweett.Infrastructure.Payments;
 using CrochetSweett.Infrastructure.Persistence;
+using CrochetSweett.Infrastructure.Pricing;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -130,6 +132,9 @@ public static class DependencyInjection
             client.Timeout = TimeSpan.FromSeconds(30);
         });
         services.AddScoped<IPaymentService, PaymentService>();
+        // Fiyatlar dolar girilir; TL/euro TCMB kuruyla hesaplanır.
+        services.AddHttpClient<IExchangeRateSource, TcmbRateSource>(client => client.Timeout = TimeSpan.FromSeconds(15));
+        services.AddScoped<IExchangeRateService, ExchangeRateService>();
         services.AddScoped<IMaintenanceService, MaintenanceService>();
         services.AddScoped<ISiteReadiness, SiteReadiness>();
 

@@ -241,33 +241,36 @@
 @* c) Fiyatlar *@
 <form id="prices" method="post" asp-action="Prices" asp-route-id="@product.Id" class="panel stack stack--lg" novalidate aria-labelledby="prices-title" data-dirty-watch data-tab-panel>
   <h2 id="prices-title" class="small eyebrow">Fiyatlar</h2>
-  <p class="field__hint">Her para birimi ayrı girilir, kur dönüşümü yapılmaz. Boş bırakılan para biriminde ürün satılamaz. Eski fiyat (opsiyonel) indirim gösterimi içindir ve satış fiyatından büyük olmalıdır.</p>
+  @{
+    // Satıcı sadece dolar girer; TL ve euro fiyatları kurla hesaplanıp saklanır (UsdPricing).
+    var usdRow = Model.Prices.FirstOrDefault(p => p.Currency == Currency.USD);
+    var derived = Model.Prices.Where(p => p.Currency != Currency.USD && p.Amount is not null).ToList();
+  }
+  <p class="field__hint">Fiyatı dolar olarak girin. TL ve euro fiyatı Merkez Bankası kuruyla otomatik hesaplanır ve kur değiştikçe kendiliğinden güncellenir.</p>
   <input type="hidden" name="Version" value="@product.Version" />
+  <input type="hidden" name="Prices[0].Currency" value="@Currency.USD" />
 
-  <div class="form-grid">
-    @for (var i = 0; i < Model.Prices.Count; i++)
-    {
-      var row = Model.Prices[i];
-      <input type="hidden" name="Prices[@i].Currency" value="@row.Currency" />
-      <label class="field">
-        <span class="field__label">Fiyat (@row.Currency)</span>
-        <input class="input" type="text" inputmode="decimal" name="Prices[@i].Amount" value="@AmountText($"Prices[{i}].Amount", row.Amount)" autocomplete="off" />
-      </label>
-    }
+  <div class="field">
+    <label class="field__label" for="price-usd">Fiyat (dolar, $)</label>
+    <input class="input" id="price-usd" type="text" inputmode="decimal" name="Prices[0].Amount" value="@AmountText("Prices[0].Amount", usdRow?.Amount)" placeholder="ör. 25" autocomplete="off" data-usd-price />
+    <partial name="_UsdHint" />
   </div>
+  @if (derived.Count > 0)
+  {
+    <p class="small muted">Şu an vitrinde:
+      @string.Join(" · ", derived.Select(p => CrochetSweett.Web.Pricing.MoneyFormatter.Format(new Money(p.Amount!.Value, p.Currency), tr)))
+    </p>
+  }
 
-  @* Eski fiyat (indirim gösterimi) seyrek kullanılır; kapalı <details> içindeki alanlar yine gönderilir. *@
+  @* Eski fiyat (indirim gösterimi) seyrek kullanılır; kapalı <details> içindeki alan yine gönderilir. *@
   <details class="advanced" open="@CompareAtOpen()">
     <summary class="advanced__summary">Gelişmiş: eski fiyat (indirim göstermek için)</summary>
-    <div class="form-grid advanced__body">
-      @for (var i = 0; i < Model.Prices.Count; i++)
-      {
-        var row = Model.Prices[i];
-        <label class="field">
-          <span class="field__label">Eski fiyat (@row.Currency)</span>
-          <input class="input" type="text" inputmode="decimal" name="Prices[@i].CompareAtAmount" value="@AmountText($"Prices[{i}].CompareAtAmount", row.CompareAtAmount)" autocomplete="off" />
-        </label>
-      }
+    <div class="advanced__body">
+      <label class="field">
+        <span class="field__label">Eski fiyat (dolar, $)</span>
+        <input class="input" type="text" inputmode="decimal" name="Prices[0].CompareAtAmount" value="@AmountText("Prices[0].CompareAtAmount", usdRow?.CompareAtAmount)" autocomplete="off" />
+        <span class="field__hint">Satış fiyatından büyük olmalı; vitrinde üstü çizili görünür.</span>
+      </label>
     </div>
   </details>
 

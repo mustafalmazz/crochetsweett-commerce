@@ -213,6 +213,48 @@ public sealed class Product : Entity, IAuditable
 
     public Money? BasePriceIn(Currency currency) => _prices.FirstOrDefault(p => p.Currency == currency)?.Price;
 
+    /// <summary>
+    /// TL ve euro fiyatlarını (fiyat, eski fiyat, seçenek farkları) dolar fiyatından kurla yeniden hesaplar.
+    /// Dolar fiyatı yoksa hesaplanan fiyatlar da kalkar. Bir şey değiştiyse true.
+    /// </summary>
+    public bool ApplyUsdPricing(ExchangeRates rates)
+    {
+        ArgumentNullException.ThrowIfNull(rates);
+        var changed = false;
+        var usd = _prices.FirstOrDefault(p => p.Currency == Currency.USD);
+        foreach (var currency in UsdPricing.Derived)
+        {
+            var existing = _prices.FirstOrDefault(p => p.Currency == currency);
+            if (usd is null)
+            {
+                if (existing is not null)
+                {
+                    _prices.Remove(existing);
+                    changed = true;
+                }
+
+                continue;
+            }
+
+            var amount = UsdPricing.Convert(usd.Amount, currency, rates);
+            var compare = UsdPricing.ConvertCompareAt(usd.CompareAtAmount, amount, currency, rates);
+            if (existing is not null && existing.Amount == amount && existing.CompareAtAmount == compare)
+            {
+                continue;
+            }
+
+            SetPrice(currency, amount, compare);
+            changed = true;
+        }
+
+        foreach (var value in _optionGroups.SelectMany(g => g.Values))
+        {
+            changed |= value.ApplyUsdPricing(rates);
+        }
+
+        return changed;
+    }
+
     // ---- Görseller
 
     public ProductImage AddImage(string publicId, int width, int height, LocalizedText? alt = null)

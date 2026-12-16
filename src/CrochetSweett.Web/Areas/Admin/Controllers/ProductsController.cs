@@ -66,14 +66,14 @@ public sealed class ProductsController(IProductAdminService products, ICategoryA
     public async Task<IActionResult> Create(CancellationToken cancellationToken) =>
         View(new ProductCreatePage { Input = new ProductCreateInput(), Categories = await categories.ListAsync(cancellationToken) });
 
-    // ---- Hızlı ekleme (telefondan: fotoğraf + ad + kategori + TL fiyatı → taslak)
+    // ---- Hızlı ekleme (telefondan: fotoğraf + ad + kategori + dolar fiyatı → taslak; TL/euro kurla hesaplanır)
 
     [HttpGet]
     public async Task<IActionResult> Quick(CancellationToken cancellationToken) =>
         View(new ProductQuickPage { Input = new ProductQuickInput(), Categories = await categories.ListAsync(cancellationToken) });
 
     /// <summary>
-    /// Tek formdan taslak oluşturur: ürün, açıklama, TRY fiyatı, sonra fotoğraflar sırayla (mevcut AddImageAsync yolu).
+    /// Tek formdan taslak oluşturur: ürün, açıklama, dolar fiyatı (TL/euro kurla), sonra fotoğraflar sırayla (mevcut AddImageAsync yolu).
     /// Ürün oluştuktan sonraki adımlardan biri başarısız olursa ürün yine kalır; sorun düzenleme sayfasında uyarı olarak gösterilir.
     /// </summary>
     [HttpPost]
@@ -85,14 +85,14 @@ public sealed class ProductsController(IProductAdminService products, ICategoryA
         var files = photos?.Where(f => f.Length > 0).ToList() ?? [];
         var name = input.NameTr?.Trim() ?? string.Empty;
 
-        if (ModelState.TryGetValue(nameof(ProductQuickInput.PriceTry), out var priceEntry) && priceEntry.Errors.Count > 0)
+        if (ModelState.TryGetValue(nameof(ProductQuickInput.PriceUsd), out var priceEntry) && priceEntry.Errors.Count > 0)
         {
             priceEntry.Errors.Clear();
-            ModelState.AddModelError(nameof(ProductQuickInput.PriceTry), "Fiyatı rakamla yazın, örneğin 450 ya da 450,50.");
+            ModelState.AddModelError(nameof(ProductQuickInput.PriceUsd), "Fiyatı rakamla yazın, örneğin 25 ya da 24,50.");
         }
-        else if (input.PriceTry is <= 0)
+        else if (input.PriceUsd is <= 0)
         {
-            ModelState.AddModelError(nameof(ProductQuickInput.PriceTry), "Fiyat sıfırdan büyük olmalı.");
+            ModelState.AddModelError(nameof(ProductQuickInput.PriceUsd), "Fiyat sıfırdan büyük olmalı.");
         }
 
         if (name.Length == 0)
@@ -131,11 +131,11 @@ public sealed class ProductsController(IProductAdminService products, ICategoryA
             }
         }
 
-        if (input.PriceTry is { } price && await products.GetAsync(id, cancellationToken) is { } forPrice)
+        if (input.PriceUsd is { } price && await products.GetAsync(id, cancellationToken) is { } forPrice)
         {
             var priced = await products.SetPricesAsync(
                 id,
-                new ProductPricesInput { Version = forPrice.Version, Prices = [new PriceInput { Currency = Currency.TRY, Amount = price }] },
+                new ProductPricesInput { Version = forPrice.Version, Prices = [new PriceInput { Currency = Currency.USD, Amount = price }] },
                 cancellationToken);
             if (!priced.Succeeded)
             {
@@ -400,8 +400,8 @@ public sealed class ProductQuickInput
 
     public string? NameTr { get; set; }
 
-    /// <summary>TL fiyatı; "450", "450,50", "1.250,50" gibi yazımlar kabul edilir.</summary>
-    public decimal? PriceTry { get; set; }
+    /// <summary>Dolar fiyatı; "25", "24,50", "24.50" gibi yazımlar kabul edilir. TL ve euro fiyatı kurla hesaplanır.</summary>
+    public decimal? PriceUsd { get; set; }
 
     public string? DescriptionTr { get; set; }
 }

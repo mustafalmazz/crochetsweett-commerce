@@ -224,6 +224,34 @@ public sealed class OptionValue : Entity
         }
     }
 
+    /// <summary>Fiyat farkını dolar farkından kurla hesaplar (dolar farkı yoksa ya da 0 ise fark yok). Değiştiyse true.</summary>
+    internal bool ApplyUsdPricing(ExchangeRates rates)
+    {
+        var usd = _prices.FirstOrDefault(p => p.Currency == Currency.USD);
+        if (usd is null || usd.Amount == 0)
+        {
+            if (_prices.Count == 0)
+            {
+                return false;
+            }
+
+            _prices.Clear();
+            return true;
+        }
+
+        var wanted = Enum.GetValues<Currency>()
+            .Select(c => new Money(UsdPricing.Convert(usd.Amount, c, rates), c))
+            .ToList();
+        if (_prices.Count == wanted.Count && wanted.All(w => _prices.Any(p => p.Currency == w.Currency && p.Amount == w.Amount)))
+        {
+            return false;
+        }
+
+        _prices.Clear();
+        _prices.AddRange(wanted.Select(w => new OptionValuePrice(w)));
+        return true;
+    }
+
     /// <summary>Fark ya hiç girilmemiş ya da her para biriminde girilmiş mi.</summary>
     internal static bool AdjustmentsCoverAllOrNone(int adjustmentCount) =>
         adjustmentCount == 0 || adjustmentCount == Enum.GetValues<Currency>().Length;
