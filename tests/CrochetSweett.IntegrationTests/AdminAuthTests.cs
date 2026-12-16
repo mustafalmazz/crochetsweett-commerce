@@ -55,6 +55,45 @@ public sealed class AdminAuthTests(SiteFactory factory) : IClassFixture<SiteFact
         Assert.Contains("E-posta veya şifre hatalı.", html, StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// Oturum çerezi SameSite=Strict olduğu için dışarıdan bir bağlantıyla gelince giriş formu "oturumsuz" görünür; form
+    /// gönderilince çerez gider. Bu durumda 400 değil, doğrudan panele geçilmeli.
+    /// </summary>
+    [Fact]
+    public async Task Login_form_rendered_without_the_session_cookie_goes_to_the_panel_when_already_signed_in()
+    {
+        var client = factory.CreateBrowser();
+        var anonymousToken = await Forms.GetAntiforgeryTokenAsync(client, "/admin/account/login");
+        using (var login = await PostLoginAsync(client, SiteFactory.AdminEmail, SiteFactory.AdminPassword))
+        {
+            Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
+        }
+
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Email"] = SiteFactory.AdminEmail,
+            ["Password"] = "yanlış-olsa-da-fark-etmez",
+            ["__RequestVerificationToken"] = anonymousToken,
+        });
+        using var response = await client.PostAsync("/admin/account/login", form);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("/admin", response.Headers.Location?.OriginalString.TrimEnd('/'), StringComparer.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Login_without_a_form_token_is_rejected()
+    {
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["Email"] = SiteFactory.AdminEmail,
+            ["Password"] = SiteFactory.AdminPassword,
+        });
+        using var response = await factory.CreateBrowser().PostAsync("/admin/account/login", form);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     private static async Task<HttpResponseMessage> PostLoginAsync(HttpClient client, string email, string password)
     {
         var token = await Forms.GetAntiforgeryTokenAsync(client, "/admin/account/login");

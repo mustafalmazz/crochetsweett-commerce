@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using CrochetSweett.Application.Activity;
 using CrochetSweett.Web.Activity;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -9,7 +10,7 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace CrochetSweett.Web.Areas.Admin.Controllers;
 
 [AllowAnonymous]
-public sealed class AccountController(SignInManager<IdentityUser> signInManager, IActivityLog activity) : AdminControllerBase
+public sealed class AccountController(SignInManager<IdentityUser> signInManager, IActivityLog activity, IAntiforgery antiforgery) : AdminControllerBase
 {
     public const string LoginRateLimitPolicy = "admin-login";
 
@@ -24,11 +25,27 @@ public sealed class AccountController(SignInManager<IdentityUser> signInManager,
         return View(new LoginInput { ReturnUrl = returnUrl });
     }
 
+    /// <remarks>
+    /// Oturum çerezi SameSite=Strict: panele dışarıdan bir bağlantıyla (WhatsApp, e-posta) gelince ilk istekte gönderilmez ve
+    /// açık oturum varken giriş formu görünür. Form gönderilince çerez gider; form anahtarı "oturumsuz" üretildiği için
+    /// standart doğrulama 400 verirdi. Oturum zaten açıksa doğrudan panele geçilir; değilse anahtar burada doğrulanır.
+    /// </remarks>
     [HttpPost]
+    [IgnoreAntiforgeryToken]
     [EnableRateLimiting(LoginRateLimitPolicy)]
     public async Task<IActionResult> Login(LoginInput input)
     {
         ArgumentNullException.ThrowIfNull(input);
+
+        if (User.Identity?.IsAuthenticated == true)
+        {
+            return RedirectToLocal(input.ReturnUrl);
+        }
+
+        if (!await antiforgery.IsRequestValidAsync(HttpContext))
+        {
+            return BadRequest();
+        }
 
         if (!ModelState.IsValid)
         {
