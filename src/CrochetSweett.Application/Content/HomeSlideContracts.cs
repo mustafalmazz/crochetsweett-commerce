@@ -1,3 +1,4 @@
+using CrochetSweett.Application.Catalog;
 using CrochetSweett.Application.Common;
 using CrochetSweett.Domain.Content;
 
@@ -23,6 +24,9 @@ public interface IHomeSlideService
     Task<OperationResult> UpdateAsync(int id, HomeSlideInput input, Stream? image, string? fileName, CancellationToken cancellationToken = default);
 
     Task<OperationResult> DeleteAsync(int id, CancellationToken cancellationToken = default);
+
+    /// <summary>Görseli vitrinde bir sıra yukarı/aşağı taşır (komşuyla yer değiştirir; uçta değişiklik olmaz).</summary>
+    Task<OperationResult> MoveAsync(int id, MoveDirection direction, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Url: geniş görsel (ImageSize.Detail); Link + slug ile adres Web katmanında kurulur.</summary>
@@ -63,7 +67,8 @@ public sealed class HomeSlideInput
 
     public int? ProductId { get; set; }
 
-    public int SortOrder { get; set; }
+    /// <summary>Formda gösterilmez; gönderilmezse (null) yeni görsel sona eklenir, mevcut görselin sırası korunur.</summary>
+    public int? SortOrder { get; set; }
 
     public bool IsActive { get; set; } = true;
 }

@@ -1,0 +1,28 @@
+@using CrochetSweett.Application.Catalog
+@model MoveButtonsModel
+@{
+    // Düğmenin görünen etiketi ok; ekran okuyucu için erişilebilir ad "Yukarı taşı" / "Aşağı taşı".
+    // Denetleyici verilmediyse içinde bulunulan sayfanınki (boş bırakılırsa adres varsayılan denetleyiciye gider).
+    var controller = Model.Controller ?? ViewContext.RouteData.Values["controller"]?.ToString();
+    var directions = new[]
+    {
+        (Direction: MoveDirection.Up, Label: "Yukarı taşı", Arrow: "↑", Enabled: Model.CanMoveUp),
+        (Direction: MoveDirection.Down, Label: "Aşağı taşı", Arrow: "↓", Enabled: Model.CanMoveDown),
+    };
+}
+<div class="move-buttons">
+    @foreach (var item in directions)
+    {
+        <form method="post" asp-controller="@controller" asp-action="@Model.Action" asp-route-id="@Model.Id">
+            <input type="hidden" name="direction" value="@item.Direction" />
+            @if (Model.Fields is not null)
+            {
+                @foreach (var field in Model.Fields)
+                {
+                    <input type="hidden" name="@field.Key" value="@field.Value" />
+                }
+            }
+            <button type="submit" class="btn btn--outline btn--sm btn--move" aria-label="@item.Label" title="@item.Label" disabled="@(!item.Enabled)">@item.Arrow</button>
+        </form>
+    }
+</div>

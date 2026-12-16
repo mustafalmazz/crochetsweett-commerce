@@ -8,11 +8,31 @@ namespace CrochetSweett.Web.Areas.Admin.Controllers;
 /// Kargo ücretleri: her bölge için üç para biriminde sabit ücret ve isteğe bağlı "şu tutarın üstü ücretsiz" sınırı.
 /// Bölgeler (Türkiye, Avrupa, ABD-Kanada, dünya) sabittir; satıcı sadece ücretleri düzenler.
 /// </summary>
-public sealed class ShippingController(IShippingAdminService shipping) : AdminControllerBase
+public sealed class ShippingController(IShippingAdminService shipping, IShippingZoneCountryService zoneCountries) : AdminControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken) =>
         View(new ShippingPageModel(await shipping.ListAsync(cancellationToken), null, null));
+
+    /// <summary>Bölgenin ülkelerini ülke adlarıyla seçilen işaret kutularından kaydeder (kodlar formda gizli değer olarak gelir).</summary>
+    [HttpPost]
+    public async Task<IActionResult> SaveCountries(int id, string[]? countries, CancellationToken cancellationToken)
+    {
+        var result = await zoneCountries.SaveCountriesAsync(id, countries ?? [], cancellationToken);
+        if (result.IsNotFound)
+        {
+            return NotFound();
+        }
+
+        if (!Apply(result))
+        {
+            return View("Index", new ShippingPageModel(await shipping.ListAsync(cancellationToken), null, null, id, countries ?? []));
+        }
+
+        var zones = await shipping.ListAsync(cancellationToken);
+        Flash($"\"{zones.First(z => z.Id == id).Name}\" bölgesinin ülkeleri kaydedildi.");
+        return RedirectToAction(nameof(Index));
+    }
 
     [HttpPost]
     public async Task<IActionResult> Save(int id, ShippingRatesForm form, CancellationToken cancellationToken)
@@ -77,4 +97,9 @@ public sealed class ShippingRatesForm
 }
 
 /// <summary>Sayfa modeli. Kayıt başarısızsa hatalı bölgenin formu girilen değerlerle yeniden gösterilir.</summary>
-public sealed record ShippingPageModel(IReadOnlyList<ShippingZoneAdminView> Zones, int? FailedZoneId, ShippingRatesForm? FailedForm);
+public sealed record ShippingPageModel(
+    IReadOnlyList<ShippingZoneAdminView> Zones,
+    int? FailedZoneId,
+    ShippingRatesForm? FailedForm,
+    int? FailedCountriesZoneId = null,
+    IReadOnlyList<string>? FailedCountries = null);

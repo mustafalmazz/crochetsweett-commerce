@@ -9,7 +9,6 @@
     var details = Model.Details;
     var currencies = Enum.GetValues<Currency>();
     var tr = CultureInfo.GetCultureInfo("tr-TR");
-    const string DefaultSwatch = "#B8336A"; // renk seçicinin başlangıç değeri (marka rengi)
     ViewData["Title"] = string.IsNullOrWhiteSpace(product.Details.NameTr) ? "Ürünü düzenle" : product.Details.NameTr;
 
     // Başarısız POST'ta kullanıcının yazdığı ham metin korunur; yoksa değer tr kültüründe "0.##" ile yazılır.
@@ -133,11 +132,17 @@
     }
     @if (product.Status != ProductStatus.Archived)
     {
-      <form method="post" asp-action="Status" asp-route-id="@product.Id">
-        <input type="hidden" name="Version" value="@product.Version" />
-        <input type="hidden" name="change" value="@nameof(ProductStatusChange.Archive)" />
-        <button type="submit" class="btn btn--outline btn--sm">Arşivle</button>
-      </form>
+      <details class="disclosure">
+        <summary class="btn btn--outline btn--sm">Arşivle</summary>
+        <div class="disclosure__panel stack">
+          <p>Ürün vitrinden kalkar ve arşive alınır. Emin misiniz?</p>
+          <form method="post" asp-action="Status" asp-route-id="@product.Id">
+            <input type="hidden" name="Version" value="@product.Version" />
+            <input type="hidden" name="change" value="@nameof(ProductStatusChange.Archive)" />
+            <button type="submit" class="btn btn--primary btn--sm">Evet, arşivle</button>
+          </form>
+        </div>
+      </details>
     }
   </div>
 </section>
@@ -214,11 +219,6 @@
   <details class="advanced" open="@(SlugHasError("SlugTr") || SlugHasError("SlugEn"))">
     <summary class="advanced__summary">Gelişmiş</summary>
     <div class="form-grid advanced__body">
-      <label class="field">
-        <span class="field__label">Sıra</span>
-        <input class="input" type="number" name="SortOrder" value="@details.SortOrder" min="0" max="999" />
-        <span class="field__hint">Küçük sayı önce gelir.</span>
-      </label>
       <label class="field">
         <span class="field__label">Adres (Türkçe)</span>
         <input class="input" name="SlugTr" value="@details.SlugTr" maxlength="80" />
@@ -314,24 +314,7 @@
           </form>
 
           <div class="cluster">
-            @if (i > 0)
-            {
-              <form method="post" asp-action="MoveImage" asp-route-id="@product.Id">
-                <input type="hidden" name="Version" value="@product.Version" />
-                <input type="hidden" name="imageId" value="@image.Id" />
-                <input type="hidden" name="direction" value="@nameof(MoveDirection.Up)" />
-                <button type="submit" class="btn btn--outline btn--sm" aria-label="Öne al">↑</button>
-              </form>
-            }
-            @if (i < product.Images.Count - 1)
-            {
-              <form method="post" asp-action="MoveImage" asp-route-id="@product.Id">
-                <input type="hidden" name="Version" value="@product.Version" />
-                <input type="hidden" name="imageId" value="@image.Id" />
-                <input type="hidden" name="direction" value="@nameof(MoveDirection.Down)" />
-                <button type="submit" class="btn btn--outline btn--sm" aria-label="Arkaya al">↓</button>
-              </form>
-            }
+            @await Html.PartialAsync("_MoveButtons", new MoveButtonsModel(nameof(ProductsController.MoveImage), product.Id, i > 0, i < product.Images.Count - 1, new Dictionary<string, string> { ["Version"] = product.Version, ["imageId"] = image.Id.ToString(CultureInfo.InvariantCulture) }))
             @await Html.PartialAsync("_ConfirmDelete", new ConfirmDeleteModel("RemoveImage", product.Id, product.Version, "Sil", ImageId: image.Id))
           </div>
         </div>
@@ -358,9 +341,14 @@
     <p class="field__hint">Renk, boyut gibi seçimler. Bir değerde fiyat farkı girerseniz tüm para birimlerinde girilmelidir (fark yoksa hepsini boş bırakın).</p>
   </div>
 
-  @foreach (var group in product.OptionGroups)
+  @for (var g = 0; g < product.OptionGroups.Count; g++)
   {
+    var group = product.OptionGroups[g];
     <div class="panel stack stack--lg">
+      <div class="cluster">
+        <span class="field__label">Grup sırası</span>
+        @await Html.PartialAsync("_MoveButtons", new MoveButtonsModel(nameof(ProductsController.MoveGroup), product.Id, g > 0, g < product.OptionGroups.Count - 1, new Dictionary<string, string> { ["Version"] = product.Version, ["groupId"] = group.Id.ToString(CultureInfo.InvariantCulture) }))
+      </div>
       <form method="post" asp-action="UpdateGroup" asp-route-id="@product.Id" class="stack" novalidate>
         <input type="hidden" name="Version" value="@product.Version" />
         <input type="hidden" name="groupId" value="@group.Id" />
@@ -372,18 +360,6 @@
           <label class="field">
             <span class="field__label">Grup adı (İngilizce)</span>
             <input class="input" name="NameEn" value="@group.NameEn" maxlength="80" />
-          </label>
-          <label class="field">
-            <span class="field__label">Görünüm</span>
-            <select class="select" name="Display">
-              <option value="@nameof(OptionDisplay.Dropdown)" selected="@(group.Display == OptionDisplay.Dropdown)">Açılır liste</option>
-              <option value="@nameof(OptionDisplay.Swatch)" selected="@(group.Display == OptionDisplay.Swatch)">Renk kutucukları</option>
-              <option value="@nameof(OptionDisplay.Buttons)" selected="@(group.Display == OptionDisplay.Buttons)">Düğmeler</option>
-            </select>
-          </label>
-          <label class="field">
-            <span class="field__label">Sıra</span>
-            <input class="input" type="number" name="SortOrder" value="@group.SortOrder" min="0" max="999" />
           </label>
           <div class="field field--end">
             <label class="check"><input type="checkbox" name="IsRequired" value="true" checked="@group.IsRequired" /> Zorunlu</label>
@@ -404,9 +380,11 @@
           <p class="field__hint">Bu grupta henüz değer yok.</p>
         }
 
-        @foreach (var value in group.Values)
+        @for (var v = 0; v < group.Values.Count; v++)
         {
+          var value = group.Values[v];
           <div class="option-value">
+            @await Html.PartialAsync("_MoveButtons", new MoveButtonsModel(nameof(ProductsController.MoveValue), product.Id, v > 0, v < group.Values.Count - 1, new Dictionary<string, string> { ["Version"] = product.Version, ["groupId"] = group.Id.ToString(CultureInfo.InvariantCulture), ["valueId"] = value.Id.ToString(CultureInfo.InvariantCulture) }))
             <form method="post" asp-action="UpdateValue" asp-route-id="@product.Id" class="stack" novalidate>
               <input type="hidden" name="Version" value="@product.Version" />
               <input type="hidden" name="groupId" value="@group.Id" />
@@ -420,18 +398,8 @@
                   <span class="field__label">Etiket (İngilizce)</span>
                   <input class="input" name="LabelEn" value="@value.LabelEn" maxlength="80" />
                 </label>
-                @if (group.Display == OptionDisplay.Swatch)
-                {
-                  @* Renk sadece renk kutucuğu gruplarında; diğerlerinde alan gönderilmez (renk yok). *@
-                  <label class="field">
-                    <span class="field__label">Renk</span>
-                    <input class="input input--color" type="color" name="SwatchHex" value="@(value.SwatchHex ?? DefaultSwatch)" />
-                  </label>
-                }
-                <label class="field">
-                  <span class="field__label">Sıra</span>
-                  <input class="input" type="number" name="SortOrder" value="@value.SortOrder" min="0" max="999" />
-                </label>
+                @* Renk her değerde seçilebilir (renksiz de olabilir); grubun görünümü renklere göre kendiliğinden belirlenir. *@
+                @await Html.PartialAsync("_SwatchPicker", new SwatchPickerModel("swatch-" + value.Id.ToString(CultureInfo.InvariantCulture), value.SwatchHex))
                 @for (var j = 0; j < currencies.Length; j++)
                 {
                   var adjustment = value.Adjustments.FirstOrDefault(a => a.Currency == currencies[j]);
@@ -467,13 +435,7 @@
               <span class="field__label">Etiket (İngilizce)</span>
               <input class="input" name="LabelEn" maxlength="80" />
             </label>
-            @if (group.Display == OptionDisplay.Swatch)
-            {
-              <label class="field">
-                <span class="field__label">Renk</span>
-                <input class="input input--color" type="color" name="SwatchHex" value="@DefaultSwatch" />
-              </label>
-            }
+            @await Html.PartialAsync("_SwatchPicker", new SwatchPickerModel("swatch-new-" + group.Id.ToString(CultureInfo.InvariantCulture), null))
             @for (var j = 0; j < currencies.Length; j++)
             {
               <input type="hidden" name="Adjustments[@j].Currency" value="@currencies[j]" />
@@ -502,14 +464,6 @@
       <label class="field">
         <span class="field__label">Grup adı (İngilizce)</span>
         <input class="input" name="NameEn" maxlength="80" placeholder="e.g. Color" />
-      </label>
-      <label class="field">
-        <span class="field__label">Görünüm</span>
-        <select class="select" name="Display">
-          <option value="@nameof(OptionDisplay.Dropdown)">Açılır liste</option>
-          <option value="@nameof(OptionDisplay.Swatch)">Renk kutucukları</option>
-          <option value="@nameof(OptionDisplay.Buttons)">Düğmeler</option>
-        </select>
       </label>
       <div class="field field--end">
         <label class="check"><input type="checkbox" name="IsRequired" value="true" /> Zorunlu</label>

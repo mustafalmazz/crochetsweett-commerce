@@ -56,7 +56,8 @@ internal sealed class CategoryAdminService(AppDbContext db) : ICategoryAdminServ
 
         try
         {
-            var category = Category.Create(name, slug, input.SortOrder, input.IsVisible);
+            var sortOrder = input.SortOrder ?? (await db.Categories.MaxAsync(c => (int?)c.SortOrder, cancellationToken) ?? -1) + 1;
+            var category = Category.Create(name, slug, sortOrder, input.IsVisible);
             db.Categories.Add(category);
             await db.SaveChangesAsync(cancellationToken);
             return OperationResult.Success(category.Id);
@@ -85,13 +86,32 @@ internal sealed class CategoryAdminService(AppDbContext db) : ICategoryAdminServ
 
         try
         {
-            category.Update(name, slug, input.SortOrder, input.IsVisible);
+            category.Update(name, slug, input.SortOrder ?? category.SortOrder, input.IsVisible);
             await db.SaveChangesAsync(cancellationToken);
             return OperationResult.Success(category.Id);
         }
         catch (DomainException ex)
         {
             return OperationResult.Fail(ex.Message);
+        }
+    }
+
+    public async Task<OperationResult> MoveAsync(int id, MoveDirection direction, CancellationToken cancellationToken = default)
+    {
+        var all = await db.Categories.OrderBy(c => c.SortOrder).ThenBy(c => c.Id).ToListAsync(cancellationToken);
+        if (!SortOrdering.Move(all, c => c.Id == id, direction, c => c.SortOrder, (c, order) => c.SetSortOrder(order)))
+        {
+            return OperationResult.NotFound();
+        }
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+            return OperationResult.Success(id);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return OperationResult.Conflict();
         }
     }
 

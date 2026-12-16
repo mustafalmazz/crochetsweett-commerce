@@ -29,6 +29,9 @@ public sealed class Category : Entity, IAuditable
         return category;
     }
 
+    /// <summary>Sıra numarasını değiştirir (yukarı/aşağı taşıma için).</summary>
+    public void SetSortOrder(int sortOrder) => SortOrder = sortOrder;
+
     public void Update(LocalizedText name, LocalizedText slug, int sortOrder, bool isVisible)
     {
         ArgumentNullException.ThrowIfNull(name);

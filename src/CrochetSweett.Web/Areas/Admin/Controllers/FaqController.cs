@@ -1,3 +1,4 @@
+using CrochetSweett.Application.Catalog;
 using CrochetSweett.Application.Content;
 using Microsoft.AspNetCore.Mvc;
 
@@ -50,6 +51,23 @@ public sealed class FaqController(ISiteContentService content) : AdminController
         }
 
         Flash(id is null ? "Soru eklendi." : "Soru kaydedildi.");
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Move(int id, MoveDirection direction, CancellationToken cancellationToken)
+    {
+        var result = await content.MoveFaqAsync(id, direction, cancellationToken);
+        if (result.IsNotFound)
+        {
+            return NotFound();
+        }
+
+        if (!Apply(result))
+        {
+            TempData[FlashKey] = string.Join(" ", result.Errors.Values);
+        }
+
         return RedirectToAction(nameof(Index));
     }
 

@@ -206,11 +206,12 @@ public sealed class AdminQuickProductTests(SiteFactory factory) : IClassFixture<
         Assert.Contains($"data-tab-key=\"product-{productId}\"", html, StringComparison.Ordinal);
         Assert.Contains($"data-edit-url=\"/admin/Products/Edit/{productId}\"", html, StringComparison.OrdinalIgnoreCase);
 
-        // Gelişmiş: iki <details>; sıra, adresler ve eski fiyat içinde (alanlar yine formda, adlar aynı).
+        // Gelişmiş: iki <details>; adresler ve eski fiyat içinde (alanlar yine formda, adlar aynı). Sıra artık formda yok (ok düğmeleri).
         Assert.Equal(2, html.Split("class=\"advanced\"").Length - 1);
         Assert.Contains("Gelişmiş", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"SortOrder\"", html, StringComparison.Ordinal);
         var firstAdvanced = html.IndexOf("class=\"advanced\"", StringComparison.Ordinal);
-        foreach (var field in new[] { "name=\"SortOrder\"", "name=\"SlugTr\"", "name=\"SlugEn\"" })
+        foreach (var field in new[] { "name=\"SlugTr\"", "name=\"SlugEn\"" })
         {
             Assert.True(html.IndexOf(field, firstAdvanced, StringComparison.Ordinal) > firstAdvanced, field + " Gelişmiş içinde olmalı.");
         }

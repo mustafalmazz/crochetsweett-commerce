@@ -14,6 +14,9 @@
             ? attempted
             : value?.ToString("0.##", tr) ?? string.Empty;
 
+    // Ülke seçim listesi Türkçe ada göre sıralı (kodlar kullanıcıya gösterilmez).
+    var countriesByName = Countries.All.OrderBy(c => c.Tr, StringComparer.Create(tr, ignoreCase: true)).ToList();
+
     decimal? Value(ShippingRatesForm form, string property) =>
         (decimal?)typeof(ShippingRatesForm).GetProperty(property)!.GetValue(form);
 }
@@ -75,4 +78,45 @@
             <button type="submit" class="btn btn--primary">Kaydet</button>
         </div>
     </form>
+
+    @if (zone.CountryCodes.Count > 0)
+    {
+        // Başarısız kayıtta seçilenler korunur; yoksa bölgenin ülkeleri işaretli gelir.
+        var failedCountries = Model.FailedCountriesZoneId == zone.Id;
+        var chosen = failedCountries && Model.FailedCountries is { } postedCountries ? postedCountries : zone.CountryCodes;
+        <form method="post" asp-action="SaveCountries" asp-route-id="@zone.Id" class="panel stack" novalidate aria-labelledby="zone-countries-@zone.Id">
+            <details class="advanced" open="@failedCountries">
+                <summary class="advanced__summary" id="zone-countries-@zone.Id">@zone.Name: ülkeleri düzenle</summary>
+                <div class="stack advanced__body">
+                    @if (failedCountries && !ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert--error" role="alert">
+                            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                            {
+                                <p>@error.ErrorMessage</p>
+                            }
+                        </div>
+                    }
+                    <p class="field__hint">Bu bölgeye ücret uygulanacak ülkeleri işaretleyin. Bir ülke aynı anda tek bölgede olabilir; başka bölgede olan ülkeler soluk görünür (önce o bölgeden çıkarın). Hiçbir bölgede olmayan ülkeler "Diğer ülkeler" ücretini öder.</p>
+                    <label class="field">
+                        <span class="field__label">Ülke ara</span>
+                        <input class="input" type="search" data-filter-input="#countries-@zone.Id" autocomplete="off" placeholder="Ülke adı yazın…" />
+                    </label>
+                    <div class="country-list" id="countries-@zone.Id" role="group" aria-label="Ülkeler">
+                        @foreach (var country in countriesByName)
+                        {
+                            var owner = Model.Zones.FirstOrDefault(z => z.Id != zone.Id && z.CountryCodes.Contains(country.Code, StringComparer.Ordinal));
+                            <label class="check country-list__item" data-filter-item="@country.Tr.ToLower(tr)">
+                                <input type="checkbox" name="countries" value="@country.Code" checked="@(chosen.Contains(country.Code, StringComparer.Ordinal))" disabled="@(owner is not null)" />
+                                @(country.Tr + (owner is null ? string.Empty : $" ({owner.Name})"))
+                            </label>
+                        }
+                    </div>
+                </div>
+            </details>
+            <div class="cluster form-actions">
+                <button type="submit" class="btn btn--primary">Ülkeleri kaydet</button>
+            </div>
+        </form>
+    }
 }

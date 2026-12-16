@@ -61,14 +61,14 @@
         <div class="form-grid">
             <label class="field">
                 <span class="field__label">Düğme nereye gitsin?</span>
-                <select class="select" name="Link">
+                <select class="select" name="Link" data-slide-link>
                     <option value="@SlideLink.AllProducts" selected="@(input.Link == SlideLink.AllProducts)">Tüm ürünler</option>
                     <option value="@SlideLink.Category" selected="@(input.Link == SlideLink.Category)">Bir kategori</option>
                     <option value="@SlideLink.Product" selected="@(input.Link == SlideLink.Product)">Bir ürün</option>
                     <option value="@SlideLink.CustomOrder" selected="@(input.Link == SlideLink.CustomOrder)">Özel sipariş sayfası</option>
                 </select>
             </label>
-            <label class="field">
+            <label class="field" data-slide-target="@SlideLink.Category">
                 <span class="field__label">Kategori (bir kategori seçtiyseniz)</span>
                 <select class="select" name="CategoryId">
                     <option value="">—</option>
@@ -78,7 +78,7 @@
                     }
                 </select>
             </label>
-            <label class="field">
+            <label class="field" data-slide-target="@SlideLink.Product">
                 <span class="field__label">Ürün (bir ürün seçtiyseniz)</span>
                 <select class="select" name="ProductId">
                     <option value="">—</option>
@@ -102,11 +102,6 @@
     </fieldset>
 
     <div class="form-grid">
-        <label class="field">
-            <span class="field__label">Sıra</span>
-            <input class="input" type="number" name="SortOrder" value="@input.SortOrder" min="0" max="99" />
-            <span class="field__hint">Küçük sayı önce gelir.</span>
-        </label>
         <div class="field field--end">
             <label class="check">
                 <input type="checkbox" name="IsActive" value="true" checked="@input.IsActive" />

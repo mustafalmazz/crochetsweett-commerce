@@ -28,8 +28,7 @@ public sealed class HomeSlidesController(
             return RedirectToAction(nameof(Index));
         }
 
-        var input = new HomeSlideInput { SortOrder = existing.Count == 0 ? 0 : existing.Max(s => s.Input.SortOrder) + 1 };
-        return await EditViewAsync(null, null, input, cancellationToken);
+        return await EditViewAsync(null, null, new HomeSlideInput(), cancellationToken); // yeni görsel sona eklenir
     }
 
     [HttpGet]
@@ -77,6 +76,23 @@ public sealed class HomeSlidesController(
         }
 
         Flash(id is null ? "Vitrin görseli eklendi." : "Vitrin görseli kaydedildi.");
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Move(int id, MoveDirection direction, CancellationToken cancellationToken)
+    {
+        var result = await slides.MoveAsync(id, direction, cancellationToken);
+        if (result.IsNotFound)
+        {
+            return NotFound();
+        }
+
+        if (!Apply(result))
+        {
+            TempData[FlashKey] = string.Join(" ", result.Errors.Values);
+        }
+
         return RedirectToAction(nameof(Index));
     }
 

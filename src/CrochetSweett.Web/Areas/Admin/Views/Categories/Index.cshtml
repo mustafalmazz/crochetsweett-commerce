@@ -6,7 +6,7 @@
 <div class="admin-page-head">
     <div>
         <h1>Kategoriler</h1>
-        <p class="muted">Vitrindeki menü bu sırayla görünür. Gizli kategoriler ve ürünleri vitrinde görünmez.</p>
+        <p class="muted">Vitrindeki menü bu sırayla görünür; sırayı ok düğmeleriyle değiştirin. Gizli kategoriler ve ürünleri vitrinde görünmez.</p>
     </div>
     <a class="btn btn--primary btn--sm" asp-action="Create">+ Yeni kategori</a>
 </div>
@@ -30,10 +30,11 @@ else
                 </tr>
             </thead>
             <tbody>
-                @foreach (var category in Model)
+                @for (var i = 0; i < Model.Count; i++)
                 {
+                    var category = Model[i];
                     <tr>
-                        <td data-label="Sıra">@category.SortOrder</td>
+                        <td data-label="Sıra"><partial name="_MoveButtons" model="new MoveButtonsModel(nameof(CategoriesController.Move), category.Id, i > 0, i < Model.Count - 1)" /></td>
                         <td><strong>@category.NameTr</strong></td>
                         <td data-label="Ad (EN)">@category.NameEn</td>
                         <td data-label="Ürün">@category.ProductCount</td>

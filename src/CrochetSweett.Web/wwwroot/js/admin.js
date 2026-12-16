@@ -203,6 +203,47 @@
         applyMode();
     }
 
+    // Renk paleti: "Başka renk" seçicisinden renk seçilince değer ilgili radyoya yazılır ve radyo seçilir
+    // (form SwatchHex olarak bu radyonun değerini gönderir).
+    document.addEventListener('input', function (event) {
+        var color = event.target instanceof Element ? event.target.closest('[data-swatch-color]') : null;
+        var picker = color ? color.closest('[data-swatch-picker]') : null;
+        var radio = picker ? picker.querySelector('[data-swatch-custom]') : null;
+        if (!color || !radio) {
+            return;
+        }
+
+        radio.value = color.value.toUpperCase();
+        radio.checked = true;
+        radio.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+
+    // Ülke listesi araması: [data-filter-input="#liste"] yazıldıkça listedeki [data-filter-item] satırları süzülür.
+    document.addEventListener('input', function (event) {
+        var input = event.target instanceof Element ? event.target.closest('[data-filter-input]') : null;
+        var list = input ? document.querySelector(input.getAttribute('data-filter-input')) : null;
+        if (!input || !list) {
+            return;
+        }
+
+        var needle = input.value.trim().toLocaleLowerCase('tr');
+        list.querySelectorAll('[data-filter-item]').forEach(function (item) {
+            item.hidden = needle !== '' && (item.getAttribute('data-filter-item') || '').indexOf(needle) === -1;
+        });
+    });
+
+    // Vitrin görseli formu: düğme hedefine göre sadece ilgili seçim (kategori ya da ürün) görünür. JS yoksa ikisi de görünür.
+    var slideLink = document.querySelector('[data-slide-link]');
+    if (slideLink) {
+        var syncSlideTargets = function () {
+            document.querySelectorAll('[data-slide-target]').forEach(function (field) {
+                field.hidden = field.getAttribute('data-slide-target') !== slideLink.value;
+            });
+        };
+        slideLink.addEventListener('change', syncSlideTargets);
+        syncSlideTargets();
+    }
+
     // Hızlı ürün ekleme: seçilen fotoğrafların küçük önizlemesi. Büyük fotoğrafı doğrudan <img>'e vermek telefonu
     // yavaşlatır (ve CSP blob: göstermeye izin vermez); bu yüzden 160 px'lik küçük bir kare çizilip data: adresi olarak gösterilir.
     var photoInput = document.querySelector('[data-photo-input]');

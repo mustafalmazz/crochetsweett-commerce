@@ -45,6 +45,27 @@ public sealed class ShippingZone : Entity, IAuditable
         };
     }
 
+    /// <summary>
+    /// Bölgenin ülkelerini değiştirir. "Diğer tüm ülkeler" bölgesi düzenlenemez; ülkesi olan bölge boşaltılamaz
+    /// (boş liste "diğer tüm ülkeler" anlamına gelir ve siparişte yanlış ücrete yol açar).
+    /// </summary>
+    public void SetCountries(IEnumerable<string> countryCodes)
+    {
+        ArgumentNullException.ThrowIfNull(countryCodes);
+        if (IsRestOfWorld)
+        {
+            throw new DomainException("\"Diğer ülkeler\" bölgesinin ülkeleri seçilemez; listede olmayan tüm ülkeleri kapsar.");
+        }
+
+        var normalized = countryCodes.Select(Normalize).Distinct().Order(StringComparer.Ordinal).ToList();
+        if (normalized.Count == 0)
+        {
+            throw new DomainException("Bölgede en az bir ülke olmalı.");
+        }
+
+        CountryCodes = string.Join(',', normalized);
+    }
+
     public bool Lists(string countryCode) =>
         !IsRestOfWorld && CountryCodes.Split(',').Contains(Normalize(countryCode), StringComparer.Ordinal);
 

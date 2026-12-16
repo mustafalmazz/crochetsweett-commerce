@@ -7,7 +7,7 @@
 <div class="admin-page-head">
     <div>
         <h1>SSS</h1>
-        <p class="muted">Sık sorulan sorular sitede küçükten büyüğe "sıra" numarasına göre listelenir. Hiç soru yoksa SSS sayfası ve menü bağlantısı gizlenir.</p>
+        <p class="muted">Sık sorulan sorular sitede bu sırayla listelenir; sırayı ok düğmeleriyle değiştirin. Hiç soru yoksa SSS sayfası ve menü bağlantısı gizlenir.</p>
     </div>
     <a class="btn btn--primary" asp-action="Create">Yeni soru</a>
 </div>
@@ -28,11 +28,12 @@ else
                 </tr>
             </thead>
             <tbody>
-                @foreach (var item in Model)
+                @for (var i = 0; i < Model.Count; i++)
                 {
+                    var item = Model[i];
                     <tr>
                         <td><a asp-action="Edit" asp-route-id="@item.Id"><strong>@item.QuestionTr</strong></a></td>
-                        <td data-label="Sıra">@item.SortOrder</td>
+                        <td data-label="Sıra"><partial name="_MoveButtons" model="new MoveButtonsModel(nameof(FaqController.Move), item.Id, i > 0, i < Model.Count - 1)" /></td>
                         <td class="table__actions">
                             <div class="cluster">
                                 <a class="btn btn--outline btn--sm" asp-action="Edit" asp-route-id="@item.Id">Düzenle</a>

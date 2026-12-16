@@ -98,6 +98,7 @@ public static class DependencyInjection
         services.AddScoped<ICheckoutService, CheckoutService>();
         services.AddScoped<IOrderTracking, OrderTracking>();
         services.AddScoped<IShippingAdminService, ShippingAdminService>();
+        services.AddScoped<IShippingZoneCountryService, ShippingZoneCountryService>();
         services.AddScoped<IOrderAdminService, OrderAdminService>();
         services.AddScoped<ILegalContentService, LegalContentService>();
 

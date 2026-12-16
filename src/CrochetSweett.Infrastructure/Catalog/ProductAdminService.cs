@@ -49,8 +49,12 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
             query = query.Where(p => p.Name.Tr.Contains(text) || p.Name.En.Contains(text) || p.Slug.Tr.Contains(text) || p.Slug.En.Contains(text));
         }
 
-        var rows = await query
-            .OrderByDescending(p => p.UpdatedAt).ThenByDescending(p => p.Id)
+        // Kategori seçiliyken vitrindeki sırayla (ok düğmeleriyle değiştirilir); aksi halde en son değişen önce.
+        var ordered = filter.CategoryId is null
+            ? query.OrderByDescending(p => p.UpdatedAt).ThenByDescending(p => p.Id)
+            : query.OrderBy(p => p.SortOrder).ThenBy(p => p.Id);
+
+        var rows = await ordered
             .Select(p => new
             {
                 p.Id,
@@ -158,6 +162,7 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
         try
         {
             var product = Product.CreateDraft(input.CategoryId, new LocalizedText(input.NameEn, input.NameTr));
+            product.SetSortOrder(await NextSortOrderAsync(input.CategoryId, cancellationToken)); // yeni ürün kategorisinin sonuna
 
             // Adres addan üretildiği için çakışma ad alanında bildirilir.
             if (await FindSlugConflictAsync(product.Slug, excludeId: null, fromName: true, cancellationToken) is { } conflict)
@@ -193,6 +198,7 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
         try
         {
             var copy = Product.CopyAsDraft(source, name, slug);
+            copy.SetSortOrder(await NextSortOrderAsync(copy.CategoryId, cancellationToken));
             db.Products.Add(copy);
             await db.SaveChangesAsync(cancellationToken);
             return OperationResult.Success(copy.Id);
@@ -270,6 +276,10 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
             return conflict;
         }
 
+        // Sıra formda yok: gönderilmezse korunur; kategori değiştiyse ürün yeni kategorinin sonuna düşer.
+        var sortOrder = input.SortOrder
+            ?? (product.CategoryId == input.CategoryId ? product.SortOrder : await NextSortOrderAsync(input.CategoryId, cancellationToken));
+
         return await ApplyAsync(
             product,
             () => product.UpdateDetails(
@@ -281,7 +291,7 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
                 input.ProductionDaysMin,
                 input.ProductionDaysMax,
                 input.IsFeatured,
-                input.SortOrder,
+                sortOrder,
                 new LocalizedText(input.SizeInfoEn, input.SizeInfoTr),
                 input.CraftHours),
             cancellationToken);
@@ -490,8 +500,8 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
             return OperationResult.Conflict();
         }
 
-        // Sıra domain tarafından sona eklenerek verilir; form sırası yalnızca güncellemede kullanılır.
-        return await ApplyAsync(product, () => product.AddOptionGroup(new LocalizedText(input.NameEn, input.NameTr), input.Display, input.IsRequired), cancellationToken);
+        // Sıra domain tarafından sona eklenerek verilir. Görünüm formda yok: düğmeler; değerlere renk girilince renk kutucuklarına döner.
+        return await ApplyAsync(product, () => product.AddOptionGroup(new LocalizedText(input.NameEn, input.NameTr), input.Display ?? OptionDisplay.Buttons, input.IsRequired), cancellationToken);
     }
 
     public async Task<OperationResult> UpdateOptionGroupAsync(int id, int groupId, OptionGroupInput input, CancellationToken cancellationToken = default)
@@ -509,9 +519,16 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
             return OperationResult.Conflict();
         }
 
+        // Görünüm ve sıra formda yok: gönderilmezse mevcut değerler korunur.
+        var current = product.OptionGroups.FirstOrDefault(g => g.Id == groupId);
         return await ApplyAsync(
             product,
-            () => product.UpdateOptionGroup(groupId, new LocalizedText(input.NameEn, input.NameTr), input.Display, input.IsRequired, input.SortOrder),
+            () => product.UpdateOptionGroup(
+                groupId,
+                new LocalizedText(input.NameEn, input.NameTr),
+                input.Display ?? current?.Display ?? OptionDisplay.Buttons,
+                input.IsRequired,
+                input.SortOrder ?? current?.SortOrder ?? 0),
             cancellationToken);
     }
 
@@ -579,11 +596,102 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
         }
 
         var swatch = NormalizeSwatch(input.SwatchHex);
+        var currentOrder = product.OptionGroups.FirstOrDefault(g => g.Id == groupId)?.Values.FirstOrDefault(v => v.Id == valueId)?.SortOrder ?? 0;
         return await ApplyAsync(
             product,
-            () => product.UpdateOptionValue(groupId, valueId, new LocalizedText(input.LabelEn, input.LabelTr), swatch, input.SortOrder, input.IsAvailable, adjustments),
+            () => product.UpdateOptionValue(groupId, valueId, new LocalizedText(input.LabelEn, input.LabelTr), swatch, input.SortOrder ?? currentOrder, input.IsAvailable, adjustments),
             cancellationToken);
     }
+
+    // ---- Sıra (yukarı/aşağı)
+
+    public async Task<OperationResult> MoveProductAsync(int id, MoveDirection direction, CancellationToken cancellationToken = default)
+    {
+        var categoryId = await db.Products.Where(p => p.Id == id).Select(p => (int?)p.CategoryId).FirstOrDefaultAsync(cancellationToken);
+        if (categoryId is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        var siblings = await db.Products
+            .Where(p => p.CategoryId == categoryId)
+            .OrderBy(p => p.SortOrder).ThenBy(p => p.Id)
+            .ToListAsync(cancellationToken);
+
+        SortOrdering.Move(siblings, p => p.Id == id, direction, p => p.SortOrder, (p, order) => p.SetSortOrder(order));
+        return await SaveAsync(siblings.First(p => p.Id == id), cancellationToken);
+    }
+
+    public async Task<OperationResult> MoveOptionGroupAsync(int id, int groupId, MoveDirection direction, string version, CancellationToken cancellationToken = default)
+    {
+        var product = await LoadAsync(id, cancellationToken);
+        if (product is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        if (!RowVersions.TryExpect(db.Entry(product), version))
+        {
+            return OperationResult.Conflict();
+        }
+
+        var order = product.OptionGroups.Select(g => g.Id).ToList();
+        if (!MoveId(order, groupId, direction))
+        {
+            return OperationResult.Fail("Seçenek grubu bulunamadı.");
+        }
+
+        return await ApplyAsync(product, () => product.ReorderOptionGroups(order), cancellationToken);
+    }
+
+    public async Task<OperationResult> MoveOptionValueAsync(int id, int groupId, int valueId, MoveDirection direction, string version, CancellationToken cancellationToken = default)
+    {
+        var product = await LoadAsync(id, cancellationToken);
+        if (product is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        if (!RowVersions.TryExpect(db.Entry(product), version))
+        {
+            return OperationResult.Conflict();
+        }
+
+        var group = product.OptionGroups.FirstOrDefault(g => g.Id == groupId);
+        if (group is null)
+        {
+            return OperationResult.Fail("Seçenek grubu bulunamadı.");
+        }
+
+        var order = group.Values.Select(v => v.Id).ToList();
+        if (!MoveId(order, valueId, direction))
+        {
+            return OperationResult.Fail("Seçenek değeri bulunamadı.");
+        }
+
+        return await ApplyAsync(product, () => product.ReorderOptionValues(groupId, order), cancellationToken);
+    }
+
+    /// <summary>Kimliği komşusuyla değiştirir; uçtaysa liste aynı kalır. Kimlik yoksa false.</summary>
+    private static bool MoveId(List<int> order, int itemId, MoveDirection direction)
+    {
+        var index = order.IndexOf(itemId);
+        if (index < 0)
+        {
+            return false;
+        }
+
+        var target = direction == MoveDirection.Up ? index - 1 : index + 1;
+        if (target >= 0 && target < order.Count)
+        {
+            (order[index], order[target]) = (order[target], order[index]);
+        }
+
+        return true;
+    }
+
+    private async Task<int> NextSortOrderAsync(int categoryId, CancellationToken cancellationToken) =>
+        (await db.Products.Where(p => p.CategoryId == categoryId).MaxAsync(p => (int?)p.SortOrder, cancellationToken) ?? -1) + 1;
 
     public async Task<OperationResult> RemoveOptionValueAsync(int id, int groupId, int valueId, string version, CancellationToken cancellationToken = default)
     {

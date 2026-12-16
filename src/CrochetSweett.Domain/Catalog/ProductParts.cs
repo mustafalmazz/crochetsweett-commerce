@@ -150,6 +150,37 @@ public sealed class OptionGroup : Entity
     }
 
     internal void RemoveValue(OptionValue value) => _values.Remove(value);
+
+    internal void SetSortOrder(int sortOrder) => SortOrder = sortOrder;
+
+    internal void ReorderValues(IReadOnlyList<int> valueIdsInOrder)
+    {
+        if (valueIdsInOrder.Count != _values.Count || !valueIdsInOrder.Order().SequenceEqual(_values.Select(v => v.Id).Order()))
+        {
+            throw new DomainException("Sıralama listesi grubun değerleriyle eşleşmiyor.");
+        }
+
+        for (var i = 0; i < valueIdsInOrder.Count; i++)
+        {
+            _values.First(v => v.Id == valueIdsInOrder[i]).SetSortOrder(i);
+        }
+    }
+
+    /// <summary>
+    /// Görünümü değerlerin renklerinden belirler: renkli değer varsa renk kutucukları; renk kalmadıysa ve görünüm
+    /// renk kutucuklarıysa düğmeler. Açılır liste seçilmiş renksiz gruplara dokunulmaz (eski kayıtlar bozulmasın).
+    /// </summary>
+    internal void SyncDisplayWithColors()
+    {
+        if (_values.Any(v => v.SwatchHex is not null))
+        {
+            Display = OptionDisplay.Swatch;
+        }
+        else if (Display == OptionDisplay.Swatch)
+        {
+            Display = OptionDisplay.Buttons;
+        }
+    }
 }
 
 public sealed class OptionValue : Entity
@@ -176,6 +207,8 @@ public sealed class OptionValue : Entity
 
     /// <summary>Geçici olarak sunulmayan değer (ör. ip rengi bitti).</summary>
     public bool IsAvailable { get; private set; }
+
+    internal void SetSortOrder(int sortOrder) => SortOrder = sortOrder;
 
     public IReadOnlyList<OptionValuePrice> Prices => _prices;
 

@@ -133,6 +133,9 @@ public sealed class Product : Entity, IAuditable
         return copy;
     }
 
+    /// <summary>Kategori içindeki sıra numarasını değiştirir (yukarı/aşağı taşıma, yeni ürünü sona alma).</summary>
+    public void SetSortOrder(int sortOrder) => SortOrder = sortOrder;
+
     public void UpdateDetails(
         int categoryId,
         LocalizedText name,
@@ -265,9 +268,32 @@ public sealed class Product : Entity, IAuditable
     {
         // Yayındaki ürüne zorunlu grup değersiz eklenemez: önce opsiyonel ekleyip değer girin, sonra zorunlu yapın.
         RejectIfPublished(isRequired, "zorunlu seçenek grubu değerleriyle birlikte olmalı; önce opsiyonel olarak ekleyin.");
-        var group = new OptionGroup(name, display, isRequired, _optionGroups.Count);
+        var group = new OptionGroup(name, display, isRequired, _optionGroups.Count == 0 ? 0 : _optionGroups.Max(g => g.SortOrder) + 1);
         _optionGroups.Add(group);
         return group;
+    }
+
+    /// <summary>Seçenek gruplarını verilen sırayla dizer. Liste ürünün tüm gruplarını tam bir kez içermeli.</summary>
+    public void ReorderOptionGroups(IReadOnlyList<int> groupIdsInOrder)
+    {
+        ArgumentNullException.ThrowIfNull(groupIdsInOrder);
+        if (groupIdsInOrder.Count != _optionGroups.Count || !groupIdsInOrder.Order().SequenceEqual(_optionGroups.Select(g => g.Id).Order()))
+        {
+            throw new DomainException("Sıralama listesi ürünün seçenek gruplarıyla eşleşmiyor.");
+        }
+
+        for (var i = 0; i < groupIdsInOrder.Count; i++)
+        {
+            _optionGroups.First(g => g.Id == groupIdsInOrder[i]).SetSortOrder(i);
+        }
+    }
+
+    /// <summary>Bir gruptaki değerleri verilen sırayla dizer. Liste grubun tüm değerlerini tam bir kez içermeli.</summary>
+    public void ReorderOptionValues(int groupId, IReadOnlyList<int> valueIdsInOrder)
+    {
+        ArgumentNullException.ThrowIfNull(valueIdsInOrder);
+        var group = FindGroup(groupId);
+        group.ReorderValues(valueIdsInOrder);
     }
 
     public void UpdateOptionGroup(int groupId, LocalizedText name, OptionDisplay display, bool isRequired, int sortOrder)
@@ -284,7 +310,9 @@ public sealed class Product : Entity, IAuditable
         ArgumentNullException.ThrowIfNull(adjustments);
         var group = FindGroup(groupId);
         RejectIfPublished(!OptionValue.AdjustmentsCoverAllOrNone(adjustments.Count), "fiyat farkı tüm para birimlerinde girilmeli.");
-        return group.AddValue(label, swatchHex, group.Values.Count, adjustments);
+        var added = group.AddValue(label, swatchHex, group.Values.Count == 0 ? 0 : group.Values.Max(v => v.SortOrder) + 1, adjustments);
+        group.SyncDisplayWithColors();
+        return added;
     }
 
     public void UpdateOptionValue(int groupId, int valueId, LocalizedText label, string? swatchHex, int sortOrder, bool isAvailable, IReadOnlyCollection<Money> adjustments)
@@ -297,6 +325,7 @@ public sealed class Product : Entity, IAuditable
             group.IsRequired && !isAvailable && !group.Values.Any(v => v.Id != valueId && v.IsAvailable),
             "zorunlu grupta en az bir aktif değer kalmalı.");
         value.Update(label, swatchHex, sortOrder, isAvailable, adjustments);
+        group.SyncDisplayWithColors();
     }
 
     public void RemoveOptionValue(int groupId, int valueId)
@@ -307,6 +336,7 @@ public sealed class Product : Entity, IAuditable
             group.IsRequired && !group.Values.Any(v => v.Id != valueId && v.IsAvailable),
             "zorunlu grupta en az bir aktif değer kalmalı.");
         group.RemoveValue(value);
+        group.SyncDisplayWithColors();
     }
 
     // ---- Durum
