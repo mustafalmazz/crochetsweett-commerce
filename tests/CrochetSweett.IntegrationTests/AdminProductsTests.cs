@@ -69,22 +69,35 @@ public sealed class AdminProductsTests(SiteFactory factory) : IClassFixture<Site
         var productId = await NewProductAsync();
         var view = await GetViewAsync(productId);
 
-        using var response = await PostAsync(client, $"/admin/products/edit/{productId}", $"/admin/products/prices/{productId}", new()
+        // İngilizce biçim: 12.50 $ → 500 ₺ (10'un katı), 11,25 € → 12 € (tam sayıya yukarı).
+        using (var english = await PostAsync(client, $"/admin/products/edit/{productId}", $"/admin/products/prices/{productId}", new()
         {
             ["Version"] = view.Version,
-            ["Prices[0].Currency"] = "TRY",
-            ["Prices[0].Amount"] = "2000",
-            ["Prices[1].Currency"] = "USD",
-            ["Prices[1].Amount"] = "12.50",
-            ["Prices[2].Currency"] = "EUR",
-            ["Prices[2].Amount"] = "1.250,50",
-        });
+            ["Prices[0].Currency"] = "USD",
+            ["Prices[0].Amount"] = "12.50",
+        }))
+        {
+            Assert.Equal(HttpStatusCode.Redirect, english.StatusCode);
+        }
 
-        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         var prices = (await GetViewAsync(productId)).Prices.ToDictionary(p => p.Currency, p => p.Amount);
         Assert.Equal(12.50m, prices[Currency.USD]);
-        Assert.Equal(1250.50m, prices[Currency.EUR]);
-        Assert.Equal(2000m, prices[Currency.TRY]);
+        Assert.Equal(500m, prices[Currency.TRY]);
+        Assert.Equal(12m, prices[Currency.EUR]);
+
+        // Türkçe biçim (binlik nokta, ondalık virgül): 1.250,50 $ → 50.020 ₺, 1.125,45 € → 1.126 €.
+        using var turkish = await PostAsync(client, $"/admin/products/edit/{productId}", $"/admin/products/prices/{productId}", new()
+        {
+            ["Version"] = (await GetViewAsync(productId)).Version,
+            ["Prices[0].Currency"] = "USD",
+            ["Prices[0].Amount"] = "1.250,50",
+        });
+
+        Assert.Equal(HttpStatusCode.Redirect, turkish.StatusCode);
+        prices = (await GetViewAsync(productId)).Prices.ToDictionary(p => p.Currency, p => p.Amount);
+        Assert.Equal(1250.50m, prices[Currency.USD]);
+        Assert.Equal(50020m, prices[Currency.TRY]);
+        Assert.Equal(1126m, prices[Currency.EUR]);
     }
 
     [Fact]
@@ -168,7 +181,7 @@ public sealed class AdminProductsTests(SiteFactory factory) : IClassFixture<Site
     }
 
     [Fact]
-    public async Task Published_product_rejects_option_value_with_adjustment_in_a_single_currency()
+    public async Task Published_product_option_value_takes_a_dollar_adjustment_and_ignores_try_and_eur_input()
     {
         var client = await LoggedInAsync();
         var productId = await NewProductAsync();
@@ -188,24 +201,44 @@ public sealed class AdminProductsTests(SiteFactory factory) : IClassFixture<Site
             groupId = (await service.GetAsync(productId))!.OptionGroups.Single().Id;
         }
 
+        // Yalnızca TL gönderilirse yok sayılır: değer farksız eklenir, yayın kontrol listesi bozulmaz (kısmi para birimi oluşmaz).
+        using (var tryOnly = await PostAsync(client, $"/admin/products/edit/{productId}", $"/admin/products/addvalue/{productId}", new()
+        {
+            ["Version"] = (await GetViewAsync(productId)).Version,
+            ["groupId"] = groupId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["LabelTr"] = "Mavi",
+            ["LabelEn"] = "Blue",
+            ["Adjustments[0].Currency"] = "TRY",
+            ["Adjustments[0].Amount"] = "50",
+        }))
+        {
+            Assert.Equal(HttpStatusCode.Redirect, tryOnly.StatusCode);
+        }
+
+        // Dolar farkı: TL ve euro karşılıkları kurla eklenir, yayındaki ürün yayınlanabilir kalır.
         using var response = await PostAsync(client, $"/admin/products/edit/{productId}", $"/admin/products/addvalue/{productId}", new()
         {
             ["Version"] = (await GetViewAsync(productId)).Version,
             ["groupId"] = groupId.ToString(System.Globalization.CultureInfo.InvariantCulture),
             ["LabelTr"] = "Kırmızı",
             ["LabelEn"] = "Red",
-            ["Adjustments[0].Currency"] = "TRY",
-            ["Adjustments[0].Amount"] = "50",
-            ["Adjustments[1].Currency"] = "USD",
-            ["Adjustments[1].Amount"] = "",
-            ["Adjustments[2].Currency"] = "EUR",
-            ["Adjustments[2].Amount"] = "",
+            ["Adjustments[0].Currency"] = "USD",
+            ["Adjustments[0].Amount"] = "2.50",
         });
-        var html = await response.Content.ReadAsStringAsync();
 
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("tüm para birimlerinde", html, StringComparison.Ordinal);
-        Assert.Empty((await GetViewAsync(productId)).OptionGroups.Single().Values);
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        var view = await GetViewAsync(productId);
+        Assert.Empty(view.PublishProblems);
+        var values = view.OptionGroups.Single().Values;
+        Assert.Equal(2, values.Count);
+
+        var blue = values.Single(v => v.LabelEn == "Blue");
+        Assert.DoesNotContain(blue.Adjustments, a => a.Amount is not null);
+
+        var red = values.Single(v => v.LabelEn == "Red");
+        Assert.Equal(2.50m, red.Adjustments.Single(a => a.Currency == Currency.USD).Amount);
+        Assert.Equal(100m, red.Adjustments.Single(a => a.Currency == Currency.TRY).Amount); // 2,5 × 40
+        Assert.Equal(3m, red.Adjustments.Single(a => a.Currency == Currency.EUR).Amount); // 2,25 → 3
     }
 
     [Fact]
@@ -258,14 +291,14 @@ public sealed class AdminProductsTests(SiteFactory factory) : IClassFixture<Site
         await using var scope = factory.Services.CreateAsyncScope();
         var service = scope.ServiceProvider.GetRequiredService<IProductAdminService>();
 
-        // USD geçerli, EUR geçersiz (eski fiyat yeni fiyattan küçük): hiçbiri kaydedilmez.
+        // İlk dolar satırı geçerli (bellekte uygulanır), ikincisi geçersiz (eski fiyat yeni fiyattan küçük): hiçbiri kaydedilmez.
         var result = await service.SetPricesAsync(productId, new ProductPricesInput
         {
             Version = (await service.GetAsync(productId))!.Version,
             Prices =
             [
                 new PriceInput { Currency = Currency.USD, Amount = 60m },
-                new PriceInput { Currency = Currency.EUR, Amount = 55m, CompareAtAmount = 10m },
+                new PriceInput { Currency = Currency.USD, Amount = 55m, CompareAtAmount = 10m },
             ],
         });
         Assert.False(result.Succeeded);
@@ -310,7 +343,7 @@ public sealed class AdminProductsTests(SiteFactory factory) : IClassFixture<Site
         await CompleteProductAsync(productId);
         using var priced = await client.GetAsync($"/admin/products/preview/{productId}");
         Assert.Equal(HttpStatusCode.OK, priced.StatusCode);
-        Assert.Contains("₺2.000", System.Net.WebUtility.HtmlDecode(await priced.Content.ReadAsStringAsync()), StringComparison.Ordinal);
+        Assert.Contains("₺2.400", System.Net.WebUtility.HtmlDecode(await priced.Content.ReadAsStringAsync()), StringComparison.Ordinal);
 
         var pricedEn = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync($"/admin/products/preview/{productId}?lang=en"));
         Assert.Contains("$60", pricedEn, StringComparison.Ordinal);
@@ -365,9 +398,7 @@ public sealed class AdminProductsTests(SiteFactory factory) : IClassFixture<Site
             Version = (await service.GetAsync(productId))!.Version,
             Adjustments =
             [
-                new AdjustmentInput { Currency = Currency.TRY, Amount = 50m },
                 new AdjustmentInput { Currency = Currency.USD, Amount = 2m },
-                new AdjustmentInput { Currency = Currency.EUR, Amount = 2m },
             ],
         })).Succeeded);
         Assert.True((await service.ChangeStatusAsync(productId, ProductStatusChange.Publish, (await service.GetAsync(productId))!.Version)).Succeeded);
@@ -404,7 +435,8 @@ public sealed class AdminProductsTests(SiteFactory factory) : IClassFixture<Site
         Assert.Equal("Kırmızı", value.LabelTr);
         Assert.Equal("#FF0000", value.SwatchHex);
         Assert.Equal(3, value.Adjustments.Count);
-        Assert.Equal(50m, value.Adjustments.Single(a => a.Currency == Currency.TRY).Amount);
+        Assert.Equal(80m, value.Adjustments.Single(a => a.Currency == Currency.TRY).Amount); // 2 $ × 40
+        Assert.Equal(2m, value.Adjustments.Single(a => a.Currency == Currency.EUR).Amount); // 1,8 → 2
 
         // Kaynak etkilenmez.
         Assert.Equal(ProductStatus.Published, source.Status);
@@ -563,9 +595,7 @@ public sealed class AdminProductsTests(SiteFactory factory) : IClassFixture<Site
             Version = view.Version,
             Prices =
             [
-                new PriceInput { Currency = Currency.TRY, Amount = 2000m },
-                new PriceInput { Currency = Currency.USD, Amount = 60m },
-                new PriceInput { Currency = Currency.EUR, Amount = 55m },
+                new PriceInput { Currency = Currency.USD, Amount = 60m }, // TL ve euro kurla hesaplanır: 2.400 ₺, 54 €
             ],
         };
         Assert.True((await service.SetPricesAsync(productId, prices)).Succeeded);

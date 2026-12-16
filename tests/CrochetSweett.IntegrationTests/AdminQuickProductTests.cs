@@ -45,13 +45,13 @@ public sealed class AdminQuickProductTests(SiteFactory factory) : IClassFixture<
     }
 
     [Fact]
-    public async Task Quick_creates_a_draft_with_try_price_description_and_several_photos()
+    public async Task Quick_creates_a_draft_with_usd_price_description_and_several_photos()
     {
         var categoryId = await NewCategoryAsync();
         var client = await LoggedInAsync();
         var name = "Hızlı Sepet " + Unique();
 
-        using var response = await QuickPostAsync(client, categoryId, name, "450,50", "Elde örülmüş sepet.", Photo("a.png"), Photo("b.png"));
+        using var response = await QuickPostAsync(client, categoryId, name, "25,50", "Elde örülmüş sepet.", Photo("a.png"), Photo("b.png"));
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         var location = new Uri(new Uri("https://localhost"), response.Headers.Location!).PathAndQuery;
@@ -67,16 +67,17 @@ public sealed class AdminQuickProductTests(SiteFactory factory) : IClassFixture<
         Assert.False(string.IsNullOrEmpty(view.Details.SlugTr)); // addan otomatik
         Assert.Equal(2, view.Images.Count);
 
+        // 25,50 $ girildi; TL (1.020) ve euro (22,95 → 23) kurla hesaplandı.
         var prices = view.Prices.ToDictionary(p => p.Currency, p => p.Amount);
-        Assert.Equal(450.50m, prices[Currency.TRY]);
-        Assert.Null(prices[Currency.USD]);
-        Assert.Null(prices[Currency.EUR]);
+        Assert.Equal(25.50m, prices[Currency.USD]);
+        Assert.Equal(1020m, prices[Currency.TRY]);
+        Assert.Equal(23m, prices[Currency.EUR]);
 
         // Düzenleme sayfası: "kalanlar" kutusu, eksikler ilgili bölüme bağlı.
         var html = await client.GetStringAsync(location);
         Assert.Contains("Taslak kaydedildi. Yayınlamak için kalanlar:", html, StringComparison.Ordinal);
         Assert.Contains("data-tab-link", html, StringComparison.Ordinal);
-        Assert.Contains("href=\"#prices\" data-tab-link", html, StringComparison.Ordinal); // USD/EUR fiyatı eksik
+        Assert.DoesNotContain("href=\"#prices\" data-tab-link", html, StringComparison.Ordinal); // fiyat tamam
         Assert.Contains("href=\"#details\" data-tab-link", html, StringComparison.Ordinal); // İngilizce ad/adres/açıklama eksik
         Assert.DoesNotContain("En az bir görsel eklenmeli", html, StringComparison.Ordinal);
 
@@ -218,7 +219,9 @@ public sealed class AdminQuickProductTests(SiteFactory factory) : IClassFixture<
 
         var secondAdvanced = html.IndexOf("class=\"advanced\"", firstAdvanced + 1, StringComparison.Ordinal);
         Assert.True(html.IndexOf("name=\"Prices[0].CompareAtAmount\"", secondAdvanced, StringComparison.Ordinal) > secondAdvanced);
-        Assert.True(html.IndexOf("name=\"Prices[2].CompareAtAmount\"", secondAdvanced, StringComparison.Ordinal) > secondAdvanced);
+
+        // Satıcı tek dolar alanı görür; TL/euro satırları forma hiç gelmez.
+        Assert.DoesNotContain("name=\"Prices[1]", html, StringComparison.Ordinal);
 
         // Adres alanları üstte (ad/açıklama bölümünde) değil; yani ilk "SlugTr" Gelişmiş'ten önce görünmez.
         Assert.True(html.IndexOf("name=\"SlugTr\"", StringComparison.Ordinal) > firstAdvanced);
@@ -242,7 +245,7 @@ public sealed class AdminQuickProductTests(SiteFactory factory) : IClassFixture<
         using var response = await PostAsync(client, $"/admin/products/edit/{productId}", $"/admin/products/prices/{productId}", new()
         {
             ["Version"] = (await GetViewAsync(productId)).Version,
-            ["Prices[0].Currency"] = "TRY",
+            ["Prices[0].Currency"] = "USD",
             ["Prices[0].Amount"] = "abc",
         });
         var html = await response.Content.ReadAsStringAsync();
@@ -258,7 +261,7 @@ public sealed class AdminQuickProductTests(SiteFactory factory) : IClassFixture<
         Assert.Equal("details", Web.Areas.Admin.Controllers.ProductSections.ForProblem("Ürün adı iki dilde de girilmeli."));
         Assert.Equal("details", Web.Areas.Admin.Controllers.ProductSections.ForProblem("Adres (slug) iki dilde de girilmeli."));
         Assert.Equal("details", Web.Areas.Admin.Controllers.ProductSections.ForProblem("Açıklama iki dilde de girilmeli."));
-        Assert.Equal("prices", Web.Areas.Admin.Controllers.ProductSections.ForProblem("USD fiyatı girilmeli."));
+        Assert.Equal("prices", Web.Areas.Admin.Controllers.ProductSections.ForProblem("Dolar fiyatı girilmeli."));
         Assert.Equal("images", Web.Areas.Admin.Controllers.ProductSections.ForProblem("En az bir görsel eklenmeli."));
         Assert.Equal("options", Web.Areas.Admin.Controllers.ProductSections.ForProblem("Zorunlu \"Renk\" seçeneğinde en az bir aktif değer olmalı."));
         Assert.Equal("options", Web.Areas.Admin.Controllers.ProductSections.ForProblem("\"Renk / Kırmızı\" fiyat farkı tüm para birimlerinde girilmeli."));
@@ -279,7 +282,7 @@ public sealed class AdminQuickProductTests(SiteFactory factory) : IClassFixture<
             { new StringContent(await Forms.GetAntiforgeryTokenAsync(client, "/admin/products/quick")), "__RequestVerificationToken" },
             { new StringContent(categoryId == 0 ? string.Empty : categoryId.ToString(CultureInfo.InvariantCulture)), "CategoryId" },
             { new StringContent(name), "NameTr" },
-            { new StringContent(price ?? string.Empty), "PriceTry" },
+            { new StringContent(price ?? string.Empty), "PriceUsd" },
             { new StringContent(description ?? string.Empty), "DescriptionTr" },
         };
 
