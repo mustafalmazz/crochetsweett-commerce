@@ -100,7 +100,26 @@ public sealed class ProductImage : Entity
 
     public int SortOrder { get; internal set; }
 
+    // Satıcının seçtiği gösterim bölgesi (oran). Hepsi null ise fotoğraf ortadan kırpılır.
+    public decimal? CropX { get; private set; }
+
+    public decimal? CropY { get; private set; }
+
+    public decimal? CropWidth { get; private set; }
+
+    public decimal? CropHeight { get; private set; }
+
+    public ImageCrop? Crop => ImageCrop.From(CropX, CropY, CropWidth, CropHeight);
+
     internal void SetAlt(LocalizedText alt) => Alt = alt;
+
+    internal void SetCrop(ImageCrop? crop)
+    {
+        CropX = crop?.X;
+        CropY = crop?.Y;
+        CropWidth = crop?.Width;
+        CropHeight = crop?.Height;
+    }
 }
 
 public sealed class OptionGroup : Entity

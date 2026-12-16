@@ -13,7 +13,7 @@ namespace CrochetSweett.Web.Areas.Admin.Controllers;
 /// birden çok formdur ve her form ürünün güncel Version'ını gönderir. Başarısız POST'ta sayfa yeniden yüklenir;
 /// Bilgiler/Fiyatlar formlarında kullanıcının girdiği değerler korunur (çakışma hariç: güncel veri gösterilir).
 /// </summary>
-public sealed class ProductsController(IProductAdminService products, ICategoryAdminService categories) : AdminControllerBase
+public sealed partial class ProductsController(IProductAdminService products, ICategoryAdminService categories) : AdminControllerBase
 {
     private const int MaxImageBytes = 16 * 1024 * 1024;
     private const int MaxQuickBytes = 120 * 1024 * 1024; // hızlı ekleme: birden çok fotoğraf tek istekte

@@ -34,6 +34,12 @@ public interface IProductAdminService
     /// <summary>Görseli IImageService ile yükler ve ürüne ekler. Geçersiz dosya alan hatası ("Image") döner.</summary>
     Task<OperationResult> AddImageAsync(int id, Stream content, string fileName, string version, CancellationToken cancellationToken = default);
 
+    /// <summary>Yükler ve satıcının seçtiği gösterim bölgesiyle ekler (null: ortadan kırpılır).</summary>
+    Task<OperationResult> AddImageAsync(int id, Stream content, string fileName, string version, ImageCrop? crop, CancellationToken cancellationToken = default);
+
+    /// <summary>Fotoğrafın sitede gösterilecek bölgesini değiştirir (null: ortadan kırp).</summary>
+    Task<OperationResult> SetImageCropAsync(int id, int imageId, ImageCrop? crop, string version, CancellationToken cancellationToken = default);
+
     Task<OperationResult> UpdateImageAltAsync(int id, int imageId, ImageAltInput input, CancellationToken cancellationToken = default);
 
     /// <summary>Görseli üründen kaldırır; kayıt başarılıysa depodan da siler (silme hatası loglanır, işlemi bozmaz).</summary>
@@ -110,7 +116,13 @@ public sealed record ProductEditView(
 /// <summary>Her para birimi için bir satır (fiyat girilmemişse Amount null).</summary>
 public sealed record PriceRow(Currency Currency, decimal? Amount, decimal? CompareAtAmount);
 
-public sealed record ImageRow(int Id, string ThumbUrl, int Width, int Height, string AltTr, string AltEn);
+public sealed record ImageRow(int Id, string ThumbUrl, int Width, int Height, string AltTr, string AltEn)
+{
+    /// <summary>Kırpma ekranı için kırpılmamış görsel.</summary>
+    public string EditorUrl { get; init; } = string.Empty;
+
+    public ImageCrop? Crop { get; init; }
+}
 
 public sealed record OptionGroupRow(
     int Id,

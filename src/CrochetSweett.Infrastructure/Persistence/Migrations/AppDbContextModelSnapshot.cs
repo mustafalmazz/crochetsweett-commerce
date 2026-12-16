@@ -318,6 +318,22 @@ namespace CrochetSweett.Infrastructure.Persistence.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal?>("CropHeight")
+                        .HasPrecision(6, 5)
+                        .HasColumnType("decimal(6,5)");
+
+                    b.Property<decimal?>("CropWidth")
+                        .HasPrecision(6, 5)
+                        .HasColumnType("decimal(6,5)");
+
+                    b.Property<decimal?>("CropX")
+                        .HasPrecision(6, 5)
+                        .HasColumnType("decimal(6,5)");
+
+                    b.Property<decimal?>("CropY")
+                        .HasPrecision(6, 5)
+                        .HasColumnType("decimal(6,5)");
+
                     b.Property<int>("Height")
                         .HasColumnType("int");
 

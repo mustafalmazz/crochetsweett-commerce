@@ -199,14 +199,14 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         var name = Pick(product.Name, turkish);
         var imageViews = product.Images
             .Select(i => new ProductImageView(
-                images.GetUrl(i.PublicId, ImageSize.Gallery),
-                images.GetUrl(i.PublicId, ImageSize.Thumb),
+                images.GetUrl(i.PublicId, ImageSize.Gallery, i.Crop),
+                images.GetUrl(i.PublicId, ImageSize.Thumb, i.Crop),
                 i.Width,
                 i.Height,
                 AltOrName(Pick(i.Alt, turkish), name))
             {
                 ZoomUrl = images.GetUrl(i.PublicId, ImageSize.Zoom),
-                PlaceholderUrl = images.GetPlaceholderUrl(i.PublicId),
+                PlaceholderUrl = images.GetPlaceholderUrl(i.PublicId, i.Crop),
             })
             .ToList();
 
@@ -413,11 +413,12 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
             turkish ? p.Slug.Tr : p.Slug.En,
             p.Prices.Where(x => x.Currency == currency).Select(x => x.Amount).FirstOrDefault(),
             p.Prices.Where(x => x.Currency == currency).Select(x => x.CompareAtAmount).FirstOrDefault(),
-            p.Images.OrderBy(i => i.SortOrder).Select(i => i.PublicId).FirstOrDefault(),
-            p.Images.OrderBy(i => i.SortOrder).Select(i => (int?)i.Width).FirstOrDefault(),
-            p.Images.OrderBy(i => i.SortOrder).Select(i => (int?)i.Height).FirstOrDefault(),
-            p.Images.OrderBy(i => i.SortOrder).Select(i => turkish ? i.Alt.Tr : i.Alt.En).FirstOrDefault(),
-            p.Images.OrderBy(i => i.SortOrder).Skip(1).Select(i => i.PublicId).FirstOrDefault(),
+            p.Images.OrderBy(i => i.SortOrder)
+                .Select(i => new CardImageRow(i.PublicId, i.Width, i.Height, turkish ? i.Alt.Tr : i.Alt.En, i.CropX, i.CropY, i.CropWidth, i.CropHeight))
+                .FirstOrDefault(),
+            p.Images.OrderBy(i => i.SortOrder).Skip(1)
+                .Select(i => new CardImageRow(i.PublicId, i.Width, i.Height, string.Empty, i.CropX, i.CropY, i.CropWidth, i.CropHeight))
+                .FirstOrDefault(),
             p.ProductionDaysMax,
             db.ProductReviews.Where(r => r.ProductId == p.Id && r.Status == ReviewStatus.Approved).Average(r => (double?)r.Rating),
             db.ProductReviews.Count(r => r.ProductId == p.Id && r.Status == ReviewStatus.Approved)));
@@ -425,22 +426,23 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
     private ProductCard ToCard(CardRow row, Currency currency)
     {
         ProductImageView? cover = null;
-        if (row.CoverPublicId is not null && row.CoverWidth is { } width && row.CoverHeight is { } height)
+        if (row.Cover is { } first)
         {
+            var crop = first.Crop;
             cover = new ProductImageView(
-                images.GetUrl(row.CoverPublicId, ImageSize.Card),
-                images.GetUrl(row.CoverPublicId, ImageSize.Thumb),
-                width,
-                height,
-                AltOrName(row.CoverAlt, row.Name))
+                images.GetUrl(first.PublicId, ImageSize.Card, crop),
+                images.GetUrl(first.PublicId, ImageSize.Thumb, crop),
+                first.Width,
+                first.Height,
+                AltOrName(first.Alt, row.Name))
             {
-                PlaceholderUrl = images.GetPlaceholderUrl(row.CoverPublicId),
+                PlaceholderUrl = images.GetPlaceholderUrl(first.PublicId, crop),
             };
         }
 
-        var hover = row.HoverPublicId is null || cover is null
+        var hover = row.Hover is not { } second || cover is null
             ? null
-            : new ProductImageView(images.GetUrl(row.HoverPublicId, ImageSize.Card), images.GetUrl(row.HoverPublicId, ImageSize.Thumb), cover.Width, cover.Height, string.Empty);
+            : new ProductImageView(images.GetUrl(second.PublicId, ImageSize.Card, second.Crop), images.GetUrl(second.PublicId, ImageSize.Thumb, second.Crop), cover.Width, cover.Height, string.Empty);
 
         return new ProductCard(
             row.Id,
@@ -467,12 +469,14 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         string Slug,
         decimal Amount,
         decimal? CompareAtAmount,
-        string? CoverPublicId,
-        int? CoverWidth,
-        int? CoverHeight,
-        string? CoverAlt,
-        string? HoverPublicId,
+        CardImageRow? Cover,
+        CardImageRow? Hover,
         int ProductionDaysMax,
         double? RatingAverage,
         int RatingCount);
+
+    private sealed record CardImageRow(string PublicId, int Width, int Height, string? Alt, decimal? CropX, decimal? CropY, decimal? CropWidth, decimal? CropHeight)
+    {
+        public ImageCrop? Crop => ImageCrop.From(CropX, CropY, CropWidth, CropHeight);
+    }
 }

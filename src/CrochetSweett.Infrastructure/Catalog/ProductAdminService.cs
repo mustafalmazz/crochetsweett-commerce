@@ -63,7 +63,7 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
                 NameEn = p.Name.En,
                 CategoryNameTr = db.Categories.Where(c => c.Id == p.CategoryId).Select(c => c.Name.Tr).FirstOrDefault(),
                 p.Status,
-                Cover = p.Images.OrderBy(i => i.SortOrder).Select(i => i.PublicId).FirstOrDefault(),
+                Cover = p.Images.OrderBy(i => i.SortOrder).Select(i => new { i.PublicId, i.CropX, i.CropY, i.CropWidth, i.CropHeight }).FirstOrDefault(),
                 PriceTry = p.Prices.Where(x => x.Currency == Currency.TRY).Select(x => (decimal?)x.Amount).FirstOrDefault(),
                 p.IsFeatured,
                 p.UpdatedAt,
@@ -75,7 +75,7 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
             string.IsNullOrEmpty(r.NameTr) ? r.NameEn : r.NameTr,
             r.CategoryNameTr ?? string.Empty,
             r.Status,
-            r.Cover is null ? null : images.GetUrl(r.Cover, ImageSize.Thumb),
+            r.Cover is null ? null : images.GetUrl(r.Cover.PublicId, ImageSize.Thumb, ImageCrop.From(r.Cover.CropX, r.Cover.CropY, r.Cover.CropWidth, r.Cover.CropHeight)),
             r.PriceTry,
             r.IsFeatured,
             r.UpdatedAt))];
@@ -125,7 +125,11 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
             .ToList();
 
         var imageRows = product.Images
-            .Select(i => new ImageRow(i.Id, images.GetUrl(i.PublicId, ImageSize.Thumb), i.Width, i.Height, i.Alt.Tr, i.Alt.En))
+            .Select(i => new ImageRow(i.Id, images.GetUrl(i.PublicId, ImageSize.Thumb, i.Crop), i.Width, i.Height, i.Alt.Tr, i.Alt.En)
+            {
+                EditorUrl = images.GetUrl(i.PublicId, ImageSize.Detail),
+                Crop = i.Crop,
+            })
             .ToList();
 
         var groups = product.OptionGroups
@@ -376,7 +380,26 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
 
     // ---- Görseller
 
-    public async Task<OperationResult> AddImageAsync(int id, Stream content, string fileName, string version, CancellationToken cancellationToken = default)
+    public Task<OperationResult> AddImageAsync(int id, Stream content, string fileName, string version, CancellationToken cancellationToken = default) =>
+        AddImageAsync(id, content, fileName, version, null, cancellationToken);
+
+    public async Task<OperationResult> SetImageCropAsync(int id, int imageId, ImageCrop? crop, string version, CancellationToken cancellationToken = default)
+    {
+        var product = await LoadAsync(id, cancellationToken);
+        if (product is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        if (!RowVersions.TryExpect(db.Entry(product), version))
+        {
+            return OperationResult.Conflict();
+        }
+
+        return await ApplyAsync(product, () => product.SetImageCrop(imageId, crop), cancellationToken);
+    }
+
+    public async Task<OperationResult> AddImageAsync(int id, Stream content, string fileName, string version, ImageCrop? crop, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(content);
 
@@ -409,7 +432,7 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
 
         try
         {
-            product.AddImage(uploaded.PublicId, uploaded.Width, uploaded.Height);
+            product.AddImage(uploaded.PublicId, uploaded.Width, uploaded.Height, crop: crop);
             await db.SaveChangesAsync(cancellationToken);
             return OperationResult.Success(product.Id);
         }

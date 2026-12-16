@@ -51,6 +51,11 @@ internal sealed class ProductImageConfiguration : IEntityTypeConfiguration<Produ
         builder.ToTable("ProductImages");
         builder.Property(i => i.PublicId).HasMaxLength(255);
         builder.ComplexProperty(i => i.Alt, b => b.MapColumns("Alt", 255));
+        builder.Ignore(i => i.Crop);
+        builder.Property(i => i.CropX).HasPrecision(6, 5);
+        builder.Property(i => i.CropY).HasPrecision(6, 5);
+        builder.Property(i => i.CropWidth).HasPrecision(6, 5);
+        builder.Property(i => i.CropHeight).HasPrecision(6, 5);
     }
 }
 

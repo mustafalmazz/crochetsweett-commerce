@@ -260,7 +260,7 @@ public sealed class Product : Entity, IAuditable
 
     // ---- Görseller
 
-    public ProductImage AddImage(string publicId, int width, int height, LocalizedText? alt = null)
+    public ProductImage AddImage(string publicId, int width, int height, LocalizedText? alt = null, ImageCrop? crop = null)
     {
         if (_images.Count >= ProductImage.MaxPerProduct)
         {
@@ -268,6 +268,7 @@ public sealed class Product : Entity, IAuditable
         }
 
         var image = new ProductImage(publicId, width, height, alt ?? LocalizedText.Empty, _images.Count);
+        image.SetCrop(crop);
         _images.Add(image);
         return image;
     }
@@ -302,6 +303,13 @@ public sealed class Product : Entity, IAuditable
     {
         var image = _images.FirstOrDefault(i => i.Id == imageId) ?? throw new DomainException("Görsel bulunamadı.");
         image.SetAlt(alt);
+    }
+
+    /// <summary>Fotoğrafın sitede gösterilecek bölgesini değiştirir (null: ortadan kırp).</summary>
+    public void SetImageCrop(int imageId, ImageCrop? crop)
+    {
+        var image = _images.FirstOrDefault(i => i.Id == imageId) ?? throw new DomainException("Görsel bulunamadı.");
+        image.SetCrop(crop);
     }
 
     // ---- Seçenekler

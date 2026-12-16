@@ -2,6 +2,7 @@ using System.Globalization;
 using CloudinaryDotNet;
 using CloudinaryDotNet.Actions;
 using CrochetSweett.Application.Images;
+using CrochetSweett.Domain.Common;
 using Microsoft.Extensions.Options;
 
 namespace CrochetSweett.Infrastructure.Images;
@@ -50,35 +51,53 @@ internal sealed class CloudinaryImageService : IImageService
         await _cloudinary.DestroyAsync(new DeletionParams(publicId) { ResourceType = ResourceType.Image });
     }
 
-    public string GetUrl(string publicId, ImageSize size) =>
+    public string GetUrl(string publicId, ImageSize size, ImageCrop? crop = null) =>
         IsLegacyLocal(publicId)
             ? LocalImageService.UrlPrefix + Uri.EscapeDataString(publicId[LocalImageService.PublicIdPrefix.Length..])
             : _cloudinary.Api.UrlImgUp
-            .Transform(Resize(size).FetchFormat("auto").Quality("auto"))
+            .Transform(Resize(size, crop).FetchFormat("auto").Quality("auto"))
             .BuildUrl(publicId);
 
-    public string? GetPlaceholderUrl(string publicId) =>
+    public string? GetPlaceholderUrl(string publicId, ImageCrop? crop = null) =>
         IsLegacyLocal(publicId)
             ? null
             : _cloudinary.Api.UrlImgUp
-            .Transform(Fill(32).Effect("blur:200").FetchFormat("auto").Quality("auto"))
+            .Transform(Fill(32, crop).Effect("blur:200").FetchFormat("auto").Quality("auto"))
             .BuildUrl(publicId);
 
-    private static Transformation Resize(ImageSize size)
+    private static Transformation Resize(ImageSize size, ImageCrop? crop)
     {
         var width = ImageOptions.WidthOf(size);
         return ImageOptions.IsCropped(size)
-            ? Fill(width)
+            ? Fill(width, crop)
             : new Transformation().Width(width.ToString(CultureInfo.InvariantCulture)).Crop("limit");
     }
 
-    /// <summary>4:5 kırpma; gravity "auto" fotoğraftaki ürünü bulup çerçevede tutar.</summary>
-    private static Transformation Fill(int width) =>
-        new Transformation()
+    /// <summary>
+    /// 4:5 kırpma. Satıcının seçtiği bölge varsa önce o kesilir (oran değerleri: x_0.1 = %10), sonra 4:5'e sığdırılır;
+    /// yoksa ortadan kırpılır. Bölge her boyutta aynıdır: eskiden kullanılan "gravity auto" küçük ön görüntü ile
+    /// büyük görsel için farklı bölgeler seçip fotoğrafın yüklenirken kaymasına yol açıyordu.
+    /// </summary>
+    private static Transformation Fill(int width, ImageCrop? crop)
+    {
+        var fill = new Transformation();
+        if (crop is not null)
+        {
+            fill = fill
+                .X(Ratio(crop.X)).Y(Ratio(crop.Y)).Width(Ratio(crop.Width)).Height(Ratio(crop.Height))
+                .Crop("crop")
+                .Chain();
+        }
+
+        return fill
             .Width(width.ToString(CultureInfo.InvariantCulture))
             .Height((width * 5 / 4).ToString(CultureInfo.InvariantCulture))
             .Crop("fill")
-            .Gravity("auto");
+            .Gravity("center");
+    }
+
+    // Cloudinary'de ondalıklı değer orandır; "1" bir piksel, "1.0" tamamı demektir: her zaman ondalıkla yazılır.
+    private static string Ratio(decimal value) => value.ToString("0.0####", CultureInfo.InvariantCulture);
 
     /// <summary>
     /// Geliştirmede Cloudinary'ye geçmeden önce yerel klasöre yüklenmiş görseller ("local/..."): sadece

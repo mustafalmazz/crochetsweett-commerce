@@ -36,7 +36,7 @@ internal sealed class CartService(AppDbContext db, ICategoryCatalog categories, 
                 DescribeOptions(product, item.SelectedValueIds, turkish),
                 cover is null
                     ? null
-                    : new ProductImageView(images.GetUrl(cover.PublicId, ImageSize.Card), images.GetUrl(cover.PublicId, ImageSize.Thumb), cover.Width, cover.Height, Pick(product.Name, turkish)),
+                    : new ProductImageView(images.GetUrl(cover.PublicId, ImageSize.Card, cover.Crop), images.GetUrl(cover.PublicId, ImageSize.Thumb, cover.Crop), cover.Width, cover.Height, Pick(product.Name, turkish)),
                 item.Quantity,
                 unitPrice,
                 unitPrice * item.Quantity,

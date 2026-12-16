@@ -1,4 +1,5 @@
 using CrochetSweett.Application.Images;
+using CrochetSweett.Domain.Common;
 using Microsoft.AspNetCore.Hosting;
 
 namespace CrochetSweett.Infrastructure.Images;
@@ -40,7 +41,8 @@ internal sealed class LocalImageService(IWebHostEnvironment environment) : IImag
         return Task.CompletedTask;
     }
 
-    public string GetUrl(string publicId, ImageSize size) =>
+    /// <remarks>Geliştirme deposu kırpmaz; dosya olduğu gibi döner (vitrin CSS'i ortadan kırpar).</remarks>
+    public string GetUrl(string publicId, ImageSize size, ImageCrop? crop = null) =>
         publicId.StartsWith(PublicIdPrefix, StringComparison.Ordinal)
             ? UrlPrefix + Uri.EscapeDataString(publicId[PublicIdPrefix.Length..])
             : UrlPrefix + "missing.png";
