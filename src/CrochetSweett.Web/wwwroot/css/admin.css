@@ -586,6 +586,8 @@
 
     .readiness-tech { border-top: 1px solid var(--cs-line); padding-top: var(--cs-space-3); }
     .readiness-tech > summary { display: flex; align-items: center; min-height: 48px; font-weight: 600; cursor: pointer; }
+}
+
 /* Sade düzenleyiciler */
 @layer components {
     /* Yukarı / aşağı taşıma düğmeleri */
