@@ -103,10 +103,16 @@ else
                     }
                     @if (review.Status != ReviewStatus.Rejected)
                     {
-                        <form method="post" asp-action="Reject" asp-route-id="@review.Id">
-                            <input type="hidden" name="tab" value="@Model.Status" />
-                            <button type="submit" class="btn btn--outline btn--sm">Reddet</button>
-                        </form>
+                        <details class="disclosure">
+                            <summary class="btn btn--outline btn--sm">Reddet</summary>
+                            <div class="disclosure__panel stack">
+                                <p>Yorum vitrinden kalkar. Emin misiniz?</p>
+                                <form method="post" asp-action="Reject" asp-route-id="@review.Id">
+                                    <input type="hidden" name="tab" value="@Model.Status" />
+                                    <button type="submit" class="btn btn--primary btn--sm">Evet, reddet</button>
+                                </form>
+                            </div>
+                        </details>
                     }
                     <details class="disclosure">
                         <summary class="btn btn--outline btn--sm">Sil</summary>

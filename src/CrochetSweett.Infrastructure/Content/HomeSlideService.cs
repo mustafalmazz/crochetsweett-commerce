@@ -1,3 +1,4 @@
+using CrochetSweett.Application.Catalog;
 using CrochetSweett.Application.Common;
 using CrochetSweett.Application.Content;
 using CrochetSweett.Application.Images;
@@ -122,7 +123,7 @@ internal sealed partial class HomeSlideService(AppDbContext db, IImageService im
         try
         {
             var slide = HomeSlide.Create(uploaded.Image!.PublicId, uploaded.Image.Width, uploaded.Image.Height);
-            Apply(slide, input);
+            Apply(slide, input, input.SortOrder ?? (await db.HomeSlides.MaxAsync(s => (int?)s.SortOrder, cancellationToken) ?? -1) + 1);
             db.HomeSlides.Add(slide);
             await db.SaveChangesAsync(cancellationToken);
             return OperationResult.Success(slide.Id);
@@ -172,7 +173,7 @@ internal sealed partial class HomeSlideService(AppDbContext db, IImageService im
 
         try
         {
-            Apply(slide, input);
+            Apply(slide, input, input.SortOrder ?? slide.SortOrder);
             await db.SaveChangesAsync(cancellationToken);
         }
         catch (DomainException ex)
@@ -199,9 +200,28 @@ internal sealed partial class HomeSlideService(AppDbContext db, IImageService im
         return OperationResult.Success(id);
     }
 
+    public async Task<OperationResult> MoveAsync(int id, MoveDirection direction, CancellationToken cancellationToken = default)
+    {
+        var all = await db.HomeSlides.OrderBy(s => s.SortOrder).ThenBy(s => s.Id).ToListAsync(cancellationToken);
+        if (!SortOrdering.Move(all, s => s.Id == id, direction, s => s.SortOrder, (s, order) => s.SetSortOrder(order)))
+        {
+            return OperationResult.NotFound();
+        }
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+            return OperationResult.Success(id);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return OperationResult.Conflict();
+        }
+    }
+
     // ---- Yardımcılar
 
-    private static void Apply(HomeSlide slide, HomeSlideInput input) =>
+    private static void Apply(HomeSlide slide, HomeSlideInput input, int sortOrder) =>
         slide.Update(
             new LocalizedText(input.TitleEn ?? string.Empty, input.TitleTr ?? string.Empty),
             new LocalizedText(input.TextEn ?? string.Empty, input.TextTr ?? string.Empty),
@@ -213,7 +233,7 @@ internal sealed partial class HomeSlideService(AppDbContext db, IImageService im
                 SlideLink.Product => input.ProductId,
                 _ => null,
             },
-            input.SortOrder,
+            sortOrder,
             input.IsActive);
 
     /// <summary>Domain kurallarını kayıt dışı bir kopya üzerinde dener; hata mesajını döner.</summary>
@@ -221,7 +241,7 @@ internal sealed partial class HomeSlideService(AppDbContext db, IImageService im
     {
         try
         {
-            Apply(HomeSlide.Create("probe", 1, 1), input);
+            Apply(HomeSlide.Create("probe", 1, 1), input, 0);
             return null;
         }
         catch (DomainException ex)

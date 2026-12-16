@@ -5,6 +5,12 @@
     ViewData["Title"] = "Ürünler";
     var tr = CultureInfo.GetCultureInfo("tr-TR");
     var filtered = Model.CategoryId is not null || Model.Status is not null || !string.IsNullOrEmpty(Model.Query);
+    // Sıra, kategorinin tüm ürünleri arasında değişir; durum/arama süzgeci varken komşular yanıltıcı olur.
+    var canReorder = Model.CategoryId is not null && Model.Status is null && string.IsNullOrEmpty(Model.Query);
+    var moveFields = new Dictionary<string, string>
+    {
+        ["categoryId"] = (Model.CategoryId ?? 0).ToString(CultureInfo.InvariantCulture),
+    };
 }
 
 <div class="admin-page-head">
@@ -70,10 +76,23 @@
 }
 else
 {
+  @if (canReorder)
+  {
+    <p class="field__hint">Ürünler vitrinde bu sırayla görünür; sırayı ok düğmeleriyle değiştirin.</p>
+  }
+  else if (Model.CategoryId is null)
+  {
+    <p class="field__hint">Vitrindeki ürün sırasını değiştirmek için önce bir kategori seçin.</p>
+  }
+
   <div class="table-wrap">
     <table class="table table--stack">
       <thead>
         <tr>
+          @if (canReorder)
+          {
+            <th scope="col">Sıra</th>
+          }
           <th scope="col"><span class="visually-hidden">Görsel</span></th>
           <th scope="col">Ad</th>
           <th scope="col">Kategori</th>
@@ -83,9 +102,14 @@ else
         </tr>
       </thead>
       <tbody>
-        @foreach (var item in Model.Items)
+        @for (var i = 0; i < Model.Items.Count; i++)
         {
+          var item = Model.Items[i];
           <tr>
+            @if (canReorder)
+            {
+              <td data-label="Sıra"><partial name="_MoveButtons" model="new MoveButtonsModel(nameof(ProductsController.Move), item.Id, i > 0, i < Model.Items.Count - 1, moveFields)" /></td>
+            }
             <td class="table__media">
               @if (item.ThumbUrl is not null)
               {

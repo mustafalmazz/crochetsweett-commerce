@@ -35,12 +35,8 @@
             <span class="field__label">Cevap (İngilizce)</span>
             <textarea class="textarea" name="AnswerEn" rows="6" maxlength="4000">@input.AnswerEn</textarea>
         </label>
-        <label class="field">
-            <span class="field__label">Sıra</span>
-            <input class="input" type="number" name="SortOrder" value="@input.SortOrder" min="0" max="999" />
-            <span class="field__hint">Küçük sayı önce gelir.</span>
-        </label>
     </div>
+    <p class="field__hint">Sorunun listedeki sırası, SSS listesindeki ok düğmeleriyle değiştirilir; yeni soru en sona eklenir.</p>
 
     <div class="cluster form-actions">
         <button type="submit" class="btn btn--primary">Kaydet</button>

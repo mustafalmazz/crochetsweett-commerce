@@ -1,3 +1,4 @@
+using CrochetSweett.Application.Catalog;
 using CrochetSweett.Application.Common;
 
 namespace CrochetSweett.Application.Content;
@@ -40,6 +41,9 @@ public interface ISiteContentService
     Task<OperationResult> SaveFaqAsync(int? id, FaqInput input, CancellationToken cancellationToken = default);
 
     Task<OperationResult> DeleteFaqAsync(int id, CancellationToken cancellationToken = default);
+
+    /// <summary>Soruyu listede bir sıra yukarı/aşağı taşır (komşuyla yer değiştirir; uçta değişiklik olmaz).</summary>
+    Task<OperationResult> MoveFaqAsync(int id, MoveDirection direction, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Başlık/alt bilgi verisi. WhatsAppNumber: sadece rakam, ülke koduyla (905321234567).</summary>
@@ -82,5 +86,6 @@ public sealed class FaqInput
 
     public string AnswerEn { get; set; } = string.Empty;
 
-    public int SortOrder { get; set; }
+    /// <summary>Formda gösterilmez; gönderilmezse (null) yeni soru sona eklenir, mevcut sorunun sırası korunur.</summary>
+    public int? SortOrder { get; set; }
 }

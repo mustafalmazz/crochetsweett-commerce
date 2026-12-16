@@ -1,0 +1,32 @@
+@model SwatchPickerModel
+@{
+    var selected = string.IsNullOrWhiteSpace(Model.Selected) ? null : Model.Selected.Trim();
+    var inPalette = SwatchPalette.Find(selected) is not null;
+    // Paletteyle eşleşmeyen kayıtlı renk "Başka renk" olarak seçili gelir.
+    var customHex = selected is not null && !inPalette ? selected.ToUpperInvariant() : SwatchPalette.CustomDefault;
+    var customId = Model.IdPrefix + "-custom";
+}
+@* Renk: hazır renklerden biri ya da "Başka renk" (tarayıcının renk seçicisi, admin.js değeri radyoya yazar). Değer SwatchHex olarak gider. *@
+<fieldset class="swatch-picker" data-swatch-picker>
+    <legend class="field__label">Renk</legend>
+    <div class="swatch-picker__list">
+        <label class="swatch-pick" title="Renksiz">
+            <input type="radio" name="SwatchHex" value="" checked="@(selected is null)" />
+            <span class="swatch-pick__dot swatch-pick__dot--none" aria-hidden="true"></span>
+            <span class="visually-hidden">Renksiz</span>
+        </label>
+        @foreach (var color in SwatchPalette.All)
+        {
+            <label class="swatch-pick" title="@color.Name">
+                <input type="radio" name="SwatchHex" value="@color.Hex" checked="@(string.Equals(selected, color.Hex, StringComparison.OrdinalIgnoreCase))" />
+                <span class="swatch-pick__dot swc-@color.CssKey" aria-hidden="true"></span>
+                <span class="visually-hidden">@color.Name</span>
+            </label>
+        }
+        <span class="swatch-pick swatch-pick--other">
+            <input type="radio" id="@customId" name="SwatchHex" value="@customHex" checked="@(selected is not null && !inPalette)" data-swatch-custom />
+            <label for="@customId" class="small">Başka renk</label>
+            <input class="input input--color" type="color" value="@customHex" data-swatch-color aria-label="Başka renk seç" />
+        </span>
+    </div>
+</fieldset>

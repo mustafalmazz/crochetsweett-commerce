@@ -31,6 +31,9 @@ public sealed class FaqItem : Entity, IAuditable
         return item;
     }
 
+    /// <summary>Sıra numarasını değiştirir (yukarı/aşağı taşıma için).</summary>
+    public void SetSortOrder(int sortOrder) => SortOrder = sortOrder;
+
     public void Update(LocalizedText question, LocalizedText answer, int sortOrder)
     {
         ArgumentNullException.ThrowIfNull(question);

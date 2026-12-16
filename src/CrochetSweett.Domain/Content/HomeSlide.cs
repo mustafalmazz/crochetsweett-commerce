@@ -77,6 +77,9 @@ public sealed class HomeSlide : Entity, IAuditable
         return previous;
     }
 
+    /// <summary>Sıra numarasını değiştirir (yukarı/aşağı taşıma için).</summary>
+    public void SetSortOrder(int sortOrder) => SortOrder = sortOrder;
+
     public void Update(
         LocalizedText title,
         LocalizedText text,

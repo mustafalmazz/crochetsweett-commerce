@@ -26,8 +26,9 @@
 else
 {
     <div class="slide-list">
-        @foreach (var slide in Model)
+        @for (var i = 0; i < Model.Count; i++)
         {
+            var slide = Model[i];
             <article class="panel slide-item">
                 <img src="@slide.ThumbUrl" alt="" width="120" height="120" loading="lazy" />
                 <div class="stack stack--sm slide-item__body">
@@ -35,9 +36,10 @@ else
                         <strong>@slide.Input.TitleTr</strong>
                         <span class="badge badge--sm @(slide.Input.IsActive ? "badge--sage" : "badge--paper")">@(slide.Input.IsActive ? "Yayında" : "Gizli")</span>
                     </div>
-                    <span class="small muted">Sıra @slide.Input.SortOrder · Düğme: @slide.TargetName</span>
+                    <span class="small muted">@(i + 1). görsel · Düğme: @slide.TargetName</span>
                 </div>
                 <div class="cluster slide-item__actions">
+                    <partial name="_MoveButtons" model="new MoveButtonsModel(nameof(HomeSlidesController.Move), slide.Id, i > 0, i < Model.Count - 1)" />
                     <a class="btn btn--outline btn--sm" asp-action="Edit" asp-route-id="@slide.Id">Düzenle</a>
                     <details class="disclosure">
                         <summary class="btn btn--outline btn--sm">Sil</summary>

@@ -1,3 +1,4 @@
+using CrochetSweett.Application.Catalog;
 using CrochetSweett.Application.Common;
 using CrochetSweett.Application.Content;
 using CrochetSweett.Application.Images;
@@ -150,11 +151,12 @@ internal sealed partial class SiteContentService(
                     return OperationResult.NotFound();
                 }
 
-                item.Update(question, answer, input.SortOrder);
+                item.Update(question, answer, input.SortOrder ?? item.SortOrder);
             }
             else
             {
-                item = FaqItem.Create(question, answer, input.SortOrder);
+                var sortOrder = input.SortOrder ?? (await db.FaqItems.MaxAsync(f => (int?)f.SortOrder, cancellationToken) ?? -1) + 1;
+                item = FaqItem.Create(question, answer, sortOrder);
                 db.FaqItems.Add(item);
             }
         }
@@ -185,6 +187,27 @@ internal sealed partial class SiteContentService(
         catch (DbUpdateConcurrencyException)
         {
             return OperationResult.NotFound(); // bu arada başka biri sildi
+        }
+
+        cache.Remove(InfoCacheKey);
+        return OperationResult.Success(id);
+    }
+
+    public async Task<OperationResult> MoveFaqAsync(int id, MoveDirection direction, CancellationToken cancellationToken = default)
+    {
+        var all = await db.FaqItems.OrderBy(f => f.SortOrder).ThenBy(f => f.Id).ToListAsync(cancellationToken);
+        if (!SortOrdering.Move(all, f => f.Id == id, direction, f => f.SortOrder, (f, order) => f.SetSortOrder(order)))
+        {
+            return OperationResult.NotFound();
+        }
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return OperationResult.Conflict();
         }
 
         cache.Remove(InfoCacheKey);

@@ -13,6 +13,9 @@ public interface ICategoryAdminService
     Task<OperationResult> CreateAsync(CategoryInput input, CancellationToken cancellationToken = default);
 
     Task<OperationResult> UpdateAsync(int id, CategoryInput input, CancellationToken cancellationToken = default);
+
+    /// <summary>Kategoriyi menüde bir sıra yukarı/aşağı taşır (komşuyla yer değiştirir; ilk/son uçta değişiklik olmaz).</summary>
+    Task<OperationResult> MoveAsync(int id, MoveDirection direction, CancellationToken cancellationToken = default);
 }
 
 public sealed record CategoryListItem(int Id, string NameTr, string NameEn, int SortOrder, bool IsVisible, int ProductCount);
@@ -29,7 +32,8 @@ public sealed class CategoryInput
 
     public string? SlugTr { get; set; }
 
-    public int SortOrder { get; set; }
+    /// <summary>Formda gösterilmez; gönderilmezse (null) yeni kategori sona eklenir, mevcut kategorinin sırası korunur.</summary>
+    public int? SortOrder { get; set; }
 
     public bool IsVisible { get; set; } = true;
 }

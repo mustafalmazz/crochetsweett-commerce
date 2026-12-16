@@ -67,4 +67,21 @@ public sealed class CategoriesController(ICategoryAdminService categories) : Adm
         Flash($"\"{input.NameTr.Trim()}\" kaydedildi.");
         return RedirectToAction(nameof(Index));
     }
+
+    [HttpPost]
+    public async Task<IActionResult> Move(int id, MoveDirection direction, CancellationToken cancellationToken)
+    {
+        var result = await categories.MoveAsync(id, direction, cancellationToken);
+        if (result.IsNotFound)
+        {
+            return NotFound();
+        }
+
+        if (!Apply(result))
+        {
+            TempData[FlashKey] = string.Join(" ", result.Errors.Values);
+        }
+
+        return RedirectToAction(nameof(Index));
+    }
 }

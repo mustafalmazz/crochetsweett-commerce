@@ -3,6 +3,7 @@
     var id = ViewData["Id"] as int?;
     var isNew = id is null;
     ViewData["Title"] = isNew ? "Yeni kategori" : "Kategoriyi düzenle";
+    bool HasError(string key) => ViewData.ModelState.TryGetValue(key, out var entry) && entry.Errors.Count > 0;
 }
 
 <div class="admin-page-head">
@@ -26,32 +27,35 @@
             <input class="input" asp-for="NameEn" maxlength="160" required />
             <span class="field__error" asp-validation-for="NameEn"></span>
         </div>
-        <div class="field">
-            <label class="field__label" asp-for="SlugTr">Adres (Türkçe)</label>
-            <input class="input" asp-for="SlugTr" maxlength="80" placeholder="ör. cantalar" />
-            <span class="field__hint">Boş bırakırsanız addan üretilir. Sadece küçük harf, rakam ve tire.</span>
-            <span class="field__error" asp-validation-for="SlugTr"></span>
-        </div>
-        <div class="field">
-            <label class="field__label" asp-for="SlugEn">Adres (İngilizce)</label>
-            <input class="input" asp-for="SlugEn" maxlength="80" placeholder="e.g. bags" />
-            <span class="field__hint">Vitrinde /en/c/<em>adres</em> olarak görünür.</span>
-            <span class="field__error" asp-validation-for="SlugEn"></span>
-        </div>
-        <div class="field">
-            <label class="field__label" asp-for="SortOrder">Sıra</label>
-            <input class="input" asp-for="SortOrder" type="number" min="0" max="999" />
-            <span class="field__hint">Küçük sayı önce gelir.</span>
-        </div>
         <div class="field field--end">
             <label class="check"><input asp-for="IsVisible" /> Vitrinde göster</label>
         </div>
     </div>
 
-    @if (!isNew)
-    {
-        <p class="field__hint">Adresi değiştirmek, bu kategoriye verilmiş eski bağlantıları (ör. Instagram'da paylaşılan) bozar.</p>
-    }
+    @* Adresler boş bırakılırsa addan kendiliğinden üretilir; çoğu zaman dokunmaya gerek yok. *@
+    <details class="advanced" open="@(HasError("SlugTr") || HasError("SlugEn"))">
+        <summary class="advanced__summary">Gelişmiş</summary>
+        <div class="form-grid advanced__body">
+            <div class="field">
+                <label class="field__label" asp-for="SlugTr">Adres (Türkçe)</label>
+                <input class="input" asp-for="SlugTr" maxlength="80" placeholder="ör. cantalar" />
+                <span class="field__hint">Boş bırakırsanız addan üretilir. Sadece küçük harf, rakam ve tire.</span>
+                <span class="field__error" asp-validation-for="SlugTr"></span>
+            </div>
+            <div class="field">
+                <label class="field__label" asp-for="SlugEn">Adres (İngilizce)</label>
+                <input class="input" asp-for="SlugEn" maxlength="80" placeholder="e.g. bags" />
+                <span class="field__hint">Vitrinde /en/c/<em>adres</em> olarak görünür.</span>
+                <span class="field__error" asp-validation-for="SlugEn"></span>
+            </div>
+        </div>
+        @if (!isNew)
+        {
+            <p class="field__hint">Adresi değiştirmek, bu kategoriye verilmiş eski bağlantıları (ör. Instagram'da paylaşılan) bozar.</p>
+        }
+    </details>
+
+    <p class="field__hint">Kategorinin menüdeki sırası, Kategoriler listesindeki ok düğmeleriyle değiştirilir.</p>
 
     <div class="cluster form-actions">
         <button type="submit" class="btn btn--primary">Kaydet</button>

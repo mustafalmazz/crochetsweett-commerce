@@ -44,6 +44,24 @@ public sealed class ProductsController(IProductAdminService products, ICategoryA
         });
     }
 
+    /// <summary>Ürünü kategorisindeki sırada bir yukarı/aşağı taşır; liste aynı kategori filtresiyle yeniden açılır.</summary>
+    [HttpPost]
+    public async Task<IActionResult> Move(int id, MoveDirection direction, int? categoryId, CancellationToken cancellationToken)
+    {
+        var result = await products.MoveProductAsync(id, direction, cancellationToken);
+        if (result.IsNotFound)
+        {
+            return NotFound();
+        }
+
+        if (!Apply(result))
+        {
+            TempData[FlashKey] = string.Join(" ", result.Errors.Values);
+        }
+
+        return RedirectToAction(nameof(Index), new { categoryId });
+    }
+
     [HttpPost]
     public async Task<IActionResult> Duplicate(int id, CancellationToken cancellationToken)
     {
@@ -280,6 +298,14 @@ public sealed class ProductsController(IProductAdminService products, ICategoryA
     // ---- Seçenekler
 
     [HttpPost]
+    public Task<IActionResult> MoveGroup(int id, int groupId, MoveDirection direction, string? version, CancellationToken cancellationToken) =>
+        RunAsync(id, "Seçenek grubu sırası değişti.", () => products.MoveOptionGroupAsync(id, groupId, direction, version ?? string.Empty, cancellationToken), cancellationToken);
+
+    [HttpPost]
+    public Task<IActionResult> MoveValue(int id, int groupId, int valueId, MoveDirection direction, string? version, CancellationToken cancellationToken) =>
+        RunAsync(id, "Seçenek değeri sırası değişti.", () => products.MoveOptionValueAsync(id, groupId, valueId, direction, version ?? string.Empty, cancellationToken), cancellationToken);
+
+    [HttpPost]
     public Task<IActionResult> AddGroup(int id, OptionGroupInput input, CancellationToken cancellationToken) =>
         RunAsync(id, "Seçenek grubu eklendi.", () => products.AddOptionGroupAsync(id, input, cancellationToken), cancellationToken);
 
@@ -431,7 +457,7 @@ public static class ProductSections
         "DETAILS" => Details,
         "PRICES" => Prices,
         "UPLOADIMAGE" or "IMAGEALT" or "REMOVEIMAGE" or "MOVEIMAGE" => Images,
-        "ADDGROUP" or "UPDATEGROUP" or "REMOVEGROUP" or "ADDVALUE" or "UPDATEVALUE" or "REMOVEVALUE" => Options,
+        "ADDGROUP" or "UPDATEGROUP" or "REMOVEGROUP" or "MOVEGROUP" or "ADDVALUE" or "UPDATEVALUE" or "REMOVEVALUE" or "MOVEVALUE" => Options,
         "STATUS" or "DUPLICATE" => Status,
         _ => null,
     };

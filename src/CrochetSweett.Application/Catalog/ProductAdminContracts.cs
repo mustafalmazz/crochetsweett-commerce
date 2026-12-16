@@ -42,6 +42,15 @@ public interface IProductAdminService
     /// <summary>Görseli bir sıra öne/arkaya taşır (ilk görsel kapak).</summary>
     Task<OperationResult> MoveImageAsync(int id, int imageId, MoveDirection direction, string version, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Ürünü kendi kategorisindeki vitrin sırasında bir yukarı/aşağı taşır (komşuyla yer değiştirir; uçta değişiklik olmaz).
+    /// </summary>
+    Task<OperationResult> MoveProductAsync(int id, MoveDirection direction, CancellationToken cancellationToken = default);
+
+    Task<OperationResult> MoveOptionGroupAsync(int id, int groupId, MoveDirection direction, string version, CancellationToken cancellationToken = default);
+
+    Task<OperationResult> MoveOptionValueAsync(int id, int groupId, int valueId, MoveDirection direction, string version, CancellationToken cancellationToken = default);
+
     Task<OperationResult> AddOptionGroupAsync(int id, OptionGroupInput input, CancellationToken cancellationToken = default);
 
     Task<OperationResult> UpdateOptionGroupAsync(int id, int groupId, OptionGroupInput input, CancellationToken cancellationToken = default);
@@ -166,7 +175,8 @@ public sealed class ProductDetailsInput
 
     public bool IsFeatured { get; set; }
 
-    public int SortOrder { get; set; }
+    /// <summary>Formda gösterilmez; gönderilmezse (null) mevcut sıra korunur. Sıra ürünler listesindeki ok düğmeleriyle değişir.</summary>
+    public int? SortOrder { get; set; }
 
     public string Version { get; set; } = string.Empty;
 }
@@ -202,11 +212,16 @@ public sealed class OptionGroupInput
 
     public string NameEn { get; set; } = string.Empty;
 
-    public OptionDisplay Display { get; set; }
+    /// <summary>
+    /// Formda gösterilmez: görünüm değerlerin renklerinden belirlenir (renkli değer varsa renk kutucukları, yoksa düğmeler).
+    /// Null gönderilirse yeni grup düğme görünümüyle açılır, mevcut grubun görünümü korunur.
+    /// </summary>
+    public OptionDisplay? Display { get; set; }
 
     public bool IsRequired { get; set; }
 
-    public int SortOrder { get; set; }
+    /// <summary>Formda gösterilmez; null ise yeni grup sona eklenir, mevcut grubun sırası korunur.</summary>
+    public int? SortOrder { get; set; }
 
     public string Version { get; set; } = string.Empty;
 }
@@ -220,7 +235,8 @@ public sealed class OptionValueInput
     /// <summary>#RRGGBB; renk olmayan seçeneklerde boş.</summary>
     public string? SwatchHex { get; set; }
 
-    public int SortOrder { get; set; }
+    /// <summary>Formda gösterilmez; null ise mevcut değerin sırası korunur (yeni değer her zaman sona eklenir).</summary>
+    public int? SortOrder { get; set; }
 
     public bool IsAvailable { get; set; } = true;
 
