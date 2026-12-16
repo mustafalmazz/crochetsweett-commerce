@@ -34,7 +34,6 @@
   <data name="Shop.Lead" xml:space="preserve"><value>All our handmade crochet pieces in one place.</value></data>
   <data name="Product.PreviewNotice" xml:space="preserve"><value>Preview: this product is not published yet</value></data>
   <data name="Product.PreviewNoPrice" xml:space="preserve"><value>There is no price in the selected currency yet, so no price is shown.</value></data>
-  <data name="Footer.Tagline" xml:space="preserve"><value>Handmade crochet from Türkiye.</value></data>
   <data name="Footer.Follow" xml:space="preserve"><value>Follow along</value></data>
   <data name="Footer.Payments" xml:space="preserve"><value>Secure payments by iyzico · Visa · Mastercard</value></data>
   <data name="Footer.Legal" xml:space="preserve"><value>Information</value></data>

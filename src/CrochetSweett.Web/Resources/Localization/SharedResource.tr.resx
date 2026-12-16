@@ -34,7 +34,6 @@
   <data name="Shop.Lead" xml:space="preserve"><value>Tüm el yapımı tığ işi ürünlerimiz tek sayfada.</value></data>
   <data name="Product.PreviewNotice" xml:space="preserve"><value>Önizleme: bu ürün henüz yayında değil</value></data>
   <data name="Product.PreviewNoPrice" xml:space="preserve"><value>Seçili para biriminde henüz fiyat yok, bu yüzden fiyat gösterilmiyor.</value></data>
-  <data name="Footer.Tagline" xml:space="preserve"><value>Türkiye'de elde örülen tığ işi ürünler.</value></data>
   <data name="Footer.Follow" xml:space="preserve"><value>Bizi takip edin</value></data>
   <data name="Footer.Payments" xml:space="preserve"><value>iyzico ile güvenli ödeme · Visa · Mastercard</value></data>
   <data name="Footer.Legal" xml:space="preserve"><value>Bilgi</value></data>

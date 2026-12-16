@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Text.RegularExpressions;
 using CrochetSweett.IntegrationTests.Infrastructure;
 using static CrochetSweett.IntegrationTests.Infrastructure.ShopClient;
@@ -73,7 +73,7 @@ public sealed partial class LegalPagesTests(SiteFactory factory) : IClassFixture
             Assert.Contains($"href=\"/en/legal/{slug}\"", en, StringComparison.Ordinal);
         }
 
-        Assert.Contains("<strong>Information</strong>", en, StringComparison.Ordinal);
+        Assert.Contains("aria-label=\"Information\"", en, StringComparison.Ordinal);
 
         var tr = await GetHtmlAsync(shopper, "/tr");
         foreach (var slug in new[] { "on-bilgilendirme-formu", "mesafeli-satis-sozlesmesi", "iade-ve-degisim", "kvkk-aydinlatma-metni", "cerez-politikasi" })
@@ -81,7 +81,7 @@ public sealed partial class LegalPagesTests(SiteFactory factory) : IClassFixture
             Assert.Contains($"href=\"/tr/legal/{slug}\"", tr, StringComparison.Ordinal);
         }
 
-        Assert.Contains("<strong>Bilgi</strong>", tr, StringComparison.Ordinal);
+        Assert.Contains("aria-label=\"Bilgi\"", tr, StringComparison.Ordinal);
     }
 
     [Fact]

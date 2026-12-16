@@ -728,17 +728,26 @@
 
     /* Alt bilgi */
     .site-footer { border-top: 1px solid var(--cs-line); margin-top: var(--cs-space-8); background: var(--cs-linen); }
-    .site-footer strong { font-family: var(--cs-font-display); font-size: 1.0625rem; }
-    .site-footer__grid { display: flex; flex-wrap: wrap; gap: var(--cs-space-6); justify-content: space-between; padding-block: 3.5rem var(--cs-space-5); }
-    .site-footer__about { flex: 1 1 260px; display: flex; flex-direction: column; gap: 0.625rem; }
-    .site-footer nav { display: flex; flex-direction: column; gap: 0.625rem; }
-    .site-footer nav a { color: var(--cs-ink); text-decoration: none; }
-    .site-footer nav a:hover { color: var(--cs-berry); }
-    .site-footer__legal {
-        display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--cs-space-3);
-        padding-block: var(--cs-space-5) var(--cs-space-6); border-top: 1px solid var(--cs-line);
-        font-size: var(--cs-fs-sm); color: var(--cs-text-muted);
+    .site-footer__inner { display: flex; flex-direction: column; gap: var(--cs-space-4); padding-block: var(--cs-space-6) var(--cs-space-5); }
+    .site-footer__top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cs-space-3) var(--cs-space-6); }
+    .site-footer__top .brand { font-size: 1.125rem; }
+    .site-footer__links { display: flex; flex-wrap: wrap; gap: 0.25rem var(--cs-space-5); margin-inline-end: auto; font-size: var(--cs-fs-sm); font-weight: 600; }
+    .site-footer a { color: var(--cs-ink); text-decoration: none; }
+    .site-footer a:hover { color: var(--cs-berry); }
+    .site-footer__links a, .site-footer__legal-links a { display: inline-flex; align-items: center; min-height: 32px; }
+    .site-footer__social { display: flex; gap: var(--cs-space-1); }
+    .site-footer__icon { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
+    .site-footer__icon:hover { background: var(--cs-white); }
+    .site-footer__icon svg { width: 20px; height: 20px; }
+    .site-footer__bottom {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cs-space-2) var(--cs-space-5);
+        padding-top: var(--cs-space-4); border-top: 1px solid var(--cs-line);
+        font-size: 0.8125rem; color: var(--cs-text-muted);
     }
+    .site-footer__legal-links { display: flex; flex-wrap: wrap; gap: 0 var(--cs-space-4); }
+    .site-footer__bottom a { color: var(--cs-text-muted); }
+    .site-footer__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cs-space-2) var(--cs-space-4); }
+    .site-footer .pay-mark { min-height: 22px; padding: 0 0.45rem; font-size: 0.625rem; }
     main + .site-footer { margin-top: 0; }
     .section--ink + .site-footer, main:has(> .section--ink:last-child) + .site-footer { border-top: 0; }
 
@@ -774,9 +783,12 @@
         .product-card .badge--sm { font-size: 0.6875rem; padding: 0.25rem 0.5rem; }
         .tile { min-height: 112px; padding: var(--cs-space-4); border-radius: var(--cs-radius-lg); }
         .tile__title { font-size: 1.25rem; }
-        .site-footer__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--cs-space-6) var(--cs-space-4); padding-block: var(--cs-space-7) var(--cs-space-5); }
-        .site-footer__about { grid-column: 1 / -1; }
-        .site-footer nav a { min-height: 32px; display: inline-flex; align-items: center; }
+        .site-footer__inner { gap: var(--cs-space-3); padding-block: var(--cs-space-5) var(--cs-space-4); }
+        .site-footer__top { justify-content: space-between; }
+        .site-footer__links { order: 3; flex-basis: 100%; gap: 0 var(--cs-space-4); margin-inline-end: 0; }
+        .site-footer__bottom { flex-direction: column; align-items: flex-start; padding-top: var(--cs-space-3); }
+        .site-footer__legal-links { gap: 0 var(--cs-space-3); }
+        .site-footer__legal-links a { min-height: 28px; }
         .cart-summary { padding: var(--cs-space-5); }
         .steps > li::before { font-size: 2.25rem; }
         .trust__item, .trust__item:first-child { padding: var(--cs-space-3) 0; gap: var(--cs-space-3); align-items: center; }
