@@ -241,10 +241,8 @@
   <data name="HelpBand.Title" xml:space="preserve"><value>Aradığınızı bulamadınız mı?</value></data>
   <data name="HelpBand.Text" xml:space="preserve"><value>Renk, ölçü ya da tamamen yeni bir model: anlatın, sizin için örelim.</value></data>
   <data name="Nav.CustomOrder" xml:space="preserve"><value>Özel sipariş</value></data>
-  <data name="Product.AskTitle" xml:space="preserve"><value>Bu ürün hakkında soru sorun</value></data>
-  <data name="Product.AskText" xml:space="preserve"><value>WhatsApp'tan yazın, hemen yanıtlayalım.</value></data>
-  <data name="Product.CustomTitle" xml:space="preserve"><value>Farklı renk ya da ölçü mü istiyorsunuz?</value></data>
-  <data name="Product.CustomText" xml:space="preserve"><value>Bu üründen ilhamla özel sipariş verin.</value></data>
+  <data name="Product.AskTitle" xml:space="preserve"><value>Bu ürünü WhatsApp'tan sorun</value></data>
+  <data name="Product.CustomTitle" xml:space="preserve"><value>Farklı renk ya da ölçü? Özel sipariş verin</value></data>
   <data name="Product.Related" xml:space="preserve"><value>Bunları da beğenebilirsiniz</value></data>
   <data name="Product.Size" xml:space="preserve"><value>Ölçüler ve malzeme</value></data>
   <data name="Reviews.Title" xml:space="preserve"><value>Müşteri yorumları</value></data>
@@ -253,8 +251,7 @@
   <data name="Reviews.StarsLabel" xml:space="preserve"><value>5 üzerinden {0} yıldız</value></data>
   <data name="Reviews.StarN" xml:space="preserve"><value>{0} yıldız</value></data>
   <data name="Reviews.StarShare" xml:space="preserve"><value>{0} yıldız: {1} yorum</value></data>
-  <data name="Reviews.EmptyTitle" xml:space="preserve"><value>Henüz yorum yok</value></data>
-  <data name="Reviews.EmptyText" xml:space="preserve"><value>Yorumları sadece bu ürünü satın alan müşteriler yazabilir. Siparişiniz elinize ulaştığında sipariş sayfanızdan ilk yorumu siz yazabilirsiniz.</value></data>
+  <data name="Reviews.EmptyShort" xml:space="preserve"><value>Henüz yorum yok. Yorumları sadece bu ürünü satın alan müşteriler yazabilir.</value></data>
   <data name="Reviews.VerifiedNote" xml:space="preserve"><value>Tüm yorumlar, ürünü satın almış müşterilere aittir.</value></data>
   <data name="Reviews.Verified" xml:space="preserve"><value>Doğrulanmış alıcı</value></data>
   <data name="Reviews.OpenPhoto" xml:space="preserve"><value>Fotoğrafı büyük aç</value></data>

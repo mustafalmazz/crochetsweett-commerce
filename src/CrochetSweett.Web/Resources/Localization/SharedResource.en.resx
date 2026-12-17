@@ -241,10 +241,8 @@
   <data name="HelpBand.Title" xml:space="preserve"><value>Can't find what you're looking for?</value></data>
   <data name="HelpBand.Text" xml:space="preserve"><value>A colour, a size or a whole new design: tell us and we'll make it for you.</value></data>
   <data name="Nav.CustomOrder" xml:space="preserve"><value>Custom order</value></data>
-  <data name="Product.AskTitle" xml:space="preserve"><value>Ask about this piece</value></data>
-  <data name="Product.AskText" xml:space="preserve"><value>Message us on WhatsApp for a quick answer.</value></data>
-  <data name="Product.CustomTitle" xml:space="preserve"><value>Want a different colour or size?</value></data>
-  <data name="Product.CustomText" xml:space="preserve"><value>Request a custom piece inspired by this one.</value></data>
+  <data name="Product.AskTitle" xml:space="preserve"><value>Ask about this piece on WhatsApp</value></data>
+  <data name="Product.CustomTitle" xml:space="preserve"><value>Different colour or size? Request a custom piece</value></data>
   <data name="Product.Related" xml:space="preserve"><value>You may also like</value></data>
   <data name="Product.Size" xml:space="preserve"><value>Size and materials</value></data>
   <data name="Reviews.Title" xml:space="preserve"><value>Customer reviews</value></data>
@@ -253,8 +251,7 @@
   <data name="Reviews.StarsLabel" xml:space="preserve"><value>{0} out of 5 stars</value></data>
   <data name="Reviews.StarN" xml:space="preserve"><value>{0} stars</value></data>
   <data name="Reviews.StarShare" xml:space="preserve"><value>{0} stars: {1} reviews</value></data>
-  <data name="Reviews.EmptyTitle" xml:space="preserve"><value>No reviews yet</value></data>
-  <data name="Reviews.EmptyText" xml:space="preserve"><value>Only customers who bought this piece can review it. Once your order arrives, you can write the first review from your order page.</value></data>
+  <data name="Reviews.EmptyShort" xml:space="preserve"><value>No reviews yet. Only customers who bought this piece can review it.</value></data>
   <data name="Reviews.VerifiedNote" xml:space="preserve"><value>All reviews are from customers who bought this piece.</value></data>
   <data name="Reviews.Verified" xml:space="preserve"><value>Verified buyer</value></data>
   <data name="Reviews.OpenPhoto" xml:space="preserve"><value>Open photo</value></data>

@@ -78,7 +78,7 @@
     </div>
 }
 
-<section class="section section--tight">
+<section class="section section--tight product-section">
     <div class="container">
         <nav class="breadcrumb product-breadcrumb" aria-label="Breadcrumb">
             <ol>
@@ -326,12 +326,12 @@
                     {
                         <a class="product-help__link" href="@SitePages.WhatsApp(site.WhatsAppNumber, T["WhatsApp.AskProduct", Model.Name, (ViewData["Canonical"] as string) ?? string.Empty].Value)" target="_blank" rel="noopener">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.6 7.2L4 20l1.3-4.2A8 8 0 1 1 20 11.5Z" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.7-.9 1.3M12 15.6h.01" /></svg>
-                            <span><strong>@T["Product.AskTitle"]</strong><span>@T["Product.AskText"]</span></span>
+                            <span>@T["Product.AskTitle"]</span>
                         </a>
                     }
                     <a class="product-help__link" href="@customOrderUrl">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" /><circle cx="12" cy="12" r="3" /></svg>
-                        <span><strong>@T["Product.CustomTitle"]</strong><span>@T["Product.CustomText"]</span></span>
+                        <span>@T["Product.CustomTitle"]</span>
                     </a>
                 </div>
             }
@@ -360,28 +360,27 @@
                     <p>@T["Product.ShippingText"]</p>
                 </details>
             </div>
+
+            @if (!preview && reviews is not null && rating.Count == 0)
+            {
+                @* Yorum yokken ayrı bölüm yerine tek satır: yeni mağazada büyük boş kutu boşluk hissi verir. *@
+                <p class="reviews-none small" id="reviews">
+                    <strong>@T["Reviews.Title"]</strong>
+                    <span class="muted">@T["Reviews.EmptyShort"]</span>
+                </p>
+            }
         </div>
     </div>
 </section>
 
-@if (!preview && reviews is not null)
+@if (!preview && reviews is not null && rating.Count > 0)
 {
     <section class="section section--linen" id="reviews" aria-labelledby="reviews-title">
         <div class="container stack stack--xl">
             <div class="section-head">
                 <h2 id="reviews-title">@T["Reviews.Title"]</h2>
             </div>
-            @if (rating.Count == 0)
-            {
-                <div class="reviews-empty">
-                    <partial name="_Stars" model="0d" />
-                    <p><strong>@T["Reviews.EmptyTitle"]</strong></p>
-                    <p class="muted small">@T["Reviews.EmptyText"]</p>
-                </div>
-            }
-            else
-            {
-                <div class="reviews-layout">
+            <div class="reviews-layout">
                     <div class="review-summary">
                         <span class="review-summary__score">@rating.Average.ToString("0.0", culture)</span>
                         <partial name="_Stars" model="rating.Average" />
@@ -434,8 +433,7 @@
                             </li>
                         }
                     </ol>
-                </div>
-            }
+            </div>
         </div>
     </section>
 }

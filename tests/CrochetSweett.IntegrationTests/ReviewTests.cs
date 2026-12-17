@@ -255,6 +255,8 @@ public sealed class ReviewTests : IClassFixture<PaymentSiteFactory>
         Assert.Contains("Thank you so much!", page, StringComparison.Ordinal);
         Assert.Contains("\"aggregateRating\":{\"@type\":\"AggregateRating\",\"ratingValue\":\"4.0\",\"reviewCount\":1}", page, StringComparison.Ordinal);
         Assert.Contains("Germany", page, StringComparison.Ordinal);
+        Assert.Contains("reviews-layout", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("reviews-none", page, StringComparison.Ordinal);
 
         var category = await GetHtmlAsync(client, $"/en/c/{order.Seed.CategorySlugEn}");
         Assert.Contains("product-card__rating", category, StringComparison.Ordinal);
@@ -263,6 +265,20 @@ public sealed class ReviewTests : IClassFixture<PaymentSiteFactory>
         var orderPage = await GetHtmlAsync(client, order.Url);
         Assert.Contains("Published", orderPage, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"Review.Rating\"", orderPage, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Product_without_reviews_shows_a_single_line_instead_of_the_section()
+    {
+        var order = await OrderAsync(ship: false);
+        var client = _factory.CreateBrowser();
+
+        var page = await GetHtmlAsync(client, $"/en/p/{order.Seed.SlugEn}");
+
+        Assert.Contains("class=\"reviews-none small\"", page, StringComparison.Ordinal);
+        Assert.Contains("No reviews yet. Only customers who bought this piece can review it.", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("reviews-layout", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("aggregateRating", page, StringComparison.Ordinal);
     }
 
     [Fact]
