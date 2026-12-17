@@ -244,6 +244,147 @@
         syncSlideTargets();
     }
 
+    // Ürün ekleme sihirbazı: tek sayfa, tek form; adımlar tek tek gösterilir (JS yoksa hepsi alt alta durur).
+    // İleri geçerken o adımın zorunlu alanları ([data-required]) denetlenir; sunucu yine doğrular.
+    var wizard = document.querySelector('form[data-wizard]');
+    if (wizard) {
+        var wizardSteps = Array.prototype.slice.call(wizard.querySelectorAll('[data-wizard-step]'));
+        var wizardCounter = wizard.querySelector('[data-wizard-counter]');
+        var wizardDots = Array.prototype.slice.call(wizard.querySelectorAll('[data-wizard-dot]'));
+        var wizardBusy = wizard.querySelector('[data-wizard-busy]');
+        var wizardCurrent = 0;
+        var wizardSubmitting = false;
+
+        var wizardParse = function (text) {
+            var value = String(text || '').trim().replace(/\s/g, '');
+            if (!value) { return NaN; }
+            // "1.250,50" ve "1,250.50" ikisi de: son ayraç ondalık sayılır.
+            var comma = value.lastIndexOf(',');
+            var dot = value.lastIndexOf('.');
+            var decimal = comma > dot ? ',' : '.';
+            var thousands = decimal === ',' ? /\./g : /,/g;
+            return Number(value.replace(thousands, '').replace(decimal, '.'));
+        };
+        var wizardErrorBox = function (field) {
+            var box = field.closest('.field');
+            return box ? box.querySelector('[data-wizard-error]') : null;
+        };
+        var wizardSetError = function (field, message) {
+            var box = wizardErrorBox(field);
+            if (box) {
+                box.textContent = message || '';
+                box.hidden = !message;
+            }
+            field.classList.toggle('input-validation-error', !!message);
+            field.setAttribute('aria-invalid', message ? 'true' : 'false');
+        };
+        // Adımdaki ilk geçersiz alanı döndürür (hata mesajlarını da yazar); hepsi geçerliyse null.
+        var wizardValidate = function (index) {
+            var firstBad = null;
+            wizardSteps[index].querySelectorAll('[data-required]').forEach(function (field) {
+                var message = '';
+                if (!String(field.value || '').trim()) {
+                    message = field.getAttribute('data-required');
+                } else if (field.hasAttribute('data-positive-number') && !(wizardParse(field.value) > 0)) {
+                    message = field.getAttribute('data-positive-number');
+                }
+                wizardSetError(field, message);
+                if (message && !firstBad) { firstBad = field; }
+            });
+            return firstBad;
+        };
+        var wizardSummary = function () {
+            var put = function (key, text) {
+                var node = wizard.querySelector('[data-summary="' + key + '"]');
+                if (node) { node.textContent = text; }
+            };
+            var input = wizard.querySelector('[data-photo-input]');
+            var count = input && input.files ? input.files.length : 0;
+            put('photos', count > 0 ? count + ' fotoğraf (ilki kapak)' : 'Fotoğraf eklemediniz: fotoğrafsız ürün satışa açılamaz, gizli kalır.');
+            put('name', wizard.querySelector('#Name').value.trim());
+            var category = wizard.querySelector('#CategoryId');
+            put('category', category.selectedIndex >= 0 ? category.options[category.selectedIndex].text : '');
+            put('description', wizard.querySelector('#Description').value.trim());
+            var preview = wizard.querySelector('[data-usd-preview]');
+            put('price', '$' + wizard.querySelector('#PriceUsd').value.trim() + (preview && preview.textContent ? ' ' + preview.textContent : ''));
+        };
+        var wizardShow = function (index, focusTitle) {
+            wizardCurrent = Math.max(0, Math.min(wizardSteps.length - 1, index));
+            wizardSteps.forEach(function (step, i) { step.hidden = i !== wizardCurrent; });
+            wizardDots.forEach(function (dot, i) {
+                dot.classList.toggle('is-done', i < wizardCurrent);
+                dot.classList.toggle('is-current', i === wizardCurrent);
+            });
+            var title = wizardSteps[wizardCurrent].querySelector('.wizard__title');
+            if (wizardCounter && title) {
+                wizardCounter.textContent = 'Adım ' + (wizardCurrent + 1) + '/' + wizardSteps.length + ': ' + title.textContent.replace(/^\d+\.\s*/, '');
+            }
+            if (wizardCurrent === wizardSteps.length - 1) { wizardSummary(); }
+            if (focusTitle && title) {
+                title.focus();
+                title.scrollIntoView({ block: 'start' });
+            }
+        };
+        var wizardNext = function () {
+            var bad = wizardValidate(wizardCurrent);
+            if (bad) {
+                bad.focus();
+                return;
+            }
+            wizardShow(wizardCurrent + 1, true);
+        };
+
+        wizard.classList.add('is-wizard');
+        wizard.querySelectorAll('[data-wizard-progress], [data-wizard-nav], [data-wizard-summary]').forEach(function (node) { node.hidden = false; });
+        wizardShow(Math.max(0, (parseInt(wizard.getAttribute('data-error-step'), 10) || 1) - 1), false);
+
+        wizard.addEventListener('click', function (event) {
+            var target = event.target instanceof Element ? event.target : null;
+            if (!target) { return; }
+            if (target.closest('[data-wizard-next]')) {
+                wizardNext();
+            } else if (target.closest('[data-wizard-back]')) {
+                wizardShow(wizardCurrent - 1, true);
+            }
+        });
+        wizard.addEventListener('input', function (event) {
+            if (event.target instanceof HTMLElement && event.target.hasAttribute('data-required')) {
+                wizardSetError(event.target, '');
+            }
+        });
+        // Enter yazı alanındayken formu göndermesin (satışa açmak için son adımdaki düğmeye basılmalı); "İleri" gibi davranır.
+        wizard.addEventListener('keydown', function (event) {
+            var target = event.target;
+            if (event.key === 'Enter' && target instanceof HTMLInputElement && target.type !== 'file' && target.type !== 'submit') {
+                event.preventDefault();
+                if (wizardCurrent < wizardSteps.length - 1) { wizardNext(); }
+            }
+        });
+        wizard.addEventListener('submit', function (event) {
+            if (wizardSubmitting) {
+                event.preventDefault();
+                return;
+            }
+            for (var i = 0; i < wizardSteps.length - 1; i++) {
+                var bad = wizardValidate(i);
+                if (bad) {
+                    event.preventDefault();
+                    wizardShow(i, false);
+                    bad.focus();
+                    return;
+                }
+            }
+            wizardSubmitting = true;
+            if (wizardBusy) { wizardBusy.hidden = false; }
+        });
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) {
+                wizardSubmitting = false;
+                if (wizardBusy) { wizardBusy.hidden = true; }
+            }
+        });
+    }
+
     // Hızlı ürün ekleme: seçilen fotoğrafların küçük önizlemesi. Büyük fotoğrafı doğrudan <img>'e vermek telefonu
     // yavaşlatır (ve CSP blob: göstermeye izin vermez); bu yüzden 160 px'lik küçük bir kare çizilip data: adresi olarak gösterilir.
     var photoInput = document.querySelector('[data-photo-input]');

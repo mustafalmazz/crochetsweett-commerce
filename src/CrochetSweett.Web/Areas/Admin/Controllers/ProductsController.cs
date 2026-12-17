@@ -1,3 +1,4 @@
+using System.Globalization;
 using CrochetSweett.Application.Catalog;
 using CrochetSweett.Application.Common;
 using CrochetSweett.Domain.Catalog;
@@ -18,11 +19,16 @@ public sealed class ProductsController(IProductAdminService products, ICategoryA
     private const int MaxImageBytes = 16 * 1024 * 1024;
     private const int MaxQuickBytes = 120 * 1024 * 1024; // hızlı ekleme: birden çok fotoğraf tek istekte
 
-    /// <summary>Hızlı eklemeden sonra düzenleme sayfasında "Taslak kaydedildi" kutusunu açar (TempData).</summary>
-    public const string QuickDraftKey = "QuickDraft";
+    /// <summary>Sihirbazdan sonra düzenleme sayfasında sonuç kutusunu açar: <see cref="WizardPublished"/> ya da <see cref="WizardHidden"/> (TempData).</summary>
+    public const string WizardResultKey = "WizardResult";
 
-    /// <summary>Hızlı eklemede kaydedilemeyen adımların (ör. yüklenemeyen fotoğraf) özeti (TempData).</summary>
+    public const string WizardPublished = "published";
+    public const string WizardHidden = "hidden";
+
+    /// <summary>Sihirbazda kaydedilemeyen adımların (ör. yüklenemeyen fotoğraf) özeti (TempData).</summary>
     public const string QuickWarningKey = "QuickWarning";
+
+    private const string IntentPublish = "publish";
 
     [HttpGet]
     public async Task<IActionResult> Index(int? categoryId, ProductStatus? status, string? query, CancellationToken cancellationToken)
@@ -76,23 +82,24 @@ public sealed class ProductsController(IProductAdminService products, ICategoryA
             return await EditPageAsync(id, null, null, cancellationToken); // hata kaynak ürünün sayfasında gösterilir
         }
 
-        Flash("Kopya oluşturuldu. Fotoğrafları ekleyip yayınlayın.");
+        Flash("Kopya oluşturuldu. Fotoğrafları ekleyip satışa açın.");
         return RedirectToAction(nameof(Edit), new { id = result.Id });
     }
 
+    /// <summary>Eski "Yeni ürün" sayfası kalktı; ürün eklemenin tek yolu sihirbaz.</summary>
     [HttpGet]
-    public async Task<IActionResult> Create(CancellationToken cancellationToken) =>
-        View(new ProductCreatePage { Input = new ProductCreateInput(), Categories = await categories.ListAsync(cancellationToken) });
+    public IActionResult Create() => RedirectToAction(nameof(Quick));
 
-    // ---- Hızlı ekleme (telefondan: fotoğraf + ad + kategori + dolar fiyatı → taslak; TL/euro kurla hesaplanır)
+    // ---- Ürün ekleme sihirbazı (fotoğraflar → ad/kategori/açıklama → dolar fiyatı → kontrol ve satışa aç)
 
     [HttpGet]
     public async Task<IActionResult> Quick(CancellationToken cancellationToken) =>
         View(new ProductQuickPage { Input = new ProductQuickInput(), Categories = await categories.ListAsync(cancellationToken) });
 
     /// <summary>
-    /// Tek formdan taslak oluşturur: ürün, açıklama, dolar fiyatı (TL/euro kurla), sonra fotoğraflar sırayla (mevcut AddImageAsync yolu).
-    /// Ürün oluştuktan sonraki adımlardan biri başarısız olursa ürün yine kalır; sorun düzenleme sayfasında uyarı olarak gösterilir.
+    /// Tek formdan ürünü oluşturur: ürün, açıklama, dolar fiyatı (TL/euro kurla), sonra fotoğraflar sırayla (mevcut AddImageAsync yolu).
+    /// Metinler tek dilde girilir ve iki dile de aynen yazılır. "Satışa aç" seçildiyse ve eksik yoksa ürün satışa açılır;
+    /// eksik varsa (ör. yüklenemeyen fotoğraf) ürün gizli kalır ve düzenleme sayfası eksikleri bağlantılı listeler.
     /// </summary>
     [HttpPost]
     [RequestSizeLimit(MaxQuickBytes)]
@@ -101,21 +108,27 @@ public sealed class ProductsController(IProductAdminService products, ICategoryA
     {
         ArgumentNullException.ThrowIfNull(input);
         var files = photos?.Where(f => f.Length > 0).ToList() ?? [];
-        var name = input.NameTr?.Trim() ?? string.Empty;
+        var name = input.Name?.Trim() ?? string.Empty;
+        var description = input.Description?.Trim() ?? string.Empty;
+        var wantsPublish = string.Equals(input.Intent, IntentPublish, StringComparison.Ordinal);
 
         if (ModelState.TryGetValue(nameof(ProductQuickInput.PriceUsd), out var priceEntry) && priceEntry.Errors.Count > 0)
         {
             priceEntry.Errors.Clear();
             ModelState.AddModelError(nameof(ProductQuickInput.PriceUsd), "Fiyatı rakamla yazın, örneğin 25 ya da 24,50.");
         }
-        else if (input.PriceUsd is <= 0)
+        else if (input.PriceUsd is null)
+        {
+            ModelState.AddModelError(nameof(ProductQuickInput.PriceUsd), "Fiyatı yazın.");
+        }
+        else if (input.PriceUsd <= 0)
         {
             ModelState.AddModelError(nameof(ProductQuickInput.PriceUsd), "Fiyat sıfırdan büyük olmalı.");
         }
 
         if (name.Length == 0)
         {
-            ModelState.AddModelError(nameof(ProductQuickInput.NameTr), "Ürünün adını yazın.");
+            ModelState.AddModelError(nameof(ProductQuickInput.Name), "Ürünün adını yazın.");
         }
 
         if (input.CategoryId is not > 0)
@@ -129,19 +142,41 @@ public sealed class ProductsController(IProductAdminService products, ICategoryA
             return await QuickPageAsync(input, files.Count > 0, cancellationToken);
         }
 
-        var created = await products.CreateDraftAsync(new ProductCreateInput { CategoryId = input.CategoryId!.Value, NameTr = name, NameEn = string.Empty }, cancellationToken);
-        if (!Apply(created))
+        // Tek dil: girilen ad hem Türkçe hem İngilizce tarafa yazılır (adres de aynı addan üretilir).
+        var created = await products.CreateDraftAsync(new ProductCreateInput { CategoryId = input.CategoryId!.Value, NameTr = name, NameEn = name }, cancellationToken);
+        if (!created.Succeeded)
         {
+            // Ad çakışması "NameEn"/"NameTr" alanlarında döner; sihirbazda tek "Name" alanı var.
+            foreach (var (field, message) in created.Errors)
+            {
+                var isName = string.Equals(field, nameof(ProductCreateInput.NameTr), StringComparison.Ordinal)
+                    || string.Equals(field, nameof(ProductCreateInput.NameEn), StringComparison.Ordinal);
+                if (isName)
+                {
+                    if (!ModelState.TryGetValue(nameof(ProductQuickInput.Name), out var existing) || existing.Errors.Count == 0)
+                    {
+                        ModelState.AddModelError(nameof(ProductQuickInput.Name), message);
+                    }
+                }
+                else
+                {
+                    ModelState.AddModelError(field.StartsWith('$') ? string.Empty : field, message);
+                }
+            }
+
             return await QuickPageAsync(input, files.Count > 0, cancellationToken);
         }
 
         var id = created.Id!.Value;
         var warnings = new List<string>();
 
-        if (!string.IsNullOrWhiteSpace(input.DescriptionTr) && await products.GetAsync(id, cancellationToken) is { } forDescription)
+        if (await products.GetAsync(id, cancellationToken) is { } forDescription)
         {
             var details = forDescription.Details;
-            details.DescriptionTr = input.DescriptionTr.Trim();
+            details.DescriptionTr = description;
+            details.DescriptionEn = description;
+            ClearRemovedFields(details);
+            (details.ProductionDaysMin, details.ProductionDaysMax) = (1, 3); // varsayılan "1–3 gün"
             var described = await products.UpdateDetailsAsync(id, details, cancellationToken);
             if (!described.Succeeded)
             {
@@ -186,7 +221,19 @@ public sealed class ProductsController(IProductAdminService products, ICategoryA
             }
         }
 
-        TempData[QuickDraftKey] = true;
+        // "Satışa aç" seçildiyse ve eksik yoksa satışa açılır; eksik varsa ürün gizli kalır (düzenleme sayfası eksikleri listeler).
+        var published = false;
+        if (wantsPublish && await products.GetAsync(id, cancellationToken) is { PublishProblems.Count: 0 } ready)
+        {
+            var result = await products.ChangeStatusAsync(id, ProductStatusChange.Publish, ready.Version, cancellationToken);
+            published = result.Succeeded;
+            if (!published)
+            {
+                warnings.Add("Satışa açılamadı (" + FirstMessage(result) + ").");
+            }
+        }
+
+        TempData[WizardResultKey] = published ? WizardPublished : WizardHidden;
         if (warnings.Count > 0)
         {
             TempData[QuickWarningKey] = string.Join(" ", warnings);
@@ -195,17 +242,14 @@ public sealed class ProductsController(IProductAdminService products, ICategoryA
         return RedirectToAction(nameof(Edit), new { id });
     }
 
-    [HttpPost]
-    public async Task<IActionResult> Create(ProductCreateInput input, CancellationToken cancellationToken)
+    /// <summary>Satıcıya gösterilmeyen alanlar boşaltılır: bakım notu, ölçüler/malzeme, el emeği (vitrinde boşsa görünmez).</summary>
+    private static void ClearRemovedFields(ProductDetailsInput details)
     {
-        var result = ModelState.IsValid ? await products.CreateDraftAsync(input, cancellationToken) : null;
-        if (result is null || !Apply(result))
-        {
-            return View(new ProductCreatePage { Input = input, Categories = await categories.ListAsync(cancellationToken) });
-        }
-
-        Flash("Taslak oluşturuldu. Şimdi fiyat, görsel ve açıklamayı tamamlayın.");
-        return RedirectToAction(nameof(Edit), new { id = result.Id });
+        details.CareNotesTr = string.Empty;
+        details.CareNotesEn = string.Empty;
+        details.SizeInfoTr = string.Empty;
+        details.SizeInfoEn = string.Empty;
+        details.CraftHours = null;
     }
 
     [HttpGet]
@@ -240,6 +284,73 @@ public sealed class ProductsController(IProductAdminService products, ICategoryA
         return View("~/Views/Catalog/Product.cshtml", detail);
     }
 
+    /// <summary>
+    /// Düzenleme sayfasının tek "Kaydet" düğmesi: bilgiler (tek dil, iki dile de yazılır) ve dolar fiyatı birlikte.
+    /// Kaldırılan alanlar (bakım notu, ölçüler, el emeği) boşaltılır; adres mevcut değerini korur (bağlantılar bozulmasın).
+    /// </summary>
+    [HttpPost]
+    public Task<IActionResult> Save(int id, ProductSaveInput input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        var name = input.Name?.Trim() ?? string.Empty;
+        var description = input.Description?.Trim() ?? string.Empty;
+
+        if (name.Length == 0)
+        {
+            ModelState.AddModelError(nameof(ProductSaveInput.Name), "Ürünün adını yazın.");
+        }
+
+        if (!ProductionChoices.TryParse(input.Production, out var minDays, out var maxDays))
+        {
+            ModelState.AddModelError(nameof(ProductSaveInput.Production), "Üretim süresini listeden seçin.");
+            (minDays, maxDays) = (1, 3);
+        }
+
+        var details = new ProductDetailsInput
+        {
+            CategoryId = input.CategoryId,
+            NameTr = name,
+            NameEn = name,
+            DescriptionTr = description,
+            DescriptionEn = description,
+            ProductionDaysMin = minDays,
+            ProductionDaysMax = maxDays,
+            IsFeatured = input.IsFeatured,
+            Version = input.Version ?? string.Empty,
+        };
+        ClearRemovedFields(details);
+
+        return RunAsync(
+            id,
+            "Kaydedildi.",
+            async () =>
+            {
+                var current = await products.GetAsync(id, cancellationToken);
+                if (current is null)
+                {
+                    return OperationResult.NotFound();
+                }
+
+                details.SlugTr = current.Details.SlugTr;
+                details.SlugEn = current.Details.SlugEn;
+                var saved = await products.UpdateDetailsAsync(id, details, cancellationToken);
+                if (!saved.Succeeded)
+                {
+                    return saved;
+                }
+
+                // Bilgiler kaydedilince sürüm ilerledi; fiyat için güncel sürüm alınır.
+                var fresh = await products.GetAsync(id, cancellationToken);
+                return await products.SetPricesAsync(
+                    id,
+                    new ProductPricesInput { Version = fresh?.Version ?? string.Empty, Prices = input.Prices },
+                    cancellationToken);
+            },
+            cancellationToken,
+            details: details,
+            prices: input.Prices);
+    }
+
     [HttpPost]
     public Task<IActionResult> Details(int id, ProductDetailsInput input, CancellationToken cancellationToken) =>
         RunAsync(id, "Bilgiler kaydedildi.", () => products.UpdateDetailsAsync(id, input, cancellationToken), cancellationToken, details: input);
@@ -253,9 +364,9 @@ public sealed class ProductsController(IProductAdminService products, ICategoryA
     {
         var message = change switch
         {
-            ProductStatusChange.Publish => "Ürün yayınlandı.",
-            ProductStatusChange.Unpublish => "Ürün yayından kaldırıldı (taslak).",
-            _ => "Ürün arşivlendi.",
+            ProductStatusChange.Publish => "Ürün satışa açıldı.",
+            ProductStatusChange.Unpublish => "Ürün gizlendi.",
+            _ => "Ürün kaldırıldı.",
         };
         return RunAsync(id, message, () => products.ChangeStatusAsync(id, change, version ?? string.Empty, cancellationToken), cancellationToken);
     }
@@ -305,25 +416,52 @@ public sealed class ProductsController(IProductAdminService products, ICategoryA
     public Task<IActionResult> MoveValue(int id, int groupId, int valueId, MoveDirection direction, string? version, CancellationToken cancellationToken) =>
         RunAsync(id, "Seçenek değeri sırası değişti.", () => products.MoveOptionValueAsync(id, groupId, valueId, direction, version ?? string.Empty, cancellationToken), cancellationToken);
 
-    [HttpPost]
-    public Task<IActionResult> AddGroup(int id, OptionGroupInput input, CancellationToken cancellationToken) =>
-        RunAsync(id, "Seçenek grubu eklendi.", () => products.AddOptionGroupAsync(id, input, cancellationToken), cancellationToken);
+    // Seçenek adı/etiketi tek dilde girilir ("name"/"label" alanı) ve iki dile de yazılır. Eski NameTr/NameEn/LabelTr/LabelEn
+    // alanları gönderilirse olduğu gibi kullanılır (alanlar boşsa tek alan geçerli olur).
 
     [HttpPost]
-    public Task<IActionResult> UpdateGroup(int id, int groupId, OptionGroupInput input, CancellationToken cancellationToken) =>
-        RunAsync(id, "Seçenek grubu kaydedildi.", () => products.UpdateOptionGroupAsync(id, groupId, input, cancellationToken), cancellationToken);
+    public Task<IActionResult> AddGroup(int id, OptionGroupInput input, string? name, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        SingleLanguage(name, v => (input.NameTr, input.NameEn) = (v, v));
+        return RunAsync(id, "Seçenek grubu eklendi.", () => products.AddOptionGroupAsync(id, input, cancellationToken), cancellationToken);
+    }
+
+    [HttpPost]
+    public Task<IActionResult> UpdateGroup(int id, int groupId, OptionGroupInput input, string? name, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        SingleLanguage(name, v => (input.NameTr, input.NameEn) = (v, v));
+        return RunAsync(id, "Seçenek grubu kaydedildi.", () => products.UpdateOptionGroupAsync(id, groupId, input, cancellationToken), cancellationToken);
+    }
 
     [HttpPost]
     public Task<IActionResult> RemoveGroup(int id, int groupId, string? version, CancellationToken cancellationToken) =>
         RunAsync(id, "Seçenek grubu silindi.", () => products.RemoveOptionGroupAsync(id, groupId, version ?? string.Empty, cancellationToken), cancellationToken);
 
     [HttpPost]
-    public Task<IActionResult> AddValue(int id, int groupId, OptionValueInput input, CancellationToken cancellationToken) =>
-        RunAsync(id, "Seçenek değeri eklendi.", () => products.AddOptionValueAsync(id, groupId, input, cancellationToken), cancellationToken);
+    public Task<IActionResult> AddValue(int id, int groupId, OptionValueInput input, string? label, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        SingleLanguage(label, v => (input.LabelTr, input.LabelEn) = (v, v));
+        return RunAsync(id, "Seçenek değeri eklendi.", () => products.AddOptionValueAsync(id, groupId, input, cancellationToken), cancellationToken);
+    }
 
     [HttpPost]
-    public Task<IActionResult> UpdateValue(int id, int groupId, int valueId, OptionValueInput input, CancellationToken cancellationToken) =>
-        RunAsync(id, "Seçenek değeri kaydedildi.", () => products.UpdateOptionValueAsync(id, groupId, valueId, input, cancellationToken), cancellationToken);
+    public Task<IActionResult> UpdateValue(int id, int groupId, int valueId, OptionValueInput input, string? label, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+        SingleLanguage(label, v => (input.LabelTr, input.LabelEn) = (v, v));
+        return RunAsync(id, "Seçenek değeri kaydedildi.", () => products.UpdateOptionValueAsync(id, groupId, valueId, input, cancellationToken), cancellationToken);
+    }
+
+    private static void SingleLanguage(string? text, Action<string> apply)
+    {
+        if (!string.IsNullOrWhiteSpace(text))
+        {
+            apply(text.Trim());
+        }
+    }
 
     [HttpPost]
     public Task<IActionResult> RemoveValue(int id, int groupId, int valueId, string? version, CancellationToken cancellationToken) =>
@@ -390,7 +528,10 @@ public sealed class ProductsController(IProductAdminService products, ICategoryA
         // Hata varsa telefonda o bölüm sekmesi kendiliğinden açılır (admin.js).
         if (!ModelState.IsValid)
         {
-            ViewData["ErrorSection"] = ProductSections.ForAction(RouteData.Values["action"] as string);
+            var action = RouteData.Values["action"] as string;
+            ViewData["ErrorSection"] = string.Equals(action, nameof(Save), StringComparison.OrdinalIgnoreCase)
+                ? (ModelState.Keys.Any(k => k.StartsWith("Prices", StringComparison.Ordinal) && ModelState[k]!.Errors.Count > 0) ? ProductSections.Prices : ProductSections.Details)
+                : ProductSections.ForAction(action);
         }
 
         return View("Edit", new ProductEditPage
@@ -419,17 +560,83 @@ public sealed class ProductIndexPage
 /// <summary>"Sil" onay kutusu (JS'siz <c>details</c>). Sadece ilgili kimlikler dolu gönderilir.</summary>
 public sealed record ConfirmDeleteModel(string Action, int ProductId, string Version, string Label, int? ImageId = null, int? GroupId = null, int? ValueId = null);
 
-/// <summary>Hızlı ekleme formu. Alanlar nullable: boş alan için İngilizce "required" mesajı yerine kendi Türkçe mesajımız kullanılır.</summary>
+/// <summary>Ekleme sihirbazı formu. Alanlar nullable: boş alan için İngilizce "required" mesajı yerine kendi Türkçe mesajımız kullanılır.</summary>
 public sealed class ProductQuickInput
 {
     public int? CategoryId { get; set; }
 
-    public string? NameTr { get; set; }
+    /// <summary>Tek dilde girilir; iki dile de yazılır.</summary>
+    public string? Name { get; set; }
 
     /// <summary>Dolar fiyatı; "25", "24,50", "24.50" gibi yazımlar kabul edilir. TL ve euro fiyatı kurla hesaplanır.</summary>
     public decimal? PriceUsd { get; set; }
 
-    public string? DescriptionTr { get; set; }
+    /// <summary>Tek dilde girilir; iki dile de yazılır.</summary>
+    public string? Description { get; set; }
+
+    /// <summary>"publish" = ürünü satışa aç; başka/boş = gizli kaydet.</summary>
+    public string? Intent { get; set; }
+}
+
+/// <summary>Düzenleme sayfasının birleşik "Kaydet" formu (bilgiler + dolar fiyatı).</summary>
+public sealed class ProductSaveInput
+{
+    public int CategoryId { get; set; }
+
+    public string? Name { get; set; }
+
+    public string? Description { get; set; }
+
+    /// <summary>"1-3" gibi en az-en çok gün; <see cref="ProductionChoices"/>.</summary>
+    public string? Production { get; set; }
+
+    public bool IsFeatured { get; set; }
+
+    public List<PriceInput> Prices { get; set; } = [];
+
+    public string? Version { get; set; }
+}
+
+/// <summary>Üretim süresi için hazır seçimler. Değer "en az-en çok" gün olarak taşınır (ör. "3-7").</summary>
+public static class ProductionChoices
+{
+    public const string DefaultValue = "1-3";
+
+    private static readonly (int Min, int Max, string Label)[] Presets =
+    [
+        (1, 3, "1–3 gün"),
+        (3, 7, "3–7 gün"),
+        (7, 14, "1–2 hafta"),
+    ];
+
+    public static string ValueOf(int min, int max) =>
+        string.Create(CultureInfo.InvariantCulture, $"{min}-{max}");
+
+    /// <summary>Hazır seçimler; mevcut değer bunlardan biri değilse listenin sonuna eklenir (kayıtlı süre kaybolmasın).</summary>
+    public static IReadOnlyList<(string Value, string Label)> For(int currentMin, int currentMax)
+    {
+        var list = Presets.Select(p => (ValueOf(p.Min, p.Max), p.Label)).ToList();
+        if (!Presets.Any(p => p.Min == currentMin && p.Max == currentMax))
+        {
+            var label = currentMin == currentMax
+                ? string.Create(CultureInfo.InvariantCulture, $"{currentMin} gün")
+                : string.Create(CultureInfo.InvariantCulture, $"{currentMin}–{currentMax} gün");
+            list.Add((ValueOf(currentMin, currentMax), label));
+        }
+
+        return list;
+    }
+
+    public static bool TryParse(string? value, out int min, out int max)
+    {
+        min = 0;
+        max = 0;
+        var parts = value?.Split('-');
+        return parts is { Length: 2 }
+            && int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out min)
+            && int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out max)
+            && min >= 1 && max >= min && max <= Product.MaxProductionDays;
+    }
 }
 
 public sealed class ProductQuickPage
@@ -454,7 +661,7 @@ public static class ProductSections
     /// <summary>Başarısız POST'un hangi bölümde gösterileceği; bilinmiyorsa null.</summary>
     public static string? ForAction(string? action) => action?.ToUpperInvariant() switch
     {
-        "DETAILS" => Details,
+        "DETAILS" or "SAVE" => Details,
         "PRICES" => Prices,
         "UPLOADIMAGE" or "IMAGEALT" or "REMOVEIMAGE" or "MOVEIMAGE" => Images,
         "ADDGROUP" or "UPDATEGROUP" or "REMOVEGROUP" or "MOVEGROUP" or "ADDVALUE" or "UPDATEVALUE" or "REMOVEVALUE" or "MOVEVALUE" => Options,
@@ -485,13 +692,21 @@ public static class ProductSections
 
         return Options;
     }
-}
 
-public sealed class ProductCreatePage
-{
-    public required ProductCreateInput Input { get; init; }
-
-    public required IReadOnlyList<CategoryListItem> Categories { get; init; }
+    /// <summary>Alan modelindeki yayın eksiği cümlesini satıcının dilinde söyler (alan modeli iki dilli çalıştığı için eski ifadeler sadeleştirilir).</summary>
+    public static string Describe(string problem)
+    {
+        ArgumentNullException.ThrowIfNull(problem);
+        return problem switch
+        {
+            "Ürün adı iki dilde de girilmeli." => "Ürünün adını yazın.",
+            "Adres (slug) iki dilde de girilmeli." => "Ürünün adını kaydedin; ürün adresi addan oluşur.",
+            "Açıklama iki dilde de girilmeli." => "Ürünün açıklamasını yazın.",
+            _ => problem
+                .Replace("Zorunlu \"", "\"", StringComparison.Ordinal)
+                .Replace("seçeneğinde en az bir aktif değer olmalı.", "seçeneğinde en az bir değer \"Var\" olmalı (müşteri seçmek zorunda).", StringComparison.Ordinal),
+        };
+    }
 }
 
 public sealed class ProductEditPage

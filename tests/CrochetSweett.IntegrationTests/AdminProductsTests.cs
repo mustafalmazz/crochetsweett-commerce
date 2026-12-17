@@ -26,26 +26,22 @@ public sealed class AdminProductsTests(SiteFactory factory) : IClassFixture<Site
     }
 
     [Fact]
-    public async Task Create_redirects_to_edit_and_edit_page_shows_the_product()
+    public async Task Old_create_page_redirects_to_the_wizard_and_edit_page_shows_the_product()
     {
-        var categoryId = await NewCategoryAsync();
         var client = await LoggedInAsync();
         var token = Unique();
 
-        using var created = await PostAsync(client, "/admin/products/create", "/admin/products/create", new()
-        {
-            ["CategoryId"] = categoryId.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            ["NameTr"] = "Örgü Çanta " + token,
-            ["NameEn"] = "Knit Bag " + token,
-        });
+        using var old = await client.GetAsync("/admin/products/create");
+        Assert.Equal(HttpStatusCode.Redirect, old.StatusCode);
+        Assert.EndsWith("/admin/Products/Quick", new Uri(new Uri("https://localhost"), old.Headers.Location!).AbsolutePath, StringComparison.OrdinalIgnoreCase);
 
-        Assert.Equal(HttpStatusCode.Redirect, created.StatusCode);
-        var location = new Uri(new Uri("https://localhost"), created.Headers.Location!).PathAndQuery;
-        Assert.StartsWith("/admin/products/edit/", location, StringComparison.OrdinalIgnoreCase);
+        var productId = await NewProductAsync(token);
+        var location = $"/admin/products/edit/{productId}";
 
         var html = await client.GetStringAsync(location);
-        Assert.Contains("Örgü Çanta " + token, html, StringComparison.Ordinal);
-        Assert.Contains("Taslak", html, StringComparison.Ordinal);
+        Assert.Contains("Ürün " + token, html, StringComparison.Ordinal);
+        Assert.Contains("Gizli", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Taslak", html, StringComparison.Ordinal);
 
         // Bölüm sekmeleri ve kaydedilmemiş değişiklik izleyen yapışkan kaydet çubukları (bilgiler + fiyatlar).
         Assert.Contains("data-section-tabs", html, StringComparison.Ordinal);
@@ -55,11 +51,11 @@ public sealed class AdminProductsTests(SiteFactory factory) : IClassFixture<Site
             Assert.Contains($"id=\"{id}\"", html, StringComparison.Ordinal);
         }
 
-        Assert.Equal(2, html.Split("data-dirty-watch").Length - 1);
-        Assert.Equal(2, html.Split("form-actions--sticky").Length - 1);
+        Assert.Equal(1, html.Split("data-dirty-watch").Length - 1);
+        Assert.Equal(1, html.Split("form-actions--sticky").Length - 1);
 
         var list = await client.GetStringAsync("/admin/products");
-        Assert.Contains("Örgü Çanta " + token, list, StringComparison.Ordinal);
+        Assert.Contains("Ürün " + token, list, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -362,7 +358,7 @@ public sealed class AdminProductsTests(SiteFactory factory) : IClassFixture<Site
         }
 
         var client = await LoggedInAsync();
-        foreach (var page in new[] { "/admin", "/admin/products", "/admin/products/create", $"/admin/products/edit/{productId}", "/admin/categories", "/admin/categories/create", "/admin/security" })
+        foreach (var page in new[] { "/admin", "/admin/products", "/admin/products/quick", $"/admin/products/edit/{productId}", "/admin/categories", "/admin/categories/create", "/admin/security" })
         {
             var html = await client.GetStringAsync(page);
             Assert.DoesNotContain(" style=\"", html, StringComparison.Ordinal);
@@ -560,12 +556,12 @@ public sealed class AdminProductsTests(SiteFactory factory) : IClassFixture<Site
         return result.Id!.Value;
     }
 
-    private async Task<int> NewProductAsync()
+    private async Task<int> NewProductAsync(string? token = null)
     {
         var categoryId = await NewCategoryAsync();
         await using var scope = factory.Services.CreateAsyncScope();
         var products = scope.ServiceProvider.GetRequiredService<IProductAdminService>();
-        var token = Unique();
+        token ??= Unique();
         var result = await products.CreateDraftAsync(new ProductCreateInput { CategoryId = categoryId, NameTr = "Ürün " + token, NameEn = "Product " + token });
         Assert.True(result.Succeeded);
         return result.Id!.Value;

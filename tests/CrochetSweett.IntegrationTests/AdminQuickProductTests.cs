@@ -40,8 +40,73 @@ public sealed class AdminQuickProductTests(SiteFactory factory) : IClassFixture<
         Assert.Contains("multiple", html, StringComparison.Ordinal);
         Assert.Contains("enctype=\"multipart/form-data\"", html, StringComparison.Ordinal);
         Assert.Contains("data-photo-previews", html, StringComparison.Ordinal);
+        Assert.Contains("data-photo-step", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"photos\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain(" style=\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain(" onclick=", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Wizard_has_four_steps_with_publish_and_hidden_save_and_no_draft_wording()
+    {
+        var client = await LoggedInAsync();
+        var html = await client.GetStringAsync("/admin/products/quick");
+
+        Assert.Equal(4, html.Split("data-wizard-step=").Length - 1);
+        Assert.Contains("data-usd-price", html, StringComparison.Ordinal);
+        Assert.Contains("value=\"publish\"", html, StringComparison.Ordinal);
+        Assert.Contains("Yayınla", html, StringComparison.Ordinal);
+        Assert.Contains("Şimdilik gizli kaydet", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Taslak", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"NameEn\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Wizard_publishes_in_one_go_when_nothing_is_missing_and_writes_the_single_language_to_both()
+    {
+        var categoryId = await NewCategoryAsync();
+        var client = await LoggedInAsync();
+        var name = "Wizard Bag " + Unique();
+
+        using var response = await WizardPostAsync(client, "publish", categoryId, name, "40", "Hand crocheted bag.", Photo("a.png"));
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        var location = new Uri(new Uri("https://localhost"), response.Headers.Location!).PathAndQuery;
+        var view = await GetViewAsync(int.Parse(location[(location.LastIndexOf('/') + 1)..], CultureInfo.InvariantCulture));
+        Assert.Equal(ProductStatus.Published, view.Status);
+        Assert.Empty(view.PublishProblems);
+        Assert.Equal(name, view.Details.NameTr);
+        Assert.Equal(name, view.Details.NameEn);
+        Assert.Equal("Hand crocheted bag.", view.Details.DescriptionTr);
+        Assert.Equal("Hand crocheted bag.", view.Details.DescriptionEn);
+        Assert.Equal(view.Details.SlugTr, view.Details.SlugEn);
+        Assert.Equal(1, view.Details.ProductionDaysMin);
+        Assert.Equal(3, view.Details.ProductionDaysMax);
+        Assert.Equal(string.Empty, view.Details.CareNotesTr);
+        Assert.Equal(string.Empty, view.Details.SizeInfoEn);
+        Assert.Null(view.Details.CraftHours);
+
+        var html = await client.GetStringAsync(location);
+        Assert.Contains("Ürün satışa açıldı.", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Wizard_publish_without_photo_keeps_the_product_hidden_and_lists_what_is_missing()
+    {
+        var categoryId = await NewCategoryAsync();
+        var client = await LoggedInAsync();
+
+        using var response = await WizardPostAsync(client, "publish", categoryId, "Fotosuz " + Unique(), "40", "Açıklama");
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        var location = new Uri(new Uri("https://localhost"), response.Headers.Location!).PathAndQuery;
+        var view = await GetViewAsync(int.Parse(location[(location.LastIndexOf('/') + 1)..], CultureInfo.InvariantCulture));
+        Assert.Equal(ProductStatus.Draft, view.Status);
+
+        var html = await client.GetStringAsync(location);
+        Assert.Contains("henüz satışta değil", html, StringComparison.Ordinal);
+        Assert.Contains("href=\"#images\" data-tab-link", html, StringComparison.Ordinal);
+        Assert.Contains("Gizli", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -61,8 +126,9 @@ public sealed class AdminQuickProductTests(SiteFactory factory) : IClassFixture<
         var view = await GetViewAsync(id);
         Assert.Equal(ProductStatus.Draft, view.Status);
         Assert.Equal(name, view.Details.NameTr);
-        Assert.Equal(string.Empty, view.Details.NameEn);
+        Assert.Equal(name, view.Details.NameEn);
         Assert.Equal("Elde örülmüş sepet.", view.Details.DescriptionTr);
+        Assert.Equal("Elde örülmüş sepet.", view.Details.DescriptionEn);
         Assert.Equal(categoryId, view.Details.CategoryId);
         Assert.False(string.IsNullOrEmpty(view.Details.SlugTr)); // addan otomatik
         Assert.Equal(2, view.Images.Count);
@@ -75,31 +141,33 @@ public sealed class AdminQuickProductTests(SiteFactory factory) : IClassFixture<
 
         // Düzenleme sayfası: "kalanlar" kutusu, eksikler ilgili bölüme bağlı.
         var html = await client.GetStringAsync(location);
-        Assert.Contains("Taslak kaydedildi. Yayınlamak için kalanlar:", html, StringComparison.Ordinal);
-        Assert.Contains("data-tab-link", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("href=\"#prices\" data-tab-link", html, StringComparison.Ordinal); // fiyat tamam
-        Assert.Contains("href=\"#details\" data-tab-link", html, StringComparison.Ordinal); // İngilizce ad/adres/açıklama eksik
-        Assert.DoesNotContain("En az bir görsel eklenmeli", html, StringComparison.Ordinal);
+        Assert.Contains("Ürün kaydedildi, şimdilik gizli.", html, StringComparison.Ordinal); // iki dil de dolu, fotoğraf var: eksik yok
+        Assert.DoesNotContain("href=\"#prices\" data-tab-link", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"#details\" data-tab-link", html, StringComparison.Ordinal);
 
         // Kutu bir kez gösterilir; sayfa yenilenince kaybolur.
         var again = await client.GetStringAsync(location);
-        Assert.DoesNotContain("Yayınlamak için kalanlar:", again, StringComparison.Ordinal);
+        Assert.DoesNotContain("şimdilik gizli.", again, StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task Quick_without_photos_price_or_description_still_creates_a_draft()
+    public async Task Quick_without_photos_or_description_still_saves_hidden_and_price_is_required()
     {
         var categoryId = await NewCategoryAsync();
         var client = await LoggedInAsync();
 
-        using var response = await QuickPostAsync(client, categoryId, "Sade Taslak " + Unique(), price: null, description: null);
+        using var response = await QuickPostAsync(client, categoryId, "Sade Gizli " + Unique(), price: "10", description: null);
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         var location = new Uri(new Uri("https://localhost"), response.Headers.Location!).PathAndQuery;
         var view = await GetViewAsync(int.Parse(location[(location.LastIndexOf('/') + 1)..], CultureInfo.InvariantCulture));
         Assert.Empty(view.Images);
-        Assert.All(view.Prices, p => Assert.Null(p.Amount));
+        Assert.Equal(10m, view.Prices.Single(p => p.Currency == Currency.USD).Amount);
         Assert.Contains("En az bir görsel eklenmeli.", view.PublishProblems);
+
+        using var noPrice = await QuickPostAsync(client, categoryId, "Fiyatsız " + Unique(), price: null, description: null);
+        Assert.Equal(HttpStatusCode.OK, noPrice.StatusCode);
+        Assert.Contains("Fiyatı yazın.", await noPrice.Content.ReadAsStringAsync(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -173,23 +241,24 @@ public sealed class AdminQuickProductTests(SiteFactory factory) : IClassFixture<
         var client = await LoggedInAsync();
         var name = "Aynı Ad " + Unique();
 
-        using var first = await QuickPostAsync(client, categoryId, name, null, null);
+        using var first = await QuickPostAsync(client, categoryId, name, "5", null);
         Assert.Equal(HttpStatusCode.Redirect, first.StatusCode);
 
-        using var second = await QuickPostAsync(client, categoryId, name, null, null);
+        using var second = await QuickPostAsync(client, categoryId, name, "5", null);
         var html = await second.Content.ReadAsStringAsync();
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
         Assert.Contains("Bu adla bir ürün zaten var.", html, StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task Product_list_offers_a_prominent_quick_add_button_next_to_new_product()
+    public async Task Product_list_offers_a_single_prominent_add_button()
     {
         var client = await LoggedInAsync();
         var html = await client.GetStringAsync("/admin/products");
 
-        Assert.Contains("+ Hızlı ekle", html, StringComparison.Ordinal);
-        Assert.Contains("+ Yeni ürün", html, StringComparison.Ordinal);
+        Assert.Contains("+ Ürün ekle", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("+ Yeni ürün", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("+ Hızlı ekle", html, StringComparison.Ordinal);
         Assert.Contains("/admin/products/quick", html, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("btn--quick", html, StringComparison.Ordinal);
     }
@@ -207,33 +276,42 @@ public sealed class AdminQuickProductTests(SiteFactory factory) : IClassFixture<
         Assert.Contains($"data-tab-key=\"product-{productId}\"", html, StringComparison.Ordinal);
         Assert.Contains($"data-edit-url=\"/admin/Products/Edit/{productId}\"", html, StringComparison.OrdinalIgnoreCase);
 
-        // Gelişmiş: iki <details>; adresler ve eski fiyat içinde (alanlar yine formda, adlar aynı). Sıra artık formda yok (ok düğmeleri).
-        Assert.Equal(2, html.Split("class=\"advanced\"").Length - 1);
-        Assert.Contains("Gelişmiş", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("name=\"SortOrder\"", html, StringComparison.Ordinal);
-        var firstAdvanced = html.IndexOf("class=\"advanced\"", StringComparison.Ordinal);
-        foreach (var field in new[] { "name=\"SlugTr\"", "name=\"SlugEn\"" })
+        // Gelişmiş: tek <details> (eski fiyat). Adres, sıra, bakım notu, ölçü ve el emeği alanları artık formda yok.
+        Assert.Equal(1, html.Split("class=\"advanced\"").Length - 1);
+        var advanced = html.IndexOf("class=\"advanced\"", StringComparison.Ordinal);
+        Assert.True(html.IndexOf("name=\"Prices[0].CompareAtAmount\"", advanced, StringComparison.Ordinal) > advanced);
+        foreach (var gone in new[] { "SortOrder", "SlugTr", "SlugEn", "NameEn", "DescriptionEn", "CareNotesTr", "SizeInfoTr", "CraftHours", "ProductionDaysMin" })
         {
-            Assert.True(html.IndexOf(field, firstAdvanced, StringComparison.Ordinal) > firstAdvanced, field + " Gelişmiş içinde olmalı.");
+            Assert.DoesNotContain($"name=\"{gone}\"", html, StringComparison.Ordinal);
         }
-
-        var secondAdvanced = html.IndexOf("class=\"advanced\"", firstAdvanced + 1, StringComparison.Ordinal);
-        Assert.True(html.IndexOf("name=\"Prices[0].CompareAtAmount\"", secondAdvanced, StringComparison.Ordinal) > secondAdvanced);
 
         // Satıcı tek dolar alanı görür; TL/euro satırları forma hiç gelmez.
         Assert.DoesNotContain("name=\"Prices[1]", html, StringComparison.Ordinal);
 
-        // Adres alanları üstte (ad/açıklama bölümünde) değil; yani ilk "SlugTr" Gelişmiş'ten önce görünmez.
-        Assert.True(html.IndexOf("name=\"SlugTr\"", StringComparison.Ordinal) > firstAdvanced);
+        // Bilgiler + fiyat tek formda, tek Kaydet; üretim süresi hazır seçimler.
+        Assert.Contains($"/admin/Products/Save/{productId}", html, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(1, html.Split("form-actions--sticky").Length - 1);
+        Assert.DoesNotContain($"/admin/Products/Details/{productId}", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain($"/admin/Products/Prices/{productId}", html, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("1–3 gün", html, StringComparison.Ordinal);
+        Assert.Contains("3–7 gün", html, StringComparison.Ordinal);
+        Assert.Contains("1–2 hafta", html, StringComparison.Ordinal);
 
-        // Önizle düğmesi görünür, diğerleri "⋯ Diğer" menüsünde; form yolları değişmedi.
+        // Önizle düğmesi görünür, diğerleri "⋯ Diğer" menüsünde.
         Assert.Contains("⋯ Diğer", html, StringComparison.Ordinal);
         Assert.Contains("Önizle", html, StringComparison.Ordinal);
         Assert.Contains($"/admin/Products/Duplicate/{productId}", html, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains($"/admin/Products/Details/{productId}", html, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains($"/admin/Products/Prices/{productId}", html, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain(" style=\"", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("Yayınlamak için kalanlar:", html, StringComparison.Ordinal); // hızlı eklemeden gelinmedi
+        Assert.DoesNotContain("şimdilik gizli.", html, StringComparison.Ordinal); // sihirbazdan gelinmedi
+
+        // Durum adları ve düğmeler sade: Satışa aç (eksik varken pasif), Gizle yok (zaten gizli), Kaldır.
+        Assert.Contains("Satışa aç", html, StringComparison.Ordinal);
+        Assert.Contains("disabled", html[html.IndexOf("Satışa aç", StringComparison.Ordinal)..], StringComparison.Ordinal);
+        Assert.Contains(">Kaldır<", html, StringComparison.Ordinal);
+        foreach (var old in new[] { "Yayınla<", "Yayından kaldır", "Taslağa al", "Arşivle", "Yayınlamaya hazır", "tüm para birimlerinde girilmelidir", "Grup sırası" })
+        {
+            Assert.DoesNotContain(old, html, StringComparison.Ordinal);
+        }
     }
 
     [Fact]
@@ -267,6 +345,170 @@ public sealed class AdminQuickProductTests(SiteFactory factory) : IClassFixture<
         Assert.Equal("options", Web.Areas.Admin.Controllers.ProductSections.ForProblem("\"Renk / Kırmızı\" fiyat farkı tüm para birimlerinde girilmeli."));
     }
 
+    [Fact]
+    public async Task Save_writes_the_single_language_to_both_sides_clears_removed_fields_and_saves_the_price_together()
+    {
+        var productId = await NewProductAsync();
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var service = scope.ServiceProvider.GetRequiredService<IProductAdminService>();
+            var details = (await service.GetAsync(productId))!.Details;
+            details.CareNotesTr = "Elde yıkayın";
+            details.SizeInfoEn = "35 cm";
+            details.CraftHours = 8;
+            Assert.True((await service.UpdateDetailsAsync(productId, details)).Succeeded);
+        }
+
+        var before = await GetViewAsync(productId);
+        var client = await LoggedInAsync();
+        using var response = await PostAsync(client, $"/admin/products/edit/{productId}", $"/admin/products/save/{productId}", new()
+        {
+            ["Version"] = before.Version,
+            ["CategoryId"] = before.Details.CategoryId.ToString(CultureInfo.InvariantCulture),
+            ["Name"] = "Tek Dil Adı",
+            ["Description"] = "Tek dil açıklama",
+            ["Production"] = "7-14",
+            ["IsFeatured"] = "false",
+            ["Prices[0].Currency"] = "USD",
+            ["Prices[0].Amount"] = "30",
+        });
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        var after = await GetViewAsync(productId);
+        Assert.Equal("Tek Dil Adı", after.Details.NameTr);
+        Assert.Equal("Tek Dil Adı", after.Details.NameEn);
+        Assert.Equal("Tek dil açıklama", after.Details.DescriptionTr);
+        Assert.Equal("Tek dil açıklama", after.Details.DescriptionEn);
+        Assert.Equal((7, 14), (after.Details.ProductionDaysMin, after.Details.ProductionDaysMax));
+        Assert.Equal(string.Empty, after.Details.CareNotesTr);
+        Assert.Equal(string.Empty, after.Details.SizeInfoEn);
+        Assert.Null(after.Details.CraftHours);
+        Assert.Equal(before.Details.SlugTr, after.Details.SlugTr); // bağlantılar bozulmaz
+        Assert.Equal(30m, after.Prices.Single(p => p.Currency == Currency.USD).Amount);
+    }
+
+    [Fact]
+    public async Task Save_keeps_typed_values_on_a_validation_error_and_a_custom_production_time_is_offered()
+    {
+        var productId = await NewProductAsync();
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var service = scope.ServiceProvider.GetRequiredService<IProductAdminService>();
+            var details = (await service.GetAsync(productId))!.Details;
+            (details.ProductionDaysMin, details.ProductionDaysMax) = (5, 6);
+            Assert.True((await service.UpdateDetailsAsync(productId, details)).Succeeded);
+        }
+
+        var client = await LoggedInAsync();
+        var page = await client.GetStringAsync($"/admin/products/edit/{productId}");
+        Assert.Contains("5–6 gün", page, StringComparison.Ordinal); // listede olmayan mevcut süre de gösterilir
+        Assert.Matches("value=\"5-6\"[^>]*selected", page);
+
+        var view = await GetViewAsync(productId);
+        using var response = await PostAsync(client, $"/admin/products/edit/{productId}", $"/admin/products/save/{productId}", new()
+        {
+            ["Version"] = view.Version,
+            ["CategoryId"] = view.Details.CategoryId.ToString(CultureInfo.InvariantCulture),
+            ["Name"] = "",
+            ["Description"] = "Yazdığım açıklama",
+            ["Production"] = "1-3",
+            ["Prices[0].Currency"] = "USD",
+            ["Prices[0].Amount"] = "abc",
+        });
+        var html = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("Ürünün adını yazın.", html, StringComparison.Ordinal);
+        Assert.Contains("Yazdığım açıklama", html, StringComparison.Ordinal);
+        Assert.Contains("value=\"abc\"", html, StringComparison.Ordinal);
+        Assert.Equal(view.Details.NameTr, (await GetViewAsync(productId)).Details.NameTr);
+    }
+
+    [Fact]
+    public async Task Option_group_and_value_take_a_single_name_for_both_languages_and_show_as_short_rows()
+    {
+        var productId = await NewProductAsync();
+        var client = await LoggedInAsync();
+
+        using (var group = await PostAsync(client, $"/admin/products/edit/{productId}", $"/admin/products/addgroup/{productId}", new()
+        {
+            ["Version"] = (await GetViewAsync(productId)).Version,
+            ["name"] = "Color",
+        }))
+        {
+            Assert.Equal(HttpStatusCode.Redirect, group.StatusCode);
+        }
+
+        var groupId = (await GetViewAsync(productId)).OptionGroups.Single().Id;
+        using (var value = await PostAsync(client, $"/admin/products/edit/{productId}", $"/admin/products/addvalue/{productId}", new()
+        {
+            ["Version"] = (await GetViewAsync(productId)).Version,
+            ["groupId"] = groupId.ToString(CultureInfo.InvariantCulture),
+            ["label"] = "Red",
+            ["SwatchHex"] = "#D32F2F",
+            ["Adjustments[0].Currency"] = "USD",
+            ["Adjustments[0].Amount"] = "2",
+        }))
+        {
+            Assert.Equal(HttpStatusCode.Redirect, value.StatusCode);
+        }
+
+        var row = (await GetViewAsync(productId)).OptionGroups.Single();
+        Assert.Equal(("Color", "Color"), (row.NameTr, row.NameEn));
+        Assert.Equal(("Red", "Red"), (row.Values[0].LabelTr, row.Values[0].LabelEn));
+
+        var html = await client.GetStringAsync($"/admin/products/edit/{productId}");
+        Assert.Contains("option-row__summary", html, StringComparison.Ordinal);
+        Assert.Contains(">Var<", html, StringComparison.Ordinal);
+        Assert.Contains("Müşteri seçmek zorunda", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Zorunlu<", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Aktif", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"LabelEn\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Status_buttons_use_the_new_names_and_publish_is_enabled_when_nothing_is_missing()
+    {
+        var productId = await NewProductAsync();
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var service = scope.ServiceProvider.GetRequiredService<IProductAdminService>();
+            var details = (await service.GetAsync(productId))!.Details;
+            details.DescriptionTr = details.DescriptionEn = "Açıklama";
+            Assert.True((await service.UpdateDetailsAsync(productId, details)).Succeeded);
+            Assert.True((await service.SetPricesAsync(productId, new ProductPricesInput { Version = (await service.GetAsync(productId))!.Version, Prices = [new PriceInput { Currency = Currency.USD, Amount = 20m }] })).Succeeded);
+            await using var png = new MemoryStream(Convert.FromBase64String(PixelPngBase64));
+            Assert.True((await service.AddImageAsync(productId, png, "p.png", (await service.GetAsync(productId))!.Version)).Succeeded);
+        }
+
+        var client = await LoggedInAsync();
+        var html = await client.GetStringAsync($"/admin/products/edit/{productId}");
+        Assert.Matches("<button type=\"submit\" class=\"btn btn--primary btn--sm\">Satışa aç</button>", html);
+
+        using var published = await PostAsync(client, $"/admin/products/edit/{productId}", $"/admin/products/status/{productId}", new()
+        {
+            ["Version"] = (await GetViewAsync(productId)).Version,
+            ["change"] = "Publish",
+        });
+        Assert.Equal(HttpStatusCode.Redirect, published.StatusCode);
+        var live = await client.GetStringAsync($"/admin/products/edit/{productId}");
+        Assert.Contains("Ürün satışa açıldı.", live, StringComparison.Ordinal);
+        Assert.Contains("badge--sage\">Satışta</span>", live, StringComparison.Ordinal);
+        Assert.Contains(">Gizle<", live, StringComparison.Ordinal);
+        Assert.DoesNotContain("Satışa aç</button>", live, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Problem_texts_are_described_in_plain_words()
+    {
+        Assert.Equal("Ürünün adını yazın.", Web.Areas.Admin.Controllers.ProductSections.Describe("Ürün adı iki dilde de girilmeli."));
+        Assert.Contains("\"Var\"", Web.Areas.Admin.Controllers.ProductSections.Describe("Zorunlu \"Renk\" seçeneğinde en az bir aktif değer olmalı."), StringComparison.Ordinal);
+        Assert.True(Web.Areas.Admin.Controllers.ProductionChoices.TryParse("3-7", out var min, out var max));
+        Assert.Equal((3, 7), (min, max));
+        Assert.False(Web.Areas.Admin.Controllers.ProductionChoices.TryParse("7-3", out _, out _));
+        Assert.False(Web.Areas.Admin.Controllers.ProductionChoices.TryParse("abc", out _, out _));
+    }
+
     // ---- Yardımcılar
 
     private sealed record QuickFile(string Name, string ContentType, byte[] Bytes);
@@ -275,15 +517,19 @@ public sealed class AdminQuickProductTests(SiteFactory factory) : IClassFixture<
 
     private static string Unique() => Guid.NewGuid().ToString("N")[..8];
 
-    private static async Task<HttpResponseMessage> QuickPostAsync(HttpClient client, int categoryId, string name, string? price, string? description, params QuickFile[] photos)
+    private static Task<HttpResponseMessage> QuickPostAsync(HttpClient client, int categoryId, string name, string? price, string? description, params QuickFile[] photos) =>
+        WizardPostAsync(client, "hide", categoryId, name, price, description, photos);
+
+    private static async Task<HttpResponseMessage> WizardPostAsync(HttpClient client, string intent, int categoryId, string name, string? price, string? description, params QuickFile[] photos)
     {
         using var content = new MultipartFormDataContent
         {
             { new StringContent(await Forms.GetAntiforgeryTokenAsync(client, "/admin/products/quick")), "__RequestVerificationToken" },
             { new StringContent(categoryId == 0 ? string.Empty : categoryId.ToString(CultureInfo.InvariantCulture)), "CategoryId" },
-            { new StringContent(name), "NameTr" },
+            { new StringContent(name), "Name" },
             { new StringContent(price ?? string.Empty), "PriceUsd" },
-            { new StringContent(description ?? string.Empty), "DescriptionTr" },
+            { new StringContent(description ?? string.Empty), "Description" },
+            { new StringContent(intent), "Intent" },
         };
 
         foreach (var photo in photos)
@@ -323,17 +569,8 @@ public sealed class AdminQuickProductTests(SiteFactory factory) : IClassFixture<
         return (await scope.ServiceProvider.GetRequiredService<IProductAdminService>().GetAsync(productId))!;
     }
 
-    private async Task<HttpClient> LoggedInAsync()
-    {
-        var client = factory.CreateBrowser();
-        using var login = await PostAsync(client, "/admin/account/login", "/admin/account/login", new()
-        {
-            ["Email"] = SiteFactory.AdminEmail,
-            ["Password"] = SiteFactory.AdminPassword,
-        });
-        Assert.Equal(HttpStatusCode.Redirect, login.StatusCode);
-        return client;
-    }
+    // Giriş hız sınırı yüzünden oturum sınıflar arasında paylaşılır (NotificationProbe).
+    private Task<HttpClient> LoggedInAsync() => NotificationProbe.AdminAsync(factory);
 
     private static async Task<HttpResponseMessage> PostAsync(HttpClient client, string formPage, string action, Dictionary<string, string> fields)
     {

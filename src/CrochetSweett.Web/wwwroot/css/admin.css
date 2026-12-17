@@ -52,8 +52,6 @@
     .image-grid { display: grid; gap: var(--cs-space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); }
     .image-card { display: flex; flex-direction: column; gap: var(--cs-space-3); padding: var(--cs-space-3); border: 1px solid var(--cs-line); border-radius: var(--cs-radius-md); }
     .image-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--cs-radius-sm); background: var(--cs-linen); }
-    .option-value { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--cs-space-3); padding-top: var(--cs-space-4); border-top: 1px solid var(--cs-line); }
-    .option-value > form { flex: 1 1 360px; }
     .form-grid--dense { gap: var(--cs-space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); }
     .input--color { padding: var(--cs-space-1); cursor: pointer; }
 
@@ -111,7 +109,6 @@
         .panel { padding: var(--cs-space-4); border-radius: var(--cs-radius-md); }
         .form-grid { grid-template-columns: 1fr; gap: var(--cs-space-4); }
         .form-grid--dense { grid-template-columns: 1fr; }
-        .option-value > form { flex-basis: 100%; }
         .field--end { min-height: 0; }
 
         /* Kaydet / Vazgeç satırı: tam genişlik düğmeler */
@@ -634,4 +631,39 @@
 
     /* Vitrin görseli: düğmenin hedefi seçilene göre gösterilir (admin.js) */
     [data-slide-target][hidden] { display: none; }
+}
+
+/* Ürün ekleme sihirbazı ve sade seçenek satırları */
+@layer components {
+    .wizard [hidden] { display: none !important; }
+    .wizard__progress { display: flex; flex-direction: column; gap: var(--cs-space-2); }
+    .wizard__counter { margin: 0; font-weight: 700; }
+    .wizard__dots { display: flex; gap: var(--cs-space-2); margin: 0; padding: 0; list-style: none; }
+    .wizard__dots li { flex: 1; height: 6px; border-radius: var(--cs-radius-pill); background: var(--cs-line); }
+    .wizard__dots li.is-done { background: var(--cs-sage); }
+    .wizard__dots li.is-current { background: var(--cs-ink); }
+    .wizard__title { margin: 0; font-size: 1.25rem; }
+    .wizard__title:focus { outline: none; }
+    .wizard__nav { display: flex; flex-wrap: wrap; gap: var(--cs-space-3); }
+    .wizard__nav .btn { flex: 1 1 140px; min-height: 52px; }
+    .wizard__summary { display: grid; gap: var(--cs-space-3); margin: 0; }
+    .wizard__summary > div { display: grid; gap: var(--cs-space-1); padding-bottom: var(--cs-space-3); border-bottom: 1px solid var(--cs-line); }
+    .wizard__summary dt { font-size: var(--cs-fs-sm); color: var(--cs-text-muted); font-weight: 600; }
+    .wizard__summary dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+    .wizard__final .btn { width: 100%; justify-content: center; min-height: 52px; }
+    .wizard__busy { margin: 0; font-weight: 600; }
+
+    /* Seçenek değerleri: kısa satır; satıra dokununca düzenleme formu açılır */
+    .option-row { display: flex; align-items: flex-start; gap: var(--cs-space-3); padding-top: var(--cs-space-3); border-top: 1px solid var(--cs-line); }
+    .option-row__edit { flex: 1 1 auto; min-width: 0; }
+    .option-row__summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cs-space-3); min-height: 48px; cursor: pointer; }
+    .option-row__dot { flex: none; width: 28px; height: 28px; border-radius: var(--cs-radius-pill); border: 1px solid var(--cs-line); }
+    .option-row__dot--none { background: repeating-linear-gradient(135deg, var(--cs-paper) 0 4px, var(--cs-line) 4px 6px); }
+    .option-row__label { font-weight: 600; overflow-wrap: anywhere; }
+    .option-row__extra { color: var(--cs-text-muted); font-size: var(--cs-fs-sm); }
+    .option-row__body { display: grid; gap: var(--cs-space-4); padding: var(--cs-space-3) 0 var(--cs-space-4); }
+    .option-group__bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--cs-space-3); }
+    .option-group__bar > form { flex: 1 1 320px; }
+    .status-problems { margin: 0; padding-inline-start: 1.25rem; }
+    .status-problems a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 }

@@ -369,9 +369,8 @@ public sealed partial class AdminEngagementTests(PaymentSiteFactory factory) : I
         var editUrl = $"/admin/products/edit/{seed.ProductId}";
 
         var edit = await GetHtmlAsync(admin, editUrl);
-        Assert.Contains("name=\"SizeInfoTr\"", edit, StringComparison.Ordinal);
-        Assert.Contains("name=\"SizeInfoEn\"", edit, StringComparison.Ordinal);
-        Assert.Contains("ör. En 35 cm · Boy 30 cm · %100 pamuk", edit, StringComparison.Ordinal);
+        // Ölçü/malzeme alanı satıcı formundan kalktı; Details adresi (ve vitrin) hâlâ çalışır.
+        Assert.DoesNotContain("name=\"SizeInfoTr\"", edit, StringComparison.Ordinal);
         var version = VersionField().Match(edit).Groups[1].Value;
         var token = await Forms.GetAntiforgeryTokenAsync(admin, editUrl);
 
@@ -394,9 +393,10 @@ public sealed partial class AdminEngagementTests(PaymentSiteFactory factory) : I
         });
         Assert.Equal(HttpStatusCode.Redirect, saved.StatusCode);
 
-        var after = await GetHtmlAsync(admin, editUrl);
-        Assert.Contains("En 35 cm · %100 pamuk", after, StringComparison.Ordinal);
-        Assert.Contains("Width 35 cm · 100% cotton", after, StringComparison.Ordinal);
+        await using var scope = factory.Services.CreateAsyncScope();
+        var saved2 = (await scope.ServiceProvider.GetRequiredService<CrochetSweett.Application.Catalog.IProductAdminService>().GetAsync(seed.ProductId))!;
+        Assert.Equal("En 35 cm · %100 pamuk", saved2.Details.SizeInfoTr);
+        Assert.Equal("Width 35 cm · 100% cotton", saved2.Details.SizeInfoEn);
     }
 
     // ---- Yardımcılar
