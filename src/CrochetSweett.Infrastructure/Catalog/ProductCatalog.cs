@@ -205,7 +205,7 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
                 i.Height,
                 AltOrName(Pick(i.Alt, turkish), name))
             {
-                ZoomUrl = images.GetUrl(i.PublicId, ImageSize.Zoom),
+                ZoomUrl = images.GetUrl(i.PublicId, ImageSize.Zoom, i.Crop),
                 PlaceholderUrl = images.GetPlaceholderUrl(i.PublicId, i.Crop),
             })
             .ToList();

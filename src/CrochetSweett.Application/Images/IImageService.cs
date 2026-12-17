@@ -18,7 +18,8 @@ public interface IImageService
     /// <param name="size">Sitedeki kullanım boyutu.</param>
     /// <param name="crop">
     /// Kırpılan boyutlarda (Thumb, Card, Gallery ve ön görüntü) gösterilecek bölge; null ise fotoğraf ortadan kırpılır.
-    /// Her boyutta aynı bölge kullanılır ki fotoğraf yüklenirken kaymasın. Detail ve Zoom kırpılmaz.
+    /// Her boyutta aynı bölge kullanılır ki fotoğraf yüklenirken kaymasın. Zoom'da bölge kesilir ama 4:5'e zorlanmaz;
+    /// Detail kırpılmaz.
     /// </param>
     string GetUrl(string publicId, ImageSize size, ImageCrop? crop = null);
 
@@ -45,7 +46,7 @@ public enum ImageSize
     /// <summary>Kırpılmamış geniş görsel: vitrin, hakkımızda (~1400px).</summary>
     Detail,
 
-    /// <summary>Tam ekran galeri ve yakınlaştırma (~2400px; ilmekler seçilsin).</summary>
+    /// <summary>Tam ekran galeri ve yakınlaştırma (~2400px; ilmekler seçilsin). Satıcının seçtiği bölge gösterilir.</summary>
     Zoom,
 }
 

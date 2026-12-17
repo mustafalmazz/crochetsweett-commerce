@@ -103,7 +103,13 @@ public sealed class CloudinaryImageUrlTests
         }
 
         Assert.Contains(Region, service.GetPlaceholderUrl(PublicId, crop), StringComparison.Ordinal);
-        Assert.DoesNotContain("c_crop", service.GetUrl(PublicId, ImageSize.Zoom, crop), StringComparison.Ordinal);
+        // Yakınlaştırmada da aynı bölge kesilir (ekran görüntüsü kenarları görünmesin), 4:5 doldurma yapılmaz.
+        var zoom = service.GetUrl(PublicId, ImageSize.Zoom, crop);
+        Assert.Contains(Region, zoom, StringComparison.Ordinal);
+        Assert.Contains("c_limit,f_auto,q_auto,w_2400", zoom, StringComparison.Ordinal);
+        Assert.DoesNotContain("c_fill", zoom, StringComparison.Ordinal);
+        Assert.DoesNotContain("c_crop", service.GetUrl(PublicId, ImageSize.Zoom), StringComparison.Ordinal);
+        Assert.DoesNotContain("c_crop", service.GetUrl(PublicId, ImageSize.Detail, crop), StringComparison.Ordinal);
     }
 
     [Fact]

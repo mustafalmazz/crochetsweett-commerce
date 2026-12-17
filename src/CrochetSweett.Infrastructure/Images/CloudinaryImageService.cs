@@ -68,9 +68,23 @@ internal sealed class CloudinaryImageService : IImageService
     private static Transformation Resize(ImageSize size, ImageCrop? crop)
     {
         var width = ImageOptions.WidthOf(size);
-        return ImageOptions.IsCropped(size)
-            ? Fill(width, crop)
-            : new Transformation().Width(width.ToString(CultureInfo.InvariantCulture)).Crop("limit");
+        if (ImageOptions.IsCropped(size))
+        {
+            return Fill(width, crop);
+        }
+
+        // Yakınlaştırma: satıcının seçtiği bölge kesilir (ekran görüntüsündeki yazılar vb. büyütünce de görünmesin),
+        // sonra büyütmeden sınırlanır. Detail (vitrin, hakkımızda) kırpılmaz.
+        var limit = new Transformation();
+        if (size == ImageSize.Zoom && crop is not null)
+        {
+            limit = limit
+                .X(Ratio(crop.X)).Y(Ratio(crop.Y)).Width(Ratio(crop.Width)).Height(Ratio(crop.Height))
+                .Crop("crop")
+                .Chain();
+        }
+
+        return limit.Width(width.ToString(CultureInfo.InvariantCulture)).Crop("limit");
     }
 
     /// <summary>
