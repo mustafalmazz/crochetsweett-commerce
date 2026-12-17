@@ -39,8 +39,9 @@ public sealed class AdminCategoriesTests(SiteFactory factory) : IClassFixture<Si
         Assert.Contains("<h1>Şapkalar</h1>", tr, StringComparison.Ordinal);
         Assert.Contains("hreflang=\"en\" href=\"https://localhost/en/c/hats\"", tr, StringComparison.Ordinal);
 
+        // Henüz satışta ürünü yok: sayfası açılır ama ana sayfada ve menüde bağlantı verilmez.
         var home = await storefront.GetStringAsync("/en");
-        Assert.Contains("href=\"/en/c/hats\"", home, StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"/en/c/hats\"", home, StringComparison.Ordinal);
     }
 
     [Fact]

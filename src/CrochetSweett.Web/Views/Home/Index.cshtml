@@ -9,7 +9,7 @@
 @{
     ViewData["Title"] = T["Home.Title"];
     var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-    var categories = await Catalog.ListVisibleAsync(lang, Context.RequestAborted);
+    var categories = await Catalog.ListWithProductsAsync(lang, Context.RequestAborted); // sadece satışta ürünü olanlar, kapak fotoğrafıyla
     var featured = await Products.ListFeaturedAsync(lang, Currencies.Current, 8, Context.RequestAborted);
     // Vitrin görseli yoksa varsayılan karşılama: fotoğrafı olan ilk öne çıkan ürün. Fotoğraf yoksa renkli çerçeve kalır.
     var slides = await Slides.ListActiveAsync(lang, Context.RequestAborted);
@@ -88,13 +88,22 @@ else
 {
     <section class="section mt-0" aria-labelledby="categories-title">
         <div class="container stack stack--lg">
-            <h2 id="categories-title">@T["Home.Categories"]</h2>
-            <div class="grid-auto grid-auto--sm grid-auto--fit tile-list">
+            <div class="section-head">
+                <h2 id="categories-title">@T["Home.Categories"]</h2>
+                <a class="link-arrow" asp-controller="Catalog" asp-action="All" asp-route-culture="@lang">@T["Nav.SeeAll"]</a>
+            </div>
+            @* Telefonda yana kayan büyük kartlar (bir buçuk kart görünür); masaüstünde en fazla dört eşit kart, fazlası menüde. *@
+            <div class="cat-strip cat-strip--@Math.Min(categories.Count, 4)">
                 @foreach (var category in categories)
                 {
-                    <a class="tile" asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@category.Slug">
-                        <span class="tile__title">@category.Name</span>
-                        <span class="tile__more">@T["Home.CategoryMore"]</span>
+                    <a class="cat-card" asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@category.Slug">
+                        <span class="cat-card__media">
+                            @if (category.CoverUrl is not null)
+                            {
+                                <img src="@category.CoverUrl" alt="" width="640" height="800" loading="lazy" decoding="async" />
+                            }
+                        </span>
+                        <span class="cat-card__name">@category.Name</span>
                     </a>
                 }
             </div>

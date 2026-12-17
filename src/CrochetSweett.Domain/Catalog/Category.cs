@@ -18,6 +18,11 @@ public sealed class Category : Entity, IAuditable
 
     public bool IsVisible { get; private set; }
 
+    /// <summary>Ana sayfa kartında kapak fotoğrafı alınacak ürün; null ise kategorideki ilk ürünün fotoğrafı kullanılır.</summary>
+    public int? CoverProductId { get; private set; }
+
+    public void SetCoverProduct(int? productId) => CoverProductId = productId is > 0 ? productId : null;
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }

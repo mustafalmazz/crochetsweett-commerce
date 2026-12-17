@@ -1,4 +1,4 @@
-using CrochetSweett.Application.Catalog;
+﻿using CrochetSweett.Application.Catalog;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CrochetSweett.Web.Areas.Admin.Controllers;
@@ -40,6 +40,7 @@ public sealed class CategoriesController(ICategoryAdminService categories) : Adm
         }
 
         ViewData["Id"] = id;
+        ViewData["CoverOptions"] = await categories.ListCoverOptionsAsync(id, cancellationToken);
         return View(input);
     }
 
@@ -49,6 +50,7 @@ public sealed class CategoriesController(ICategoryAdminService categories) : Adm
         if (!ModelState.IsValid)
         {
             ViewData["Id"] = id;
+            ViewData["CoverOptions"] = await categories.ListCoverOptionsAsync(id, cancellationToken);
             return View(input);
         }
 
@@ -61,6 +63,7 @@ public sealed class CategoriesController(ICategoryAdminService categories) : Adm
         if (!Apply(result))
         {
             ViewData["Id"] = id;
+            ViewData["CoverOptions"] = await categories.ListCoverOptionsAsync(id, cancellationToken);
             return View(input);
         }
 

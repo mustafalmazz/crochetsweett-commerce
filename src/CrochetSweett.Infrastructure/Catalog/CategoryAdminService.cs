@@ -1,5 +1,6 @@
 using CrochetSweett.Application.Catalog;
 using CrochetSweett.Application.Common;
+using CrochetSweett.Application.Images;
 using CrochetSweett.Domain.Catalog;
 using CrochetSweett.Domain.Common;
 using CrochetSweett.Infrastructure.Persistence;
@@ -14,7 +15,7 @@ namespace CrochetSweett.Infrastructure.Catalog;
 ///  3. İş kuralları domain metotlarında; DomainException form geneli hataya çevrilir.
 ///  4. Okumalarda AsNoTracking + projeksiyon; entity view'a taşınmaz.
 /// </summary>
-internal sealed class CategoryAdminService(AppDbContext db) : ICategoryAdminService
+internal sealed class CategoryAdminService(AppDbContext db, IImageService images) : ICategoryAdminService
 {
     public async Task<IReadOnlyList<CategoryListItem>> ListAsync(CancellationToken cancellationToken = default) =>
         await db.Categories
@@ -41,8 +42,31 @@ internal sealed class CategoryAdminService(AppDbContext db) : ICategoryAdminServ
                 SlugTr = c.Slug.Tr,
                 SortOrder = c.SortOrder,
                 IsVisible = c.IsVisible,
+                CoverProductId = c.CoverProductId,
             })
             .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<CategoryCoverOption>> ListCoverOptionsAsync(int id, CancellationToken cancellationToken = default)
+    {
+        var rows = await db.Products
+            .AsNoTracking()
+            .Where(p => p.CategoryId == id && p.Status != ProductStatus.Archived && p.Images.Any())
+            .OrderBy(p => p.SortOrder).ThenBy(p => p.Id)
+            .Select(p => new
+            {
+                p.Id,
+                Name = p.Name.Tr,
+                Published = p.Status == ProductStatus.Published,
+                Image = p.Images.OrderBy(i => i.SortOrder).Select(i => new { i.PublicId, i.CropX, i.CropY, i.CropWidth, i.CropHeight }).First(),
+            })
+            .ToListAsync(cancellationToken);
+
+        return [.. rows.Select(r => new CategoryCoverOption(
+            r.Id,
+            r.Name,
+            images.GetUrl(r.Image.PublicId, ImageSize.Thumb, ImageCrop.From(r.Image.CropX, r.Image.CropY, r.Image.CropWidth, r.Image.CropHeight)),
+            r.Published))];
+    }
 
     public async Task<OperationResult> CreateAsync(CategoryInput input, CancellationToken cancellationToken = default)
     {
@@ -87,6 +111,7 @@ internal sealed class CategoryAdminService(AppDbContext db) : ICategoryAdminServ
         try
         {
             category.Update(name, slug, input.SortOrder ?? category.SortOrder, input.IsVisible);
+            category.SetCoverProduct(input.CoverProductId);
             await db.SaveChangesAsync(cancellationToken);
             return OperationResult.Success(category.Id);
         }

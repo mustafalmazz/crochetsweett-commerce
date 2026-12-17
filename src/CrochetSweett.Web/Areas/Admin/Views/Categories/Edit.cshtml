@@ -2,6 +2,7 @@
 @{
     var id = ViewData["Id"] as int?;
     var isNew = id is null;
+    var coverOptions = ViewData["CoverOptions"] as IReadOnlyList<CrochetSweett.Application.Catalog.CategoryCoverOption> ?? [];
     ViewData["Title"] = isNew ? "Yeni kategori" : "Kategoriyi düzenle";
     bool HasError(string key) => ViewData.ModelState.TryGetValue(key, out var entry) && entry.Errors.Count > 0;
 }
@@ -31,6 +32,37 @@
             <label class="check"><input asp-for="IsVisible" /> Vitrinde göster</label>
         </div>
     </div>
+
+    @if (!isNew)
+    {
+        @* Ana sayfadaki kategori kartının fotoğrafı. Seçilmezse kategorideki ilk ürünün fotoğrafı kullanılır. *@
+        <fieldset class="stack stack--sm">
+            <legend class="field__label">Ana sayfa kapağı</legend>
+            <p class="field__hint">Ana sayfadaki kategori kartında hangi ürünün fotoğrafı görünsün? Seçmezseniz kategorideki ilk ürün kullanılır.</p>
+            @if (coverOptions.Count == 0)
+            {
+                <p class="empty">Bu kategoride fotoğraflı ürün yok; ürün eklenince burada seçebilirsiniz. Satışta ürünü olmayan kategori ana sayfada görünmez.</p>
+            }
+            else
+            {
+                <div class="cover-picks">
+                    <label class="cover-pick">
+                        <input type="radio" name="CoverProductId" value="" checked="@(Model.CoverProductId is null)" />
+                        <span class="cover-pick__auto" aria-hidden="true">Otomatik</span>
+                        <span class="cover-pick__name">İlk ürün</span>
+                    </label>
+                    @foreach (var option in coverOptions)
+                    {
+                        <label class="cover-pick">
+                            <input type="radio" name="CoverProductId" value="@option.ProductId" checked="@(Model.CoverProductId == option.ProductId)" />
+                            <img src="@option.ThumbUrl" alt="" width="80" height="100" loading="lazy" />
+                            <span class="cover-pick__name">@option.Name@(option.IsPublished ? null : " (gizli)")</span>
+                        </label>
+                    }
+                </div>
+            }
+        </fieldset>
+    }
 
     @* Adresler boş bırakılırsa addan kendiliğinden üretilir; çoğu zaman dokunmaya gerek yok. *@
     <details class="advanced" open="@(HasError("SlugTr") || HasError("SlugEn"))">

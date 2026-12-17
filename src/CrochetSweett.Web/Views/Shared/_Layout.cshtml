@@ -15,7 +15,7 @@
 
     // Sayfa kendi karşılığını verebilir (ör. kategori: /en/c/bags ↔ /tr/c/cantalar); yoksa diğer dilin ana sayfası.
     var alternateUrl = ViewData["AlternateUrl"] as string ?? Url.Action("Index", "Home", new { culture = otherLang });
-    var categories = await Catalog.ListVisibleAsync(lang, Context.RequestAborted);
+    var categories = await Catalog.ListWithProductsAsync(lang, Context.RequestAborted); // boş kategori menüde görünmez
     var currentCategory = ViewData["CategorySlug"] as string;
     var csrf = Antiforgery.GetAndStoreTokens(Context).RequestToken;
     var shopAllCurrent = ViewData["NavShopAll"] is true;
@@ -123,7 +123,7 @@
                    aria-current="@(shopAllCurrent ? "page" : null)">@T["Nav.ShopAll"]</a>
                 @foreach (var category in categories)
                 {
-                    <a asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@category.Slug"
+                    <a class="main-nav__category" asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@category.Slug"
                        aria-current="@(category.Slug == currentCategory ? "page" : null)">@category.Name</a>
                 }
                 <a href="@SitePages.Path(SitePage.CustomOrder, lang)" aria-current="@(sitePage == SitePage.CustomOrder ? "page" : null)">@T["Nav.CustomOrder"]</a>
