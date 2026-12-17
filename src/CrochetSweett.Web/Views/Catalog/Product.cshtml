@@ -174,23 +174,26 @@
 
         <div class="product-info stack stack--lg">
 
-            <div class="stack stack--sm">
-                <h1>@Model.Name</h1>
-                @if (rating.Count > 0)
-                {
-                    <a class="rating-link" href="#reviews">
-                        <partial name="_Stars" model="rating.Average" />
-                        <span>@rating.Average.ToString("0.0", culture)</span>
-                        <span class="muted">· @T[rating.Count == 1 ? "Reviews.CountOne" : "Reviews.Count", rating.Count]</span>
-                    </a>
-                }
-            </div>
-            <div id="price" class="product-price" aria-live="polite">
-                @if (initialPrice is not null && !previewNoPrice)
-                {
-                    @* Tam yol: bu view admin önizlemesinden de çizilir (orada "_Price" admin bölgesinde aranır). *@
-                    <partial name="~/Views/Catalog/_Price.cshtml" model="initialPrice" />
-                }
+            @* Ad solda, fiyat sağda: telefonda bir satır kazanır, fiyat ilk bakışta görünür. #price canlı fiyatla güncellenir. *@
+            <div class="product-head">
+                <div class="stack stack--sm">
+                    <h1>@Model.Name</h1>
+                    @if (rating.Count > 0)
+                    {
+                        <a class="rating-link" href="#reviews">
+                            <partial name="_Stars" model="rating.Average" />
+                            <span>@rating.Average.ToString("0.0", culture)</span>
+                            <span class="muted">· @T[rating.Count == 1 ? "Reviews.CountOne" : "Reviews.Count", rating.Count]</span>
+                        </a>
+                    }
+                </div>
+                <div id="price" class="product-price" aria-live="polite">
+                    @if (initialPrice is not null && !previewNoPrice)
+                    {
+                        @* Tam yol: bu view admin önizlemesinden de çizilir (orada "_Price" admin bölgesinde aranır). *@
+                        <partial name="~/Views/Catalog/_Price.cshtml" model="initialPrice" />
+                    }
+                </div>
             </div>
 
             <ul class="product-facts" role="list">
