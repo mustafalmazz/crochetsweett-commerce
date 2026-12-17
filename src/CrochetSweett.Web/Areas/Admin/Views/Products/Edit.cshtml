@@ -368,15 +368,16 @@
                 {
                   <span class="option-row__dot swc-@swatch.CssKey" aria-hidden="true"></span>
                 }
+                else if (!string.IsNullOrWhiteSpace(value.SwatchHex))
+                {
+                  @* Palet dışı renk: CSP inline stile izin vermez; rengi admin.js data-swatch-color'dan verir. *@
+                  <span class="option-row__dot" data-swatch-color="@value.SwatchHex" aria-hidden="true"></span>
+                }
                 else
                 {
                   <span class="option-row__dot option-row__dot--none" aria-hidden="true"></span>
                 }
                 <span class="option-row__label">@Pick(value.LabelTr, value.LabelEn)</span>
-                @if (!string.IsNullOrWhiteSpace(value.SwatchHex) && swatch is null)
-                {
-                  <span class="option-row__extra">özel renk</span>
-                }
                 @if (usdAdjustment?.Amount is { } extra)
                 {
                   <span class="option-row__extra">@extra.ToString("+0.##;-0.##;0", tr) $</span>

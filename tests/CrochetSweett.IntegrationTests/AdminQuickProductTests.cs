@@ -39,7 +39,7 @@ public sealed class AdminQuickProductTests(SiteFactory factory) : IClassFixture<
         Assert.Contains("accept=\"image/*\"", html, StringComparison.Ordinal);
         Assert.Contains("multiple", html, StringComparison.Ordinal);
         Assert.Contains("enctype=\"multipart/form-data\"", html, StringComparison.Ordinal);
-        Assert.Contains("data-photo-previews", html, StringComparison.Ordinal);
+        Assert.Contains("data-photo-crops", html, StringComparison.Ordinal); // her fotoğraf için kırpma çerçevesi
         Assert.Contains("data-photo-step", html, StringComparison.Ordinal);
         Assert.Contains("name=\"photos\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain(" style=\"", html, StringComparison.Ordinal);

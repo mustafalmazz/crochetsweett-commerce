@@ -104,7 +104,7 @@ public sealed partial class ProductsController(IProductAdminService products, IC
     [HttpPost]
     [RequestSizeLimit(MaxQuickBytes)]
     [RequestFormLimits(MultipartBodyLengthLimit = MaxQuickBytes)]
-    public async Task<IActionResult> Quick(ProductQuickInput input, IFormFileCollection? photos, CancellationToken cancellationToken)
+    public async Task<IActionResult> Quick(ProductQuickInput input, IFormFileCollection? photos, List<string>? crops, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
         var files = photos?.Where(f => f.Length > 0).ToList() ?? [];
@@ -196,8 +196,9 @@ public sealed partial class ProductsController(IProductAdminService products, IC
             }
         }
 
-        foreach (var file in files)
+        for (var index = 0; index < files.Count; index++)
         {
+            var file = files[index];
             var current = await products.GetAsync(id, cancellationToken);
             if (current is null)
             {
@@ -208,7 +209,7 @@ public sealed partial class ProductsController(IProductAdminService products, IC
             try
             {
                 await using var stream = file.OpenReadStream();
-                uploaded = await products.AddImageAsync(id, stream, file.FileName, current.Version, cancellationToken);
+                uploaded = await products.AddImageAsync(id, stream, file.FileName, current.Version, CropText.Parse(crops?.ElementAtOrDefault(index)), cancellationToken);
             }
             catch (IOException)
             {

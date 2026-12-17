@@ -1,3 +1,4 @@
+﻿using CrochetSweett.Domain.Common;
 using CrochetSweett.Application.Images;
 using CrochetSweett.Infrastructure.Images;
 using Microsoft.Extensions.Options;
@@ -30,7 +31,8 @@ public sealed class CloudinaryImageUrlTests
         var parts = Parts(url);
 
         Assert.Contains("c_fill", parts);
-        Assert.Contains("g_auto", parts);
+        Assert.Contains("g_center", parts); // "auto" her boyutta farklı bölge seçip fotoğrafı kaydırıyordu
+        Assert.DoesNotContain("g_auto", parts);
         Assert.Contains($"w_{width}", parts);
         Assert.Contains($"h_{height}", parts);
         Assert.DoesNotContain("c_limit", parts);
@@ -81,9 +83,27 @@ public sealed class CloudinaryImageUrlTests
         Assert.Contains("w_32", parts);
         Assert.Contains("h_40", parts);
         Assert.Contains("c_fill", parts);
-        Assert.Contains("g_auto", parts);
+        Assert.Contains("g_center", parts);
         Assert.Contains("e_blur:200", parts);
         Assert.EndsWith(PublicId, url, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Chosen_region_is_cut_first_with_ratio_values_in_every_cropped_size_and_the_placeholder()
+    {
+        var service = Create();
+        var crop = new ImageCrop(0.1m, 0m, 0.45m, 1m);
+        const string Region = "c_crop,h_1.0,w_0.45,x_0.1,y_0.0/";
+
+        foreach (var size in new[] { ImageSize.Thumb, ImageSize.Card, ImageSize.Gallery })
+        {
+            var url = service.GetUrl(PublicId, size, crop);
+            Assert.Contains(Region, url, StringComparison.Ordinal); // "1.0" = tamamı; "1" bir piksel olurdu
+            Assert.True(url.IndexOf(Region, StringComparison.Ordinal) < url.IndexOf("c_fill", StringComparison.Ordinal));
+        }
+
+        Assert.Contains(Region, service.GetPlaceholderUrl(PublicId, crop), StringComparison.Ordinal);
+        Assert.DoesNotContain("c_crop", service.GetUrl(PublicId, ImageSize.Zoom, crop), StringComparison.Ordinal);
     }
 
     [Fact]

@@ -498,3 +498,14 @@
     });
     document.querySelectorAll('input[data-usd-price]').forEach(update);
 }());
+
+// Palet dışı (özel) renk noktaları: renk #RRGGBB olarak data-swatch-color'da; CSP yüzünden style="" yazılmaz.
+(function () {
+    'use strict';
+    document.querySelectorAll('[data-swatch-color]').forEach(function (dot) {
+        var hex = dot.getAttribute('data-swatch-color');
+        if (/^#[0-9a-f]{6}$/i.test(hex)) {
+            dot.style.background = hex;
+        }
+    });
+}());

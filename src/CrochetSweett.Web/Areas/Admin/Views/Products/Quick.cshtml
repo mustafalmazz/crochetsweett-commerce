@@ -27,6 +27,9 @@
   </div>
 </div>
 
+<link rel="stylesheet" href="~/css/admin-crop.css" asp-append-version="true" />
+<script src="~/js/admin-crop.js" asp-append-version="true" defer></script>
+
 @if (Model.Categories.Count == 0)
 {
   <p class="empty">Ürün eklemek için önce bir kategori oluşturun. <a asp-controller="Categories" asp-action="Create">Kategori ekle</a></p>
@@ -72,7 +75,8 @@ else
           {
             <span class="field__error" role="alert">Fotoğrafları tekrar seçin: tarayıcı, seçtiğiniz dosyaları hata sonrası saklamaz. Diğer yazdıklarınız duruyor.</span>
           }
-          <ul class="photo-previews" data-photo-previews aria-label="Seçilen fotoğraflar"></ul>
+          @* Seçilen her fotoğraf için 4:5 kırpma çerçevesi (admin-crop.js); seçilen bölge "crops" alanlarıyla gönderilir. *@
+          <div class="photo-crops" data-photo-crops></div>
         </div>
       </div>
       <div class="wizard__nav" data-wizard-nav hidden>

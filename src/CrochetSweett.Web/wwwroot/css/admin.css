@@ -667,3 +667,9 @@
     .status-problems { margin: 0; padding-inline-start: 1.25rem; }
     .status-problems a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 }
+
+/* Düzenleme sayfası, telefon: Bilgiler+Fiyat tek formda; ikisi de açık değilken (ör. Durum sekmesi) formun
+   "Kaydet" çubuğu da görünmesin. */
+@layer components {
+    .admin-main.is-tabbed form:has([data-tab-panel]):not(:has([data-tab-panel].is-active)) { display: none; }
+}
