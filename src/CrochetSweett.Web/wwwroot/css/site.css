@@ -764,7 +764,8 @@
         .hero__media > :first-child { grid-row: auto; }
         .hero__media .frame { aspect-ratio: 1 / 1; }
         .hero__media--single .frame { aspect-ratio: 4 / 3; max-height: 420px; width: 100%; }
-        .gallery__slide { aspect-ratio: 1 / 1; }
+        /* Telefonda da 4:5: satıcının kırparken seçtiği çerçeve aynen görünsün (kare, alt/üstü keserdi). */
+        .gallery__slide { aspect-ratio: 4 / 5; }
         .product-gallery { margin-inline: calc(-1 * var(--cs-gutter)); }
         .product-gallery .gallery__strip, .product-gallery .gallery__slide, .product-gallery > .frame { border-radius: 0; }
         .gallery__thumbs { flex-wrap: nowrap; overflow-x: auto; padding-inline: var(--cs-gutter); scrollbar-width: none; }
@@ -1479,6 +1480,8 @@
     @media (min-width: 1000px) {
         .product-layout > .product-gallery { position: sticky; top: calc(var(--cs-header-h) + var(--cs-space-5)); }
         .gallery__slide { max-height: max(420px, calc(100svh - var(--cs-header-h) - 90px - 4 * var(--cs-space-5))); }
+        /* Yükseklik sınırlanınca çerçeve 4:5'ten genişler; fotoğraf kesilmesin, satıcının seçtiği bölge tam görünsün. */
+        .gallery__slide > .gallery__photo { object-fit: contain; }
     }
 
     /* Fare ile yakınlaştırma: odak noktasını site.js verir. */
