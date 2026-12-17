@@ -64,6 +64,25 @@ public sealed partial class ProductsController
         return Redirect(Url.Action(nameof(Edit), new { id }) + "#" + ProductSections.Images);
     }
 
+    /// <summary>Sürükle-bırak ya da "Kapak yap": görsellerin yeni sırası (ilk görsel kapak).</summary>
+    [HttpPost]
+    public async Task<IActionResult> ReorderImages(int id, List<int>? order, string? version, string? message, CancellationToken cancellationToken)
+    {
+        var result = await products.ReorderImagesAsync(id, order ?? [], version ?? string.Empty, cancellationToken);
+        if (result.IsNotFound)
+        {
+            return NotFound();
+        }
+
+        if (Apply(result))
+        {
+            Flash(string.Equals(message, "cover", StringComparison.Ordinal) ? "Kapak fotoğrafı değişti." : "Fotoğraf sırası kaydedildi.");
+            return Redirect(Url.Action(nameof(Edit), new { id }) + "#" + ProductSections.Images);
+        }
+
+        return await EditPageAsync(id, null, null, cancellationToken);
+    }
+
     [HttpPost]
     public async Task<IActionResult> CropImage(int id, int imageId, string? crop, string? version, CancellationToken cancellationToken)
     {

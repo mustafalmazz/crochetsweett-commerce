@@ -496,6 +496,35 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
         return result;
     }
 
+    public async Task<OperationResult> ReorderImagesAsync(int id, IReadOnlyList<int> imageIdsInOrder, string version, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(imageIdsInOrder);
+        var product = await LoadAsync(id, cancellationToken);
+        if (product is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        if (!RowVersions.TryExpect(db.Entry(product), version))
+        {
+            return OperationResult.Conflict();
+        }
+
+        var current = product.Images.Select(i => i.Id).ToList();
+        if (imageIdsInOrder.Count != current.Count || !imageIdsInOrder.Order().SequenceEqual(current.Order()))
+        {
+            // Sayfa açıkken fotoğraf eklenmiş ya da silinmiş: eski listeyle sıralama yapılmaz.
+            return OperationResult.Fail("Fotoğraf listesi değişmiş. Sayfayı yenileyip tekrar deneyin.");
+        }
+
+        if (current.SequenceEqual(imageIdsInOrder))
+        {
+            return OperationResult.Success(product.Id);
+        }
+
+        return await ApplyAsync(product, () => product.ReorderImages(imageIdsInOrder), cancellationToken);
+    }
+
     public async Task<OperationResult> MoveImageAsync(int id, int imageId, MoveDirection direction, string version, CancellationToken cancellationToken = default)
     {
         var product = await LoadAsync(id, cancellationToken);

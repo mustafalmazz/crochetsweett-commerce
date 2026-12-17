@@ -62,7 +62,7 @@ public sealed class ProductPrice
 
 public sealed class ProductImage : Entity
 {
-    public const int MaxPerProduct = 12;
+    public const int MaxPerProduct = 5;
 
     private ProductImage()
     {

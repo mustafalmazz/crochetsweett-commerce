@@ -195,10 +195,24 @@
             var files = Array.prototype.slice.call(input.files || []);
             list.textContent = '';
             if (!files.length) { return; }
+            // Ürün başına fotoğraf sınırı: fazlası seçilirse ilk N tanesi alınır ve hemen söylenir (yükleme sonrası hata yerine).
+            var max = Number(input.getAttribute('data-max-photos'));
+            var note = null;
+            if (max > 0 && files.length > max) {
+                note = 'En fazla ' + max + ' fotoğraf ekleyebilirsiniz. Seçtiğiniz ' + files.length + ' fotoğraftan ilk ' + max + ' tanesi alındı.';
+                files = files.slice(0, max);
+            }
             busy = true;
             list.textContent = 'Fotoğraflar hazırlanıyor…';
             Promise.all(files.map(prepare)).then(function (prepared) {
                 list.textContent = '';
+                if (note) {
+                    var warn = document.createElement('p');
+                    warn.className = 'field__error';
+                    warn.setAttribute('role', 'alert');
+                    warn.textContent = note;
+                    list.appendChild(warn);
+                }
                 if (window.DataTransfer) {
                     try {
                         var dt = new DataTransfer();

@@ -69,8 +69,8 @@ else
       <div data-photo-step>
         <div class="field">
           <label class="field__label" for="photos">Ürünün fotoğrafları</label>
-          <input class="input quick-form__file" type="file" id="photos" name="photos" accept="image/*" multiple data-photo-input />
-          <span class="field__hint">Telefonda kamera ya da galeri açılır; birden çok fotoğraf seçebilirsiniz. İlk fotoğraf kapak olur.</span>
+          <input class="input quick-form__file" type="file" id="photos" name="photos" accept="image/*" multiple data-photo-input data-max-photos="@CrochetSweett.Domain.Catalog.ProductImage.MaxPerProduct" />
+          <span class="field__hint">Telefonda kamera ya da galeri açılır; en fazla @CrochetSweett.Domain.Catalog.ProductImage.MaxPerProduct fotoğraf seçebilirsiniz. İlk fotoğraf kapak olur.</span>
           @if (Model.PhotosLost)
           {
             <span class="field__error" role="alert">Fotoğrafları tekrar seçin: tarayıcı, seçtiğiniz dosyaları hata sonrası saklamaz. Diğer yazdıklarınız duruyor.</span>

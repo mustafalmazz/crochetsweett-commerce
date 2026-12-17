@@ -46,6 +46,8 @@ public interface IProductAdminService
     Task<OperationResult> RemoveImageAsync(int id, int imageId, string version, CancellationToken cancellationToken = default);
 
     /// <summary>Görseli bir sıra öne/arkaya taşır (ilk görsel kapak).</summary>
+    /// <summary>Görselleri verilen sırayla dizer (sürükle-bırak, "Kapak yap"). İlk görsel kapaktır.</summary>
+    Task<OperationResult> ReorderImagesAsync(int id, IReadOnlyList<int> imageIdsInOrder, string version, CancellationToken cancellationToken = default);
     Task<OperationResult> MoveImageAsync(int id, int imageId, MoveDirection direction, string version, CancellationToken cancellationToken = default);
 
     /// <summary>

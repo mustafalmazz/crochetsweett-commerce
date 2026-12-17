@@ -1187,14 +1187,15 @@
         .lightbox__pan img { border-radius: 0; }
     }
 
-    .product-card .frame > .product-card__alt {
+    .product-card__alt-pic { display: contents; }
+    .product-card .frame .product-card__alt {
         position: absolute; inset: 0; opacity: 0; transition: opacity 0.45s var(--cs-ease), transform 0.6s var(--cs-ease);
     }
-    @media (hover: hover) { .product-card:hover .frame > .product-card__alt { opacity: 1; } }
+    @media (hover: hover) and (pointer: fine) { .product-card:hover .frame .product-card__alt { opacity: 1; } }
 
     @media (prefers-reduced-motion: reduce) {
         .lightbox[open] { animation: none; }
-        .product-card .frame > .product-card__alt, .gallery__zoom-hint { transition: none; }
+        .product-card .frame .product-card__alt, .gallery__zoom-hint { transition: none; }
     }
 }
 
@@ -1476,7 +1477,7 @@
     /* Küçük bulanık ön izleme fotoğrafın altında durur; fotoğraf inince site.js gizler. */
     .frame > .frame__blur { position: absolute; inset: 0; }
     .frame > .frame__blur ~ img { position: relative; }
-    .frame > .frame__blur ~ .product-card__alt { position: absolute; }
+    .frame > .frame__blur ~ .product-card__alt-pic > .product-card__alt { position: absolute; }
     .frame > .frame__blur.is-done { visibility: hidden; }
     .frame > img.is-loading { opacity: 0; }
     .product-card .frame > .product-card__photo { transition: transform 0.6s var(--cs-ease), opacity 0.45s var(--cs-ease); }

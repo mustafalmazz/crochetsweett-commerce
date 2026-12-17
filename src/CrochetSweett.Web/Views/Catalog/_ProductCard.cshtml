@@ -16,7 +16,11 @@
                 <img class="product-card__photo" src="@cover.Url" alt="@cover.Alt" width="@cover.Width" height="@cover.Height" loading="lazy" decoding="async" />
                 @if (Model.HoverImage is { } hover)
                 {
-                    <img class="product-card__alt" src="@hover.Url" alt="" width="@hover.Width" height="@hover.Height" loading="lazy" decoding="async" />
+                    @* İkinci fotoğraf sadece fareyle üzerine gelinebilen ekranlarda indirilir; telefon 1 piksellik boş görsel alır (sayfa ağırlaşmaz). *@
+                    <picture class="product-card__alt-pic">
+                        <source media="(hover: hover) and (pointer: fine)" srcset="@hover.Url" />
+                        <img class="product-card__alt" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="" width="@hover.Width" height="@hover.Height" loading="lazy" decoding="async" />
+                    </picture>
                 }
             }
         </div>

@@ -244,9 +244,10 @@
 @* d) Fotoğraflar *@
 <link rel="stylesheet" href="~/css/admin-crop.css" asp-append-version="true" />
 <script src="~/js/admin-crop.js" asp-append-version="true" defer></script>
+<script src="~/js/admin-sort.js" asp-append-version="true" defer></script>
 <section id="images" class="panel stack stack--lg" aria-labelledby="images-title" data-tab-panel>
   <h2 id="images-title" class="small eyebrow">Fotoğraflar</h2>
-  <p class="field__hint">İlk fotoğraf kapak olur. En fazla @ProductImage.MaxPerProduct fotoğraf. Sitede her fotoğrafın sizin seçtiğiniz 4:5 bölgesi görünür; büyütünce fotoğrafın tamamı görünür.</p>
+  <p class="field__hint">İlk fotoğraf kapak olur. Sırayı değiştirmek için fotoğrafı köşedeki tutamaktan sürükleyin ya da "Kapak yap"a dokunun. En fazla @ProductImage.MaxPerProduct fotoğraf. Sitede her fotoğrafın sizin seçtiğiniz 4:5 bölgesi görünür; büyütünce fotoğrafın tamamı görünür.</p>
 
   @if (product.Images.Count == 0)
   {
@@ -254,15 +255,43 @@
   }
   else
   {
-    <div class="image-grid">
+    @* Sürükle-bırak (admin-sort.js): bırakınca yeni sıra bu formla gönderilir. JS yoksa oklar ve "Kapak yap" çalışır. *@
+    <form method="post" asp-action="ReorderImages" asp-route-id="@product.Id" data-image-sort-form hidden>
+      <input type="hidden" name="Version" value="@product.Version" />
+    </form>
+    <div class="image-grid" data-image-sort>
       @for (var i = 0; i < product.Images.Count; i++)
       {
         var image = product.Images[i];
-        <div class="image-card">
-          <img src="@image.ThumbUrl" alt="@image.AltTr" width="160" height="200" loading="lazy" />
+        <div class="image-card" data-image-id="@image.Id">
+          <div class="image-card__media">
+            <img src="@image.ThumbUrl" alt="@image.AltTr" width="160" height="200" loading="lazy" />
+            @if (product.Images.Count > 1)
+            {
+              <button type="button" class="image-card__drag" data-drag-handle aria-label="Sırasını değiştirmek için sürükleyin" title="Sürükleyin">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" /></svg>
+              </button>
+            }
+          </div>
           @if (i == 0)
           {
             <span class="badge badge--sm badge--sage">Kapak</span>
+          }
+          else
+          {
+            <form method="post" asp-action="ReorderImages" asp-route-id="@product.Id">
+              <input type="hidden" name="Version" value="@product.Version" />
+              <input type="hidden" name="message" value="cover" />
+              <input type="hidden" name="order" value="@image.Id" />
+              @foreach (var other in product.Images)
+              {
+                if (other.Id != image.Id)
+                {
+                  <input type="hidden" name="order" value="@other.Id" />
+                }
+              }
+              <button type="submit" class="btn btn--outline btn--sm">Kapak yap</button>
+            </form>
           }
 
           <details class="crop-edit">
@@ -306,8 +335,8 @@
       <input type="hidden" name="Version" value="@product.Version" />
       <label class="field">
         <span class="field__label">Fotoğraf ekle</span>
-        <input class="input" type="file" name="photos" accept="image/*" multiple required data-photo-input />
-        <span class="field__hint">Telefonda kamera ya da galeri açılır; birden çok fotoğraf seçebilirsiniz.</span>
+        <input class="input" type="file" name="photos" accept="image/*" multiple required data-photo-input data-max-photos="@(ProductImage.MaxPerProduct - product.Images.Count)" />
+        <span class="field__hint">Telefonda kamera ya da galeri açılır. @(ProductImage.MaxPerProduct - product.Images.Count) fotoğraf daha ekleyebilirsiniz.</span>
       </label>
       <div class="photo-crops" data-photo-crops></div>
       <div class="cluster form-actions">
