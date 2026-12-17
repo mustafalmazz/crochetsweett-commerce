@@ -136,6 +136,43 @@ public sealed class SiteProfileTests
         Assert.Null(profile.AboutImagePublicId);
         Assert.Null(profile.AboutImageWidth);
     }
+
+    [Fact]
+    public void New_profile_about_focus_is_centered()
+    {
+        var profile = SiteProfile.Create();
+
+        Assert.Equal(50, profile.AboutFocusX);
+        Assert.Equal(50, profile.AboutFocusY);
+    }
+
+    [Theory]
+    [InlineData(20, 80, 20, 80)]
+    [InlineData(0, 100, 0, 100)]
+    [InlineData(-5, 140, 0, 100)]
+    [InlineData(int.MinValue, int.MaxValue, 0, 100)]
+    public void About_focus_is_clamped_to_0_100(int x, int y, int expectedX, int expectedY)
+    {
+        var profile = SiteProfile.Create();
+
+        profile.SetAboutFocus(x, y);
+
+        Assert.Equal(expectedX, profile.AboutFocusX);
+        Assert.Equal(expectedY, profile.AboutFocusY);
+    }
+
+    [Fact]
+    public void Setting_the_about_image_resets_focus_to_center()
+    {
+        var profile = SiteProfile.Create();
+        profile.SetAboutImage("about/one", 800, 600);
+        profile.SetAboutFocus(10, 90);
+
+        profile.SetAboutImage("about/two", 1000, 700);
+
+        Assert.Equal(50, profile.AboutFocusX);
+        Assert.Equal(50, profile.AboutFocusY);
+    }
 }
 
 public sealed class FaqItemTests
