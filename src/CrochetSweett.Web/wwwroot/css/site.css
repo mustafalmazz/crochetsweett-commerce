@@ -385,20 +385,20 @@
     /* Butonlar */
     .btn {
         display: inline-flex; align-items: center; justify-content: center; gap: var(--cs-space-2);
-        min-height: 52px; padding: 0 1.75rem;
+        min-height: 48px; padding: 0 1.5rem; /* giriş kutularıyla aynı yükseklik; dokunma alanı 44px üstünde */
         border: 2px solid transparent; border-radius: var(--cs-radius-pill);
         font-weight: 600; font-size: 1rem; line-height: 1.2; text-decoration: none; text-align: center;
         transition: background-color 0.15s var(--cs-ease), border-color 0.15s var(--cs-ease), color 0.15s var(--cs-ease), transform 0.15s var(--cs-ease);
     }
     .btn:active { transform: translateY(1px); }
-    .btn--primary { background: var(--cs-berry); color: var(--cs-white); box-shadow: 0 8px 20px -10px rgb(184 51 106 / 0.7); }
-    .btn--primary:hover { background: var(--cs-berry-deep); color: var(--cs-white); box-shadow: 0 10px 24px -10px rgb(142 36 81 / 0.8); }
+    .btn--primary { background: var(--cs-berry); color: var(--cs-white); box-shadow: 0 4px 12px -8px rgb(184 51 106 / 0.6); }
+    .btn--primary:hover { background: var(--cs-berry-deep); color: var(--cs-white); box-shadow: 0 6px 14px -8px rgb(142 36 81 / 0.7); }
     .btn--outline { border-color: var(--cs-ink); color: var(--cs-ink); background: transparent; }
     .btn--outline:hover { background: var(--cs-ink); color: var(--cs-paper); }
     .btn--ink { background: var(--cs-ink); color: var(--cs-paper); }
     .btn--ink:hover { background: #2C3A5C; color: var(--cs-paper); }
     .btn--sm { min-height: 40px; padding: 0 1.125rem; font-size: var(--cs-fs-sm); }
-    .btn--lg { min-height: 56px; font-size: var(--cs-fs-base); }
+    .btn--lg { min-height: 48px; font-size: var(--cs-fs-base); }
     .btn--block { width: 100%; }
     .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
 
@@ -573,7 +573,7 @@
 
     /* Adet seçici */
     .stepper { display: inline-flex; align-items: center; border: 1.5px solid var(--cs-line-strong); border-radius: var(--cs-radius-pill); background: var(--cs-white); }
-    .stepper button { width: 48px; height: 52px; border: 0; background: transparent; font-weight: 600; font-size: 1.25rem; color: var(--cs-ink); border-radius: var(--cs-radius-pill); }
+    .stepper button { width: 44px; height: 45px; border: 0; background: transparent; font-weight: 600; font-size: 1.125rem; color: var(--cs-ink); border-radius: var(--cs-radius-pill); }
     .stepper output, .stepper input { min-width: 28px; width: 3ch; border: 0; text-align: center; font-weight: 600; background: transparent; }
 
     /* Akordeon */
@@ -1454,7 +1454,7 @@
     .fav-button[aria-pressed="true"] { color: var(--cs-berry); }
     .fav-button[aria-pressed="true"] svg { fill: currentColor; }
     .fav-button--lg {
-        position: static; flex: none; width: 56px; height: 56px;
+        position: static; flex: none; width: 48px; height: 48px;
         border: 1px solid var(--cs-line); box-shadow: none;
     }
     .fav-button--lg:hover { border-color: var(--cs-ink); }
@@ -1491,6 +1491,7 @@
         .product-layout { justify-content: center; }
         .product-layout > .product-gallery { flex: 0 1 auto; width: min(100%, calc(0.8 * max(420px, 100svh - var(--cs-header-h) - 90px - 4 * var(--cs-space-5)))); }
         .product-layout > .product-info { flex: 1 1 0; max-width: 40rem; }
+        .buy-row > .btn { max-width: 20rem; } /* geniş sütunda düğme şeride dönüşmesin */
     }
 
     /* Fare ile yakınlaştırma: odak noktasını site.js verir. */
