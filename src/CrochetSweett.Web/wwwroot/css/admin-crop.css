@@ -1,0 +1,20 @@
+/* Fotoğraf kırpıcı (admin-crop.js). Çerçeve sitedeki ürün kartıyla aynı oranda (4:5). */
+@layer components {
+    .cropper { display: flex; flex-direction: column; gap: var(--cs-space-2); width: min(100%, 320px); }
+    .cropper__frame {
+        position: relative; overflow: hidden; aspect-ratio: 4 / 5; border-radius: var(--cs-radius-md);
+        background: var(--cs-ink); touch-action: none; cursor: grab; user-select: none;
+        outline: 2px solid var(--cs-white); outline-offset: -2px;
+    }
+    .cropper__frame:active { cursor: grabbing; }
+    .cropper__frame img { position: absolute; top: 0; left: 0; max-width: none; transform-origin: 0 0; pointer-events: none; }
+    .cropper__zoom { width: 100%; min-height: 44px; accent-color: var(--cs-berry); }
+
+    .photo-crops { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--cs-space-4); }
+    .photo-crops > .field__hint { grid-column: 1 / -1; }
+    .photo-crop { display: flex; flex-direction: column; gap: var(--cs-space-2); }
+
+    .crop-edit > summary { list-style: none; cursor: pointer; }
+    .crop-edit > summary::-webkit-details-marker { display: none; }
+    .crop-edit[open] > summary { margin-bottom: var(--cs-space-3); }
+}

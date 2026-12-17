@@ -279,14 +279,16 @@
   </div>
 </form>
 
-@* d) Görseller *@
+@* d) Fotoğraflar *@
+<link rel="stylesheet" href="~/css/admin-crop.css" asp-append-version="true" />
+<script src="~/js/admin-crop.js" asp-append-version="true" defer></script>
 <section id="images" class="panel stack stack--lg" aria-labelledby="images-title" data-tab-panel>
-  <h2 id="images-title" class="small eyebrow">Görseller</h2>
-  <p class="field__hint">İlk görsel kapak görselidir. En fazla @ProductImage.MaxPerProduct görsel eklenebilir (JPG, PNG, WEBP veya HEIC, en fazla 15 MB).</p>
+  <h2 id="images-title" class="small eyebrow">Fotoğraflar</h2>
+  <p class="field__hint">İlk fotoğraf kapak olur. En fazla @ProductImage.MaxPerProduct fotoğraf. Sitede her fotoğrafın sizin seçtiğiniz 4:5 bölgesi görünür; büyütünce fotoğrafın tamamı görünür.</p>
 
   @if (product.Images.Count == 0)
   {
-    <p class="empty">Henüz görsel yok.</p>
+    <p class="empty">Henüz fotoğraf yok. Aşağıdan ekleyin.</p>
   }
   else
   {
@@ -295,45 +297,62 @@
       {
         var image = product.Images[i];
         <div class="image-card">
-          <img src="@image.ThumbUrl" alt="@image.AltTr" width="160" height="160" loading="lazy" />
+          <img src="@image.ThumbUrl" alt="@image.AltTr" width="160" height="200" loading="lazy" />
           @if (i == 0)
           {
             <span class="badge badge--sm badge--sage">Kapak</span>
           }
 
-          <form method="post" asp-action="ImageAlt" asp-route-id="@product.Id" class="stack stack--sm">
-            <input type="hidden" name="Version" value="@product.Version" />
-            <input type="hidden" name="imageId" value="@image.Id" />
-            <label class="field">
-              <span class="field__label">Alt metin (Türkçe)</span>
-              <input class="input" name="AltTr" value="@image.AltTr" maxlength="200" />
-            </label>
-            <label class="field">
-              <span class="field__label">Alt metin (İngilizce)</span>
-              <input class="input" name="AltEn" value="@image.AltEn" maxlength="200" />
-            </label>
-            <button type="submit" class="btn btn--outline btn--sm">Alt metni kaydet</button>
-          </form>
+          <details class="crop-edit">
+            <summary class="btn btn--outline btn--sm">Görünen bölgeyi ayarla</summary>
+            <form method="post" asp-action="CropImage" asp-route-id="@product.Id" class="stack stack--sm">
+              <input type="hidden" name="Version" value="@product.Version" />
+              <input type="hidden" name="imageId" value="@image.Id" />
+              <input type="hidden" name="crop" value="@CropText.Format(image.Crop)" data-crop-value />
+              <div data-cropper data-src="@image.EditorUrl"></div>
+              <p class="field__hint">Fotoğrafı parmağınızla kaydırın, iki parmakla ya da çubukla büyütün.</p>
+              <button type="submit" class="btn btn--primary btn--sm">Bu bölgeyi kullan</button>
+            </form>
+          </details>
 
           <div class="cluster">
             @await Html.PartialAsync("_MoveButtons", new MoveButtonsModel(nameof(ProductsController.MoveImage), product.Id, i > 0, i < product.Images.Count - 1, new Dictionary<string, string> { ["Version"] = product.Version, ["imageId"] = image.Id.ToString(CultureInfo.InvariantCulture) }))
             @await Html.PartialAsync("_ConfirmDelete", new ConfirmDeleteModel("RemoveImage", product.Id, product.Version, "Sil", ImageId: image.Id))
           </div>
+
+          <details class="advanced">
+            <summary class="advanced__summary">Gelişmiş: fotoğraf açıklaması</summary>
+            <form method="post" asp-action="ImageAlt" asp-route-id="@product.Id" class="stack stack--sm advanced__body">
+              <input type="hidden" name="Version" value="@product.Version" />
+              <input type="hidden" name="imageId" value="@image.Id" />
+              <label class="field">
+                <span class="field__label">Fotoğrafta ne var?</span>
+                <input class="input" name="AltTr" value="@image.AltTr" maxlength="200" placeholder="Boşsa ürün adı kullanılır" />
+                <span class="field__hint">Görme engelli ziyaretçiler ve Google için kısa açıklama.</span>
+              </label>
+              <button type="submit" class="btn btn--outline btn--sm">Kaydet</button>
+            </form>
+          </details>
         </div>
       }
     </div>
   }
 
-  <form method="post" asp-action="UploadImage" asp-route-id="@product.Id" enctype="multipart/form-data" class="stack stack--sm">
-    <input type="hidden" name="Version" value="@product.Version" />
-    <label class="field">
-      <span class="field__label">Yeni görsel</span>
-      <input class="input" type="file" name="image" accept="image/jpeg,image/png,image/webp,image/heic,.heic" required />
-    </label>
-    <div class="cluster form-actions">
-      <button type="submit" class="btn btn--primary btn--sm">Görseli yükle</button>
-    </div>
-  </form>
+  @if (product.Images.Count < ProductImage.MaxPerProduct)
+  {
+    <form method="post" asp-action="UploadImages" asp-route-id="@product.Id" enctype="multipart/form-data" class="stack stack--sm">
+      <input type="hidden" name="Version" value="@product.Version" />
+      <label class="field">
+        <span class="field__label">Fotoğraf ekle</span>
+        <input class="input" type="file" name="photos" accept="image/*" multiple required data-photo-input />
+        <span class="field__hint">Telefonda kamera ya da galeri açılır; birden çok fotoğraf seçebilirsiniz.</span>
+      </label>
+      <div class="photo-crops" data-photo-crops></div>
+      <div class="cluster form-actions">
+        <button type="submit" class="btn btn--primary">Fotoğrafları yükle</button>
+      </div>
+    </form>
+  }
 </section>
 
 @* e) Seçenekler *@

@@ -284,8 +284,18 @@ public sealed partial class ProductsController(IProductAdminService products, IC
     }
 
     [HttpPost]
-    public Task<IActionResult> ImageAlt(int id, int imageId, ImageAltInput input, CancellationToken cancellationToken) =>
-        RunAsync(id, "Alt metin kaydedildi.", () => products.UpdateImageAltAsync(id, imageId, input, cancellationToken), cancellationToken);
+    public Task<IActionResult> ImageAlt(int id, int imageId, ImageAltInput input, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(input);
+
+        // Metinler tek dil girilir: tek açıklama iki dile de yazılır.
+        if (string.IsNullOrWhiteSpace(input.AltEn))
+        {
+            input.AltEn = input.AltTr;
+        }
+
+        return RunAsync(id, "Fotoğraf açıklaması kaydedildi.", () => products.UpdateImageAltAsync(id, imageId, input, cancellationToken), cancellationToken);
+    }
 
     [HttpPost]
     public Task<IActionResult> RemoveImage(int id, int imageId, string? version, CancellationToken cancellationToken) =>
