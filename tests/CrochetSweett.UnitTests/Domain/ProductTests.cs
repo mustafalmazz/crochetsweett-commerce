@@ -202,6 +202,21 @@ public sealed class ProductTests
     }
 
     [Fact]
+    public void A_product_holds_at_most_five_images_and_the_sixth_is_rejected()
+    {
+        var product = Product.CreateDraft(1, new LocalizedText("A", "A"));
+
+        Assert.Equal(5, ProductImage.MaxPerProduct);
+        for (var i = 0; i < ProductImage.MaxPerProduct; i++)
+        {
+            product.AddImage("img" + i, 10, 10);
+        }
+
+        Assert.Throws<DomainException>(() => product.AddImage("extra", 10, 10));
+        Assert.Equal(5, product.Images.Count);
+    }
+
+    [Fact]
     public void Reorder_requires_exact_image_set()
     {
         var product = Product.CreateDraft(1, new LocalizedText("A", "A"));

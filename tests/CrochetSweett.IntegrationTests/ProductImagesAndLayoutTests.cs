@@ -40,6 +40,7 @@ public sealed partial class ProductImagesAndLayoutTests(SiteFactory factory) : I
         var twoCard = Assert.Single(cards, c => c.Contains($"/en/p/{two.SlugEn}\"", StringComparison.Ordinal));
         var oneCard = Assert.Single(cards, c => c.Contains($"/en/p/{one.SlugEn}\"", StringComparison.Ordinal));
         Assert.Contains("product-card__alt", twoCard, StringComparison.Ordinal);
+        Assert.Contains("<picture class=\"product-card__alt-pic\">", twoCard, StringComparison.Ordinal);
         Assert.DoesNotContain("product-card__alt", oneCard, StringComparison.Ordinal);
     }
 
