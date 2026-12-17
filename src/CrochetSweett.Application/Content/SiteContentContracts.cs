@@ -28,7 +28,13 @@ public interface ISiteContentService
     /// <summary>Hakkımızda fotoğrafını yükler (varsa eskisinin yerine; eskisi depodan silinir).</summary>
     Task<OperationResult> SetAboutImageAsync(Stream content, string fileName, string? version, CancellationToken cancellationToken = default);
 
+    /// <summary>Fotoğrafı yükler ve odak noktasını (yüzde) birlikte kaydeder.</summary>
+    Task<OperationResult> SetAboutImageAsync(Stream content, string fileName, string? version, int focusX, int focusY, CancellationToken cancellationToken = default);
+
     Task<OperationResult> RemoveAboutImageAsync(string? version, CancellationToken cancellationToken = default);
+
+    /// <summary>Hakkımızda fotoğrafının odak noktasını (yüzde) kaydeder.</summary>
+    Task<OperationResult> SetAboutFocusAsync(int x, int y, string? version, CancellationToken cancellationToken = default);
 
     /// <summary>WhatsApp numarası, e-posta ve Instagram; boş bırakılan kanal sitede gösterilmez.</summary>
     Task<OperationResult> SaveContactAsync(string? whatsApp, string? email, string? instagram, string? version, CancellationToken cancellationToken = default);
@@ -55,7 +61,13 @@ public sealed record SiteInfo(bool HasAbout, bool HasFaq, string? WhatsAppNumber
 }
 
 /// <summary>Body: düz metin (LegalText biçimi).</summary>
-public sealed record AboutPageView(string Body, string? ImageUrl, int? ImageWidth, int? ImageHeight);
+public sealed record AboutPageView(string Body, string? ImageUrl, int? ImageWidth, int? ImageHeight)
+{
+    /// <summary>Fotoğrafın odak noktası (yüzde); vitrinde object-position olarak kullanılır.</summary>
+    public int FocusX { get; init; } = 50;
+
+    public int FocusY { get; init; } = 50;
+}
 
 public sealed record FaqEntry(int Id, string Question, string Answer);
 
@@ -70,6 +82,10 @@ public sealed record SiteProfileAdminView(
     string Version)
 {
     public bool HasAbout => AboutTr.Length > 0 && AboutEn.Length > 0;
+
+    public int AboutFocusX { get; init; } = 50;
+
+    public int AboutFocusY { get; init; } = 50;
 
     public bool HasContact => WhatsAppNumber is not null || ContactEmail is not null;
 }

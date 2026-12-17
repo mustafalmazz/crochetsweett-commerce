@@ -27,10 +27,16 @@ public sealed class SiteContentController(ISiteContentService content) : AdminCo
 
     [HttpPost]
     [RequestSizeLimit(MaxImageBytes)]
-    public async Task<IActionResult> UploadImage(string? version, IFormFile? image, CancellationToken cancellationToken)
+    public async Task<IActionResult> UploadImage(string? version, IFormFile? image, int? focusX, int? focusY, CancellationToken cancellationToken)
     {
         if (image is null || image.Length == 0)
         {
+            if (focusX is { } x && focusY is { } y)
+            {
+                // Yeni fotoğraf seçilmedi: sadece mevcut fotoğrafın odak noktası kaydedilir.
+                return await RunAsync("Fotoğrafın odak noktası kaydedildi.", () => content.SetAboutFocusAsync(x, y, version, cancellationToken), null, null, cancellationToken);
+            }
+
             ModelState.AddModelError("Image", "Bir görsel dosyası seçin.");
             return await PageAsync(null, null, cancellationToken);
         }
@@ -40,7 +46,7 @@ public sealed class SiteContentController(ISiteContentService content) : AdminCo
             async () =>
             {
                 await using var stream = image.OpenReadStream();
-                return await content.SetAboutImageAsync(stream, image.FileName, version, cancellationToken);
+                return await content.SetAboutImageAsync(stream, image.FileName, version, focusX ?? 50, focusY ?? 50, cancellationToken);
             },
             null,
             null,

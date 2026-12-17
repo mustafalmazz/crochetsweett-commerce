@@ -51,7 +51,11 @@ internal sealed partial class SiteContentService(
             turkish ? profile.AboutTr : profile.AboutEn,
             profile.AboutImagePublicId is null ? null : images.GetUrl(profile.AboutImagePublicId, ImageSize.Detail),
             profile.AboutImageWidth,
-            profile.AboutImageHeight);
+            profile.AboutImageHeight)
+        {
+            FocusX = profile.AboutFocusX,
+            FocusY = profile.AboutFocusY,
+        };
     }
 
     public async Task<IReadOnlyList<FaqEntry>> ListFaqAsync(string culture, CancellationToken cancellationToken = default)
@@ -71,12 +75,16 @@ internal sealed partial class SiteContentService(
             : new SiteProfileAdminView(
                 profile.AboutTr,
                 profile.AboutEn,
-                profile.AboutImagePublicId is null ? null : images.GetUrl(profile.AboutImagePublicId, ImageSize.Card),
+                profile.AboutImagePublicId is null ? null : images.GetUrl(profile.AboutImagePublicId, ImageSize.Detail),
                 profile.WhatsAppNumber,
                 profile.ContactEmail,
                 profile.InstagramHandle,
                 profile.UpdatedAt,
-                RowVersions.Encode(db.Entry(profile)));
+                RowVersions.Encode(db.Entry(profile)))
+            {
+                AboutFocusX = profile.AboutFocusX,
+                AboutFocusY = profile.AboutFocusY,
+            };
     }
 
     public Task<OperationResult> SaveAboutAsync(string? aboutTr, string? aboutEn, string? version, CancellationToken cancellationToken = default) =>
@@ -85,7 +93,10 @@ internal sealed partial class SiteContentService(
     public Task<OperationResult> SaveContactAsync(string? whatsApp, string? email, string? instagram, string? version, CancellationToken cancellationToken = default) =>
         MutateProfileAsync(version, p => p.UpdateContact(whatsApp, email, instagram), cancellationToken);
 
-    public async Task<OperationResult> SetAboutImageAsync(Stream content, string fileName, string? version, CancellationToken cancellationToken = default)
+    public Task<OperationResult> SetAboutImageAsync(Stream content, string fileName, string? version, CancellationToken cancellationToken = default) =>
+        SetAboutImageAsync(content, fileName, version, 50, 50, cancellationToken);
+
+    public async Task<OperationResult> SetAboutImageAsync(Stream content, string fileName, string? version, int focusX, int focusY, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(content);
 
@@ -103,7 +114,14 @@ internal sealed partial class SiteContentService(
         }
 
         string? previous = null;
-        var result = await MutateProfileAsync(version, p => previous = p.SetAboutImage(uploaded.PublicId, uploaded.Width, uploaded.Height), cancellationToken);
+        var result = await MutateProfileAsync(
+            version,
+            p =>
+            {
+                previous = p.SetAboutImage(uploaded.PublicId, uploaded.Width, uploaded.Height);
+                p.SetAboutFocus(focusX, focusY);
+            },
+            cancellationToken);
         await TryDeleteAsync(result.Succeeded ? previous : uploaded.PublicId);
         return result;
     }
@@ -119,6 +137,9 @@ internal sealed partial class SiteContentService(
 
         return result;
     }
+
+    public Task<OperationResult> SetAboutFocusAsync(int x, int y, string? version, CancellationToken cancellationToken = default) =>
+        MutateProfileAsync(version, p => p.SetAboutFocus(x, y), cancellationToken);
 
     // ---- Admin: SSS
 

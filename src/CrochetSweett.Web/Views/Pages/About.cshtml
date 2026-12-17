@@ -24,7 +24,7 @@
             @if (about.ImageUrl is not null)
             {
                 <div class="frame frame--xl frame--tall">
-                    <img src="@about.ImageUrl" alt="@T["About.PhotoAlt"]" width="@about.ImageWidth" height="@about.ImageHeight" decoding="async" fetchpriority="high" />
+                    <img src="@about.ImageUrl" alt="@T["About.PhotoAlt"]" width="@about.ImageWidth" height="@about.ImageHeight" class="@CrochetSweett.Web.Content.FocusClass.Of(about.FocusX, about.FocusY)" decoding="async" fetchpriority="high" />
                 </div>
             }
             else

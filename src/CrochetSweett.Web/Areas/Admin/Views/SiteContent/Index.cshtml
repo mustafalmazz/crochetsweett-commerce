@@ -1,4 +1,4 @@
-@using System.Globalization
+﻿@using System.Globalization
 @using CrochetSweett.Web.Areas.Admin.Controllers
 @model SiteContentPage
 @{
@@ -47,27 +47,27 @@
 </form>
 
 @* b) Hakkımızda fotoğrafı *@
+<link rel="stylesheet" href="~/css/admin-focus.css" asp-append-version="true" />
+<script src="~/js/admin-focus.js" asp-append-version="true" defer></script>
 <section class="panel stack stack--lg" aria-labelledby="image-title">
     <h2 id="image-title" class="small eyebrow">Hakkımızda fotoğrafı</h2>
 
-    @if (profile.AboutImageUrl is { Length: > 0 } imageUrl)
-    {
-        <img class="preview-img" src="@imageUrl" alt="Hakkımızda sayfası fotoğrafı" loading="lazy" />
-    }
-    else
+    @if (profile.AboutImageUrl is null)
     {
         <p class="empty">Henüz fotoğraf yok.</p>
     }
 
-    <form method="post" asp-action="UploadImage" enctype="multipart/form-data" class="stack stack--sm">
+    @* Tek form: yeni fotoğraf seçilirse yüklenir; seçilmezse sadece odak noktası kaydedilir. *@
+    <form method="post" asp-action="UploadImage" enctype="multipart/form-data" class="stack stack--sm" data-dirty-watch>
         <input type="hidden" name="version" value="@profile.Version" />
+        <partial name="_FocusPicker" model="new CrochetSweett.Web.Content.FocusPickerModel(profile.AboutImageUrl, profile.AboutFocusX, profile.AboutFocusY)" />
         <label class="field">
-            <span class="field__label">@(profile.AboutImageUrl is null ? "Fotoğraf yükle" : "Fotoğrafı değiştir")</span>
-            <input class="input" type="file" name="image" accept="image/jpeg,image/png,image/webp" required />
-            <span class="field__hint">JPG, PNG veya WEBP; en fazla 10 MB.</span>
+            <span class="field__label">@(profile.AboutImageUrl is null ? "Fotoğraf yükle" : "Fotoğrafı değiştir (isteğe bağlı)")</span>
+            <input class="input" type="file" name="image" accept="image/*,.heic" data-focus-file @(profile.AboutImageUrl is null ? "required" : null) />
+            <span class="field__hint">En fazla 10 MB.</span>
         </label>
         <div class="cluster form-actions">
-            <button type="submit" class="btn btn--primary btn--sm">Yükle</button>
+            <button type="submit" class="btn btn--primary btn--sm">Kaydet</button>
         </div>
     </form>
 

@@ -35,7 +35,7 @@ public sealed class HomeSlidesController(
     public async Task<IActionResult> Edit(int id, CancellationToken cancellationToken)
     {
         var slide = await slides.GetAsync(id, cancellationToken);
-        return slide is null ? NotFound() : await EditViewAsync(id, slide.ThumbUrl, slide.Input, cancellationToken);
+        return slide is null ? NotFound() : await EditViewAsync(id, slide.EditorUrl, slide.Input, cancellationToken);
     }
 
     [HttpPost]
@@ -52,7 +52,7 @@ public sealed class HomeSlidesController(
                 return NotFound();
             }
 
-            thumb = slide.ThumbUrl;
+            thumb = slide.EditorUrl;
         }
 
         if (!ModelState.IsValid)

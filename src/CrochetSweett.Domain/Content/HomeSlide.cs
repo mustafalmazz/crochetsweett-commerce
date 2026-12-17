@@ -74,7 +74,20 @@ public sealed class HomeSlide : Entity, IAuditable
         ImagePublicId = imagePublicId;
         ImageWidth = width;
         ImageHeight = height;
+        FocusX = 50;
+        FocusY = 50;
         return previous;
+    }
+
+    /// <summary>Fotoğrafın odak noktası (yüzde, sol üstten). Görsel ekranda hangi şekle kırpılırsa kırpılsın bu nokta görünür kalır.</summary>
+    public int FocusX { get; private set; } = 50;
+
+    public int FocusY { get; private set; } = 50;
+
+    public void SetFocus(int x, int y)
+    {
+        FocusX = Math.Clamp(x, 0, 100);
+        FocusY = Math.Clamp(y, 0, 100);
     }
 
     /// <summary>Sıra numarasını değiştirir (yukarı/aşağı taşıma için).</summary>

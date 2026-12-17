@@ -65,7 +65,20 @@ public sealed class SiteProfile : Entity, IAuditable
         AboutImagePublicId = string.IsNullOrWhiteSpace(publicId) ? null : publicId;
         AboutImageWidth = AboutImagePublicId is null ? null : width;
         AboutImageHeight = AboutImagePublicId is null ? null : height;
+        AboutFocusX = 50;
+        AboutFocusY = 50;
         return previous;
+    }
+
+    /// <summary>Hakkımızda fotoğrafının odak noktası (yüzde). Fotoğraf her yerde farklı şekle kırpılır; bu nokta görünür kalır.</summary>
+    public int AboutFocusX { get; private set; } = 50;
+
+    public int AboutFocusY { get; private set; } = 50;
+
+    public void SetAboutFocus(int x, int y)
+    {
+        AboutFocusX = Math.Clamp(x, 0, 100);
+        AboutFocusY = Math.Clamp(y, 0, 100);
     }
 
     public void UpdateContact(string? whatsApp, string? email, string? instagram)

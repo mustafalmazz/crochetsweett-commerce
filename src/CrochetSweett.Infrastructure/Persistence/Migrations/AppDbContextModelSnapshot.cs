@@ -444,6 +444,12 @@ namespace CrochetSweett.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<int>("FocusX")
+                        .HasColumnType("int");
+
+                    b.Property<int>("FocusY")
+                        .HasColumnType("int");
+
                     b.Property<int>("ImageHeight")
                         .HasColumnType("int");
 
@@ -585,6 +591,12 @@ namespace CrochetSweett.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(20000)
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("AboutFocusX")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AboutFocusY")
+                        .HasColumnType("int");
 
                     b.Property<int?>("AboutImageHeight")
                         .HasColumnType("int");

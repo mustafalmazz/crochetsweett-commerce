@@ -127,7 +127,7 @@ else
             @if (about.ImageUrl is not null)
             {
                 <div class="frame home-story__photo">
-                    <img src="@about.ImageUrl" alt="@T["About.PhotoAlt"]" width="@about.ImageWidth" height="@about.ImageHeight" loading="lazy" decoding="async" />
+                    <img src="@about.ImageUrl" alt="@T["About.PhotoAlt"]" width="@about.ImageWidth" height="@about.ImageHeight" class="@CrochetSweett.Web.Content.FocusClass.Of(about.FocusX, about.FocusY)" loading="lazy" decoding="async" />
                 </div>
             }
             <div class="stack">

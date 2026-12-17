@@ -45,11 +45,11 @@
                     <div class="frame frame--xl showcase__media">
                         @if (i == 0)
                         {
-                            <img src="@slide.ImageUrl" alt="" width="@slide.ImageWidth" height="@slide.ImageHeight" fetchpriority="high" decoding="async" />
+                            <img src="@slide.ImageUrl" alt="" width="@slide.ImageWidth" height="@slide.ImageHeight" class="@CrochetSweett.Web.Content.FocusClass.Of(slide.FocusX, slide.FocusY)" fetchpriority="high" decoding="async" />
                         }
                         else
                         {
-                            <img src="@slide.ImageUrl" alt="" width="@slide.ImageWidth" height="@slide.ImageHeight" loading="lazy" decoding="async" />
+                            <img src="@slide.ImageUrl" alt="" width="@slide.ImageWidth" height="@slide.ImageHeight" class="@CrochetSweett.Web.Content.FocusClass.Of(slide.FocusX, slide.FocusY)" loading="lazy" decoding="async" />
                         }
                     </div>
                 </div>

@@ -1,10 +1,13 @@
-@using CrochetSweett.Domain.Content
+﻿@using CrochetSweett.Domain.Content
 @using CrochetSweett.Web.Areas.Admin.Controllers
 @model HomeSlideEditPage
 @{
     var input = Model.Input;
     ViewData["Title"] = Model.Id is null ? "Yeni vitrin görseli" : "Vitrin görselini düzenle";
 }
+
+<link rel="stylesheet" href="~/css/admin-focus.css" asp-append-version="true" />
+<script src="~/js/admin-focus.js" asp-append-version="true" defer></script>
 
 <div class="admin-page-head">
     <div>
@@ -21,17 +24,12 @@
 
     <fieldset class="stack">
         <legend class="small eyebrow">Fotoğraf</legend>
-        <div class="slide-photo">
-            @if (Model.ThumbUrl is not null)
-            {
-                <img src="@Model.ThumbUrl" alt="Şu anki fotoğraf" width="120" height="120" />
-            }
-            <label class="field">
-                <span class="field__label">@(Model.Id is null ? "Fotoğraf" : "Fotoğrafı değiştir (isteğe bağlı)")</span>
-                <input class="input" type="file" name="image" accept="image/jpeg,image/png,image/webp,image/heic,.heic" />
-                <span class="field__hint">JPG, PNG, WEBP ya da HEIC; en fazla 15 MB. Yatay ya da kare, en az 1600 px genişlik önerilir.</span>
-            </label>
-        </div>
+        <label class="field">
+            <span class="field__label">@(Model.Id is null ? "Fotoğraf" : "Fotoğrafı değiştir (isteğe bağlı)")</span>
+            <input class="input" type="file" name="image" accept="image/*,.heic" data-focus-file />
+            <span class="field__hint">En fazla 15 MB; en az 1600 px genişlik önerilir.</span>
+        </label>
+        <partial name="_FocusPicker" model="new CrochetSweett.Web.Content.FocusPickerModel(Model.ThumbUrl, input.FocusX ?? 50, input.FocusY ?? 50)" />
     </fieldset>
 
     <fieldset class="stack">

@@ -1,0 +1,24 @@
+@model CrochetSweett.Web.Content.FocusPickerModel
+@* Odak noktası: fotoğrafta önemli yere dokunulur; vitrin fotoğrafı her ekranda farklı şekle kesse de o nokta görünür kalır.
+   admin-focus.js çalıştırır; aynı formdaki data-focus-file seçilince yeni fotoğraf gösterilir ve nokta ortalanır. *@
+<div class="focus-picker stack stack--sm" data-focus-picker @(Model.ImageUrl is null ? "hidden" : null)>
+  <input type="hidden" name="@Model.XName" value="@Model.X" data-focus-x />
+  <input type="hidden" name="@Model.YName" value="@Model.Y" data-focus-y />
+  <p class="field__label">Fotoğrafın en önemli yerine dokunun</p>
+  <p class="field__hint">Fotoğraf telefonda ve bilgisayarda farklı şekilde kesilir; dokunduğunuz yer her ikisinde de görünür kalır.</p>
+  <div class="focus-picker__stage" data-focus-stage tabindex="0" role="application" aria-label="Odak noktası; ok tuşlarıyla da taşıyabilirsiniz">
+    <img class="focus-picker__image" src="@Model.ImageUrl" alt="" data-focus-image draggable="false" />
+    <span class="focus-picker__dot" data-focus-dot aria-hidden="true"></span>
+  </div>
+  <div class="focus-picker__previews">
+    <figure class="focus-picker__preview">
+      <div class="focus-picker__frame focus-picker__frame--desktop"><img src="@Model.ImageUrl" alt="" data-focus-preview /></div>
+      <figcaption class="small">Bilgisayarda</figcaption>
+    </figure>
+    <figure class="focus-picker__preview">
+      <div class="focus-picker__frame focus-picker__frame--phone"><img src="@Model.ImageUrl" alt="" data-focus-preview /></div>
+      <figcaption class="small">Telefonda</figcaption>
+    </figure>
+  </div>
+  <p class="field__hint" data-focus-nopreview hidden>Bu fotoğraf tarayıcıda önizlenemiyor (ör. iPhone HEIC); yüklenince ortadan kesilir, sonra buradan ayarlayabilirsiniz.</p>
+</div>

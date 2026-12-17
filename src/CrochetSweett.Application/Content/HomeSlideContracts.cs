@@ -39,16 +39,31 @@ public sealed record HomeSlideView(
     string Text,
     string ButtonLabel,
     SlideLink Link,
-    string? TargetSlug);
+    string? TargetSlug)
+{
+    /// <summary>Odak noktası (yüzde); vitrinde object-position olarak kullanılır.</summary>
+    public int FocusX { get; init; } = 50;
+
+    public int FocusY { get; init; } = 50;
+}
 
 public sealed record HomeSlideAdminItem(
     int Id,
     string ThumbUrl,
     HomeSlideInput Input,
-    string TargetName);
+    string TargetName)
+{
+    /// <summary>Odak noktası seçimi için kırpılmamış görsel.</summary>
+    public string EditorUrl { get; init; } = string.Empty;
+}
 
 public sealed class HomeSlideInput
 {
+    /// <summary>Odak noktası (yüzde, 0–100); gönderilmezse değişmez.</summary>
+    public int? FocusX { get; set; }
+
+    public int? FocusY { get; set; }
+
     public string? TitleTr { get; set; }
 
     public string? TitleEn { get; set; }

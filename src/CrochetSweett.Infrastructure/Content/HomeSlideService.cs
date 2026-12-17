@@ -63,7 +63,11 @@ internal sealed partial class HomeSlideService(AppDbContext db, IImageService im
                 s.Text.Get(culture),
                 s.ButtonLabel.Get(culture),
                 link,
-                string.IsNullOrEmpty(slug) ? null : slug);
+                string.IsNullOrEmpty(slug) ? null : slug)
+            {
+                FocusX = s.FocusX,
+                FocusY = s.FocusY,
+            };
         })];
     }
 
@@ -221,7 +225,13 @@ internal sealed partial class HomeSlideService(AppDbContext db, IImageService im
 
     // ---- Yardımcılar
 
-    private static void Apply(HomeSlide slide, HomeSlideInput input, int sortOrder) =>
+    private static void Apply(HomeSlide slide, HomeSlideInput input, int sortOrder)
+    {
+        if (input.FocusX is { } fx && input.FocusY is { } fy)
+        {
+            slide.SetFocus(fx, fy);
+        }
+
         slide.Update(
             new LocalizedText(input.TitleEn ?? string.Empty, input.TitleTr ?? string.Empty),
             new LocalizedText(input.TextEn ?? string.Empty, input.TextTr ?? string.Empty),
@@ -235,6 +245,7 @@ internal sealed partial class HomeSlideService(AppDbContext db, IImageService im
             },
             sortOrder,
             input.IsActive);
+    }
 
     /// <summary>Domain kurallarını kayıt dışı bir kopya üzerinde dener; hata mesajını döner.</summary>
     private static OperationResult? CheckRules(HomeSlideInput input)
@@ -316,6 +327,8 @@ internal sealed partial class HomeSlideService(AppDbContext db, IImageService im
             images.GetUrl(s.ImagePublicId, ImageSize.Thumb),
             new HomeSlideInput
             {
+                FocusX = s.FocusX,
+                FocusY = s.FocusY,
                 TitleTr = s.Title.Tr,
                 TitleEn = s.Title.En,
                 TextTr = s.Text.Tr,
@@ -328,7 +341,10 @@ internal sealed partial class HomeSlideService(AppDbContext db, IImageService im
                 SortOrder = s.SortOrder,
                 IsActive = s.IsActive,
             },
-            target);
+            target)
+        {
+            EditorUrl = images.GetUrl(s.ImagePublicId, ImageSize.Detail),
+        };
     }
 
     private async Task TryDeleteAsync(string? publicId)
