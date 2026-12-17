@@ -15,13 +15,15 @@
         var noPreview = picker.querySelector('[data-focus-nopreview]');
         var dragging = false;
 
-        function show(x, y) {
+        function show(x, y, silent) {
             xInput.value = String(x);
             yInput.value = String(y);
             dot.style.left = x + '%';
             dot.style.top = y + '%';
             previews.forEach(function (p) { p.style.objectPosition = x + '% ' + y + '%'; });
-            xInput.dispatchEvent(new Event('input', { bubbles: true })); // kaydedilmemiş değişiklik uyarısı
+            if (!silent) {
+                xInput.dispatchEvent(new Event('input', { bubbles: true })); // kaydedilmemiş değişiklik uyarısı
+            }
         }
 
         function fromPointer(event) {
@@ -78,7 +80,7 @@
             });
         }
 
-        show(clamp(Number(xInput.value) || 50), clamp(Number(yInput.value) || 50));
+        show(clamp(Number(xInput.value || 50)), clamp(Number(yInput.value || 50)), true);
     }
 
     document.querySelectorAll('[data-focus-picker]').forEach(init);
