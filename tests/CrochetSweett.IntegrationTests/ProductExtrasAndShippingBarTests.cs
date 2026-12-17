@@ -72,9 +72,10 @@ public sealed class ProductExtrasAndShippingBarTests(SiteFactory factory) : ICla
         var en = await GetHtmlAsync(shopper, $"/en/p/{seed.SlugEn}");
         Assert.Contains("About 8 hours of handwork", en, StringComparison.Ordinal);
 
+        // Satıcı formunda el emeği alanı yok; değer yalnızca Details adresiyle yazılır.
         var admin = await NotificationProbe.AdminAsync(factory);
         var edit = await GetHtmlAsync(admin, $"/admin/products/edit/{seed.ProductId}");
-        Assert.Contains("name=\"CraftHours\" value=\"8\"", edit, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"CraftHours\"", edit, StringComparison.Ordinal);
     }
 
     [Fact]

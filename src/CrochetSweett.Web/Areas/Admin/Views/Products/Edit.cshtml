@@ -8,19 +8,26 @@
     var product = Model.Product;
     var details = Model.Details;
     var tr = CultureInfo.GetCultureInfo("tr-TR");
-    ViewData["Title"] = string.IsNullOrWhiteSpace(product.Details.NameTr) ? "Ürünü düzenle" : product.Details.NameTr;
 
-    // Başarısız POST'ta kullanıcının yazdığı ham metin korunur; yoksa değer tr kültüründe "0.##" ile yazılır.
-    bool SlugHasError(string key) => ViewData.ModelState.TryGetValue(key, out var slugEntry) && slugEntry.Errors.Count > 0;
+    // Tek dilde girilen metin iki dile de yazılır; form açılırken Türkçe doluysa o, değilse İngilizce gösterilir.
+    string Pick(string? turkish, string? english) => string.IsNullOrWhiteSpace(turkish) ? english ?? string.Empty : turkish;
+
+    var productName = Pick(product.Details.NameTr, product.Details.NameEn);
+    ViewData["Title"] = string.IsNullOrWhiteSpace(productName) ? "Ürünü düzenle" : productName;
 
     // Eski fiyat dolu ya da hatalıysa "Gelişmiş" açık gelir (satıcı neyin kayıtlı olduğunu görsün).
     bool CompareAtOpen() => Model.Prices.Any(p => p.CompareAtAmount is not null)
         || ViewData.ModelState.Keys.Any(k => k.EndsWith(".CompareAtAmount", StringComparison.Ordinal) && ViewData.ModelState[k]!.Errors.Count > 0);
 
+    // Başarısız POST'ta kullanıcının yazdığı ham metin korunur; yoksa değer tr kültüründe "0.##" ile yazılır.
     string AmountText(string key, decimal? value) =>
         ViewData.ModelState.TryGetValue(key, out var entry) && entry?.AttemptedValue is { } attempted
             ? attempted
             : value?.ToString("0.##", tr) ?? string.Empty;
+
+    var productionChoices = ProductionChoices.For(details.ProductionDaysMin, details.ProductionDaysMax);
+    var productionValue = ProductionChoices.ValueOf(details.ProductionDaysMin, details.ProductionDaysMax);
+    var onSale = product.Status == ProductStatus.Published;
 }
 
 <div class="admin-page-head">
@@ -34,7 +41,7 @@
     <details class="disclosure more-menu">
       <summary class="btn btn--outline btn--sm">⋯ Diğer</summary>
       <div class="disclosure__panel stack stack--sm">
-        @if (product.Status == ProductStatus.Published && !string.IsNullOrEmpty(product.Details.SlugTr))
+        @if (onSale && !string.IsNullOrEmpty(product.Details.SlugTr))
         {
           <a class="btn btn--outline btn--sm" asp-area="" asp-controller="Catalog" asp-action="Product" asp-route-culture="tr" asp-route-slug="@product.Details.SlugTr" target="_blank" rel="noopener">Vitrinde gör ↗</a>
         }
@@ -46,21 +53,25 @@
   </div>
 </div>
 
-@if (TempData[ProductsController.QuickDraftKey] is true)
+@if (TempData[ProductsController.WizardResultKey] is string wizardResult)
 {
   <section class="panel stack stack--sm quick-saved" aria-labelledby="quick-saved-title">
-    @if (product.PublishProblems.Count == 0)
+    @if (string.Equals(wizardResult, ProductsController.WizardPublished, StringComparison.Ordinal))
     {
-      <p id="quick-saved-title"><strong>Taslak kaydedildi.</strong> Yayınlamaya hazır.</p>
-      <p><a href="#@ProductSections.Status" data-tab-link>Yayınla</a></p>
+      <p id="quick-saved-title"><strong>Ürün satışa açıldı.</strong> Müşteriler artık görebilir.</p>
+    }
+    else if (product.PublishProblems.Count == 0)
+    {
+      <p id="quick-saved-title"><strong>Ürün kaydedildi, şimdilik gizli.</strong> Hazırsanız satışa açabilirsiniz.</p>
+      <p><a href="#@ProductSections.Status" data-tab-link>Satışa aç</a></p>
     }
     else
     {
-      <p id="quick-saved-title"><strong>Taslak kaydedildi. Yayınlamak için kalanlar:</strong></p>
+      <p id="quick-saved-title"><strong>Ürün kaydedildi ama henüz satışta değil. Satışa açmak için kalanlar:</strong></p>
       <ul class="quick-saved__list">
         @foreach (var problem in product.PublishProblems)
         {
-          <li><a href="#@ProductSections.ForProblem(problem)" data-tab-link>@problem</a></li>
+          <li><a href="#@ProductSections.ForProblem(problem)" data-tab-link>@ProductSections.Describe(problem)</a></li>
         }
       </ul>
     }
@@ -77,7 +88,7 @@
 <nav class="section-tabs" aria-label="Ürün bölümleri" data-section-tabs data-error-section="@ViewData["ErrorSection"]" data-edit-url="@Url.Action("Edit", new { id = product.Id })" data-tab-key="product-@product.Id">
   <a href="#status">Durum</a>
   <a href="#details">Bilgiler</a>
-  <a href="#prices">Fiyatlar</a>
+  <a href="#prices">Fiyat</a>
   <a href="#images">Fotoğraflar <span class="section-tabs__count">@product.Images.Count</span></a>
   <a href="#options">Seçenekler <span class="section-tabs__count">@product.OptionGroups.Count</span></a>
 </nav>
@@ -95,30 +106,30 @@
     <partial name="_StatusBadge" model="product.Status" />
   </div>
 
-  @if (product.PublishProblems.Count == 0)
-  {
-    <p><span class="badge badge--sm badge--sage">Yayınlamaya hazır</span></p>
-  }
-  else
+  @if (!onSale && product.PublishProblems.Count > 0)
   {
     <div class="stack stack--sm">
-      <p class="field__label">Yayınlamadan önce tamamlanması gerekenler</p>
-      <ul>
+      <p class="field__label">Satışa açmadan önce tamamlanması gerekenler</p>
+      <ul class="status-problems">
         @foreach (var problem in product.PublishProblems)
         {
-          <li>@problem</li>
+          <li><a href="#@ProductSections.ForProblem(problem)" data-tab-link>@ProductSections.Describe(problem)</a></li>
         }
       </ul>
     </div>
   }
+  else if (!onSale)
+  {
+    <p><span class="badge badge--sm badge--sage">Satışa açılabilir</span></p>
+  }
 
   <div class="cluster">
-    @if (product.Status != ProductStatus.Published)
+    @if (!onSale)
     {
       <form method="post" asp-action="Status" asp-route-id="@product.Id">
         <input type="hidden" name="Version" value="@product.Version" />
         <input type="hidden" name="change" value="@nameof(ProductStatusChange.Publish)" />
-        <button type="submit" class="btn btn--primary btn--sm">Yayınla</button>
+        <button type="submit" class="btn btn--primary btn--sm" disabled="@(product.PublishProblems.Count > 0)">Satışa aç</button>
       </form>
     }
     @if (product.Status != ProductStatus.Draft)
@@ -126,19 +137,19 @@
       <form method="post" asp-action="Status" asp-route-id="@product.Id">
         <input type="hidden" name="Version" value="@product.Version" />
         <input type="hidden" name="change" value="@nameof(ProductStatusChange.Unpublish)" />
-        <button type="submit" class="btn btn--outline btn--sm">@(product.Status == ProductStatus.Published ? "Yayından kaldır" : "Taslağa al")</button>
+        <button type="submit" class="btn btn--outline btn--sm">Gizle</button>
       </form>
     }
     @if (product.Status != ProductStatus.Archived)
     {
       <details class="disclosure">
-        <summary class="btn btn--outline btn--sm">Arşivle</summary>
+        <summary class="btn btn--outline btn--sm">Kaldır</summary>
         <div class="disclosure__panel stack">
-          <p>Ürün vitrinden kalkar ve arşive alınır. Emin misiniz?</p>
+          <p>Ürün vitrinden kalkar. Emin misiniz?</p>
           <form method="post" asp-action="Status" asp-route-id="@product.Id">
             <input type="hidden" name="Version" value="@product.Version" />
             <input type="hidden" name="change" value="@nameof(ProductStatusChange.Archive)" />
-            <button type="submit" class="btn btn--primary btn--sm">Evet, arşivle</button>
+            <button type="submit" class="btn btn--primary btn--sm">Evet, kaldır</button>
           </form>
         </div>
       </details>
@@ -146,136 +157,87 @@
   </div>
 </section>
 
-@* b) Bilgiler *@
-<form id="details" method="post" asp-action="Details" asp-route-id="@product.Id" class="panel stack stack--lg" novalidate aria-labelledby="details-title" data-dirty-watch data-tab-panel>
-  <h2 id="details-title" class="small eyebrow">Bilgiler</h2>
+@* b) Bilgiler + Fiyat: tek form, tek "Kaydet". Telefonda iki sekmeye bölünür ama kaydet düğmesi ikisinde de görünür. *@
+<form method="post" asp-action="Save" asp-route-id="@product.Id" class="stack stack--lg" novalidate data-dirty-watch>
   <input type="hidden" name="Version" value="@product.Version" />
 
-  <div class="form-grid">
-    <label class="field">
-      <span class="field__label">Kategori</span>
-      <select class="select" name="CategoryId" required>
-        @foreach (var category in Model.Categories)
-        {
-          <option value="@category.Id" selected="@(details.CategoryId == category.Id)">@category.NameTr</option>
-        }
-      </select>
-    </label>
-    <label class="field">
-      <span class="field__label">Ad (Türkçe)</span>
-      <input class="input" name="NameTr" value="@details.NameTr" maxlength="160" />
-    </label>
-    <label class="field">
-      <span class="field__label">Ad (İngilizce)</span>
-      <input class="input" name="NameEn" value="@details.NameEn" maxlength="160" />
-    </label>
-    <label class="field">
-      <span class="field__label">Açıklama (Türkçe)</span>
-      <textarea class="textarea" name="DescriptionTr" rows="5">@details.DescriptionTr</textarea>
-    </label>
-    <label class="field">
-      <span class="field__label">Açıklama (İngilizce)</span>
-      <textarea class="textarea" name="DescriptionEn" rows="5">@details.DescriptionEn</textarea>
-    </label>
-    <label class="field">
-      <span class="field__label">Bakım notu (Türkçe)</span>
-      <textarea class="textarea" name="CareNotesTr" rows="3">@details.CareNotesTr</textarea>
-    </label>
-    <label class="field">
-      <span class="field__label">Bakım notu (İngilizce)</span>
-      <textarea class="textarea" name="CareNotesEn" rows="3">@details.CareNotesEn</textarea>
-    </label>
-    <label class="field">
-      <span class="field__label">Ölçüler ve malzeme (Türkçe)</span>
-      <textarea class="textarea" name="SizeInfoTr" rows="3" maxlength="1000">@details.SizeInfoTr</textarea>
-      <span class="field__hint">ör. En 35 cm · Boy 30 cm · %100 pamuk</span>
-    </label>
-    <label class="field">
-      <span class="field__label">Ölçüler ve malzeme (İngilizce)</span>
-      <textarea class="textarea" name="SizeInfoEn" rows="3" maxlength="1000">@details.SizeInfoEn</textarea>
-      <span class="field__hint">ör. Width 35 cm · Height 30 cm · 100% cotton</span>
-    </label>
-    <label class="field">
-      <span class="field__label">Üretim süresi, en az (gün)</span>
-      <input class="input" type="number" name="ProductionDaysMin" value="@details.ProductionDaysMin" min="1" max="@Product.MaxProductionDays" />
-    </label>
-    <label class="field">
-      <span class="field__label">Üretim süresi, en çok (gün)</span>
-      <input class="input" type="number" name="ProductionDaysMax" value="@details.ProductionDaysMax" min="1" max="@Product.MaxProductionDays" />
-    </label>
-    <label class="field">
-      <span class="field__label">El emeği (saat, isteğe bağlı)</span>
-      <input class="input" type="number" name="CraftHours" value="@details.CraftHours" min="1" max="@Product.MaxCraftHours" />
-      <span class="field__hint">Ürün sayfasında “Yaklaşık 8 saatlik el emeği” olarak görünür. Boşsa hiç görünmez.</span>
-    </label>
-    <div class="field field--end">
-      <label class="check"><input type="checkbox" name="IsFeatured" value="true" checked="@details.IsFeatured" /> Ana sayfada öne çıkar</label>
-      <input type="hidden" name="IsFeatured" value="false" />
-    </div>
-  </div>
+  <section id="details" class="panel stack stack--lg" aria-labelledby="details-title" data-tab-panel>
+    <h2 id="details-title" class="small eyebrow">Bilgiler</h2>
 
-  @* Seyrek değişen alanlar: kapalı <details> içindeki alanlar yine forma dahildir ve gönderilir. *@
-  <details class="advanced" open="@(SlugHasError("SlugTr") || SlugHasError("SlugEn"))">
-    <summary class="advanced__summary">Gelişmiş</summary>
-    <div class="form-grid advanced__body">
+    <div class="form-grid">
       <label class="field">
-        <span class="field__label">Adres (Türkçe)</span>
-        <input class="input" name="SlugTr" value="@details.SlugTr" maxlength="80" />
-        <span class="field__hint">Boş bırakırsanız addan üretilir. Vitrinde /tr/p/<em>adres</em> olarak görünür.</span>
+        <span class="field__label">Ürünün adı</span>
+        <input class="input" name="Name" value="@Pick(details.NameTr, details.NameEn)" maxlength="160" />
       </label>
       <label class="field">
-        <span class="field__label">Adres (İngilizce)</span>
-        <input class="input" name="SlugEn" value="@details.SlugEn" maxlength="80" />
-        <span class="field__hint">Adresi değiştirmek eski bağlantıları bozar.</span>
+        <span class="field__label">Kategori</span>
+        <select class="select" name="CategoryId" required>
+          @foreach (var category in Model.Categories)
+          {
+            <option value="@category.Id" selected="@(details.CategoryId == category.Id)">@category.NameTr</option>
+          }
+        </select>
       </label>
+      <label class="field">
+        <span class="field__label">Açıklama</span>
+        <textarea class="textarea" name="Description" rows="5">@Pick(details.DescriptionTr, details.DescriptionEn)</textarea>
+        <span class="field__hint">Tek dilde yazmanız yeterli.</span>
+      </label>
+      <label class="field">
+        <span class="field__label">Üretim süresi</span>
+        <select class="select" name="Production">
+          @foreach (var choice in productionChoices)
+          {
+            <option value="@choice.Value" selected="@string.Equals(choice.Value, productionValue, StringComparison.Ordinal)">@choice.Label</option>
+          }
+        </select>
+        <span class="field__hint">Ürün sayfasında "en geç ... günü kargoda" tarihi bu süreden hesaplanır.</span>
+      </label>
+      <div class="field field--end">
+        <label class="check"><input type="checkbox" name="IsFeatured" value="true" checked="@details.IsFeatured" /> Ana sayfada öne çıkar</label>
+        <input type="hidden" name="IsFeatured" value="false" />
+      </div>
     </div>
-  </details>
+  </section>
+
+  <section id="prices" class="panel stack stack--lg" aria-labelledby="prices-title" data-tab-panel>
+    <h2 id="prices-title" class="small eyebrow">Fiyat</h2>
+    @{
+      // Satıcı sadece dolar girer; TL ve euro fiyatları kurla hesaplanıp saklanır (UsdPricing).
+      var usdRow = Model.Prices.FirstOrDefault(p => p.Currency == Currency.USD);
+      var derived = Model.Prices.Where(p => p.Currency != Currency.USD && p.Amount is not null).ToList();
+    }
+    <p class="field__hint">Fiyatı dolar olarak girin. TL ve euro fiyatı Merkez Bankası kuruyla otomatik hesaplanır ve kur değiştikçe kendiliğinden güncellenir.</p>
+    <input type="hidden" name="Prices[0].Currency" value="@Currency.USD" />
+
+    <div class="field">
+      <label class="field__label" for="price-usd">Fiyat (dolar, $)</label>
+      <input class="input" id="price-usd" type="text" inputmode="decimal" name="Prices[0].Amount" value="@AmountText("Prices[0].Amount", usdRow?.Amount)" placeholder="ör. 25" autocomplete="off" data-usd-price />
+      <partial name="_UsdHint" />
+    </div>
+    @if (derived.Count > 0)
+    {
+      <p class="small muted">Şu an vitrinde:
+        @string.Join(" · ", derived.Select(p => CrochetSweett.Web.Pricing.MoneyFormatter.Format(new Money(p.Amount!.Value, p.Currency), tr)))
+      </p>
+    }
+
+    @* Eski fiyat (indirim gösterimi) seyrek kullanılır; kapalı <details> içindeki alan yine gönderilir. *@
+    <details class="advanced" open="@CompareAtOpen()">
+      <summary class="advanced__summary">Gelişmiş: eski fiyat (indirim göstermek için)</summary>
+      <div class="advanced__body">
+        <label class="field">
+          <span class="field__label">Eski fiyat (dolar, $)</span>
+          <input class="input" type="text" inputmode="decimal" name="Prices[0].CompareAtAmount" value="@AmountText("Prices[0].CompareAtAmount", usdRow?.CompareAtAmount)" autocomplete="off" />
+          <span class="field__hint">Satış fiyatından büyük olmalı; vitrinde üstü çizili görünür.</span>
+        </label>
+      </div>
+    </details>
+  </section>
 
   <div class="cluster form-actions form-actions--sticky">
     <span class="form-actions__dirty">Kaydedilmemiş değişiklik var</span>
-    <button type="submit" class="btn btn--primary">Bilgileri kaydet</button>
-  </div>
-</form>
-
-@* c) Fiyatlar *@
-<form id="prices" method="post" asp-action="Prices" asp-route-id="@product.Id" class="panel stack stack--lg" novalidate aria-labelledby="prices-title" data-dirty-watch data-tab-panel>
-  <h2 id="prices-title" class="small eyebrow">Fiyatlar</h2>
-  @{
-    // Satıcı sadece dolar girer; TL ve euro fiyatları kurla hesaplanıp saklanır (UsdPricing).
-    var usdRow = Model.Prices.FirstOrDefault(p => p.Currency == Currency.USD);
-    var derived = Model.Prices.Where(p => p.Currency != Currency.USD && p.Amount is not null).ToList();
-  }
-  <p class="field__hint">Fiyatı dolar olarak girin. TL ve euro fiyatı Merkez Bankası kuruyla otomatik hesaplanır ve kur değiştikçe kendiliğinden güncellenir.</p>
-  <input type="hidden" name="Version" value="@product.Version" />
-  <input type="hidden" name="Prices[0].Currency" value="@Currency.USD" />
-
-  <div class="field">
-    <label class="field__label" for="price-usd">Fiyat (dolar, $)</label>
-    <input class="input" id="price-usd" type="text" inputmode="decimal" name="Prices[0].Amount" value="@AmountText("Prices[0].Amount", usdRow?.Amount)" placeholder="ör. 25" autocomplete="off" data-usd-price />
-    <partial name="_UsdHint" />
-  </div>
-  @if (derived.Count > 0)
-  {
-    <p class="small muted">Şu an vitrinde:
-      @string.Join(" · ", derived.Select(p => CrochetSweett.Web.Pricing.MoneyFormatter.Format(new Money(p.Amount!.Value, p.Currency), tr)))
-    </p>
-  }
-
-  @* Eski fiyat (indirim gösterimi) seyrek kullanılır; kapalı <details> içindeki alan yine gönderilir. *@
-  <details class="advanced" open="@CompareAtOpen()">
-    <summary class="advanced__summary">Gelişmiş: eski fiyat (indirim göstermek için)</summary>
-    <div class="advanced__body">
-      <label class="field">
-        <span class="field__label">Eski fiyat (dolar, $)</span>
-        <input class="input" type="text" inputmode="decimal" name="Prices[0].CompareAtAmount" value="@AmountText("Prices[0].CompareAtAmount", usdRow?.CompareAtAmount)" autocomplete="off" />
-        <span class="field__hint">Satış fiyatından büyük olmalı; vitrinde üstü çizili görünür.</span>
-      </label>
-    </div>
-  </details>
-
-  <div class="cluster form-actions form-actions--sticky">
-    <span class="form-actions__dirty">Kaydedilmemiş değişiklik var</span>
-    <button type="submit" class="btn btn--primary">Fiyatları kaydet</button>
+    <button type="submit" class="btn btn--primary">Kaydet</button>
   </div>
 </form>
 
@@ -359,137 +321,145 @@
 <section id="options" class="stack stack--lg" aria-labelledby="options-title" data-tab-panel>
   <div class="stack stack--sm">
     <h2 id="options-title" class="small eyebrow">Seçenekler</h2>
-    <p class="field__hint">Renk, boyut gibi seçimler. Bir değerde fiyat farkı girerseniz tüm para birimlerinde girilmelidir (fark yoksa hepsini boş bırakın).</p>
+    <p class="field__hint">Renk, boyut gibi seçimler. Bir seçenek fiyatı değiştiriyorsa farkı dolar olarak yazın (fark yoksa boş bırakın).</p>
   </div>
 
   @for (var g = 0; g < product.OptionGroups.Count; g++)
   {
     var group = product.OptionGroups[g];
     <div class="panel stack stack--lg">
-      <div class="cluster">
-        <span class="field__label">Grup sırası</span>
+      <div class="option-group__bar">
+        <form method="post" asp-action="UpdateGroup" asp-route-id="@product.Id" class="stack" novalidate>
+          <input type="hidden" name="Version" value="@product.Version" />
+          <input type="hidden" name="groupId" value="@group.Id" />
+          <div class="form-grid">
+            <label class="field">
+              <span class="field__label">Seçenek adı</span>
+              <input class="input" name="name" value="@Pick(group.NameTr, group.NameEn)" maxlength="80" />
+            </label>
+            <div class="field field--end">
+              <label class="check"><input type="checkbox" name="IsRequired" value="true" checked="@group.IsRequired" /> Müşteri seçmek zorunda</label>
+              <input type="hidden" name="IsRequired" value="false" />
+            </div>
+          </div>
+          <div class="cluster form-actions">
+            <button type="submit" class="btn btn--outline btn--sm">Kaydet</button>
+          </div>
+        </form>
         @await Html.PartialAsync("_MoveButtons", new MoveButtonsModel(nameof(ProductsController.MoveGroup), product.Id, g > 0, g < product.OptionGroups.Count - 1, new Dictionary<string, string> { ["Version"] = product.Version, ["groupId"] = group.Id.ToString(CultureInfo.InvariantCulture) }))
       </div>
-      <form method="post" asp-action="UpdateGroup" asp-route-id="@product.Id" class="stack" novalidate>
-        <input type="hidden" name="Version" value="@product.Version" />
-        <input type="hidden" name="groupId" value="@group.Id" />
-        <div class="form-grid">
-          <label class="field">
-            <span class="field__label">Grup adı (Türkçe)</span>
-            <input class="input" name="NameTr" value="@group.NameTr" maxlength="80" />
-          </label>
-          <label class="field">
-            <span class="field__label">Grup adı (İngilizce)</span>
-            <input class="input" name="NameEn" value="@group.NameEn" maxlength="80" />
-          </label>
-          <div class="field field--end">
-            <label class="check"><input type="checkbox" name="IsRequired" value="true" checked="@group.IsRequired" /> Zorunlu</label>
-            <input type="hidden" name="IsRequired" value="false" />
-          </div>
-        </div>
-        <div class="cluster form-actions">
-          <button type="submit" class="btn btn--outline btn--sm">Grubu kaydet</button>
-        </div>
-      </form>
-
-      @await Html.PartialAsync("_ConfirmDelete", new ConfirmDeleteModel("RemoveGroup", product.Id, product.Version, "Grubu sil", GroupId: group.Id))
 
       <div class="stack">
         <h3 class="field__label">Değerler</h3>
         @if (group.Values.Count == 0)
         {
-          <p class="field__hint">Bu grupta henüz değer yok.</p>
+          <p class="field__hint">Bu seçenekte henüz değer yok. Önce en az bir değer ekleyin, sonra "Müşteri seçmek zorunda" kutusunu işaretleyin.</p>
         }
 
         @for (var v = 0; v < group.Values.Count; v++)
         {
           var value = group.Values[v];
-          <div class="option-value">
+          var usdAdjustment = value.Adjustments.FirstOrDefault(a => a.Currency == Currency.USD);
+          var swatch = SwatchPalette.Find(value.SwatchHex);
+          <div class="option-row">
+            <details class="option-row__edit">
+              <summary class="option-row__summary">
+                @if (swatch is not null)
+                {
+                  <span class="option-row__dot swc-@swatch.CssKey" aria-hidden="true"></span>
+                }
+                else
+                {
+                  <span class="option-row__dot option-row__dot--none" aria-hidden="true"></span>
+                }
+                <span class="option-row__label">@Pick(value.LabelTr, value.LabelEn)</span>
+                @if (!string.IsNullOrWhiteSpace(value.SwatchHex) && swatch is null)
+                {
+                  <span class="option-row__extra">özel renk</span>
+                }
+                @if (usdAdjustment?.Amount is { } extra)
+                {
+                  <span class="option-row__extra">@extra.ToString("+0.##;-0.##;0", tr) $</span>
+                }
+                <span class="badge badge--sm @(value.IsAvailable ? "badge--sage" : "badge--paper")">@(value.IsAvailable ? "Var" : "Bitti")</span>
+              </summary>
+              <div class="option-row__body">
+                <form method="post" asp-action="UpdateValue" asp-route-id="@product.Id" class="stack" novalidate>
+                  <input type="hidden" name="Version" value="@product.Version" />
+                  <input type="hidden" name="groupId" value="@group.Id" />
+                  <input type="hidden" name="valueId" value="@value.Id" />
+                  <div class="form-grid form-grid--dense">
+                    <label class="field">
+                      <span class="field__label">Adı</span>
+                      <input class="input" name="label" value="@Pick(value.LabelTr, value.LabelEn)" maxlength="80" />
+                    </label>
+                    @* Renk her değerde seçilebilir (renksiz de olabilir); grubun görünümü renklere göre kendiliğinden belirlenir. *@
+                    @await Html.PartialAsync("_SwatchPicker", new SwatchPickerModel("swatch-" + value.Id.ToString(CultureInfo.InvariantCulture), value.SwatchHex))
+                    <input type="hidden" name="Adjustments[0].Currency" value="@Currency.USD" />
+                    <div class="field">
+                      <label class="field__label" for="adjust-@value.Id">Fiyat farkı (dolar, $)</label>
+                      <input class="input" id="adjust-@value.Id" type="text" inputmode="decimal" name="Adjustments[0].Amount" value="@(usdAdjustment?.Amount?.ToString("0.##", tr))" placeholder="yoksa boş" autocomplete="off" data-usd-price />
+                      <partial name="_UsdHint" />
+                    </div>
+                    <div class="field field--end">
+                      <label class="check"><input type="checkbox" name="IsAvailable" value="true" checked="@value.IsAvailable" /> Var (kapalıysa "Bitti" görünür)</label>
+                      <input type="hidden" name="IsAvailable" value="false" />
+                    </div>
+                  </div>
+                  <div class="cluster form-actions">
+                    <button type="submit" class="btn btn--primary btn--sm">Kaydet</button>
+                  </div>
+                </form>
+                @await Html.PartialAsync("_ConfirmDelete", new ConfirmDeleteModel("RemoveValue", product.Id, product.Version, "Değeri sil", GroupId: group.Id, ValueId: value.Id))
+              </div>
+            </details>
             @await Html.PartialAsync("_MoveButtons", new MoveButtonsModel(nameof(ProductsController.MoveValue), product.Id, v > 0, v < group.Values.Count - 1, new Dictionary<string, string> { ["Version"] = product.Version, ["groupId"] = group.Id.ToString(CultureInfo.InvariantCulture), ["valueId"] = value.Id.ToString(CultureInfo.InvariantCulture) }))
-            <form method="post" asp-action="UpdateValue" asp-route-id="@product.Id" class="stack" novalidate>
-              <input type="hidden" name="Version" value="@product.Version" />
-              <input type="hidden" name="groupId" value="@group.Id" />
-              <input type="hidden" name="valueId" value="@value.Id" />
-              <div class="form-grid form-grid--dense">
-                <label class="field">
-                  <span class="field__label">Etiket (Türkçe)</span>
-                  <input class="input" name="LabelTr" value="@value.LabelTr" maxlength="80" />
-                </label>
-                <label class="field">
-                  <span class="field__label">Etiket (İngilizce)</span>
-                  <input class="input" name="LabelEn" value="@value.LabelEn" maxlength="80" />
-                </label>
-                @* Renk her değerde seçilebilir (renksiz de olabilir); grubun görünümü renklere göre kendiliğinden belirlenir. *@
-                @await Html.PartialAsync("_SwatchPicker", new SwatchPickerModel("swatch-" + value.Id.ToString(CultureInfo.InvariantCulture), value.SwatchHex))
-                @{ var usdAdjustment = value.Adjustments.FirstOrDefault(a => a.Currency == Currency.USD); }
-                <input type="hidden" name="Adjustments[0].Currency" value="@Currency.USD" />
-                <div class="field">
-                  <label class="field__label" for="adjust-@value.Id">Fiyat farkı (dolar, $)</label>
-                  <input class="input" id="adjust-@value.Id" type="text" inputmode="decimal" name="Adjustments[0].Amount" value="@(usdAdjustment?.Amount?.ToString("0.##", tr))" placeholder="yoksa boş" autocomplete="off" data-usd-price />
-                  <partial name="_UsdHint" />
-                </div>
-                <div class="field field--end">
-                  <label class="check"><input type="checkbox" name="IsAvailable" value="true" checked="@value.IsAvailable" /> Aktif</label>
-                  <input type="hidden" name="IsAvailable" value="false" />
-                </div>
-              </div>
-              <div class="cluster form-actions">
-                <button type="submit" class="btn btn--outline btn--sm">Değeri kaydet</button>
-              </div>
-            </form>
-            @await Html.PartialAsync("_ConfirmDelete", new ConfirmDeleteModel("RemoveValue", product.Id, product.Version, "Değeri sil", GroupId: group.Id, ValueId: value.Id))
           </div>
         }
 
-        <form method="post" asp-action="AddValue" asp-route-id="@product.Id" class="stack" novalidate>
-          <input type="hidden" name="Version" value="@product.Version" />
-          <input type="hidden" name="groupId" value="@group.Id" />
-          <h4 class="field__label">Değer ekle</h4>
-          <div class="form-grid form-grid--dense">
-            <label class="field">
-              <span class="field__label">Etiket (Türkçe)</span>
-              <input class="input" name="LabelTr" maxlength="80" />
-            </label>
-            <label class="field">
-              <span class="field__label">Etiket (İngilizce)</span>
-              <input class="input" name="LabelEn" maxlength="80" />
-            </label>
-            @await Html.PartialAsync("_SwatchPicker", new SwatchPickerModel("swatch-new-" + group.Id.ToString(CultureInfo.InvariantCulture), null))
-            <input type="hidden" name="Adjustments[0].Currency" value="@Currency.USD" />
-            <div class="field">
-              <label class="field__label" for="adjust-new-@group.Id">Fiyat farkı (dolar, $)</label>
-              <input class="input" id="adjust-new-@group.Id" type="text" inputmode="decimal" name="Adjustments[0].Amount" placeholder="yoksa boş" autocomplete="off" data-usd-price />
-              <partial name="_UsdHint" />
-            </div>
+        <details class="disclosure">
+          <summary class="btn btn--outline btn--sm">+ Değer ekle</summary>
+          <div class="disclosure__panel">
+            <form method="post" asp-action="AddValue" asp-route-id="@product.Id" class="stack" novalidate>
+              <input type="hidden" name="Version" value="@product.Version" />
+              <input type="hidden" name="groupId" value="@group.Id" />
+              <div class="form-grid form-grid--dense">
+                <label class="field">
+                  <span class="field__label">Adı</span>
+                  <input class="input" name="label" maxlength="80" />
+                </label>
+                @await Html.PartialAsync("_SwatchPicker", new SwatchPickerModel("swatch-new-" + group.Id.ToString(CultureInfo.InvariantCulture), null))
+                <input type="hidden" name="Adjustments[0].Currency" value="@Currency.USD" />
+                <div class="field">
+                  <label class="field__label" for="adjust-new-@group.Id">Fiyat farkı (dolar, $)</label>
+                  <input class="input" id="adjust-new-@group.Id" type="text" inputmode="decimal" name="Adjustments[0].Amount" placeholder="yoksa boş" autocomplete="off" data-usd-price />
+                  <partial name="_UsdHint" />
+                </div>
+              </div>
+              <div class="cluster form-actions">
+                <button type="submit" class="btn btn--primary btn--sm">Değer ekle</button>
+              </div>
+            </form>
           </div>
-          <div class="cluster form-actions">
-            <button type="submit" class="btn btn--primary btn--sm">Değer ekle</button>
-          </div>
-        </form>
+        </details>
       </div>
+
+      @await Html.PartialAsync("_ConfirmDelete", new ConfirmDeleteModel("RemoveGroup", product.Id, product.Version, "Seçeneği sil", GroupId: group.Id))
     </div>
   }
 
   <form method="post" asp-action="AddGroup" asp-route-id="@product.Id" class="panel stack stack--lg" novalidate>
-    <h3 class="field__label">Seçenek grubu ekle</h3>
+    <h3 class="field__label">Seçenek ekle</h3>
     <input type="hidden" name="Version" value="@product.Version" />
     <div class="form-grid">
       <label class="field">
-        <span class="field__label">Grup adı (Türkçe)</span>
-        <input class="input" name="NameTr" maxlength="80" placeholder="ör. Renk" />
+        <span class="field__label">Seçenek adı</span>
+        <input class="input" name="name" maxlength="80" placeholder="ör. Renk" />
       </label>
-      <label class="field">
-        <span class="field__label">Grup adı (İngilizce)</span>
-        <input class="input" name="NameEn" maxlength="80" placeholder="e.g. Color" />
-      </label>
-      <div class="field field--end">
-        <label class="check"><input type="checkbox" name="IsRequired" value="true" /> Zorunlu</label>
-        <input type="hidden" name="IsRequired" value="false" />
-      </div>
     </div>
-    <p class="field__hint">Yayındaki üründe zorunlu grup değersiz eklenemez: önce zorunlu olmadan ekleyip değerleri girin, sonra zorunlu yapın.</p>
+    <p class="field__hint">Önce seçeneği ekleyin, sonra değerlerini (ör. Kırmızı, Mavi) girin. Müşteri seçmek zorunda olsun istiyorsanız en az bir değer ekledikten sonra işaretleyin.</p>
     <div class="cluster form-actions">
-      <button type="submit" class="btn btn--primary btn--sm">Grubu ekle</button>
+      <button type="submit" class="btn btn--primary btn--sm">Seçeneği ekle</button>
     </div>
   </form>
 </section>
