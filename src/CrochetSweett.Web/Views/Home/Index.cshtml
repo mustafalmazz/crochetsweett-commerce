@@ -86,14 +86,14 @@ else
 
 @if (categories.Count > 0)
 {
-    <section class="section mt-0" aria-labelledby="categories-title">
+    <section class="section mt-0 cat-section" aria-labelledby="categories-title">
         <div class="container stack stack--lg">
             <div class="section-head">
                 <h2 id="categories-title">@T["Home.Categories"]</h2>
                 <a class="link-arrow" asp-controller="Catalog" asp-action="All" asp-route-culture="@lang">@T["Nav.SeeAll"]</a>
             </div>
-            @* Telefonda yana kayan büyük kartlar (bir buçuk kart görünür); masaüstünde en fazla dört eşit kart, fazlası menüde. *@
-            <div class="cat-strip cat-strip--@Math.Min(categories.Count, 4)">
+            @* Yuvarlak küçük fotoğraflar: telefonda yana kayar, masaüstünde ortalı tek satır. *@
+            <div class="cat-strip">
                 @foreach (var category in categories)
                 {
                     <a class="cat-card" asp-controller="Catalog" asp-action="Category" asp-route-culture="@lang" asp-route-slug="@category.Slug">

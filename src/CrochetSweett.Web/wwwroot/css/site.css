@@ -1695,40 +1695,42 @@
     .fy-100 { --fy: 100%; }
 }
 
-/* Ana sayfa kategori kartları: fotoğraf + ad. Telefonda yana kayar (bir buçuk kart görünür, "kaydır" ipucu);
-   masaüstünde en fazla dört eşit kart, fazlası menüde. Boş kategori servisten gelmez. */
+/* Ana sayfa kategorileri: yuvarlak küçük fotoğraf + ad (ürün kartlarından belirgin şekilde küçük, karışmaz).
+   Telefonda tek satır, yana kayar; masaüstünde ortalı tek satır. Boş kategori servisten gelmez. */
 @layer components {
     .cat-strip {
-        display: grid; grid-auto-flow: column; grid-auto-columns: 64%; gap: var(--cs-space-4);
-        overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+        display: flex; gap: var(--cs-space-4);
+        overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none;
         margin-inline: calc(-1 * var(--cs-gutter)); padding-inline: var(--cs-gutter); scroll-padding-inline: var(--cs-gutter);
-        padding-bottom: var(--cs-space-2);
+        padding-block: var(--cs-space-1) var(--cs-space-2);
     }
+    .cat-section { padding-bottom: 0; }
     .cat-strip::-webkit-scrollbar { display: none; }
-    .cat-card { display: grid; gap: var(--cs-space-3); scroll-snap-align: start; color: var(--cs-ink); text-decoration: none; }
-    .cat-card__media { display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--cs-radius-xl); background: var(--cs-linen); }
-    .cat-card__media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s var(--cs-ease); }
-    .cat-card__name { font-family: var(--cs-font-display); font-size: 1.25rem; font-weight: 700; line-height: 1.15; }
-    .cat-card:hover .cat-card__media img { transform: scale(1.04); }
-    .cat-card:focus-visible { outline: none; }
-    .cat-card:focus-visible .cat-card__media { outline: 3px solid var(--cs-ink); outline-offset: 3px; }
-    .cat-strip--1 { grid-auto-columns: 100%; }
-
-    @media (min-width: 600px) {
-        .cat-strip { grid-auto-columns: 40%; }
+    .cat-card {
+        flex: 0 0 auto; width: 5rem; display: grid; justify-items: center; gap: var(--cs-space-2);
+        scroll-snap-align: start; color: var(--cs-ink); text-decoration: none; text-align: center;
     }
+    .cat-card__media {
+        display: block; width: 4.75rem; aspect-ratio: 1; overflow: hidden; border-radius: 50%;
+        background: var(--cs-linen); box-shadow: 0 0 0 1px var(--cs-line), 0 0 0 3px var(--cs-paper), 0 0 0 4px transparent;
+        transition: box-shadow 0.2s var(--cs-ease);
+    }
+    .cat-card__media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s var(--cs-ease); }
+    .cat-card__name { font-size: var(--cs-fs-sm); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+    .cat-card:hover .cat-card__media { box-shadow: 0 0 0 1px var(--cs-line), 0 0 0 3px var(--cs-paper), 0 0 0 4px var(--cs-berry); }
+    .cat-card:hover .cat-card__media img { transform: scale(1.06); }
+    .cat-card:focus-visible { outline: none; }
+    .cat-card:focus-visible .cat-card__media { outline: 3px solid var(--cs-ink); outline-offset: 4px; }
 
     @media (min-width: 900px) {
-        .cat-strip { grid-auto-flow: row; overflow: visible; margin-inline: 0; padding-inline: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-        .cat-strip--1 { grid-template-columns: minmax(0, 1fr); max-width: 25%; }
-        .cat-strip--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .cat-strip--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .cat-card:nth-child(n + 5) { display: none; }
-        .cat-card__name { font-size: 1.375rem; }
+        .cat-strip { justify-content: center; gap: var(--cs-space-6); overflow: visible; margin-inline: 0; padding-inline: 0; }
+        .cat-card { width: 7.5rem; }
+        .cat-card__media { width: 7rem; }
+        .cat-card__name { font-size: var(--cs-fs-base); }
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .cat-card__media img { transition: none; }
+        .cat-card__media, .cat-card__media img { transition: none; }
         .cat-card:hover .cat-card__media img { transform: none; }
     }
 }
