@@ -144,6 +144,54 @@ public sealed class HomeSlideTests
         Assert.Equal(600, slide.ImageHeight);
     }
 
+    [Fact]
+    public void New_slide_focus_is_centered()
+    {
+        var slide = NewSlide();
+
+        Assert.Equal(50, slide.FocusX);
+        Assert.Equal(50, slide.FocusY);
+    }
+
+    [Theory]
+    [InlineData(20, 80, 20, 80)]
+    [InlineData(0, 100, 0, 100)]
+    [InlineData(-5, 140, 0, 100)]
+    [InlineData(int.MinValue, int.MaxValue, 0, 100)]
+    public void Focus_is_clamped_to_0_100(int x, int y, int expectedX, int expectedY)
+    {
+        var slide = NewSlide();
+
+        slide.SetFocus(x, y);
+
+        Assert.Equal(expectedX, slide.FocusX);
+        Assert.Equal(expectedY, slide.FocusY);
+    }
+
+    [Fact]
+    public void Replacing_the_photo_resets_focus_to_center()
+    {
+        var slide = NewSlide();
+        slide.SetFocus(10, 90);
+
+        slide.ReplaceImage("home/second", 800, 600);
+
+        Assert.Equal(50, slide.FocusX);
+        Assert.Equal(50, slide.FocusY);
+    }
+
+    [Fact]
+    public void Failed_photo_replacement_keeps_the_focus()
+    {
+        var slide = NewSlide();
+        slide.SetFocus(10, 90);
+
+        Assert.Throws<DomainException>(() => slide.ReplaceImage(" ", 800, 600));
+
+        Assert.Equal(10, slide.FocusX);
+        Assert.Equal(90, slide.FocusY);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
