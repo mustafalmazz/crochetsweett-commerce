@@ -1526,32 +1526,24 @@
     .pompom-host > .container { position: relative; }
     .pompom { --pompom-length: 138px; position: absolute; top: 0; right: calc(var(--cs-gutter) + 52px); width: 0; height: 0; opacity: 0; transition: opacity 0.2s; }
     .pompom.is-down { opacity: 1; }
-    .pompom__yarn { position: absolute; top: 0; left: 0; width: 2px; height: 2px; max-width: none; overflow: visible; pointer-events: none; }
-    .pompom__strand { fill: none; stroke: var(--cs-berry); stroke-width: 3.5; stroke-linecap: round; }
-    .pompom__twist { fill: none; stroke: #E58BAF; stroke-width: 1.4; stroke-dasharray: 3 4.5; stroke-linecap: round; }
+    /* İp ve ponpon tuvale çizilir (pompom.js); düğme görünmez tutma alanıdır, ponpondan büyüktür (54 px). */
+    .pompom__canvas { position: absolute; z-index: 1; top: 0; left: 0; max-width: none; pointer-events: none; }
     .pompom__ball {
-        position: absolute; top: -27px; left: -27px; width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%;
+        position: absolute; z-index: 2; top: -27px; left: -27px; width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%;
         background: transparent; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
         -webkit-tap-highlight-color: transparent;
     }
-    .pompom__ball svg { display: block; width: 100%; height: 100%; pointer-events: none; transition: transform 0.2s var(--cs-ease); filter: drop-shadow(0 6px 8px rgb(31 42 68 / 0.2)); }
-    .pompom__ball:hover svg { transform: scale(1.05); }
     .pompom.is-dragging .pompom__ball { cursor: grabbing; }
-    .pompom.is-ready .pompom__ball svg { transform: scale(1.14); }
-    .pompom__core { fill: var(--cs-berry-deep); }
-    .pompom__deep { stroke: #A22C5E; stroke-width: 4.4; }
-    .pompom__mid { stroke: var(--cs-berry); stroke-width: 3.8; }
-    .pompom__light { stroke: #C94A7D; stroke-width: 3.2; }
     .pompom__hint {
-        position: absolute; right: 36px; top: calc(var(--pompom-length) - 15px); white-space: nowrap; pointer-events: none;
+        position: absolute; right: 30px; top: calc(var(--pompom-length) - 15px); white-space: nowrap; pointer-events: none;
         padding: 0.3rem 0.75rem; border-radius: var(--cs-radius-pill); background: var(--cs-white); color: var(--cs-ink);
-        font-size: var(--cs-fs-xs); font-weight: 600; box-shadow: var(--cs-shadow-md); transition: opacity 0.25s var(--cs-ease);
+        font-size: var(--cs-fs-xs); font-weight: 600; box-shadow: var(--cs-shadow-md); transition: opacity 0.5s var(--cs-ease);
     }
     .pompom__hint.is-used { opacity: 0; }
     .pompom.is-dragging .pompom__hint { opacity: 1; }
 
     .pompom-card {
-        position: absolute; top: calc(var(--pompom-length) + 38px); right: -36px; width: min(288px, calc(100vw - 2 * var(--cs-gutter)));
+        position: absolute; z-index: 3; top: calc(var(--pompom-length) + 38px); right: -36px; width: min(288px, calc(100vw - 2 * var(--cs-gutter)));
         padding: var(--cs-space-3); border-radius: var(--cs-radius-lg); background: var(--cs-white); box-shadow: var(--cs-shadow-pop);
         transform-origin: calc(100% - 36px) -40px;
     }
@@ -1578,7 +1570,7 @@
         .pompom { --pompom-length: 104px; right: calc(var(--cs-gutter) + 40px); }
     }
     @media (prefers-reduced-motion: reduce) {
-        .pompom, .pompom__ball svg { transition: none; }
+        .pompom, .pompom__hint { transition: none; }
         .pompom-card.is-in { animation: none; }
     }
 }

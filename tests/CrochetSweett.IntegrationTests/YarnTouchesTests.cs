@@ -20,6 +20,7 @@ public sealed class YarnTouchesTests(SiteFactory factory) : IClassFixture<SiteFa
         var second = await StorefrontSeed.ProductAsync(factory, featured: true);
         var tr = await GetHtmlAsync(client, "/tr");
         Assert.Contains("data-pompom-ball", tr, StringComparison.Ordinal);
+        Assert.Contains("data-pompom-canvas aria-hidden=\"true\"", tr, StringComparison.Ordinal);
         Assert.Contains("pompom.js", tr, StringComparison.Ordinal);
         Assert.Contains("İpi çekin, size bir ürün seçelim", tr, StringComparison.Ordinal);
         Assert.Equal(2, Count(tr, "data-pompom-item"));
