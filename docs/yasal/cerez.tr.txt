@@ -15,6 +15,11 @@ Sitemizde yalnızca sitenin çalışması için zorunlu olan ve sizin açıkça 
 - cs_tmp: "Sepete eklendi" gibi tek seferlik bildirimleri bir sonraki sayfaya taşır. Süre: tarayıcı kapanana kadar.
 - cs_admin, cs_2fa, cs_2fa_rm: Yalnızca site yönetim paneline giriş yapan satıcı için kullanılır; ziyaretçilerde oluşturulmaz.
 
+Çerez dışında tarayıcınızın yerel deposunda iki küçük görünüm bilgisi tutulur; kişisel veri içermez ve sunucumuza gönderilmez:
+
+- cs_knit: Ücretsiz kargo çubuğunun son uzunluğu. Süre: sekme kapanana kadar.
+- cs_pompom: Ana sayfadaki "İpi çekin" ipucunu gördüğünüz bilgisi. Süre: tarayıcı verilerini silene kadar.
+
 # Diğer teknik bağlantılar
 
 Ürün fotoğrafları Cloudinary sunucularından yüklenir; bu sırada tarayıcınızın IP adresi teknik olarak Cloudinary'ye iletilir, ancak Cloudinary sitemiz aracılığıyla tarayıcınıza çerez yerleştirmez. Yazı tipleri ve diğer site dosyaları kendi sunucumuzdan yüklenir. WhatsApp bağlantıları yalnızca tıkladığınızda WhatsApp'ı açar.
