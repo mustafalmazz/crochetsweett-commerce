@@ -1,6 +1,7 @@
 // Ana sayfadaki sarkan ip ve ponpon (Views/Home/_Pompom.cshtml).
 // İp: boyu sabit küçük parçalardan oluşan zincir (Verlet), ucunda ağır ponpon. Çekilince ip esnemez, yukarıdan biraz daha ip gelir;
-// bırakınca geri sarılır ve ponpon sarkaç gibi sallanıp durur. Çizim tuvalde: iki katlı bükülmüş yün ve üç boyutlu dizilmiş yün telleri.
+// bırakınca geri sarılır ve ponpon sarkaç gibi sallanıp durur. Çizim tuvalde: lif lif hazırlanan yün dokusu bir kez üretilir
+// (weave, spinStrands, tieKnot), her karede ipin eğrisine sarılır ve ponponun üç boyutlu dizilmiş tellerine giydirilir.
 // Her şey durunca çizim döngüsü de durur (pil). Dokunma sadece ponponun üstünde yakalanır; sayfayı kaydırma etkilenmez.
 // Hareketi azaltmayı seçen kullanıcıda ponpon sallanmadan yerinde durur ama dokununca ürün yine çıkar.
 (function () {
@@ -63,15 +64,15 @@
     var TONES = ['#6A3148', '#7C3B54', '#8E4861', '#9F566F', '#AF667E', '#BD788E', '#CA8C9F', '#D7A2B1', '#E4BAC6'];
     var strands = [];
     (function () {
-        var count = 640;
+        var count = 900;
         for (var i = 0; i < count; i++) {
             var v = 1 - 2 * (i + 0.5) / count;
             var around = i * 2.399963 + random() * 0.35;
             var flat = Math.sqrt(1 - v * v);
             strands.push({
                 x: Math.cos(around) * flat, y: v, z: Math.sin(around) * flat,
-                length: 0.9 + random() * 0.16,
-                tx: (random() - 0.5) * 0.3, ty: (random() - 0.5) * 0.3, // teller tam ışınsal değil: karışık durur
+                length: 0.93 + random() * 0.11,
+                tx: (random() - 0.5) * 0.36, ty: (random() - 0.5) * 0.36, turn: random() * TAU, // teller tam ışınsal değil: karışık durur
                 soft: 0.55 + random() * 0.6,
                 tone: (random() - 0.5) * 0.26,
                 group: i % 2,
@@ -79,14 +80,9 @@
         }
     }());
     var fluff = [];
-    for (var f = 0; f < 64; f++) {
-        fluff.push({ a: random() * TAU, from: 0.8 + random() * 0.15, to: 1.08 + random() * 0.16, bend: (random() - 0.5) * 0.5, soft: 0.8 + random() * 0.6 });
+    for (var f = 0; f < 120; f++) {
+        fluff.push({ a: random() * TAU, from: 0.8 + random() * 0.15, to: 1.04 + random() * random() * 0.3, bend: (random() - 0.5) * 1.1, soft: 0.8 + random() * 0.6 });
     }
-    var hairs = [];
-    for (var h = 0; h < 90; h++) {
-        hairs.push({ side: random() < 0.5 ? -1 : 1, out: 1.2 + random() * 1.7, along: (random() - 0.5) * 4.4 });
-    }
-
     // ---- Benzetim
 
     function ropeLength() {
@@ -229,6 +225,161 @@
 
     // ---- Çizim
 
+    // Renk: 0 en koyu, 1 en açık; tonlar arası yumuşak.
+    var shades = [];
+    (function () {
+        for (var i = 0; i <= 64; i++) {
+            var at = i / 64 * (TONES.length - 1), low = Math.min(TONES.length - 2, Math.floor(at)), mix = at - low;
+            var part = function (from) {
+                return Math.round(parseInt(TONES[low].slice(from, from + 2), 16) * (1 - mix) + parseInt(TONES[low + 1].slice(from, from + 2), 16) * mix);
+            };
+            shades.push('rgb(' + part(1) + ',' + part(3) + ',' + part(5) + ')');
+        }
+    }());
+
+    function shade(value) {
+        return shades[Math.round(Math.max(0, Math.min(1, value)) * 64)];
+    }
+
+    // Dokular ekrandan biraz daha ince ayrıntıyla, bir kez hazırlanır; ekran yoğunluğu değişirse yenilenir.
+    var PITCH = 9.5;            // ipin bir tam büküm boyu (px)
+    var TILE = PITCH * 12;      // tekrar eden doku boyu
+    var EDGE = 4;               // tekrar yerinde dikiş görünmesin diye iki uçta fazlalık
+    var BREADTH = 11;           // dokunun eni (tüyler dahil)
+    var CELL_L = 14, CELL_W = 5, STRAND = 10, KINDS = 4; // ponpon teli: hücre boyu, eni, telin boyu, çeşit sayısı
+    var KNOT = 10;
+    var yarn = null, wisps = null, knot = null, stage = null, detail = 0;
+
+    function sheet(width, height) {
+        var c = document.createElement('canvas');
+        c.width = Math.ceil(width * detail);
+        c.height = Math.ceil(height * detail);
+        var g = c.getContext('2d');
+        g.scale(detail, detail);
+        g.lineCap = 'round';
+        g.lineJoin = 'round';
+        return g;
+    }
+
+    function dash(g, color, width, x0, y0, x1, y1) {
+        g.strokeStyle = color;
+        g.lineWidth = width;
+        g.beginPath();
+        g.moveTo(x0, y0);
+        g.lineTo(x1, y1);
+        g.stroke();
+    }
+
+    // İp: iki kat, her katta kendi çevresinde de dönen lifler. Işık soldan gelir; katların arası kendiliğinden gölgede kalır.
+    function weave() {
+        var g = sheet(TILE + EDGE * 2, BREADTH);
+        g.translate(EDGE, BREADTH / 2);
+        dash(g, shade(0.1), 2.5, -EDGE, 0, TILE + EDGE, 0);
+
+        var fibres = [];
+        for (var i = 0; i < 84; i++) {
+            fibres.push({ ply: i % 2, off: Math.sqrt(random()) * 0.78, angle: random() * TAU, tone: (random() - 0.5) * 0.24, wave: random() * TAU, width: 0.22 + random() * 0.16 });
+        }
+        var bits = [];
+        var step = 0.9;
+        fibres.forEach(function (fibre) {
+            var at = function (s) {
+                var turn = s * TAU / PITCH + fibre.ply * Math.PI;
+                var own = fibre.angle - turn * 2;
+                return { y: Math.sin(turn) * 0.95 + Math.cos(own) * fibre.off, z: Math.cos(turn) * 0.95 + Math.sin(own) * fibre.off, ny: Math.cos(own) * fibre.off, nz: Math.sin(own) * fibre.off };
+            };
+            for (var s = -EDGE; s < TILE + EDGE; s += step) {
+                var a = at(s), b = at(s + step);
+                if (a.z < -0.35) { continue; }
+                var light = 0.36 + a.z * 0.17 - a.y * 0.13 - a.ny * 0.16 + a.nz * 0.14
+                    + fibre.tone + Math.sin(s * TAU * 3 / TILE + fibre.wave) * 0.05;
+                bits.push({ z: a.z, x0: s, y0: a.y, x1: s + step, y1: b.y, light: light, width: fibre.width });
+            }
+        });
+        bits.sort(function (a, b) { return a.z - b.z; });
+        bits.forEach(function (bit) { dash(g, shade(bit.light), bit.width, bit.x0, bit.y0, bit.x1, bit.y1); });
+
+        // Yüzeyden kopan tüyler: çoğu kısa ve ipe yatık, birkaçı uzun.
+        for (var h = 0; h < 130; h++) {
+            var x = random() * TILE, side = random() < 0.5 ? -1 : 1, out = 0.5 + random() * random() * 2.8, run = (random() - 0.35) * 5, curl = (random() - 0.5) * 2;
+            g.globalAlpha = 0.28 + random() * 0.34;
+            g.strokeStyle = shade(0.5 + random() * 0.4);
+            g.lineWidth = 0.16 + random() * 0.14;
+            [-TILE, 0, TILE].forEach(function (repeat) {
+                g.beginPath();
+                g.moveTo(x + repeat, side * 1.2);
+                g.quadraticCurveTo(x + repeat + run * 0.3 + curl, side * (1.5 + out), x + repeat + run, side * (1.4 + out * 0.8));
+                g.stroke();
+            });
+        }
+        return g.canvas;
+    }
+
+    // Ponpon telleri: her ton için birkaç çeşit. Dipte koyu, uçta açık; uçtaki lifler hafif açılır.
+    function spinStrands() {
+        var g = sheet(CELL_L * TONES.length, CELL_W * KINDS);
+        for (var tone = 0; tone < TONES.length; tone++) {
+            for (var kind = 0; kind < KINDS; kind++) {
+                g.save();
+                g.translate(tone * CELL_L + 2, (kind + 0.5) * CELL_W);
+                var base = tone / (TONES.length - 1);
+                // Komşu tele düşen yumuşak gölge
+                [[2.3, 0.08], [1.8, 0.13], [1.4, 0.14]].forEach(function (halo) {
+                    dash(g, 'rgba(74,26,46,' + halo[1] + ')', halo[0], 0, 0, STRAND - 0.4, 0);
+                });
+                dash(g, shade(base - 0.16), 0.95, 0, 0, STRAND - 1, 0);
+                for (var i = 0; i < 15; i++) {
+                    var across = (random() - 0.5) * 2;
+                    var tip = STRAND * (0.97 - across * across * 0.08 + random() * 0.06), from = across * 0.5, to = across * 0.5 + (random() - 0.5) * 0.35;
+                    var own = base + (random() - 0.5) * 0.2 - across * across * 0.16;
+                    var mid = across * 0.62 + (random() - 0.5) * 0.2, width = 0.16 + random() * 0.12;
+                    dash(g, shade(own - 0.2), width, 0, from, STRAND * 0.35, (from + mid) / 2);
+                    dash(g, shade(own - 0.03), width, STRAND * 0.35, (from + mid) / 2, STRAND * 0.68, mid);
+                    dash(g, shade(own + 0.09), width, STRAND * 0.68, mid, tip, to);
+                }
+                g.restore();
+            }
+        }
+        return g.canvas;
+    }
+
+    // İpin ponpona bağlandığı düğüm: ipin çevresine sarılmış iki lifli halka.
+    function tieKnot() {
+        var g = sheet(KNOT, KNOT);
+        g.translate(KNOT / 2, KNOT / 2);
+        [1.25, -0.75].forEach(function (y, index) {
+            g.save();
+            g.translate(0, y);
+            g.rotate(index ? 0.3 : -0.16);
+            dash(g, shade(0.08), 2.1, -1.4, 0, 1.4, 0);
+            for (var i = 0; i < 26; i++) {
+                var v = (random() * 2 - 1) * 0.86, tone = 0.58 - v * 0.26 + (random() - 0.5) * 0.24, reach = 2.35 - v * v * 0.6;
+                g.lineWidth = 0.22 + random() * 0.14;
+                for (var part = 0; part < 4; part++) {
+                    var u0 = (part / 4 * 2 - 1) * reach, u1 = ((part + 1) / 4 * 2 - 1) * reach;
+                    dash(g, shade(tone - (part - 1) * 0.09 - (part === 0 || part === 3 ? 0.08 : 0)), g.lineWidth, u0, v - 0.25 + u0 * u0 * 0.07, u1, v - 0.25 + u1 * u1 * 0.07);
+                }
+            }
+            g.restore();
+        });
+        return g.canvas;
+    }
+
+    function prepare() {
+        var wanted = Math.min(5, box.scale * 1.5);
+        if (yarn && detail === wanted) {
+            return;
+        }
+        detail = wanted;
+        seed = 7;
+        yarn = weave();
+        wisps = spinStrands();
+        knot = tieKnot();
+        stage = document.createElement('canvas');
+        stage.width = stage.height = Math.ceil(RADIUS * 3.4 * box.scale);
+        stage = stage.getContext('2d');
+    }
+
     function measure() {
         rest = parseFloat(getComputedStyle(root).getPropertyValue('--pompom-length')) || 90;
         var reach = MAX_PULL + 60;
@@ -244,15 +395,16 @@
         canvas.style.width = box.width + 'px';
         canvas.style.height = box.height + 'px';
         canvas.style.left = -box.left + 'px';
+        prepare();
     }
 
-    // İpin yumuşak eğrisi (Catmull-Rom), ponpondan yukarı doğru ~1,5 px aralıkla: nokta, dik yön, ponpona uzaklık.
+    // İpin yumuşak eğrisi (Catmull-Rom), ponpondan yukarı doğru ~2 px aralıkla: nokta, dik yön, ponpona uzaklık.
     function trace() {
         var out = [];
         var along = 0, beforeX = px[LINKS], beforeY = py[LINKS];
         for (var i = LINKS; i > 0; i--) {
             var a = Math.min(LINKS, i + 1), d = Math.max(0, i - 2);
-            var parts = Math.max(2, Math.ceil(Math.hypot(px[i] - px[i - 1], py[i] - py[i - 1]) / 1.5));
+            var parts = Math.max(2, Math.ceil(Math.hypot(px[i] - px[i - 1], py[i] - py[i - 1]) / 2.2));
             for (var j = 0; j < parts; j++) {
                 var t = j / parts;
                 var x = spline(px[a], px[i], px[i - 1], px[d], t);
@@ -291,54 +443,40 @@
             line(path, 5, 5);
             stroke('rgba(31,42,68,' + layer[1] + ')', layer[0]);
         });
-        line(path, 0, 0);
-        stroke(TONES[1], 2.8);
 
-        // İki kat birbirine dolanır; öndeki kat görünür. Büküm ponpona bağlı: ip gelirken desen de kayar.
-        var plies = [[], []];
-        path.forEach(function (p) {
-            for (var k = 0; k < 2; k++) {
-                var turn = p.s * TAU / 9.5 + k * Math.PI + spin * 0.6;
-                plies[k].push(Math.cos(turn) > -0.25 ? { x: p.x + p.nx * Math.sin(turn) * 0.95, y: p.y + p.ny * Math.sin(turn) * 0.95 } : null);
-            }
-        });
-        [[TONES[2], 2, 0], [TONES[4], 1.45, 0], [TONES[6], 0.7, -0.3], [TONES[8], 0.25, -0.45]].forEach(function (layer) {
-            ctx.beginPath();
-            plies.forEach(function (ply) {
-                var pen = false;
-                ply.forEach(function (p) {
-                    if (p) { ctx[pen ? 'lineTo' : 'moveTo'](p.x + layer[2], p.y); }
-                    pen = !!p;
-                });
-            });
-            stroke(layer[0], layer[1]);
-        });
+        // Yün dokusu ince dilimler hâlinde ipin eğrisine sarılır. Desen ponpona bağlı: ip gelirken büküm de kayar.
+        var turn = spin * 0.6 / TAU * PITCH;
+        for (var i = path.length - 1; i >= 0; i--) {
+            var p = path[i];
+            var size = (i ? p.s - path[i - 1].s : 2) + 0.5;
+            var from = ((p.s + turn) % TILE + TILE) % TILE;
+            // Yerel eksenler: u ip boyunca (ponpondan yukarı), v ipin enine.
+            ctx.setTransform(p.ny * box.scale, -p.nx * box.scale, p.nx * box.scale, p.ny * box.scale, (p.x + box.left) * box.scale, p.y * box.scale);
+            ctx.drawImage(yarn, (from + EDGE - size / 2) * detail, 0, size * detail, yarn.height, -size / 2, -BREADTH / 2, size, BREADTH);
+        }
 
-        // Yünün ince tüyleri
-        ctx.beginPath();
-        var next = 0;
-        path.forEach(function (p) {
-            var hair = hairs[next];
-            if (hair && p.s >= RADIUS + next * 3.1) {
-                next++;
-                ctx.moveTo(p.x + p.nx * hair.side, p.y + p.ny * hair.side);
-                ctx.quadraticCurveTo(
-                    p.x + p.nx * hair.side * (1 + hair.out), p.y + p.ny * hair.side * (1 + hair.out),
-                    p.x + p.nx * hair.side * (1 + hair.out) - p.ny * hair.along, p.y + p.ny * hair.side * (1 + hair.out) + p.nx * hair.along);
-            }
-        });
-        stroke('rgba(189,120,142,0.5)', 0.4);
+        // Düğüm ponponun tepesinde, telleri arasına gömülü durur.
+        var near = path[0], up = path[0];
+        for (var k = 0; k < path.length && path[k].s < RADIUS * puff + 0.6; k++) { up = path[k]; }
+        var ux = near.x - up.x, uy = near.y - up.y, far = Math.hypot(ux, uy) || 1;
+        ctx.setTransform(uy / far * box.scale, -ux / far * box.scale, ux / far * box.scale, uy / far * box.scale, (up.x + box.left) * box.scale, up.y * box.scale);
+        ctx.drawImage(knot, -KNOT / 2, -KNOT / 2, KNOT, KNOT);
+        home(ctx);
+    }
+
+    function home(g) {
+        g.setTransform(box.scale, 0, 0, box.scale, box.left * box.scale, 0);
     }
 
     var LAYERS = 9;
 
     function drawBall(cx, cy) {
         var r = RADIUS * puff;
-        var shade = ctx.createRadialGradient(cx + 6, cy + 9, r * 0.35, cx + 6, cy + 9, r * 1.5);
-        shade.addColorStop(0, 'rgba(31,42,68,0.26)');
-        shade.addColorStop(0.55, 'rgba(31,42,68,0.12)');
-        shade.addColorStop(1, 'rgba(31,42,68,0)');
-        ctx.fillStyle = shade;
+        var under = ctx.createRadialGradient(cx + 6, cy + 9, r * 0.35, cx + 6, cy + 9, r * 1.5);
+        under.addColorStop(0, 'rgba(31,42,68,0.26)');
+        under.addColorStop(0.55, 'rgba(31,42,68,0.12)');
+        under.addColorStop(1, 'rgba(31,42,68,0)');
+        ctx.fillStyle = under;
         ctx.beginPath();
         ctx.arc(cx + 6, cy + 9, r * 1.5, 0, TAU);
         ctx.fill();
@@ -354,20 +492,16 @@
             ctx.quadraticCurveTo(cx + Math.cos(a) * r + lx * 0.6, cy + Math.sin(a) * r + ly * 0.6,
                 cx + Math.cos(a + hair.bend * 0.3) * r * hair.to + lx, cy + Math.sin(a + hair.bend * 0.3) * r * hair.to + ly);
         });
-        stroke('rgba(202,140,159,0.5)', 0.4);
+        stroke('rgba(202,140,159,0.42)', 0.3);
 
-        ctx.fillStyle = TONES[1];
-        ctx.beginPath();
-        ctx.arc(cx, cy, r * 0.8, 0, TAU);
-        ctx.fill();
-
-        // Teller arkadan öne katman katman; her katmanda önce koyu kenarlar, sonra ışığa göre renk.
+        // Teller arkadan öne katman katman; ışığa göre tonu seçilir ve lifli dokusu giydirilir.
+        // Ponpon önce kendi küçük tuvalinde çizilir ki genel ışık ve gölge sadece onun üstüne düşsün.
         var layers = [];
         for (var n = 0; n < LAYERS; n++) { layers.push([]); }
-        strands.forEach(function (st) {
+        strands.forEach(function (st, index) {
             var x = st.x * cosS + st.z * sinS;
             var z = st.z * cosS - st.x * sinS;
-            if (z < -0.4) {
+            if (z < -0.2) { // arkadakiler zaten görünmez
                 return;
             }
             var y = st.y;
@@ -375,41 +509,53 @@
             var l = lag[st.group];
             var reach = r * st.length;
             var light = Math.max(0, -0.42 * sx - 0.62 * sy + 0.66 * z);
-            layers[Math.min(LAYERS - 1, Math.floor((z + 0.4) / 1.4 * LAYERS))].push({
-                x0: cx + sx * r * 0.66, y0: cy + sy * r * 0.66,
-                x1: cx + (sx + st.tx * 0.25) * reach * 0.86 + l.x * st.soft * 0.35, y1: cy + (sy + st.ty * 0.25) * reach * 0.86 + l.y * st.soft * 0.35,
-                x2: cx + (sx + st.tx * (0.35 + 0.65 * z)) * reach + l.x * st.soft, y2: cy + (sy + st.ty * (0.35 + 0.65 * z)) * reach + l.y * st.soft + r * 0.035,
+            layers[Math.min(LAYERS - 1, Math.floor((z + 0.2) / 1.2 * LAYERS))].push({
+                kind: index % KINDS, turn: st.turn + spin,
+                x0: sx * r * 0.62, y0: sy * r * 0.62,
+                x2: (sx + st.tx * (0.35 + 0.65 * z)) * reach + l.x * st.soft, y2: (sy + st.ty * (0.35 + 0.65 * z)) * reach + l.y * st.soft + r * 0.035,
                 tone: Math.max(0, Math.min(TONES.length - 1, Math.round((0.14 + light * 0.72 + st.tone) * (TONES.length - 1)))),
             });
         });
-        layers.forEach(function (layer, depth) {
-            for (var tone = 0; tone < TONES.length; tone++) {
-                var same = layer.filter(function (c) { return c.tone === tone; });
-                if (same.length === 0) {
-                    continue;
+        var middle = stage.canvas.width / 2;
+        stage.setTransform(1, 0, 0, 1, 0, 0);
+        stage.globalCompositeOperation = 'source-over';
+        stage.clearRect(0, 0, stage.canvas.width, stage.canvas.height);
+        stage.fillStyle = shade(0.2);
+        stage.beginPath();
+        stage.arc(middle, middle, r * 0.84 * box.scale, 0, TAU);
+        stage.fill();
+        layers.forEach(function (layer) {
+            layer.forEach(function (c) {
+                var dx = c.x2 - c.x0, dy = c.y2 - c.y0, size = Math.hypot(dx, dy);
+                if (size < 4.2) {
+                    // Bize bakan teller kısa görünür; dipleri rastgele yana kaydırılır ki ortada boşluk kalmasın.
+                    dx += Math.cos(c.turn) * (4.2 - size); dy += Math.sin(c.turn) * (4.2 - size);
+                    size = Math.hypot(dx, dy) || 0.01;
                 }
-                ctx.beginPath();
-                same.forEach(curve);
-                stroke(TONES[Math.max(0, tone - (depth < 4 ? 2 : 3))], 1.85);
-                ctx.lineWidth = 1.3;
-                ctx.strokeStyle = TONES[tone];
-                ctx.stroke();
-                // Telin ucundaki parlak lif
-                ctx.beginPath();
-                same.forEach(function (c) { ctx.moveTo((c.x1 + c.x2) / 2 - 0.2, (c.y1 + c.y2) / 2 - 0.25); ctx.lineTo(c.x2 - 0.2, c.y2 - 0.25); });
-                stroke(TONES[Math.min(TONES.length - 1, tone + 1)], 0.5);
-            }
+                var a = dx / STRAND * box.scale, b = dy / STRAND * box.scale; // boyuna: telin boyuna göre kısalır
+                var w = box.scale * puff / size;                              // enine: kalınlık değişmez
+                stage.setTransform(a, b, -dy * w, dx * w, middle + (c.x2 - dx) * box.scale, middle + (c.y2 - dy) * box.scale);
+                stage.drawImage(wisps, c.tone * CELL_L * detail, c.kind * CELL_W * detail, CELL_L * detail, CELL_W * detail, -2, -CELL_W / 2, CELL_L, CELL_W);
+            });
         });
-    }
+        // Bütün ponpona tek ışık: sol üst aydınlık, sağ alt gölge.
+        stage.setTransform(box.scale, 0, 0, box.scale, middle, middle);
+        stage.globalCompositeOperation = 'source-atop';
+        var glow = stage.createRadialGradient(-r * 0.38, -r * 0.5, r * 0.1, -r * 0.1, -r * 0.15, r * 1.25);
+        glow.addColorStop(0, 'rgba(255,238,240,0.2)');
+        glow.addColorStop(0.45, 'rgba(255,238,240,0)');
+        glow.addColorStop(0.7, 'rgba(70,24,48,0.05)');
+        glow.addColorStop(1, 'rgba(60,20,42,0.42)');
+        stage.fillStyle = glow;
+        stage.fillRect(-r * 1.7, -r * 1.7, r * 3.4, r * 3.4);
 
-    function curve(c) {
-        ctx.moveTo(c.x0, c.y0);
-        ctx.quadraticCurveTo(c.x1, c.y1, c.x2, c.y2);
+        var span = stage.canvas.width / box.scale;
+        ctx.drawImage(stage.canvas, cx - span / 2, cy - span / 2, span, span);
     }
 
     function draw() {
         var x = px[LINKS], y = py[LINKS];
-        ctx.setTransform(box.scale, 0, 0, box.scale, box.left * box.scale, 0);
+        home(ctx);
         ctx.clearRect(-box.left, 0, box.width, box.height);
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
