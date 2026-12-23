@@ -1,11 +1,12 @@
+using System.Globalization;
 using CrochetSweett.Application.Shopping;
-using CrochetSweett.Domain.Common;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 
 namespace CrochetSweett.Web.Areas.Admin.Controllers;
 
 /// <summary>
-/// Kargo ücretleri: her bölge için üç para biriminde sabit ücret ve isteğe bağlı "şu tutarın üstü ücretsiz" sınırı.
+/// Kargo: üstte bütün bölgelerin ücretsiz kargo sınırı tek formda, altında her bölgenin ücreti ve ülkeleri.
 /// Bölgeler (Türkiye, Avrupa, ABD-Kanada, dünya) sabittir; satıcı sadece ücretleri düzenler.
 /// </summary>
 public sealed class ShippingController(IShippingAdminService shipping, IShippingZoneCountryService zoneCountries) : AdminControllerBase
@@ -13,6 +14,53 @@ public sealed class ShippingController(IShippingAdminService shipping, IShipping
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken) =>
         View(new ShippingPageModel(await shipping.ListAsync(cancellationToken), null, null));
+
+    /// <summary>Ücretsiz kargo sınırları: bütün bölgeler tek düğmeyle kaydedilir; bir satır hatalıysa hiçbiri kaydedilmez.</summary>
+    [HttpPost]
+    public async Task<IActionResult> SaveFreeLimits(List<FreeLimitRow>? limits, CancellationToken cancellationToken)
+    {
+        limits ??= [];
+        for (var i = 0; i < limits.Count; i++)
+        {
+            var key = $"limits[{i}].AmountUsd";
+            if (!limits[i].Enabled)
+            {
+                ModelState.Remove(key); // kapalı satırda kalan yazı hata sayılmaz
+            }
+            else if (limits[i].AmountUsd is null && ModelState.GetFieldValidationState(key) != ModelValidationState.Invalid)
+            {
+                ModelState.AddModelError(key, "Tutarı yazın ya da anahtarı kapatın.");
+            }
+        }
+
+        if (limits.Count == 0 || limits.DistinctBy(l => l.ZoneId).Count() != limits.Count)
+        {
+            return BadRequest();
+        }
+
+        if (ModelState.IsValid)
+        {
+            var result = await shipping.SaveFreeLimitsAsync(limits.ToDictionary(l => l.ZoneId, l => l.Enabled ? l.AmountUsd : null), cancellationToken);
+            if (result.IsNotFound)
+            {
+                return NotFound();
+            }
+
+            if (result.Succeeded)
+            {
+                Flash(limits.Exists(l => l.Enabled) ? "Ücretsiz kargo sınırları kaydedildi." : "Ücretsiz kargo kapatıldı.");
+                return RedirectToAction(nameof(Index));
+            }
+
+            foreach (var (zoneId, message) in result.Errors)
+            {
+                var row = limits.FindIndex(l => string.Equals(l.ZoneId.ToString(CultureInfo.InvariantCulture), zoneId, StringComparison.Ordinal));
+                ModelState.AddModelError(row < 0 ? string.Empty : $"limits[{row}].AmountUsd", message);
+            }
+        }
+
+        return View("Index", new ShippingPageModel(await shipping.ListAsync(cancellationToken), null, null, FailedLimits: limits));
+    }
 
     /// <summary>Bölgenin ülkelerini ülke adlarıyla seçilen işaret kutularından kaydeder (kodlar formda gizli değer olarak gelir).</summary>
     [HttpPost]
@@ -35,12 +83,12 @@ public sealed class ShippingController(IShippingAdminService shipping, IShipping
     }
 
     [HttpPost]
-    public async Task<IActionResult> Save(int id, ShippingRatesForm form, CancellationToken cancellationToken)
+    public async Task<IActionResult> Save(int id, ShippingRateForm form, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(form);
 
         var result = ModelState.IsValid
-            ? await shipping.SaveRatesAsync(id, form.ToRates(), cancellationToken)
+            ? await shipping.SaveRateAsync(id, form.AmountUSD, cancellationToken)
             : null;
         if (result?.IsNotFound == true)
         {
@@ -53,53 +101,32 @@ public sealed class ShippingController(IShippingAdminService shipping, IShipping
         }
 
         var zones = await shipping.ListAsync(cancellationToken);
-        Flash($"\"{zones.First(z => z.Id == id).Name}\" kargo ücretleri kaydedildi.");
+        Flash($"\"{zones.First(z => z.Id == id).Name}\" kargo ücreti kaydedildi.");
         return RedirectToAction(nameof(Index));
     }
 }
 
-/// <summary>Bir bölgenin formu. Boş ücret kaydedilmez (servis "girilmeli" der); boş sınır "sınır yok" demektir.</summary>
-public sealed class ShippingRatesForm
+/// <summary>Bir bölgenin ücret formu. Boş ücret kaydedilmez (servis "girilmeli" der).</summary>
+public sealed class ShippingRateForm
 {
-    public decimal? AmountTRY { get; set; }
-
-    public decimal? FreeAboveTRY { get; set; }
-
     public decimal? AmountUSD { get; set; }
+}
 
-    public decimal? FreeAboveUSD { get; set; }
+/// <summary>"Ücretsiz kargo" kartının bir satırı: bölge, anahtar ve dolar sınırı. Anahtar kapalıysa tutar yok sayılır.</summary>
+public sealed class FreeLimitRow
+{
+    public int ZoneId { get; set; }
 
-    public decimal? AmountEUR { get; set; }
+    public bool Enabled { get; set; }
 
-    public decimal? FreeAboveEUR { get; set; }
-
-    public static ShippingRatesForm From(IReadOnlyList<ShippingRateInput> rates)
-    {
-        ArgumentNullException.ThrowIfNull(rates);
-        ShippingRateInput? In(Currency c) => rates.FirstOrDefault(r => r.Currency == c);
-        return new ShippingRatesForm
-        {
-            AmountTRY = In(Currency.TRY)?.Amount,
-            FreeAboveTRY = In(Currency.TRY)?.FreeAbove,
-            AmountUSD = In(Currency.USD)?.Amount,
-            FreeAboveUSD = In(Currency.USD)?.FreeAbove,
-            AmountEUR = In(Currency.EUR)?.Amount,
-            FreeAboveEUR = In(Currency.EUR)?.FreeAbove,
-        };
-    }
-
-    public IReadOnlyList<ShippingRateInput> ToRates() =>
-    [
-        new(Currency.TRY, AmountTRY, FreeAboveTRY),
-        new(Currency.USD, AmountUSD, FreeAboveUSD),
-        new(Currency.EUR, AmountEUR, FreeAboveEUR),
-    ];
+    public decimal? AmountUsd { get; set; }
 }
 
 /// <summary>Sayfa modeli. Kayıt başarısızsa hatalı bölgenin formu girilen değerlerle yeniden gösterilir.</summary>
 public sealed record ShippingPageModel(
     IReadOnlyList<ShippingZoneAdminView> Zones,
     int? FailedZoneId,
-    ShippingRatesForm? FailedForm,
+    ShippingRateForm? FailedForm,
     int? FailedCountriesZoneId = null,
-    IReadOnlyList<string>? FailedCountries = null);
+    IReadOnlyList<string>? FailedCountries = null,
+    IReadOnlyList<FreeLimitRow>? FailedLimits = null);

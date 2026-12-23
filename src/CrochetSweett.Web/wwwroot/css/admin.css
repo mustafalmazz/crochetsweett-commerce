@@ -697,3 +697,29 @@
     .cover-pick input:checked ~ img, .cover-pick input:checked ~ .cover-pick__auto { box-shadow: 0 0 0 3px var(--cs-ink); }
     .cover-pick input:focus-visible ~ img, .cover-pick input:focus-visible ~ .cover-pick__auto { outline: 2px solid var(--cs-ink); outline-offset: 3px; }
 }
+
+/* Açma kapama anahtarı ve "Ücretsiz kargo" kartı: her bölge bir satır, tutar alanı sadece açıkken görünür. */
+@layer components {
+    .switch { position: relative; display: flex; align-items: center; gap: var(--cs-space-3); min-height: 48px; cursor: pointer; }
+    .switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    .switch__track { flex: none; position: relative; width: 48px; height: 28px; border-radius: var(--cs-radius-pill); background: #8A8375; transition: background 0.2s var(--cs-ease); }
+    .switch__track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--cs-white); box-shadow: 0 1px 3px rgb(31 42 68 / 0.3); transition: transform 0.2s var(--cs-ease); }
+    .switch input:checked ~ .switch__track { background: var(--cs-sage); }
+    .switch input:checked ~ .switch__track::after { transform: translateX(20px); }
+    .switch input:focus-visible ~ .switch__track { box-shadow: var(--cs-focus); }
+    .switch__text { display: grid; gap: 2px; line-height: 1.35; }
+
+    .free-limits { display: grid; }
+    .free-limit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--cs-space-3) var(--cs-space-5); align-items: center; min-height: 72px; padding-block: var(--cs-space-3); border-top: 1px solid var(--cs-line); }
+    .free-limit:first-child { border-top: 0; }
+    .free-limit:not(:has([data-free-switch]:checked)) .free-limit__amount { display: none; }
+    .free-limit:has([data-free-switch]:checked) .free-limit__off { display: none; }
+    .free-limit__amount .input { max-width: 16rem; }
+
+    @media (max-width: 640px) {
+        .free-limit { grid-template-columns: minmax(0, 1fr); }
+        .free-limit__off { display: none; }
+        .free-limit__amount .input { max-width: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { .switch__track, .switch__track::after { transition: none; } }
+}

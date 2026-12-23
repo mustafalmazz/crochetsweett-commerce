@@ -176,9 +176,9 @@ public sealed class ExchangeRateTests(ClockSiteFactory factory) : IClassFixture<
     private async Task SaveShippingAsync(decimal usd, decimal freeAbove)
     {
         await using var scope = factory.Services.CreateAsyncScope();
-        var result = await scope.ServiceProvider.GetRequiredService<IShippingAdminService>()
-            .SaveRatesAsync(4, [new ShippingRateInput(Currency.USD, usd, freeAbove)]);
-        Assert.True(result.Succeeded);
+        var shipping = scope.ServiceProvider.GetRequiredService<IShippingAdminService>();
+        Assert.True((await shipping.SaveRateAsync(4, usd)).Succeeded);
+        Assert.True((await shipping.SaveFreeLimitsAsync(new Dictionary<int, decimal?> { [4] = freeAbove })).Succeeded);
     }
 
     private async Task<ShippingZoneAdminView> ZoneAsync()

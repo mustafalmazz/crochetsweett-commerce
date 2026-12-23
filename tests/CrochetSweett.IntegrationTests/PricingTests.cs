@@ -120,13 +120,19 @@ public sealed class PricingTests(SiteFactory factory) : IClassFixture<SiteFactor
         using var saved = await ShopClient.PostAsync(admin, "/admin/shipping/save/4", token, new()
         {
             ["AmountUSD"] = "12.5",
-            ["FreeAboveUSD"] = "100",
             ["AmountTRY"] = "1",
             ["AmountEUR"] = "1",
-            ["FreeAboveTRY"] = "1",
-            ["FreeAboveEUR"] = "1",
         });
         Assert.Equal(HttpStatusCode.Redirect, saved.StatusCode);
+
+        using var limited = await ShopClient.PostAsync(admin, "/admin/shipping/savefreelimits", token, new()
+        {
+            ["limits[0].ZoneId"] = "4",
+            ["limits[0].Enabled"] = "true",
+            ["limits[0].AmountUsd"] = "100",
+            ["limits[0].AmountTry"] = "1",
+        });
+        Assert.Equal(HttpStatusCode.Redirect, limited.StatusCode);
 
         await using var scope = factory.Services.CreateAsyncScope();
         var zone = (await scope.ServiceProvider.GetRequiredService<IShippingAdminService>().ListAsync()).Single(z => z.Id == 4);

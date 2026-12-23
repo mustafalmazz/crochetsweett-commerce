@@ -201,10 +201,8 @@ internal sealed class ShippingAdminService(AppDbContext db, IExchangeRateService
             [.. Offered.Select(c => z.RateIn(c) is { } r ? new ShippingRateInput(c, r.Amount, r.FreeAbove) : new ShippingRateInput(c, null, null))]))];
     }
 
-    public async Task<OperationResult> SaveRatesAsync(int zoneId, IReadOnlyList<ShippingRateInput> rates, CancellationToken cancellationToken = default)
+    public async Task<OperationResult> SaveRateAsync(int zoneId, decimal? amountUsd, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(rates);
-
         // Kur, değişiklikten ÖNCE alınır: ilk alımda kur servisi aynı DbContext ile (işlem kaydı susturulmuş) kaydeder.
         var current = await exchangeRates.EnsureAsync(cancellationToken);
         var zone = await db.ShippingZones.FirstOrDefaultAsync(z => z.Id == zoneId, cancellationToken);
@@ -214,15 +212,14 @@ internal sealed class ShippingAdminService(AppDbContext db, IExchangeRateService
         }
 
         // Satıcı dolar girer; TL ve euro ücretleri (ve ücretsiz kargo sınırları) kurla hesaplanır.
-        var usd = rates.FirstOrDefault(r => r.Currency == Currency.USD);
-        if (usd?.Amount is not { } amount)
+        if (amountUsd is not { } amount)
         {
             return OperationResult.Fail("Amount_USD", "Kargo ücretini dolar olarak girin (ücretsizse 0).");
         }
 
         try
         {
-            zone.SetRate(Currency.USD, amount, usd.FreeAbove);
+            zone.SetRate(Currency.USD, amount, zone.RateIn(Currency.USD)?.FreeAbove);
         }
         catch (Exception ex) when (ex is DomainException or ArgumentException)
         {
@@ -241,5 +238,57 @@ internal sealed class ShippingAdminService(AppDbContext db, IExchangeRateService
         db.Entry(zone).Property(z => z.UpdatedAt).IsModified = true;
         await db.SaveChangesAsync(cancellationToken);
         return OperationResult.Success(zone.Id);
+    }
+
+    public async Task<OperationResult> SaveFreeLimitsAsync(IReadOnlyDictionary<int, decimal?> limitsUsd, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(limitsUsd);
+
+        var current = await exchangeRates.EnsureAsync(cancellationToken);
+        var zones = await db.ShippingZones.Where(z => limitsUsd.Keys.Contains(z.Id)).ToListAsync(cancellationToken);
+        if (zones.Count != limitsUsd.Count)
+        {
+            return OperationResult.NotFound();
+        }
+
+        foreach (var zone in zones)
+        {
+            var limit = limitsUsd[zone.Id];
+            var key = zone.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            if (limit is null)
+            {
+                // Sınırı kaldırmak için kur gerekmez.
+                foreach (var rate in zone.Rates.ToList())
+                {
+                    zone.SetRate(rate.Currency, rate.Amount, null);
+                }
+
+                continue;
+            }
+
+            if (zone.RateIn(Currency.USD) is not { } usd)
+            {
+                return OperationResult.Fail(key, "Önce bu bölgenin kargo ücretini girin.");
+            }
+
+            if (current is null)
+            {
+                return OperationResult.Fail(key, "Döviz kuru şu an alınamadı; TL ve euro sınırları hesaplanamadı. Biraz sonra tekrar kaydedin.");
+            }
+
+            try
+            {
+                zone.SetRate(Currency.USD, usd.Amount, limit);
+            }
+            catch (Exception ex) when (ex is DomainException or ArgumentException)
+            {
+                return OperationResult.Fail(key, ex.Message);
+            }
+
+            zone.ApplyUsdPricing(current);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        return OperationResult.Success(0);
     }
 }

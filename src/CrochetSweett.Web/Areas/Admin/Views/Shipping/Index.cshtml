@@ -4,7 +4,7 @@
 @using CrochetSweett.Web.Areas.Admin.Controllers
 @model ShippingPageModel
 @{
-    ViewData["Title"] = "Kargo ücretleri";
+    ViewData["Title"] = "Kargo";
     var tr = CultureInfo.GetCultureInfo("tr-TR");
     var symbols = new Dictionary<string, string> { ["TRY"] = "₺", ["USD"] = "$", ["EUR"] = "€" };
 
@@ -17,25 +17,79 @@
     // Ülke seçim listesi Türkçe ada göre sıralı (kodlar kullanıcıya gösterilmez).
     var countriesByName = Countries.All.OrderBy(c => c.Tr, StringComparer.Create(tr, ignoreCase: true)).ToList();
 
-    decimal? Value(ShippingRatesForm form, string property) =>
-        (decimal?)typeof(ShippingRatesForm).GetProperty(property)!.GetValue(form);
+    decimal? Usd(ShippingZoneAdminView zone) => zone.Rates.FirstOrDefault(r => r.Currency == Currency.USD)?.Amount;
 }
 
 <div class="admin-page-head">
     <div>
-        <h1>Kargo ücretleri</h1>
-        <p class="muted">Müşteri ödeme sayfasında ülkesini seçince bu ücret eklenir. Ücreti dolar olarak girin; TL ve euro karşılığı kurla otomatik hesaplanır.
-            Ücretsiz kargo sınırı isteğe bağlıdır: sepet tutarı bu sınıra ulaşınca kargo ücretsiz olur.</p>
+        <h1>Kargo</h1>
+        <p class="muted">Tutarları dolar olarak girin; TL ve euro karşılığı günlük kurla otomatik hesaplanır.</p>
     </div>
+</div>
+
+@* Ücretsiz kargo: bütün bölgeler tek kartta. Anahtar kapalıyken tutar alanı gizlenir (sadece CSS). *@
+<form method="post" asp-action="SaveFreeLimits" class="panel stack stack--lg" id="free-shipping" novalidate aria-labelledby="free-shipping-title">
+    <div class="stack stack--sm">
+        <h2 id="free-shipping-title" class="h3">Ücretsiz kargo</h2>
+        <p class="field__hint">Sepet bu tutara ulaşınca kargoyu müşteri ödemez, siz karşılarsınız. Açtığınız bölgede müşteri sepetinde "Ücretsiz kargoya … kaldı" çubuğunu görür.</p>
+        @if (Model.FailedLimits is not null && ViewData.ModelState.TryGetValue(string.Empty, out var general))
+        {
+            foreach (var error in general.Errors)
+            {
+                <p class="alert alert--error" role="alert">@error.ErrorMessage</p>
+            }
+        }
+    </div>
+    <div class="free-limits">
+        @for (var i = 0; i < Model.Zones.Count; i++)
+        {
+            var zone = Model.Zones[i];
+            var posted = Model.FailedLimits?.FirstOrDefault(l => l.ZoneId == zone.Id);
+            var saved = zone.Rates.FirstOrDefault(r => r.Currency == Currency.USD)?.FreeAbove;
+            var key = $"limits[{i}].AmountUsd";
+            var error = Model.FailedLimits is null || !ViewData.ModelState.TryGetValue(key, out var state) ? null : state.Errors.FirstOrDefault()?.ErrorMessage;
+            var fee = Usd(zone);
+            <div class="free-limit">
+                <input type="hidden" name="limits[@i].ZoneId" value="@zone.Id" />
+                <label class="switch">
+                    <input type="checkbox" role="switch" name="limits[@i].Enabled" value="true" checked="@(posted?.Enabled ?? saved is not null)" data-free-switch />
+                    <span class="switch__track" aria-hidden="true"></span>
+                    <span class="switch__text">
+                        <strong>@zone.Name</strong>
+                        <span class="field__hint">@(fee is null ? "Kargo ücreti girilmemiş" : fee == 0 ? "Kargo zaten ücretsiz" : "Kargo ücreti $" + fee.Value.ToString("0.##", tr))</span>
+                    </span>
+                </label>
+                <div class="field free-limit__amount">
+                    <label class="field__label" for="limit-@zone.Id">Kaç dolar ve üstü ücretsiz?</label>
+                    <input class="input@(error is null ? null : " input-validation-error")" id="limit-@zone.Id" type="text" inputmode="decimal" name="@key" value="@Text(posted is not null, key, posted is null ? saved : posted.AmountUsd)" autocomplete="off" placeholder="Örneğin 100" data-usd-price aria-describedby="limit-hint-@zone.Id" aria-invalid="@(error is null ? null : "true")" />
+                    <span class="field__hint" id="limit-hint-@zone.Id">
+                        @if (error is not null)
+                        {
+                            <span class="field-validation-error">@error</span>
+                        }
+                        <strong data-usd-preview aria-live="polite"></strong>
+                    </span>
+                </div>
+                <span class="free-limit__off field__hint">Kapalı</span>
+            </div>
+        }
+    </div>
+    <div class="cluster form-actions">
+        <button type="submit" class="btn btn--primary">Kaydet</button>
+    </div>
+</form>
+
+<div class="stack stack--sm">
+    <h2 class="h3">Kargo ücretleri</h2>
+    <p class="muted">Müşteri ödeme sayfasında ülkesini seçince o bölgenin ücreti eklenir.</p>
 </div>
 
 @foreach (var zone in Model.Zones)
 {
     var failed = Model.FailedZoneId == zone.Id;
-    var form = failed && Model.FailedForm is { } posted ? posted : ShippingRatesForm.From(zone.Rates);
     <form method="post" asp-action="Save" asp-route-id="@zone.Id" class="panel stack stack--lg" novalidate aria-labelledby="zone-@zone.Id">
         <div class="stack stack--sm">
-            <h2 id="zone-@zone.Id" class="h3">@zone.Name</h2>
+            <h3 id="zone-@zone.Id" class="h3">@zone.Name</h3>
             <p class="field__hint">
                 @if (zone.CountryCodes.Count == 0)
                 {
@@ -58,22 +112,17 @@
             </div>
         }
 
-        @* Satıcı dolar girer; TL ve euro ücretleri (ve ücretsiz kargo sınırları) kurla hesaplanır. *@
+        @* Satıcı dolar girer; TL ve euro ücretleri kurla hesaplanır. *@
         <div class="form-grid">
             <div class="field">
                 <label class="field__label" for="amount-@zone.Id">Kargo ücreti (dolar, $)</label>
-                <input class="input" id="amount-@zone.Id" type="text" inputmode="decimal" name="AmountUSD" value="@Text(failed, "AmountUSD", Value(form, "AmountUSD"))" autocomplete="off" required data-usd-price />
+                <input class="input" id="amount-@zone.Id" type="text" inputmode="decimal" name="AmountUSD" value="@Text(failed, "AmountUSD", failed ? Model.FailedForm?.AmountUSD : Usd(zone))" autocomplete="off" required data-usd-price />
                 <partial name="_UsdHint" />
-            </div>
-            <div class="field">
-                <label class="field__label" for="free-@zone.Id">Şu tutarın üstü ücretsiz (dolar, $)</label>
-                <input class="input" id="free-@zone.Id" type="text" inputmode="decimal" name="FreeAboveUSD" value="@Text(failed, "FreeAboveUSD", Value(form, "FreeAboveUSD"))" autocomplete="off" placeholder="Sınır yok" data-usd-price />
-                <span class="field__hint"><strong data-usd-preview aria-live="polite"></strong></span>
             </div>
         </div>
         @if (zone.Rates.Where(r => r.Currency != Currency.USD && r.Amount is not null).ToList() is { Count: > 0 } derivedRates)
         {
-            <p class="small muted">Şu an: @string.Join(" · ", derivedRates.Select(r => symbols[r.Currency.ToString()] + r.Amount!.Value.ToString("#,0", tr) + (r.FreeAbove is { } f ? " (" + symbols[r.Currency.ToString()] + f.ToString("#,0", tr) + " üstü ücretsiz)" : "")))</p>
+            <p class="small muted">Şu an: @string.Join(" · ", derivedRates.Select(r => symbols[r.Currency.ToString()] + r.Amount!.Value.ToString("#,0", tr)))</p>
         }
 
         <div class="cluster form-actions">

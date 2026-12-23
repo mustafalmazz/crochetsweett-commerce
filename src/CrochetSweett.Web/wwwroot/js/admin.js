@@ -497,6 +497,16 @@
         }
     });
     document.querySelectorAll('input[data-usd-price]').forEach(update);
+
+    // Ücretsiz kargo anahtarı açılınca imleç boş tutar alanına gider.
+    document.addEventListener('change', function (event) {
+        if (event.target instanceof HTMLInputElement && event.target.hasAttribute('data-free-switch') && event.target.checked) {
+            var amount = event.target.closest('.free-limit').querySelector('[data-usd-price]');
+            if (!amount.value) {
+                amount.focus();
+            }
+        }
+    });
 }());
 
 // Palet dışı (özel) renk noktaları: renk #RRGGBB olarak data-swatch-color'da; CSP yüzünden style="" yazılmaz.

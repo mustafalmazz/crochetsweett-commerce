@@ -118,8 +118,14 @@ public interface IShippingAdminService
 {
     Task<IReadOnlyList<ShippingZoneAdminView>> ListAsync(CancellationToken cancellationToken = default);
 
-    /// <summary>Bir bölgenin üç para birimindeki ücretlerini birlikte kaydeder.</summary>
-    Task<OperationResult> SaveRatesAsync(int zoneId, IReadOnlyList<ShippingRateInput> rates, CancellationToken cancellationToken = default);
+    /// <summary>Bölgenin kargo ücretini dolar olarak kaydeder; TL ve euro kurla hesaplanır. Ücretsiz kargo sınırı değişmez.</summary>
+    Task<OperationResult> SaveRateAsync(int zoneId, decimal? amountUsd, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Ücretsiz kargo sınırlarını (dolar) birlikte kaydeder: hepsi ya da hiçbiri. Tutarı null olan bölgede sınır kalkar, listede
+    /// olmayan bölge değişmez. Hata anahtarı bölgenin kimliğidir.
+    /// </summary>
+    Task<OperationResult> SaveFreeLimitsAsync(IReadOnlyDictionary<int, decimal?> limitsUsd, CancellationToken cancellationToken = default);
 }
 
 public sealed record ShippingZoneAdminView(int Id, string Name, IReadOnlyList<string> CountryCodes, IReadOnlyList<ShippingRateInput> Rates);
