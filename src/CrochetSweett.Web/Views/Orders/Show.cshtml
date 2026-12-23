@@ -40,10 +40,16 @@
 
 <section class="section section--tight">
     <div class="container stack stack--lg">
-        <div class="stack stack--sm">
-            <span class="badge badge--dot @tone">@T[statusKey]</span>
-            <h1>@T["Order.Heading." + (Model.Status == OrderStatus.PendingPayment ? "Pending" : "Placed")]</h1>
-            <p class="lead">@T[leadKey]</p>
+        <div class="order-head">
+            <div class="stack stack--sm">
+                <span class="badge badge--dot @tone">@T[statusKey]</span>
+                <h1>@T["Order.Heading." + (Model.Status == OrderStatus.PendingPayment ? "Pending" : "Placed")]</h1>
+                <p class="lead">@T[leadKey]</p>
+            </div>
+            @if (Model.Status == OrderStatus.Paid)
+            {
+                <partial name="_YarnBow" />
+            }
         </div>
 
         @if (Model.Status is not (OrderStatus.Cancelled or OrderStatus.Refunded))

@@ -14,14 +14,20 @@
     <meta name="robots" content="noindex" />
     <title>@ViewData["Title"] · CrochetSweett</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @if (notFound)
+    {
+        <script src="~/js/ravel.js" asp-append-version="true" defer></script>
+    }
 </head>
 <body>
     <main class="error-page">
         <a class="brand" href="/">CrochetSweett</a>
-        <p class="error-page__code">@Model</p>
-        <h1>@message</h1>
         @if (notFound)
         {
+            <p class="visually-hidden">404</p>
+            <partial name="_Ravel" model="lang" />
+            <h1>@T["Error.NotFoundHeading"]</h1>
+            <p class="lead">@message</p>
             @* Bulunamayan sayfada en olası ihtiyaç: ürünü aramak ya da koleksiyona dönmek. *@
             <form class="error-page__search" method="get" action="/@lang/search" role="search">
                 <label class="visually-hidden" for="error-search">@T["Search.Label"]</label>
@@ -35,6 +41,8 @@
         }
         else
         {
+            <p class="error-page__code">@Model</p>
+            <h1>@message</h1>
             <p><a class="btn btn--primary" href="/@lang">@T["Error.BackHome"]</a></p>
         }
     </main>

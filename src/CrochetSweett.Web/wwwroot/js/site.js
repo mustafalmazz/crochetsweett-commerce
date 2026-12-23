@@ -477,6 +477,31 @@
     softLoad(document);
     document.addEventListener('htmx:afterSettle', function () { softLoad(document); });
 
+    // Ücretsiz kargo çubuğu: tutar değişince örgü eski boyundan yenisine ilmek ilmek uzar (ya da sökülür). Çubuk JS'siz de
+    // doğru boydadır. Son boy sekme kapanana kadar hatırlanır; değişmediyse çubuk oynamaz.
+    function knitBars() {
+        var bars = document.querySelectorAll('[data-knit-bar]:not([data-knit-seen])');
+        if (!bars.length) {
+            return;
+        }
+        var last = 0;
+        try { last = Number(window.sessionStorage.getItem('cs_knit')) || 0; } catch { /* depolama kapalı olabilir */ }
+        var now = last;
+        bars.forEach(function (bar) {
+            bar.setAttribute('data-knit-seen', '');
+            now = Number(bar.getAttribute('data-knit-bar'));
+            var wool = bar.querySelector('.knit-bar__wool');
+            if (now === last || !wool.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                return;
+            }
+            wool.animate([{ width: last + '%' }, { width: now + '%' }],
+                { duration: 350 + Math.abs(now - last) * 8, delay: 250, fill: 'backwards', easing: 'steps(' + Math.max(4, Math.round(Math.abs(now - last) / 4)) + ')' });
+        });
+        try { window.sessionStorage.setItem('cs_knit', String(now)); } catch { /* depolama kapalı olabilir */ }
+    }
+    knitBars();
+    document.addEventListener('htmx:afterSettle', knitBars);
+
     // Ürün galerisi: küçük resimler şeridi kaydırır (adres ve geçmiş değişmez), görünen fotoğrafın küçüğü işaretlenir,
     // fareyle üzerine gelince fotoğraf imlecin olduğu yerden yakınlaşır.
     (function () {

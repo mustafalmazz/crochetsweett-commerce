@@ -1027,11 +1027,11 @@
     .review-bars { list-style: none; margin: var(--cs-space-3) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--cs-space-2); }
     .review-bars li { display: grid; grid-template-columns: 4.5em 1fr 2ch; align-items: center; gap: var(--cs-space-3); font-size: var(--cs-fs-sm); }
     .review-bars__count { text-align: right; color: var(--cs-text-muted); }
-    .review-bars progress, .free-ship__bar {
+    .review-bars progress {
         appearance: none; width: 100%; height: 8px; border: 0; border-radius: var(--cs-radius-pill);
         background: var(--cs-linen); overflow: hidden; color: var(--cs-sunflower);
     }
-    .review-bars progress::-webkit-progress-bar, .free-ship__bar::-webkit-progress-bar { background: var(--cs-linen); border-radius: var(--cs-radius-pill); }
+    .review-bars progress::-webkit-progress-bar { background: var(--cs-linen); border-radius: var(--cs-radius-pill); }
     .review-bars progress::-webkit-progress-value { background: var(--cs-sunflower); border-radius: var(--cs-radius-pill); }
     .review-bars progress::-moz-progress-bar { background: var(--cs-sunflower); border-radius: var(--cs-radius-pill); }
     .review-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--cs-space-4); }
@@ -1069,13 +1069,8 @@
     .free-ship { display: flex; flex-direction: column; gap: var(--cs-space-2); padding: var(--cs-space-3) var(--cs-space-4); border-radius: var(--cs-radius-md); background: var(--cs-sun-soft); }
     .free-ship__text { margin: 0; font-size: var(--cs-fs-sm); color: var(--cs-sun-on); }
     .free-ship__text .muted { display: block; font-size: var(--cs-fs-xs); }
-    .free-ship__bar { background: rgb(255 255 255 / 0.7); }
-    .free-ship__bar::-webkit-progress-value { background: var(--cs-ink); border-radius: var(--cs-radius-pill); transition: width 0.4s var(--cs-ease); }
-    .free-ship__bar::-moz-progress-bar { background: var(--cs-ink); border-radius: var(--cs-radius-pill); }
     .free-ship--done { background: var(--cs-sage-soft); }
     .free-ship--done .free-ship__text { color: var(--cs-sage-on); }
-    .free-ship--done .free-ship__bar::-webkit-progress-value { background: var(--cs-sage); }
-    .free-ship--done .free-ship__bar::-moz-progress-bar { background: var(--cs-sage); }
 
     @media (max-width: 860px) {
         .about-layout, .contact-layout, .reviews-layout { grid-template-columns: 1fr; }
@@ -1754,4 +1749,123 @@
 @layer components {
     .product-info .accordion > details { padding-block: var(--cs-space-3); }
     .product-info .accordion details > :not(summary) { margin-top: var(--cs-space-2); line-height: 1.6; }
+}
+
+/* ---------- İp dokunuşları: kargo çubuğu, boş sepet, fiyonk, 404, dikiş çizgisi, dikili etiket ----------
+   Hepsi süs: bilgi her zaman yazıyla da verilir. Hareketi azaltma ayarında son hâlleriyle sabit durur. */
+@layer components {
+    /* Örülen ücretsiz kargo çubuğu */
+    .knit-bar { position: relative; height: 24px; --knit-bar-yarn: var(--cs-berry); }
+    .knit-bar__track { position: absolute; inset: 4px 11px 4px 0; }
+    .knit-bar__track::before { content: ""; position: absolute; inset: 50% 0 auto; height: 2.5px; margin-top: -1px; border-radius: 2px; background: var(--knit-bar-yarn); opacity: 0.45; }
+    .knit-bar__wool {
+        position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 5px; background-color: var(--knit-bar-yarn);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 14'%3E%3Cpath fill='%23fff' fill-opacity='.36' d='M7.6 15.5C4 13.5.9 9.5.9 4.5.9 1.2 3.6.6 5 3.6 6.400 6.600 7.600 11 7.600 15.500ZM8.400 15.500C12 13.500 15.100 9.500 15.100 4.500 15.100 1.200 12.400.6 11 3.600 9.600 6.600 8.400 11 8.400 15.500ZM7.600 1.500C4-.5.9-4.500.9-9.500h6.700ZM8.400 1.500C12-.5 15.100-4.500 15.100-9.500H8.400Z'/%3E%3C/svg%3E");
+        background-size: 9.143px 8px;
+    }
+    .knit-bar--10 .knit-bar__wool { width: 10%; }
+    .knit-bar--20 .knit-bar__wool { width: 20%; }
+    .knit-bar--30 .knit-bar__wool { width: 30%; }
+    .knit-bar--40 .knit-bar__wool { width: 40%; }
+    .knit-bar--50 .knit-bar__wool { width: 50%; }
+    .knit-bar--60 .knit-bar__wool { width: 60%; }
+    .knit-bar--70 .knit-bar__wool { width: 70%; }
+    .knit-bar--80 .knit-bar__wool { width: 80%; }
+    .knit-bar--90 .knit-bar__wool { width: 90%; }
+    .knit-bar--100 .knit-bar__wool { width: 100%; }
+    .knit-bar__ball { position: absolute; right: 0; top: 0; width: 24px; height: 24px; }
+    .knit-bar__ball circle { fill: var(--knit-bar-yarn); }
+    .knit-bar__ball path { stroke: rgb(255 255 255 / 0.5); stroke-width: 2.4; }
+    .free-ship--done .knit-bar { --knit-bar-yarn: var(--cs-sage); }
+    .knit-bar__bow { position: absolute; right: -6px; top: -4px; width: 44px; height: 32px; }
+    .knit-bar__bow path { stroke: var(--cs-berry); stroke-width: 3.6; }
+    .knit-bar__bow .knit-bar__loop { fill: #E58BAF; }
+    .knit-bar__bow circle { fill: var(--cs-berry-deep); }
+
+    /* Boş sepet: yuvarlanıp duran yumak */
+    .yarn-roll { position: relative; display: block; width: min(280px, 100%); height: 72px; margin-inline: auto; overflow: hidden; }
+    .yarn-roll__thread { position: absolute; left: 0; bottom: 0; width: calc(50% + 4px); height: 18px; }
+    .yarn-roll__thread path { stroke: var(--cs-berry); stroke-width: 3; vector-effect: non-scaling-stroke; }
+    .yarn-roll__ball { position: absolute; left: calc(50% - 32px); bottom: 3px; width: 64px; height: 64px; animation: yarn-roll 1.5s cubic-bezier(0.2, 0.6, 0.25, 1) both; }
+    .yarn-roll__thread { animation: yarn-lay 1.5s cubic-bezier(0.2, 0.6, 0.25, 1) both; }
+    .yarn-roll__ball circle { fill: var(--cs-berry); }
+    .yarn-roll__ball path { stroke: #E58BAF; stroke-width: 2.6; }
+    .yarn-roll__ball .yarn-roll__cross { stroke: var(--cs-berry-deep); }
+    @keyframes yarn-roll { from { transform: translateX(-190px) rotate(-340deg); } to { transform: none; } }
+    @keyframes yarn-lay { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+    /* Sipariş onayı: ipten fiyonk */
+    .order-head { display: flex; align-items: center; justify-content: space-between; gap: var(--cs-space-5); }
+    .yarn-bow { flex: none; width: clamp(112px, 18vw, 200px); height: auto; overflow: visible; }
+    .yarn-bow__edge { stroke: var(--cs-berry-deep); stroke-width: 10; }
+    .yarn-bow__yarn { stroke: var(--cs-berry); stroke-width: 7; }
+    .yarn-bow__twist { stroke: #E58BAF; stroke-width: 1.8; stroke-dasharray: 4 6; }
+    .yarn-bow__knot-edge { fill: var(--cs-berry-deep); }
+    .yarn-bow__knot-yarn { fill: var(--cs-berry); }
+    .yarn-bow__knot .yarn-bow__twist { stroke-dasharray: none; }
+    .yarn-bow__edge, .yarn-bow__yarn { stroke-dasharray: 1; animation: yarn-draw 0.45s cubic-bezier(0.45, 0, 0.3, 1) 0.2s backwards; }
+    .yarn-bow__loop .yarn-bow__edge, .yarn-bow__loop .yarn-bow__yarn { animation-duration: 0.7s; animation-delay: 0.55s; }
+    .yarn-bow path.yarn-bow__twist { animation: fade-in 0.35s 1.25s backwards; }
+    .yarn-bow__knot { transform-box: fill-box; transform-origin: center; animation: yarn-knot 0.45s var(--cs-ease) 1.2s backwards; }
+    @keyframes yarn-draw { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; } }
+    @keyframes yarn-knot { from { transform: scale(0); } 65% { transform: scale(1.18); } to { transform: none; } }
+    /* Fiyonk bağlanırken takip atkısı beklesin: aynı anda tek hareket. */
+    .order-head:has(.yarn-bow) ~ .knit .knit__wool, .order-head:has(.yarn-bow) ~ .knit .knit__hook { animation-delay: 1.7s; }
+
+    /* 404: ipi çekince sökülen örgü */
+    .ravel { position: relative; display: grid; justify-items: center; gap: var(--cs-space-2); justify-self: center; color: var(--cs-ink); text-decoration: none; border-radius: var(--cs-radius-lg); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    .ravel:hover { color: var(--cs-berry); }
+    .ravel__art { display: block; width: min(340px, 78vw); height: auto; overflow: visible; }
+    .ravel__stitch rect { fill: var(--cs-berry); }
+    .ravel__stitch use { fill: #CD5B8A; }
+    .ravel__stitch--light rect { fill: #E9D3C0; }
+    .ravel__stitch--light use { fill: var(--cs-paper); }
+    .ravel__stitch.is-gone { visibility: hidden; }
+    .ravel__thread { stroke: var(--cs-berry); stroke-width: 3; stroke-linecap: round; }
+    .ravel__grip { position: absolute; top: calc(min(340px, 78vw) * 0.698); left: 81.7%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; cursor: grab; touch-action: none; }
+    .ravel.is-pulled .ravel__grip { cursor: grabbing; }
+    .ravel__ball { fill: var(--cs-berry); }
+    .ravel__wind { stroke: #E58BAF; stroke-width: 1.8; stroke-linecap: round; }
+    .ravel__hint { font-size: var(--cs-fs-sm); font-weight: 600; transition: opacity 0.2s var(--cs-ease); }
+    .ravel.is-pulled .ravel__hint { opacity: 0; }
+
+    /* Bölümler arasında, sayfa kaydıkça dikilen çizgi */
+    .stitch-line { position: relative; height: 14px; }
+    .stitch-line::before {
+        content: ""; position: absolute; inset: 6px 0 auto; height: 2px; border-radius: 2px;
+        background: repeating-linear-gradient(90deg, var(--cs-berry) 0 12px, transparent 12px 20px); opacity: 0.55;
+    }
+
+    /* Fotoğrafın kenarına dikili kumaş etiket */
+    .product-gallery { position: relative; }
+    .sewn-tag {
+        position: absolute; z-index: 2; top: var(--cs-space-5); left: -7px; pointer-events: none;
+        padding: 0.4rem 0.9rem 0.4rem 1.05rem; border-radius: 2px 4px 4px 2px;
+        background: linear-gradient(90deg, #E4D8C6 0 7px, #FFFBF4 7px);
+        color: var(--cs-berry-deep); font-family: var(--cs-font-display); font-size: var(--cs-fs-xs); font-weight: 700; letter-spacing: 0.01em; line-height: 1.3;
+        box-shadow: 0 1px 2px rgb(31 42 68 / 0.16), 0 4px 10px rgb(31 42 68 / 0.12);
+    }
+    .sewn-tag::after { content: ""; position: absolute; inset: 3px 4px 3px 10px; border: 1px dashed rgb(142 36 81 / 0.42); border-radius: 2px; }
+
+    @media (max-width: 560px) { .order-head { align-items: flex-start; gap: var(--cs-space-3); } .yarn-bow { width: 96px; } }
+    @media (max-width: 860px) { .sewn-tag { left: 0; top: var(--cs-space-4); } }
+
+    @media (prefers-reduced-motion: reduce) {
+        .yarn-roll__ball, .yarn-roll__thread, .yarn-bow__edge, .yarn-bow__yarn, .yarn-bow path.yarn-bow__twist, .yarn-bow__knot { animation: none; }
+    }
+
+    /* Kaydırmaya bağlı dikiş: destekleyen tarayıcıda iğne çizgiyi dikerek ilerler; diğerlerinde çizgi hazır durur. */
+    @supports (animation-timeline: view()) {
+        @media (prefers-reduced-motion: no-preference) {
+            .stitch-line::before { animation: stitch-sew linear both; animation-timeline: --stitch; animation-range: entry 100% cover 55%; }
+            .stitch-line { view-timeline: --stitch block; }
+            .stitch-line::after {
+                content: ""; position: absolute; top: 0; left: 0; width: 34px; height: 14px; margin-left: -4px;
+                background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 14' fill='none' stroke='%231F2A44' stroke-linecap='round'%3E%3Cpath stroke-width='2.200' d='M9 7h23'/%3E%3Cpath stroke-width='1.600' d='M9 7C7 4.500 2 4.500 2 7s5 2.500 7 0Z'/%3E%3C/svg%3E") no-repeat;
+                animation: stitch-needle linear both; animation-timeline: --stitch; animation-range: entry 100% cover 55%;
+            }
+        }
+    }
+    @keyframes stitch-sew { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+    @keyframes stitch-needle { 0% { left: 0; opacity: 1; } 92% { opacity: 1; } 100% { left: calc(100% - 30px); opacity: 0; } }
 }

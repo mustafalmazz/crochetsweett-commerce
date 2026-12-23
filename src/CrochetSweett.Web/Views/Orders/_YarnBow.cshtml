@@ -1,0 +1,24 @@
+@* Ödemesi alınmış siparişte ipten fiyonk: önce uçlar, sonra iki halka çizilir, en son düğüm atılır. Süs; ekran okuyucu atlar.
+   Her ip üç kez çizilir: koyu kenar, asıl renk, üstünde bükümü gösteren açık çizgiler. *@
+@{
+    string[] tails = ["M100 62C92 84 74 92 60 118", "M100 62C108 84 126 92 140 118"];
+    string[] loops = ["M100 60C84 26 30 4 20 34C12 62 66 74 100 60", "M100 60C116 26 170 4 180 34C188 62 134 74 100 60"];
+}
+<svg class="yarn-bow" viewBox="0 0 200 128" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+    @foreach (var (paths, part) in new[] { (tails, "tail"), (loops, "loop") })
+    {
+        <g class="yarn-bow__@part">
+            @foreach (var d in paths)
+            {
+                <path class="yarn-bow__edge" pathLength="1" d="@d" />
+                <path class="yarn-bow__yarn" pathLength="1" d="@d" />
+                <path class="yarn-bow__twist" d="@d" />
+            }
+        </g>
+    }
+    <g class="yarn-bow__knot">
+        <rect class="yarn-bow__knot-edge" x="87" y="48" width="26" height="26" rx="11" />
+        <rect class="yarn-bow__knot-yarn" x="89" y="50" width="22" height="22" rx="9" />
+        <path class="yarn-bow__twist" d="M94 54c3 5 3 10 0 14M100.500 52.500c3 6 3 11 0 17M106.500 54c2 5 2 10 0 14" />
+    </g>
+</svg>

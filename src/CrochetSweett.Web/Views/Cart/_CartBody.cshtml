@@ -11,7 +11,12 @@
 <div id="cart-body">
     @if (cart.IsEmpty)
     {
-        <div class="empty stack">
+        <div class="empty stack empty--yarn">
+            @* Süs: yumak soldan yuvarlanıp durur, arkasında ip bırakır. *@
+            <span class="yarn-roll" aria-hidden="true">
+                <svg class="yarn-roll__thread" viewBox="0 0 240 24" preserveAspectRatio="none" fill="none" stroke-linecap="round"><path pathLength="1" d="M2 14C30 2 44 24 72 16S112 8 136 18s60 4 102 3" /></svg>
+                <svg class="yarn-roll__ball" viewBox="0 0 64 64" fill="none" stroke-linecap="round"><circle cx="32" cy="32" r="29" /><path d="M9 21C22 10 43 9 56 20M4.500 32C18 19 45 18 59.500 31M7 45C18 32 42 29 57.500 41" /><path class="yarn-roll__cross" d="M14 54C16 34 28 14 47 7.500M26 60C27 42 38 24 55 16M40 60C41 50 48 40 58.500 35" /></svg>
+            </span>
             <h2 class="h3">@T["Cart.EmptyTitle"]</h2>
             <p>@T["Cart.EmptyLead"]</p>
             <p><a class="btn btn--primary" asp-controller="Catalog" asp-action="All" asp-route-culture="@lang">@T["Cart.StartShopping"]</a></p>

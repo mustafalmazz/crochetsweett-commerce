@@ -64,6 +64,8 @@
   <data name="Product.ShippingText" xml:space="preserve"><value>We ship worldwide with tracking. The shipping cost is shown at checkout, before you pay.</value></data>
   <data name="Error.Title" xml:space="preserve"><value>Something went wrong</value></data>
   <data name="Error.NotFound" xml:space="preserve"><value>We couldn't find that page.</value></data>
+  <data name="Error.NotFoundHeading" xml:space="preserve"><value>We dropped a stitch</value></data>
+  <data name="Error.PullThread" xml:space="preserve"><value>Pull the thread to go home</value></data>
   <data name="Error.Generic" xml:space="preserve"><value>Something went wrong on our side. Please try again in a moment.</value></data>
   <data name="Error.BackHome" xml:space="preserve"><value>Back to home</value></data>
   <data name="Cart.Title" xml:space="preserve"><value>Your cart</value></data>
@@ -80,8 +82,8 @@
   <data name="Cart.Remove" xml:space="preserve"><value>Remove</value></data>
   <data name="Cart.RemoveItem" xml:space="preserve"><value>Remove {0} from cart</value></data>
   <data name="Cart.Each" xml:space="preserve"><value>{0} each</value></data>
-  <data name="Cart.EmptyTitle" xml:space="preserve"><value>Your cart is empty</value></data>
-  <data name="Cart.EmptyLead" xml:space="preserve"><value>Browse our handmade pieces and find something you love.</value></data>
+  <data name="Cart.EmptyTitle" xml:space="preserve"><value>Nothing on the hook yet</value></data>
+  <data name="Cart.EmptyLead" xml:space="preserve"><value>Your cart is empty. Browse our handmade pieces and find something you love.</value></data>
   <data name="Cart.StartShopping" xml:space="preserve"><value>Browse the shop</value></data>
   <data name="Cart.ContinueShopping" xml:space="preserve"><value>Continue shopping</value></data>
   <data name="Cart.Unavailable" xml:space="preserve"><value>No longer available</value></data>
@@ -142,7 +144,7 @@
   <data name="Order.Status.Cancelled" xml:space="preserve"><value>Cancelled</value></data>
   <data name="Order.Status.Refunded" xml:space="preserve"><value>Refunded</value></data>
   <data name="Order.Lead.PendingPayment" xml:space="preserve"><value>We'll start making your order as soon as the payment is complete.</value></data>
-  <data name="Order.Lead.Paid" xml:space="preserve"><value>Payment received. We're getting your order ready.</value></data>
+  <data name="Order.Lead.Paid" xml:space="preserve"><value>Payment received. The first stitches are on their way.</value></data>
   <data name="Order.Lead.InProduction" xml:space="preserve"><value>Your order is on the hook right now.</value></data>
   <data name="Order.Lead.Shipped" xml:space="preserve"><value>Your order is on its way.</value></data>
   <data name="Order.Lead.Delivered" xml:space="preserve"><value>Your order has been delivered. We hope you love it!</value></data>

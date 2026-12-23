@@ -64,6 +64,8 @@
   <data name="Product.ShippingText" xml:space="preserve"><value>Dünya genelinde takipli gönderim yapıyoruz. Kargo ücreti, ödeme yapmadan önce ödeme adımında gösterilir.</value></data>
   <data name="Error.Title" xml:space="preserve"><value>Bir sorun oluştu</value></data>
   <data name="Error.NotFound" xml:space="preserve"><value>Aradığınız sayfayı bulamadık.</value></data>
+  <data name="Error.NotFoundHeading" xml:space="preserve"><value>Bu ilmek kaçmış</value></data>
+  <data name="Error.PullThread" xml:space="preserve"><value>İpi çekin, ana sayfaya dönün</value></data>
   <data name="Error.Generic" xml:space="preserve"><value>Bizim tarafımızda bir sorun oluştu. Lütfen biraz sonra tekrar deneyin.</value></data>
   <data name="Error.BackHome" xml:space="preserve"><value>Ana sayfaya dön</value></data>
   <data name="Cart.Title" xml:space="preserve"><value>Sepetim</value></data>
@@ -80,8 +82,8 @@
   <data name="Cart.Remove" xml:space="preserve"><value>Kaldır</value></data>
   <data name="Cart.RemoveItem" xml:space="preserve"><value>{0} ürününü sepetten çıkar</value></data>
   <data name="Cart.Each" xml:space="preserve"><value>Adedi {0}</value></data>
-  <data name="Cart.EmptyTitle" xml:space="preserve"><value>Sepetiniz boş</value></data>
-  <data name="Cart.EmptyLead" xml:space="preserve"><value>El yapımı parçalarımıza göz atın, sevdiğiniz bir şey bulun.</value></data>
+  <data name="Cart.EmptyTitle" xml:space="preserve"><value>Sepetiniz henüz örülmedi</value></data>
+  <data name="Cart.EmptyLead" xml:space="preserve"><value>Sepetiniz boş. El yapımı parçalarımıza göz atın, sevdiğiniz bir şey bulun.</value></data>
   <data name="Cart.StartShopping" xml:space="preserve"><value>Ürünlere göz atın</value></data>
   <data name="Cart.ContinueShopping" xml:space="preserve"><value>Alışverişe devam et</value></data>
   <data name="Cart.Unavailable" xml:space="preserve"><value>Artık mevcut değil</value></data>
@@ -142,7 +144,7 @@
   <data name="Order.Status.Cancelled" xml:space="preserve"><value>İptal edildi</value></data>
   <data name="Order.Status.Refunded" xml:space="preserve"><value>İade edildi</value></data>
   <data name="Order.Lead.PendingPayment" xml:space="preserve"><value>Ödeme tamamlanınca siparişinizi örmeye başlıyoruz.</value></data>
-  <data name="Order.Lead.Paid" xml:space="preserve"><value>Ödemeniz alındı. Siparişinizi hazırlamaya başlıyoruz.</value></data>
+  <data name="Order.Lead.Paid" xml:space="preserve"><value>Ödemeniz alındı, ilmekler başlıyor.</value></data>
   <data name="Order.Lead.InProduction" xml:space="preserve"><value>Siparişiniz şu an örülüyor.</value></data>
   <data name="Order.Lead.Shipped" xml:space="preserve"><value>Siparişiniz yola çıktı.</value></data>
   <data name="Order.Lead.Delivered" xml:space="preserve"><value>Siparişiniz teslim edildi. Umarız çok seversiniz!</value></data>

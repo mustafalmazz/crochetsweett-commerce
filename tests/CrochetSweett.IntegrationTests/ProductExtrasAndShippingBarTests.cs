@@ -179,12 +179,16 @@ public sealed class ProductExtrasAndShippingBarTests(SiteFactory factory) : ICla
         Assert.Contains("You're $35 away from free shipping", below, StringComparison.Ordinal);
         Assert.Contains("(United States: free over $100)", below, StringComparison.Ordinal);
         Assert.Contains("value=\"60\"", below, StringComparison.Ordinal);
+        Assert.Contains("knit-bar--60", below, StringComparison.Ordinal);
+        Assert.Contains("knit-bar__ball", below, StringComparison.Ordinal);
+        Assert.DoesNotContain("knit-bar__bow", below, StringComparison.Ordinal);
         Assert.DoesNotContain("Shipping's on us!", below, StringComparison.Ordinal);
 
         await AddToCartAsync(shopper, seed); // $130
         var above = await GetHtmlAsync(shopper, "/en/cart");
         Assert.Contains("Shipping's on us! Your order qualifies for free shipping.", above, StringComparison.Ordinal);
         Assert.Contains("free-ship--done", above, StringComparison.Ordinal);
+        Assert.Contains("knit-bar__bow", above, StringComparison.Ordinal);
         Assert.Contains("value=\"100\"", above, StringComparison.Ordinal);
         Assert.DoesNotContain("away from free shipping", above, StringComparison.Ordinal);
     }

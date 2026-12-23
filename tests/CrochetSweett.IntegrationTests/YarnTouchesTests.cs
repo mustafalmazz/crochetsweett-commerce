@@ -62,6 +62,52 @@ public sealed class YarnTouchesTests(SiteFactory factory) : IClassFixture<SiteFa
         Assert.DoesNotContain("knit__step", await OrderPageAsync(status), StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData(OrderStatus.PendingPayment, false)]
+    [InlineData(OrderStatus.Paid, true)]
+    [InlineData(OrderStatus.InProduction, false)]
+    [InlineData(OrderStatus.Cancelled, false)]
+    public async Task Bow_is_tied_only_on_a_freshly_paid_order(OrderStatus status, bool tied)
+    {
+        Assert.Equal(tied, (await OrderPageAsync(status)).Contains("class=\"yarn-bow\"", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("tr", "Bu ilmek kaçmış", "Aradığınız sayfayı bulamadık.")]
+    [InlineData("en", "We dropped a stitch", "find that page.")]
+    public async Task Missing_page_has_a_thread_that_is_a_plain_link_home(string lang, string heading, string message)
+    {
+        using var response = await factory.CreateBrowser().GetAsync($"/{lang}/no-such-page");
+        var html = System.Net.WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
+
+        Assert.Equal(System.Net.HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Contains($"<h1>{heading}</h1>", html, StringComparison.Ordinal);
+        Assert.Contains(message, html, StringComparison.Ordinal);
+        Assert.Contains($"<a class=\"ravel\" href=\"/{lang}\"", html, StringComparison.Ordinal);
+        Assert.Contains("js/ravel.js", html, StringComparison.Ordinal);
+        Assert.DoesNotContain(" style=\"", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Empty_cart_shows_the_yarn_ball_and_still_says_it_is_empty()
+    {
+        var html = await GetHtmlAsync(factory.CreateBrowser(), "/tr/cart");
+
+        Assert.Contains("yarn-roll__ball", html, StringComparison.Ordinal);
+        Assert.Contains("Sepetiniz henüz örülmedi", html, StringComparison.Ordinal);
+        Assert.Contains("Sepetiniz boş.", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Product_photo_carries_the_sewn_handmade_tag_and_home_sections_a_stitch_line()
+    {
+        var seed = await StorefrontSeed.ProductAsync(factory, featured: true);
+        var client = factory.CreateBrowser();
+
+        Assert.Contains("<span class=\"sewn-tag\">El yapımı</span>", await GetHtmlAsync(client, $"/tr/p/{seed.SlugTr}"), StringComparison.Ordinal);
+        Assert.Contains("class=\"stitch-line\" aria-hidden=\"true\"", await GetHtmlAsync(client, "/tr"), StringComparison.Ordinal);
+    }
+
     private async Task<string> OrderPageAsync(OrderStatus status)
     {
         var order = await OrderSeed.PlaceAsync(factory, DateTimeOffset.UtcNow, status, Currency.USD, new OrderSeed.LineSpec(null, "Scarf", 1, 20m));
