@@ -115,8 +115,8 @@ else
 {
     <section class="section mt-0" aria-labelledby="featured-title">
         <div class="container stack stack--lg">
-            @* Kaydıkça dikilen ayraç; sadece CSS (.stitch-line). *@
-            <div class="stitch-line" aria-hidden="true"></div>
+            @* Kaydıkça tığla örülen zincir (chain.js); diğer bölümlerde hazır örülmüş durur. *@
+            <div class="stitch-line" data-chain="live" aria-hidden="true"></div>
             <div class="section-head">
                 <h2 id="featured-title">@T["Home.Featured"]</h2>
                 <a class="link-arrow" asp-controller="Catalog" asp-action="All" asp-route-culture="@lang">@T["Nav.SeeAll"]</a>
@@ -156,7 +156,7 @@ else
     var bestsellers = shelf.Kind == HomeShelfKind.Bestsellers;
     <section class="section mt-0" aria-labelledby="shelf-title">
         <div class="container stack stack--lg">
-            <div class="stitch-line" aria-hidden="true"></div>
+            <div class="stitch-line" data-chain aria-hidden="true"></div>
             <div class="section-head">
                 <h2 id="shelf-title">@T[bestsellers ? "Home.Bestsellers" : "Home.NewArrivals"]</h2>
                 <a class="link-arrow" asp-controller="Catalog" asp-action="All" asp-route-culture="@lang" asp-route-sort="@(bestsellers ? null : "new")">@T["Nav.SeeAll"]</a>
@@ -176,7 +176,7 @@ else
     var summary = reviewHighlights.Summary;
     <section class="section mt-0" aria-labelledby="reviews-title">
         <div class="container stack stack--lg">
-            <div class="stitch-line" aria-hidden="true"></div>
+            <div class="stitch-line" data-chain aria-hidden="true"></div>
             <div class="section-head">
                 <div class="stack stack--sm">
                     <h2 id="reviews-title">@T["Home.ReviewsTitle"]</h2>
@@ -214,6 +214,7 @@ else
 <partial name="_HelpBand" model="await SiteContent.GetSiteInfoAsync(Context.RequestAborted)" />
 
 @section Scripts {
+    <script src="~/js/chain.js" asp-append-version="true" defer></script>
     @if (featured.Count > 1)
     {
         <script src="~/js/pompom.js" asp-append-version="true" defer></script>

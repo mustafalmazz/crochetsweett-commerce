@@ -106,7 +106,9 @@ public sealed class YarnTouchesTests(SiteFactory factory) : IClassFixture<SiteFa
         var client = factory.CreateBrowser();
 
         Assert.Contains("<span class=\"sewn-tag\">El yapımı</span>", await GetHtmlAsync(client, $"/tr/p/{seed.SlugTr}"), StringComparison.Ordinal);
-        Assert.Contains("class=\"stitch-line\" aria-hidden=\"true\"", await GetHtmlAsync(client, "/tr"), StringComparison.Ordinal);
+        var home = await GetHtmlAsync(client, "/tr");
+        Assert.Contains("class=\"stitch-line\" data-chain=\"live\" aria-hidden=\"true\"", home, StringComparison.Ordinal);
+        Assert.Contains("/js/chain.js", home, StringComparison.Ordinal);
     }
 
     private async Task<string> OrderPageAsync(OrderStatus status)

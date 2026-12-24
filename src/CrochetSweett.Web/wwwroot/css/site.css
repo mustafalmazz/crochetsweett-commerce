@@ -1821,8 +1821,10 @@
     .ravel__hint { font-size: var(--cs-fs-sm); font-weight: 600; transition: opacity 0.2s var(--cs-ease); }
     .ravel.is-pulled .ravel__hint { opacity: 0; }
 
-    /* Bölümler arasında, sayfa kaydıkça dikilen çizgi */
+    /* Bölümler arasındaki ayraç: chain.js örülmüş zinciri çizer; betik çalışmazsa düz dikiş çizgisi görünür */
     .stitch-line { position: relative; height: 14px; }
+    .stitch-line__canvas { position: absolute; top: -33px; left: 0; max-width: none; pointer-events: none; }
+    .stitch-line.is-chain::before { content: none; }
     .stitch-line::before {
         content: ""; position: absolute; inset: 6px 0 auto; height: 2px; border-radius: 2px;
         background: repeating-linear-gradient(90deg, var(--cs-berry) 0 12px, transparent 12px 20px); opacity: 0.55;
@@ -1845,19 +1847,4 @@
     @media (prefers-reduced-motion: reduce) {
         .yarn-roll__ball, .yarn-roll__thread, .yarn-bow__edge, .yarn-bow__yarn, .yarn-bow path.yarn-bow__twist, .yarn-bow__knot { animation: none; }
     }
-
-    /* Kaydırmaya bağlı dikiş: destekleyen tarayıcıda iğne çizgiyi dikerek ilerler; diğerlerinde çizgi hazır durur. */
-    @supports (animation-timeline: view()) {
-        @media (prefers-reduced-motion: no-preference) {
-            .stitch-line::before { animation: stitch-sew linear both; animation-timeline: --stitch; animation-range: entry 100% cover 55%; }
-            .stitch-line { view-timeline: --stitch block; }
-            .stitch-line::after {
-                content: ""; position: absolute; top: 0; left: 0; width: 34px; height: 14px; margin-left: -4px;
-                background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 14' fill='none' stroke='%231F2A44' stroke-linecap='round'%3E%3Cpath stroke-width='2.200' d='M9 7h23'/%3E%3Cpath stroke-width='1.600' d='M9 7C7 4.500 2 4.500 2 7s5 2.500 7 0Z'/%3E%3C/svg%3E") no-repeat;
-                animation: stitch-needle linear both; animation-timeline: --stitch; animation-range: entry 100% cover 55%;
-            }
-        }
-    }
-    @keyframes stitch-sew { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-    @keyframes stitch-needle { 0% { left: 0; opacity: 1; } 92% { opacity: 1; } 100% { left: calc(100% - 30px); opacity: 0; } }
 }

@@ -192,11 +192,16 @@
         draw();
         var energy = Math.abs(lastVx) + Math.abs(lastVy) + Math.abs(px[LINKS]) * 4 + Math.abs(spinV) * 6 + Math.abs(spin) * 6 + Math.abs(lag[0].vx) + Math.abs(lag[0].vy) + feed;
         calm = !drag && tug <= 0 && energy < 3 ? calm + 1 : 0;
-        if (calm > 12 || (!drag && window.scrollY > 900)) {
+        if (calm > 12 || (!drag && hidden())) {
             frame = 0;
             return;
         }
         frame = window.requestAnimationFrame(step);
+    }
+
+    // Ekrandan çıkan ponpon boşuna çizilmez; geri gelince kaydırma onu uyandırır.
+    function hidden() {
+        return canvas.getBoundingClientRect().bottom < 0;
     }
 
     function wake() {
@@ -707,7 +712,7 @@
     window.addEventListener('scroll', function () {
         var delta = window.scrollY - scrollY;
         scrollY = window.scrollY;
-        if (drag || still.matches || scrollY > 600) {
+        if (drag || still.matches || hidden()) {
             return;
         }
         kick(clamp(delta * 0.9, 34), clamp(-delta * 2.4, 120));
