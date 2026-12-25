@@ -1,0 +1,30 @@
+@model CrochetSweett.Web.Controllers.PlaceFieldModel
+@using CrochetSweett.Application.Shopping
+@using CrochetSweett.Web.Controllers
+@* Şehir: Türkiye'de il listesi (seçilince ilçe listesi yenilenir), diğer ülkelerde elle yazılır. *@
+@{
+    var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+    var error = ViewData.ModelState.TryGetValue("Form.City", out var entry) ? entry.Errors.FirstOrDefault()?.ErrorMessage : null;
+    var invalid = error is null ? null : " input-validation-error";
+}
+<div class="field field--float" id="city-field" hx-swap-oob="@(Model.OutOfBand ? "true" : null)">
+    @if (OrderFormRules.IsTurkey(Model.CountryCode))
+    {
+        var selected = TurkishProvinces.Find(Model.City)?.Name;
+        <select class="select@(invalid)" id="Form_City" name="Form.City" autocomplete="address-level1" required aria-describedby="city-error"
+                hx-get="@Url.Action("Districts", "Checkout", new { culture = lang })" hx-trigger="change"
+                hx-target="#region-field" hx-swap="outerHTML" hx-disabled-elt="#Form_Region">
+            <option value="">@T["Checkout.CityPrompt"]</option>
+            @foreach (var province in TurkishProvinces.All)
+            {
+                <option value="@province.Name" selected="@(province.Name == selected)">@province.Name</option>
+            }
+        </select>
+    }
+    else
+    {
+        <input class="input@(invalid)" id="Form_City" name="Form.City" value="@Model.City" placeholder=" " maxlength="100" autocomplete="address-level2" required aria-describedby="city-error" />
+    }
+    <label class="field__label" for="Form_City">@T["Checkout.City"]</label>
+    <span class="field__error" id="city-error" data-valmsg-for="Form.City">@error</span>
+</div>

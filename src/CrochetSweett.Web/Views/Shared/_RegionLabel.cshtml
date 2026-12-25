@@ -1,9 +1,0 @@
-@model CrochetSweett.Web.Controllers.RegionLabelModel
-@if (CrochetSweett.Web.Controllers.OrderFormRules.NeedsDistrict(Model.CountryCode))
-{
-    <label class="field__label" id="region-label" for="Form_Region" hx-swap-oob="@(Model.OutOfBand ? "true" : null)">@T["Checkout.District"]</label>
-}
-else
-{
-    <label class="field__label" id="region-label" for="Form_Region" hx-swap-oob="@(Model.OutOfBand ? "true" : null)">@T["Checkout.Region"] <span class="muted">(@T["Checkout.Optional"])</span></label>
-}

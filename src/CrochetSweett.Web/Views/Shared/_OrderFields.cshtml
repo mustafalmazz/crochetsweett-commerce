@@ -14,6 +14,7 @@
     var comparer = StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo(turkish ? "tr-TR" : "en-US"), ignoreCase: true);
     var countries = Countries.All.OrderBy(c => c.Name(turkish), comparer).ToList();
     var culture = System.Globalization.CultureInfo.CurrentCulture;
+    var place = new CrochetSweett.Web.Controllers.PlaceFieldModel(Model.CountryCode, Model.City, Model.Region, OutOfBand: false);
 
     // Onay metnindeki sözleşmeler yeni sekmede açılır (form doldurulurken sayfa kaybolmasın). Başlık kodlanır; resx metni bizim.
     string LegalLink(LegalDocumentKind kind)
@@ -47,7 +48,7 @@
     <div class="fields-pair fields-pair--wide">
         <div class="field field--float">
             <select class="select" asp-for="CountryCode" autocomplete="country" required
-                    hx-get="@ViewData["TotalsUrl"]" hx-trigger="change"
+                    hx-get="@ViewData["TotalsUrl"]" hx-trigger="change" hx-include="#place-kind"
                     hx-target="@ViewData["TotalsTarget"]" hx-swap="outerHTML">
                 <option value="">@T["Checkout.CountryPrompt"]</option>
                 @foreach (var country in countries)
@@ -82,16 +83,8 @@
         </div>
     </div>
     <div class="fields-pair">
-        <div class="field field--float">
-            <input class="input" asp-for="City" placeholder=" " autocomplete="address-level2" required />
-            <label class="field__label" asp-for="City">@T["Checkout.City"]</label>
-            <span class="field__error" asp-validation-for="City"></span>
-        </div>
-        <div class="field field--float">
-            <input class="input" asp-for="Region" placeholder=" " autocomplete="address-level1" />
-            <partial name="_RegionLabel" model="new CrochetSweett.Web.Controllers.RegionLabelModel(Model.CountryCode, OutOfBand: false)" />
-            <span class="field__error" asp-validation-for="Region"></span>
-        </div>
+        <partial name="_CityField" model="place" />
+        <partial name="_RegionField" model="place" />
     </div>
 </fieldset>
 

@@ -268,6 +268,38 @@
         });
     })();
 
+    // Ödeme formu: ülke değişince şehir ve eyalet alanı yazıdan listeye dönebilir. Tarayıcının doldurduğu ya da müşterinin
+    // yazdığı değer listede varsa seçili gelir.
+    (function () {
+        var typed = {};
+
+        function plain(text) {
+            return text.trim().replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        }
+
+        document.addEventListener('htmx:oobBeforeSwap', function (event) {
+            var field = event.detail.target;
+            if (field instanceof Element && (field.id === 'city-field' || field.id === 'region-field')) {
+                var input = field.querySelector('.input');
+                typed[field.id] = input ? input.value : '';
+            }
+        });
+        document.addEventListener('htmx:afterSettle', function () {
+            Object.keys(typed).forEach(function (id) {
+                var value = plain(typed[id]);
+                delete typed[id];
+                var select = document.querySelector('#' + id + ' .select');
+                var match = value && select && Array.prototype.find.call(select.options, function (option) {
+                    return option.value && (plain(option.value) === value || plain(option.text) === value);
+                });
+                if (match) {
+                    select.value = match.value;
+                    select.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
+        });
+    })();
+
     // Arama paneli (<dialog data-search>): başlıktaki büyüteç açar (JS yoksa arama sayfasına gider).
     (function () {
         var panel = document.querySelector('[data-search]');

@@ -41,11 +41,16 @@ public sealed class CheckoutController(
 
     /// <summary>Ülke değişince kargo ve toplamı yeniler (htmx).</summary>
     [HttpGet("totals")]
-    public async Task<IActionResult> Totals([FromQuery(Name = FormPrefix + "." + nameof(CheckoutForm.CountryCode))] string? countryCode, CancellationToken cancellationToken)
+    public async Task<IActionResult> Totals([FromQuery(Name = FormPrefix + "." + nameof(CheckoutForm.CountryCode))] string? countryCode, [FromQuery] string? place, CancellationToken cancellationToken)
     {
         var summary = await SummarizeAsync(countryCode, cancellationToken);
-        return PartialView("_OrderLive", new OrderLiveModel("_Totals", summary, summary.CountryCode, summary.Total, summary.ShipsToCountry, summary.Cart.Subtotal));
+        return PartialView("_OrderLive", new OrderLiveModel("_Totals", summary, summary.CountryCode, summary.Total, summary.ShipsToCountry, summary.Cart.Subtotal, place));
     }
+
+    /// <summary>Türkiye'de il seçilince o ilin ilçe listesi (htmx). Teklif sayfası da burayı kullanır.</summary>
+    [HttpGet("districts")]
+    public IActionResult Districts([FromQuery(Name = FormPrefix + "." + nameof(CheckoutForm.City))] string? city) =>
+        PartialView("_RegionField", new PlaceFieldModel("TR", city, null, OutOfBand: false));
 
     [HttpPost("")]
     public async Task<IActionResult> Index([Bind(Prefix = FormPrefix)] CheckoutForm form, CancellationToken cancellationToken)

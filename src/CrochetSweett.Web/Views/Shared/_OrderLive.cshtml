@@ -3,7 +3,14 @@
 @using CrochetSweett.Web.Pricing
 @* Ülke değişince dönen yanıt: toplamlar + sayfadaki ülkeye bağlı küçük parçalar (hx-swap-oob). *@
 <partial name="@Model.TotalsView" model="Model.Totals" />
-<partial name="_RegionLabel" model="new RegionLabelModel(Model.CountryCode, OutOfBand: true)" />
+@if (Model.CityChanges)
+{
+    <partial name="_CityField" model="new PlaceFieldModel(Model.CountryCode, null, null, OutOfBand: true)" />
+}
+@if (Model.RegionChanges)
+{
+    <partial name="_RegionField" model="new PlaceFieldModel(Model.CountryCode, null, null, OutOfBand: true)" />
+}
 <span id="pay-total" hx-swap-oob="true">@(Model.Total is { } total ? "· " + MoneyFormatter.Format(total) : null)</span>
 <span class="field__error" id="country-error" role="status" hx-swap-oob="true">@(Model.ShipsToCountry ? null : T["Checkout.NoShipping"].Value)</span>
 @if (Model.FoldSubtotal is { } subtotal)

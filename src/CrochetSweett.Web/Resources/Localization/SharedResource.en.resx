@@ -110,6 +110,11 @@
   <data name="Checkout.City" xml:space="preserve"><value>City</value></data>
   <data name="Checkout.District" xml:space="preserve"><value>District</value></data>
   <data name="Checkout.Region" xml:space="preserve"><value>State</value></data>
+  <data name="Checkout.CityPrompt" xml:space="preserve"><value>Select a city</value></data>
+  <data name="Checkout.DistrictPrompt" xml:space="preserve"><value>Select a district</value></data>
+  <data name="Checkout.DistrictWait" xml:space="preserve"><value>City first</value></data>
+  <data name="Checkout.Province" xml:space="preserve"><value>Province</value></data>
+  <data name="Checkout.StatePrompt" xml:space="preserve"><value>Select</value></data>
   <data name="Checkout.PostalCode" xml:space="preserve"><value>Postal code</value></data>
   <data name="Checkout.NoteAdd" xml:space="preserve"><value>Add an order note</value></data>
   <data name="Checkout.NoteTitle" xml:space="preserve"><value>Order note</value></data>
@@ -128,6 +133,7 @@
   <data name="Validation.Email" xml:space="preserve"><value>Please enter a valid email address.</value></data>
   <data name="Validation.TooLong" xml:space="preserve"><value>This is too long.</value></data>
   <data name="Validation.Phone" xml:space="preserve"><value>Please enter a valid phone number, with country code if outside Türkiye.</value></data>
+  <data name="Validation.FromList" xml:space="preserve"><value>Please choose from the list.</value></data>
   <data name="Validation.Country" xml:space="preserve"><value>Please select your country.</value></data>
   <data name="Validation.AcceptTerms" xml:space="preserve"><value>Please accept the agreements to continue.</value></data>
   <data name="Order.Title" xml:space="preserve"><value>Order {0}</value></data>

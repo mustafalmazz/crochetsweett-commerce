@@ -730,6 +730,8 @@
         background: var(--cs-white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2A44' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.8rem center / 18px;
     }
     .field--float .field__error:empty { display: none; }
+    .field--float .select { text-overflow: ellipsis; }
+    .field--float .select:disabled { opacity: 1; color: var(--cs-text-muted); background-color: var(--cs-linen); cursor: not-allowed; }
     .fields-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
     .fields-pair--first { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
 

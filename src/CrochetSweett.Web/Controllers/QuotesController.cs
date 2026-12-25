@@ -52,12 +52,13 @@ public sealed class QuotesController(
         string number,
         string? key,
         [FromQuery(Name = FormPrefix + "." + nameof(CheckoutForm.CountryCode))] string? countryCode,
+        [FromQuery] string? place,
         CancellationToken cancellationToken)
     {
         var totals = await quotes.TotalsAsync(number, key, countryCode, cancellationToken);
         return totals is null
             ? NotFound()
-            : PartialView("_OrderLive", new OrderLiveModel("_QuoteTotals", totals, totals.CountryCode, totals.Total, totals.ShipsToCountry, FoldSubtotal: null));
+            : PartialView("_OrderLive", new OrderLiveModel("_QuoteTotals", totals, totals.CountryCode, totals.Total, totals.ShipsToCountry, FoldSubtotal: null, place));
     }
 
     [HttpPost(EnPath)]

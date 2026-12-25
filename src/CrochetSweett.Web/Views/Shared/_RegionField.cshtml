@@ -1,0 +1,44 @@
+@model CrochetSweett.Web.Controllers.PlaceFieldModel
+@using CrochetSweett.Application.Shopping
+@using CrochetSweett.Web.Controllers
+@* Şehrin yanındaki alan: Türkiye'de seçilen ilin ilçeleri, ABD ve Kanada'da eyalet listesi, diğer ülkelerde isteğe bağlı yazı.
+   "place": formdaki alanların türü; ülke değişince sunucu alanları yenileyip yenilemeyeceğine buna bakarak karar verir. *@
+@{
+    var error = ViewData.ModelState.TryGetValue("Form.Region", out var entry) ? entry.Errors.FirstOrDefault()?.ErrorMessage : null;
+    var invalid = error is null ? null : " input-validation-error";
+    var states = CountryStates.For(Model.CountryCode);
+}
+<div class="field field--float" id="region-field" hx-swap-oob="@(Model.OutOfBand ? "true" : null)">
+    @if (OrderFormRules.IsTurkey(Model.CountryCode))
+    {
+        var province = TurkishProvinces.Find(Model.City);
+        var selected = province?.FindDistrict(Model.Region);
+        <select class="select@(invalid)" id="Form_Region" name="Form.Region" autocomplete="address-level2" required aria-describedby="region-error" disabled="@(province is null)">
+            <option value="">@T[province is null ? "Checkout.DistrictWait" : "Checkout.DistrictPrompt"]</option>
+            @foreach (var district in province?.Districts ?? [])
+            {
+                <option value="@district" selected="@(district == selected)">@district</option>
+            }
+        </select>
+        <label class="field__label" for="Form_Region">@T["Checkout.District"]</label>
+    }
+    else if (states.Count > 0)
+    {
+        var selected = CountryStates.Find(Model.CountryCode, Model.Region)?.Code;
+        <select class="select@(invalid)" id="Form_Region" name="Form.Region" autocomplete="address-level1" required aria-describedby="region-error">
+            <option value="">@T["Checkout.StatePrompt"]</option>
+            @foreach (var state in states)
+            {
+                <option value="@state.Code" selected="@(state.Code == selected)">@state.Name</option>
+            }
+        </select>
+        <label class="field__label" for="Form_Region">@T[Model.Kind == "CA" ? "Checkout.Province" : "Checkout.Region"]</label>
+    }
+    else
+    {
+        <input class="input@(invalid)" id="Form_Region" name="Form.Region" value="@Model.Region" placeholder=" " maxlength="100" autocomplete="address-level1" aria-describedby="region-error" />
+        <label class="field__label" for="Form_Region">@T["Checkout.Region"] <span class="muted">(@T["Checkout.Optional"])</span></label>
+    }
+    <span class="field__error" id="region-error" data-valmsg-for="Form.Region">@error</span>
+    <input type="hidden" id="place-kind" name="place" value="@Model.Kind" />
+</div>

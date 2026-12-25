@@ -78,38 +78,100 @@ public sealed partial class CheckoutTests(SiteFactory factory) : IClassFixture<S
 
     [Theory]
     [InlineData("TR", ">İlçe</label>", "· ₺2.300")]
+    [InlineData("US", ">Eyalet</label>", "· ₺")]
     [InlineData("DE", ">Eyalet <span", "· ₺")]
-    public async Task Changing_the_country_refreshes_the_region_label_and_the_amount_on_the_button(string country, string label, string amount)
+    public async Task Changing_the_country_refreshes_the_place_fields_and_the_amount_on_the_button(string country, string label, string amount)
     {
         var seed = await StorefrontSeed.ProductAsync(factory);
         var client = factory.CreateBrowser();
         await AddToCartAsync(client, seed);
 
-        var html = await GetHtmlAsync(client, $"/tr/checkout/totals?Form.CountryCode={country}");
+        var html = await GetHtmlAsync(client, $"/tr/checkout/totals?Form.CountryCode={country}&place={(country == "TR" ? "-" : "TR")}");
 
         Assert.Contains(label, html, StringComparison.Ordinal);
+        Assert.Contains("id=\"city-field\" hx-swap-oob=\"true\"", html, StringComparison.Ordinal);
+        Assert.Equal(country == "TR", html.Contains("<option value=\"İzmir\">", StringComparison.Ordinal));
         Assert.Contains("<span id=\"pay-total\" hx-swap-oob=\"true\">" + amount, html, StringComparison.Ordinal);
         Assert.Contains("<strong id=\"fold-total\" hx-swap-oob=\"true\">₺", html, StringComparison.Ordinal);
     }
 
     [Theory]
-    [InlineData("TR", HttpStatusCode.OK)]
-    [InlineData("DE", HttpStatusCode.Redirect)]
-    public async Task District_is_required_only_for_turkey(string country, HttpStatusCode expected)
+    [InlineData("FR", "-", false, false)] // Almanya → Fransa: yazılanlar durur
+    [InlineData("US", "-", false, true)] // şehir durur, eyalet listesi gelir
+    [InlineData("TR", "US", true, true)]
+    [InlineData("TR", "TR", false, false)]
+    public async Task Typed_places_are_kept_when_the_kind_of_field_does_not_change(string country, string place, bool city, bool region)
+    {
+        var seed = await StorefrontSeed.ProductAsync(factory);
+        var client = factory.CreateBrowser();
+        await AddToCartAsync(client, seed);
+
+        var html = await GetHtmlAsync(client, $"/en/checkout/totals?Form.CountryCode={country}&place={place}");
+
+        Assert.Equal(city, html.Contains("id=\"city-field\"", StringComparison.Ordinal));
+        Assert.Equal(region, html.Contains("id=\"region-field\"", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Choosing_a_province_lists_only_its_districts()
+    {
+        var client = factory.CreateBrowser();
+
+        var ankara = await GetHtmlAsync(client, "/tr/checkout/districts?Form.City=Ankara");
+        var none = await GetHtmlAsync(client, "/tr/checkout/districts?Form.City=");
+
+        Assert.Contains("<option value=\"Çankaya\">", ankara, StringComparison.Ordinal);
+        Assert.DoesNotContain("Kadıköy", ankara, StringComparison.Ordinal);
+        Assert.DoesNotContain(" disabled", ankara, StringComparison.Ordinal);
+        Assert.Contains(">Önce şehir<", none, StringComparison.Ordinal);
+        Assert.Contains(" disabled", none, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("TR", "İstanbul", " ", "This field is required")]
+    [InlineData("TR", "Ankara", "Kadıköy", "Please choose from the list")]
+    [InlineData("US", "Austin", " ", "This field is required")]
+    [InlineData("CA", "Toronto", "Texas", "Please choose from the list")]
+    public async Task District_or_state_must_come_from_the_list(string country, string city, string region, string message)
     {
         var seed = await StorefrontSeed.ProductAsync(factory);
         var client = factory.CreateBrowser();
         await AddToCartAsync(client, seed);
         var form = ValidForm(country);
-        form["Form.Region"] = " ";
+        form["Form.City"] = city;
+        form["Form.Region"] = region;
+
+        using var response = await PlaceAsync(client, form);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var html = await ReadHtmlAsync(response);
+        Assert.Matches("data-valmsg-for=\"Form.Region\"[^>]*>" + message, html);
+        Assert.Matches("(<option value=\"" + city + "\" selected|value=\"" + city + "\")", html); // girilen şehir korunur
+    }
+
+    [Theory]
+    [InlineData("TR", "Berlin", "Mitte", HttpStatusCode.OK)]
+    [InlineData("DE", "Berlin", " ", HttpStatusCode.Redirect)]
+    [InlineData("TR", "istanbul", "kadikoy", HttpStatusCode.Redirect)]
+    [InlineData("US", "Austin", "Texas", HttpStatusCode.Redirect)]
+    public async Task City_is_checked_against_the_list_only_for_turkey(string country, string city, string region, HttpStatusCode expected)
+    {
+        var seed = await StorefrontSeed.ProductAsync(factory);
+        var client = factory.CreateBrowser();
+        await AddToCartAsync(client, seed);
+        var form = ValidForm(country);
+        form["Form.Email"] = $"{Guid.NewGuid():N}@example.com";
+        form["Form.City"] = city;
+        form["Form.Region"] = region;
 
         using var response = await PlaceAsync(client, form);
 
         Assert.Equal(expected, response.StatusCode);
-        if (expected == HttpStatusCode.OK)
-        {
-            Assert.Matches("data-valmsg-for=\"Form.Region\"[^>]*>This field is required", await ReadHtmlAsync(response));
-        }
+        await using var scope = factory.Services.CreateAsyncScope();
+        var email = form["Form.Email"];
+        var address = (await scope.ServiceProvider.GetRequiredService<AppDbContext>().Orders.SingleOrDefaultAsync(o => o.Email == email))?.ShippingAddress;
+        var saved = address is null ? null : $"{address.City}/{address.Region}";
+        Assert.Equal(expected == HttpStatusCode.OK ? null : country switch { "TR" => "İstanbul/Kadıköy", "US" => "Austin/TX", _ => "Berlin/" }, saved);
     }
 
     [Fact]
@@ -276,8 +338,8 @@ public sealed partial class CheckoutTests(SiteFactory factory) : IClassFixture<S
         ["Form.CountryCode"] = country,
         ["Form.FullName"] = "Ada Lovelace",
         ["Form.Line1"] = "Baker Street 221b",
-        ["Form.City"] = "Berlin",
-        ["Form.Region"] = "Mitte",
+        ["Form.City"] = country == "TR" ? "İstanbul" : "Berlin",
+        ["Form.Region"] = country switch { "TR" => "Kadıköy", "US" => "NY", "CA" => "ON", _ => "Mitte" },
         ["Form.PostalCode"] = "10115",
         ["Form.Note"] = "Gift wrap please",
         ["Form.AcceptTerms"] = "true",
