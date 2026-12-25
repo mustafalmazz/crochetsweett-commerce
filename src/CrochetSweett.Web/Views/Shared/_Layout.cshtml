@@ -8,6 +8,7 @@
 @inject ICategoryCatalog Catalog
 @inject IAntiforgery Antiforgery
 @inject CrochetSweett.Application.Content.ISiteContentService SiteContent
+@inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider Files
 @{
     var lang = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     var otherLang = lang == SiteCultures.Turkish ? SiteCultures.English : SiteCultures.Turkish;
@@ -73,7 +74,8 @@
     <link rel="preload" href="~/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <script src="~/lib/htmx/htmx-2.0.11.min.js" asp-append-version="true" defer></script>
-    <script src="~/js/site.js" asp-append-version="true" defer></script>
+    @* Yün çizimleri (kargo çubuğu, boş sepet) her sayfada gerekmez: site.js bu adresleri yalnızca süs görünecekse yükler. *@
+    <script src="~/js/site.js" asp-append-version="true" defer data-yarn="@Files.AddFileVersionToPath(Context.Request.PathBase, Url.Content("~/js/yarn.js"))" data-yarn-art="@Files.AddFileVersionToPath(Context.Request.PathBase, Url.Content("~/js/yarn-art.js"))"></script>
     <script src="~/lib/alpinejs-csp/alpine-csp-3.17.6.min.js" asp-append-version="true" defer></script>
 </head>
 <body>

@@ -1,10 +1,16 @@
-// Ortak yün: ana sayfadaki zincir (chain.js) ve sipariş takibindeki örgü (knit.js) aynı ipten çizilir.
+// Ortak yün: ana sayfadaki zincir (chain.js), sipariş takibi (knit.js), fiyonk, kargo çubuğu ve boş sepetteki yumak
+// (yarn-art.js) aynı ipten çizilir.
 // Lifler tek tek çizilip dokuya dönüştürülür; ek kütüphane ve resim dosyası yok.
 (function () {
     'use strict';
 
     var TAU = Math.PI * 2;
     var ROSE = ['#6A3148', '#7C3B54', '#8E4861', '#9F566F', '#AF667E', '#BD788E', '#CA8C9F', '#D7A2B1', '#E4BAC6']; // ponponla aynı yün (pompom.js)
+    var MUSTARD = ['#6B4319', '#83561F', '#9A692A', '#B07D38', '#C29049', '#D1A25D', '#DDB475', '#E7C68F', '#F0D8AE'];
+    var SAGE = ['#2F4436', '#3D5545', '#4C6755', '#5C7965', '#6D8B76', '#7F9C88', '#93AE9B', '#A9C0B0', '#C2D3C6'];
+    var NAVY = ['#172039', '#212C4A', '#2D3A5C', '#3A496E', '#495980', '#5B6B92', '#7080A5', '#8A98B8', '#AAB5CD'];
+    var KINDS = 3;                 // kumaşta sıralar birbirinin aynısı olmasın diye ilmek çeşidi
+    var STRIP = 120, STRIP_H = 10; // düz ip dokusu
 
     function smooth(t) {
         t = Math.max(0, Math.min(1, t));
@@ -22,6 +28,23 @@
         return g;
     }
 
+    // Sayfaya konacak tuval; boyu CSS pikseliyle verilir.
+    function canvas(width, height, scale, name) {
+        var c = document.createElement('canvas');
+        c.width = Math.round(width * scale);
+        c.height = Math.round(height * scale);
+        c.style.width = width + 'px';
+        c.style.height = height + 'px';
+        c.className = name;
+        return c;
+    }
+
+    function put(parent, child, left, top) {
+        child.style.left = left + 'px';
+        child.style.top = top + 'px';
+        parent.appendChild(child);
+    }
+
     // İlmek: dar ucu bir önceki ilmeğin içinden çıkar, iki kolu açılıp sağda yuvarlak bir başta birleşir.
     function loop(length, radius, open) {
         return function (t) {
@@ -32,8 +55,9 @@
     }
 
     // Yumak: üst üste sarılmış ip katları. Işık sol üstten gelir.
-    function ball(wool, radius, detail) {
-        var size = radius * 2 + 8, g = sheet(size, size, detail), thick = Math.max(1.5, radius * 0.1);
+    // bare: gölgesiz döner; dönen yumakta ışık yerinde kalsın diye ayrı katmanda durur (sphere).
+    function ball(wool, radius, detail, bare) {
+        var size = radius * 2 + 8, g = sheet(size, size, detail), thick = Math.min(2.1, Math.max(1.5, radius * 0.1));
         g.translate(size / 2, size / 2);
         g.save();
         g.beginPath();
@@ -67,12 +91,11 @@
         }
 
         // Küre gölgesi: yalnızca ipin üstüne
-        g.globalCompositeOperation = 'source-atop';
-        var light = g.createRadialGradient(-radius * 0.38, -radius * 0.42, radius * 0.1, 0, 0, radius * 1.05);
-        [[0, 'rgba(255,246,238,0.26)'], [0.42, 'rgba(255,246,238,0)'], [0.72, 'rgba(38,18,32,0.12)'], [1, 'rgba(38,18,32,0.5)']].forEach(function (stop) { light.addColorStop(stop[0], stop[1]); });
-        g.fillStyle = light;
-        g.fillRect(-size / 2, -size / 2, size, size);
-        g.globalCompositeOperation = 'source-over';
+        if (!bare) {
+            g.globalCompositeOperation = 'source-atop';
+            lit(g, radius, size);
+            g.globalCompositeOperation = 'source-over';
+        }
         // Kenardan taşan kısa tüyler
         for (var i = 0; i < radius * 2.2; i++) {
             var a = wool.random() * TAU, far = radius + wool.random() * 1.8, lean = a + (wool.random() - 0.5) * 0.25;
@@ -86,6 +109,128 @@
         }
         g.globalAlpha = 1;
         return g.canvas;
+    }
+
+    function lit(g, radius, size) {
+        var light = g.createRadialGradient(-radius * 0.38, -radius * 0.42, radius * 0.1, 0, 0, radius * 1.05);
+        [[0, 'rgba(255,246,238,0.26)'], [0.42, 'rgba(255,246,238,0)'], [0.72, 'rgba(38,18,32,0.12)'], [1, 'rgba(38,18,32,0.5)']].forEach(function (stop) { light.addColorStop(stop[0], stop[1]); });
+        g.fillStyle = light;
+        g.fillRect(-size / 2, -size / 2, size, size);
+    }
+
+    // Dönen yumağın üstünde sabit duran ışık.
+    function sphere(radius, detail) {
+        var size = radius * 2 + 8, g = sheet(size, size, detail);
+        g.translate(size / 2, size / 2);
+        g.beginPath();
+        g.arc(0, 0, radius, 0, TAU);
+        g.clip();
+        lit(g, radius, size);
+        return g.canvas;
+    }
+
+    // Yumağın yere düşen gölgesi (ctx.filter Safari'de yok; yumuşaklık renk geçişiyle verilir).
+    function ground(radius, scale, name) {
+        var width = radius * 2.6, c = canvas(width, 12, scale, name), g = c.getContext('2d');
+        g.scale(scale, scale);
+        g.translate(width / 2, 6);
+        g.scale(width / 12, 1);
+        var soft = g.createRadialGradient(0, 0, 0, 0, 0, 6);
+        [[0, 'rgba(58,32,48,0.3)'], [0.45, 'rgba(58,32,48,0.2)'], [0.75, 'rgba(58,32,48,0.06)'], [1, 'rgba(58,32,48,0)']].forEach(function (stop) { soft.addColorStop(stop[0], stop[1]); });
+        g.fillStyle = soft;
+        g.fillRect(-6, -6, 12, 12);
+        return c;
+    }
+
+    // Bir rengin ilmek dokusu: her çeşit alt alta.
+    function stitches(wool, long, thick, wale, detail) {
+        var cell = wale + 8, g = sheet(long + 12, cell * KINDS, detail);
+        for (var kind = 0; kind < KINDS; kind++) {
+            var path = loop(long, thick, wale / 2 - thick - 0.45 + (wool.random() - 0.5) * 0.3);
+            g.save();
+            g.translate(4, (kind + 0.5) * cell);
+            g.save();
+            g.shadowColor = 'rgba(20,10,20,0.6)';
+            g.shadowBlur = 2 * detail;
+            g.shadowOffsetX = 0.3 * detail;
+            g.shadowOffsetY = 0.7 * detail;
+            g.strokeStyle = wool.shade(0.1);
+            g.lineWidth = thick * 1.9;
+            g.beginPath();
+            for (var s = 0; s <= 60; s++) { var q = path(s / 60); g.lineTo(q.x, q.y); }
+            g.stroke();
+            g.restore();
+            wool.rope(g, path, long * 2.2857, thick, { pitch: thick * 7.4 / 2.05, phase: wool.random() * 6.28, fluff: 0.3, light: shadeAtBase });
+            g.restore();
+        }
+        return { image: g.canvas, cell: cell };
+    }
+
+    // İlmeğin dibi, içinden çıktığı ilmeğin gölgesinde kalır.
+    function shadeAtBase(t) {
+        var u = 1 - Math.abs(t - 0.5) * 2;
+        return u < 0.34 ? (u - 0.34) * 0.95 + 0.06 : 0.06;
+    }
+
+    // Örülmüş kumaş. o: count ve wales (ilmek ve sıra sayısı), pitch ve wale (aralıkları), long ve thick (ilmeğin boyu, ipin
+    // yarıçapı), room (çevrede gölge ve tüy payı), index (0 başlangıç kenarı; diğerleri önceki rengin içinden çıkar),
+    // joined (ucuna yeni renk eklenecek mi), scale, detail, name.
+    function fabric(wool, o) {
+        var height = o.wales * o.wale, look = stitches(wool, o.long, o.thick, o.wale, o.detail), reach = (o.count - 1) * o.pitch + o.long;
+        var c = canvas(reach + o.room * 2, height + o.room * 2, o.scale, o.name), g = c.getContext('2d');
+        g.scale(o.scale, o.scale);
+        g.translate(o.room, o.room);
+
+        // Zemine düşen yumuşak gölge ve ilmeklerin arasından görünen koyu iç
+        g.save();
+        g.shadowColor = 'rgba(58,32,48,0.3)';
+        g.shadowBlur = o.room / 2 * o.scale;
+        g.shadowOffsetY = o.room / 4 * o.scale;
+        g.fillStyle = wool.shade(0.06);
+        // Yeni renk, önceki rengin son ilmeklerinin içinden çıkar: koyu iç onların üstünü örtmesin.
+        var inner = o.index === 0 ? 2 : o.long - o.pitch + 1;
+        g.fillRect(inner, 2.5, reach - inner - (o.joined ? 1.5 : o.thick * 2), height - 5);
+        g.restore();
+
+        for (var i = 0; i < o.count; i++) {
+            for (var w = 0; w < o.wales; w++) {
+                var n = i * 5 + w * 3, x = i * o.pitch, y = (w + 0.5) * o.wale;
+                g.save();
+                g.translate(x + Math.sin(n * 2.3) * 0.35, y + Math.sin(i * 0.8 + o.index) * 0.35 + Math.sin(n * 5.1) * 0.25);
+                g.rotate(Math.sin(n * 12.9) * 0.035);
+                g.drawImage(look.image, 0, (n + w) % KINDS * look.cell * o.detail, look.image.width, look.cell * o.detail, -4, -look.cell / 2, look.image.width / o.detail, look.cell);
+                g.restore();
+            }
+        }
+        if (o.index === 0) { // başlangıç kenarı: ilk sıranın ipi
+            wool.rope(g, function (t) { return { x: 2.4 + Math.sin(t * o.wales * TAU) * 0.7, y: 1.5 + t * (height - 3) }; }, height, o.thick, { pitch: o.thick * 7.4 / 2.05, fluff: 0.5 });
+        }
+        // Işık üstten: kumaş hafif kabarık dursun
+        var light = g.createLinearGradient(0, 0, 0, height);
+        [[0, 'rgba(255,248,240,0.12)'], [0.4, 'rgba(255,248,240,0)'], [0.65, 'rgba(30,14,26,0)'], [1, 'rgba(30,14,26,0.2)']].forEach(function (stop) { light.addColorStop(stop[0], stop[1]); });
+        g.globalCompositeOperation = 'source-atop';
+        g.fillStyle = light;
+        g.fillRect(-o.room, -2, reach + o.room * 2, height + 4);
+        return c;
+    }
+
+    // Yatay uzanan ip: level(x) her noktadaki yüksekliktir. from negatif olabilir (ör. kumaşın altında kalan kısım).
+    // drop: gölgenin ipten uzaklığı (yarıçapın katı); yerde yatan ipte küçüktür.
+    function thread(wool, o) {
+        var strip = sheet(STRIP, STRIP_H, o.detail);
+        wool.rope(strip, function (t) { return { x: t * (STRIP + 12) - 6, y: STRIP_H / 2 }; }, STRIP + 12, o.thick, { pitch: o.thick * 6.4 / 1.75, fluff: 0.6 });
+        var c = canvas(o.to - o.from, o.height, o.scale, o.name), g = c.getContext('2d'), slice = 1 / o.scale;
+        g.scale(o.scale, o.scale);
+        g.translate(-o.from, 0);
+        g.strokeStyle = 'rgba(58,32,48,0.1)';
+        g.lineWidth = o.thick * 1.943;
+        g.beginPath();
+        for (var x = o.from; x <= o.to; x += 4) { g.lineTo(x, o.level(x) + o.thick * (o.drop || 1.486)); }
+        g.stroke();
+        for (x = o.from; x < o.to; x += slice) {
+            g.drawImage(strip.canvas, (x - o.from) % (STRIP - 2) * o.detail, 0, slice * o.detail, strip.canvas.height, x, o.level(x) - STRIP_H / 2, slice, STRIP_H);
+        }
+        return c;
     }
 
     // Bir renkteki yün. tones: en koyudan en açığa renkler. Rastgelelik tohumlu: her açılışta aynı görünür.
@@ -208,5 +353,9 @@
         return g.canvas;
     }
 
-    window.csYarn = { ROSE: ROSE, wool: wool, sheet: sheet, loop: loop, ball: ball, hook: hook, smooth: smooth };
+    window.csYarn = {
+        ROSE: ROSE, MUSTARD: MUSTARD, SAGE: SAGE, NAVY: NAVY,
+        wool: wool, sheet: sheet, canvas: canvas, put: put, smooth: smooth,
+        loop: loop, fabric: fabric, thread: thread, ball: ball, sphere: sphere, ground: ground, hook: hook
+    };
 }());

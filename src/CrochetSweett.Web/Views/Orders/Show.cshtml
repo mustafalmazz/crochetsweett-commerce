@@ -282,5 +282,9 @@
     @section Scripts {
         <script src="~/js/yarn.js" asp-append-version="true" defer></script>
         <script src="~/js/knit.js" asp-append-version="true" defer></script>
+        @if (Model.Status == OrderStatus.Paid)
+        {
+            <script src="~/js/yarn-art.js" asp-append-version="true" defer></script>
+        }
     }
 }

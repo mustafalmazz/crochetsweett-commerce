@@ -1861,7 +1861,8 @@
 
     /* Sipariş onayı: ipten fiyonk */
     .order-head { display: flex; align-items: center; justify-content: space-between; gap: var(--cs-space-5); }
-    .yarn-bow { flex: none; width: clamp(112px, 18vw, 200px); height: auto; overflow: visible; }
+    .yarn-bow { position: relative; display: block; flex: none; width: clamp(112px, 18vw, 200px); aspect-ratio: 200 / 128; }
+    .yarn-bow svg { display: block; width: 100%; height: auto; overflow: visible; }
     .yarn-bow__edge { stroke: var(--cs-berry-deep); stroke-width: 10; }
     .yarn-bow__yarn { stroke: var(--cs-berry); stroke-width: 7; }
     .yarn-bow__twist { stroke: #E58BAF; stroke-width: 1.8; stroke-dasharray: 4 6; }
@@ -1876,6 +1877,20 @@
     @keyframes yarn-knot { from { transform: scale(0); } 65% { transform: scale(1.18); } to { transform: none; } }
     /* Fiyonk bağlanırken takip atkısı beklesin: aynı anda tek hareket. */
     .order-head:has(.yarn-bow) ~ .knit .knit__wool, .order-head:has(.yarn-bow) ~ .knit :is(.knit__hook, .knit__tool) { animation-delay: 1.7s; }
+
+    /* yarn-art.js çalışınca: fiyonk, çubuk ve yumak tuvale yünle çizilir (yarn.js); SVG'ler yedek kalır. */
+    :is(.yarn-bow, .knit-bar, .yarn-roll) canvas { position: absolute; max-width: none; pointer-events: none; }
+    :is(.yarn-bow, .knit-bar, .yarn-roll).is-yarn > svg, .knit-bar.is-yarn .knit-bar__track::before { display: none; }
+    .knit-bar.is-yarn .knit-bar__wool { border-radius: 0; background: none; clip-path: inset(-6px -2px -6px -6px); }
+    .knit-bar__thread { left: 0; top: 0; }
+    .yarn-roll__body { position: absolute; width: 68px; height: 72px; animation: yarn-roll-on 1.5s cubic-bezier(0.2, 0.6, 0.25, 1) both; }
+    .yarn-roll__spin { animation: yarn-spin 1.5s cubic-bezier(0.2, 0.6, 0.25, 1) both; }
+    .yarn-roll__rope { animation: yarn-follow 1.5s cubic-bezier(0.2, 0.6, 0.25, 1) both; }
+    .yarn-roll.is-settled :is(.yarn-roll__body, .yarn-roll__spin, .yarn-roll__rope) { animation: none; }
+    /* 190 px yol ÷ 30 px yarıçap = 363°: yumak kaymadan yuvarlanır, ip tam altından çıkar. */
+    @keyframes yarn-roll-on { from { transform: translateX(-190px); } to { transform: none; } }
+    @keyframes yarn-spin { from { transform: rotate(-363deg); } to { transform: none; } }
+    @keyframes yarn-follow { from { clip-path: inset(0 190px 0 0); } to { clip-path: inset(0); } }
 
     /* 404: ipi çekince sökülen örgü */
     .ravel { position: relative; display: grid; justify-items: center; gap: var(--cs-space-2); justify-self: center; color: var(--cs-ink); text-decoration: none; border-radius: var(--cs-radius-lg); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
@@ -1918,6 +1933,6 @@
     @media (max-width: 860px) { .sewn-tag { left: 0; top: var(--cs-space-4); } }
 
     @media (prefers-reduced-motion: reduce) {
-        .yarn-roll__ball, .yarn-roll__thread, .yarn-bow__edge, .yarn-bow__yarn, .yarn-bow path.yarn-bow__twist, .yarn-bow__knot { animation: none; }
+        .yarn-roll__ball, .yarn-roll__thread, .yarn-roll__body, .yarn-roll__spin, .yarn-roll__rope, .yarn-bow__edge, .yarn-bow__yarn, .yarn-bow path.yarn-bow__twist, .yarn-bow__knot { animation: none; }
     }
 }

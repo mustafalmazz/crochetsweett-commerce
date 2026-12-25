@@ -70,7 +70,10 @@ public sealed class YarnTouchesTests(SiteFactory factory) : IClassFixture<SiteFa
     [InlineData(OrderStatus.Cancelled, false)]
     public async Task Bow_is_tied_only_on_a_freshly_paid_order(OrderStatus status, bool tied)
     {
-        Assert.Equal(tied, (await OrderPageAsync(status)).Contains("class=\"yarn-bow\"", StringComparison.Ordinal));
+        var html = await OrderPageAsync(status);
+
+        Assert.Equal(tied, html.Contains("class=\"yarn-bow\"", StringComparison.Ordinal));
+        Assert.Equal(tied, html.Contains("<script src=\"/js/yarn-art.js?v=", StringComparison.Ordinal)); // fiyonku yünle çizen betik
     }
 
     [Theory]
@@ -95,6 +98,9 @@ public sealed class YarnTouchesTests(SiteFactory factory) : IClassFixture<SiteFa
         var html = await GetHtmlAsync(factory.CreateBrowser(), "/tr/cart");
 
         Assert.Contains("yarn-roll__ball", html, StringComparison.Ordinal);
+        // Yün çizimlerini site.js gerektiğinde yükler; adresleri sürümlü olmalı ki güncellenince tarayıcıda eskisi kalmasın.
+        Assert.Contains("data-yarn=\"/js/yarn.js?v=", html, StringComparison.Ordinal);
+        Assert.Contains("data-yarn-art=\"/js/yarn-art.js?v=", html, StringComparison.Ordinal);
         Assert.Contains("Sepetiniz henüz örülmedi", html, StringComparison.Ordinal);
         Assert.Contains("Sepetiniz boş.", html, StringComparison.Ordinal);
     }

@@ -521,6 +521,7 @@
         var now = last;
         bars.forEach(function (bar) {
             bar.setAttribute('data-knit-seen', '');
+            bar.setAttribute('data-knit-from', String(last)); // yarn-art.js: örgü uzuyor mu, sökülüyor mu
             now = Number(bar.getAttribute('data-knit-bar'));
             var wool = bar.querySelector('.knit-bar__wool');
             if (now === last || !wool.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -533,6 +534,23 @@
     }
     knitBars();
     document.addEventListener('htmx:afterSettle', knitBars);
+
+    // Kargo çubuğu ya da boş sepet göründüğünde yün çizimleri bir kez yüklenir; yüklenmezse düz çizimler kalır.
+    var self = document.currentScript, yarnAsked = false;
+    function yarnArt() {
+        if (yarnAsked || !self || !document.querySelector('.knit-bar, .yarn-roll')) {
+            return;
+        }
+        yarnAsked = true;
+        [self.getAttribute('data-yarn'), self.getAttribute('data-yarn-art')].forEach(function (src) {
+            var script = document.createElement('script');
+            script.src = src;
+            script.async = false; // sırayla çalışsınlar
+            document.head.appendChild(script);
+        });
+    }
+    yarnArt();
+    document.addEventListener('htmx:afterSettle', yarnArt);
 
     // Ürün galerisi: küçük resimler şeridi kaydırır (adres ve geçmiş değişmez), görünen fotoğrafın küçüğü işaretlenir,
     // fareyle üzerine gelince fotoğraf imlecin olduğu yerden yakınlaşır.
