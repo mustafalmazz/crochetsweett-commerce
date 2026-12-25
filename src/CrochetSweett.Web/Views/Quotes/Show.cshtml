@@ -59,7 +59,7 @@ else
                 <p class="alert alert--error" role="alert">@T["Checkout.FixErrors"]</p>
             }
 
-            <div class="cart-layout checkout-layout">
+            <div class="cart-layout checkout-layout checkout-wrap">
                 <form class="stack stack--lg checkout-form" method="post" action="@formAction" novalidate>
                     @Html.AntiForgeryToken()
                     <p class="muted">@T["Quote.FormIntro"]</p>
@@ -70,7 +70,7 @@ else
                     <partial name="_OrderFields" for="Form" />
 
                     <div class="stack stack--sm">
-                        <button type="submit" class="btn btn--primary btn--lg btn--block">@T["Quote.Pay"]</button>
+                        <button type="submit" class="btn btn--primary btn--lg btn--block">@T["Quote.Pay"] <span id="pay-total">@(Model.Totals.Total is { } due ? "· " + MoneyFormatter.Format(due) : null)</span></button>
                         <p class="small muted">@T["Checkout.CardNote"]</p>
                     </div>
                 </form>

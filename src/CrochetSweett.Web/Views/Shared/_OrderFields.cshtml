@@ -24,80 +24,89 @@
     }
 }
 
+@* Etiket kutunun içinde durur; alan dolunca ya da seçilince küçülüp üste çıkar (.field--float, sadece CSS: placeholder=" " bunun için). *@
 <fieldset class="stack">
-    <legend class="h3">@T["Checkout.Contact"]</legend>
-    <div class="field">
-        <label class="field__label" asp-for="Email">@T["Checkout.Email"]</label>
-        <input class="input" asp-for="Email" type="email" autocomplete="email" required />
-        <span class="field__hint">@T["Checkout.EmailHint"]</span>
-        <span class="field__error" asp-validation-for="Email"></span>
-    </div>
-    <div class="field">
-        <label class="field__label" asp-for="Phone">@T["Checkout.Phone"]</label>
-        <input class="input" asp-for="Phone" type="tel" autocomplete="tel" required />
-        <span class="field__hint">@T["Checkout.PhoneHint"]</span>
-        <span class="field__error" asp-validation-for="Phone"></span>
+    <legend>@T["Checkout.Contact"]</legend>
+    <div class="fields-pair fields-pair--wide">
+        <div class="field field--float">
+            <input class="input" asp-for="Email" placeholder=" " type="email" autocomplete="email" required />
+            <label class="field__label" asp-for="Email">@T["Checkout.Email"]</label>
+            <span class="field__hint">@T["Checkout.EmailHint"]</span>
+            <span class="field__error" asp-validation-for="Email"></span>
+        </div>
+        <div class="field field--float">
+            <input class="input" asp-for="Phone" placeholder=" " type="tel" autocomplete="tel" required />
+            <label class="field__label" asp-for="Phone">@T["Checkout.Phone"]</label>
+            <span class="field__error" asp-validation-for="Phone"></span>
+        </div>
     </div>
 </fieldset>
 
 <fieldset class="stack">
-    <legend class="h3">@T["Checkout.Address"]</legend>
-    <div class="field">
-        <label class="field__label" asp-for="CountryCode">@T["Checkout.Country"]</label>
-        <select class="select" asp-for="CountryCode" autocomplete="country" required
-                hx-get="@ViewData["TotalsUrl"]" hx-trigger="change"
-                hx-target="@ViewData["TotalsTarget"]" hx-swap="outerHTML">
-            <option value="">@T["Checkout.CountryPrompt"]</option>
-            @foreach (var country in countries)
-            {
-                <option value="@country.Code">@country.Name(turkish)</option>
-            }
-        </select>
-        <span class="field__error" asp-validation-for="CountryCode"></span>
+    <legend>@T["Checkout.Address"]</legend>
+    <div class="fields-pair fields-pair--wide">
+        <div class="field field--float">
+            <select class="select" asp-for="CountryCode" autocomplete="country" required
+                    hx-get="@ViewData["TotalsUrl"]" hx-trigger="change"
+                    hx-target="@ViewData["TotalsTarget"]" hx-swap="outerHTML">
+                <option value="">@T["Checkout.CountryPrompt"]</option>
+                @foreach (var country in countries)
+                {
+                    <option value="@country.Code">@country.Name(turkish)</option>
+                }
+            </select>
+            <label class="field__label" asp-for="CountryCode">@T["Checkout.Country"]</label>
+            <span class="field__error" id="country-error" role="status" asp-validation-for="CountryCode"></span>
+        </div>
+        <div class="field field--float">
+            <input class="input" asp-for="FullName" placeholder=" " autocomplete="name" required />
+            <label class="field__label" asp-for="FullName">@T["Checkout.FullName"]</label>
+            <span class="field__error" asp-validation-for="FullName"></span>
+        </div>
     </div>
-    <div class="field">
-        <label class="field__label" asp-for="FullName">@T["Checkout.FullName"]</label>
-        <input class="input" asp-for="FullName" autocomplete="name" required />
-        <span class="field__error" asp-validation-for="FullName"></span>
-    </div>
-    <div class="field">
+    <div class="field field--float">
+        <input class="input" asp-for="Line1" placeholder=" " autocomplete="address-line1" required />
         <label class="field__label" asp-for="Line1">@T["Checkout.Line1"]</label>
-        <input class="input" asp-for="Line1" autocomplete="address-line1" required />
         <span class="field__error" asp-validation-for="Line1"></span>
     </div>
-    <div class="field">
-        <label class="field__label" asp-for="Line2">@T["Checkout.Line2"] <span class="muted">(@T["Checkout.Optional"])</span></label>
-        <input class="input" asp-for="Line2" autocomplete="address-line2" />
-        <span class="field__error" asp-validation-for="Line2"></span>
-    </div>
-    <div class="fields-row">
-        <div class="field">
-            <label class="field__label" asp-for="City">@T["Checkout.City"]</label>
-            <input class="input" asp-for="City" autocomplete="address-level2" required />
-            <span class="field__error" asp-validation-for="City"></span>
+    <div class="fields-pair fields-pair--first">
+        <div class="field field--float">
+            <input class="input" asp-for="Line2" placeholder=" " autocomplete="address-line2" />
+            <label class="field__label" asp-for="Line2">@T["Checkout.Line2"] <span class="muted">(@T["Checkout.Optional"])</span></label>
+            <span class="field__error" asp-validation-for="Line2"></span>
         </div>
-        <div class="field">
-            <label class="field__label" asp-for="Region">@T["Checkout.Region"] <span class="muted">(@T["Checkout.Optional"])</span></label>
-            <input class="input" asp-for="Region" autocomplete="address-level1" />
-            <span class="field__error" asp-validation-for="Region"></span>
-        </div>
-        <div class="field">
+        <div class="field field--float">
+            <input class="input" asp-for="PostalCode" placeholder=" " autocomplete="postal-code" />
             <label class="field__label" asp-for="PostalCode">@T["Checkout.PostalCode"]</label>
-            <input class="input" asp-for="PostalCode" autocomplete="postal-code" />
             <span class="field__error" asp-validation-for="PostalCode"></span>
         </div>
     </div>
+    <div class="fields-pair">
+        <div class="field field--float">
+            <input class="input" asp-for="City" placeholder=" " autocomplete="address-level2" required />
+            <label class="field__label" asp-for="City">@T["Checkout.City"]</label>
+            <span class="field__error" asp-validation-for="City"></span>
+        </div>
+        <div class="field field--float">
+            <input class="input" asp-for="Region" placeholder=" " autocomplete="address-level1" />
+            <partial name="_RegionLabel" model="new CrochetSweett.Web.Controllers.RegionLabelModel(Model.CountryCode, OutOfBand: false)" />
+            <span class="field__error" asp-validation-for="Region"></span>
+        </div>
+    </div>
 </fieldset>
 
-<fieldset class="stack">
-    <legend class="h3">@T["Checkout.NoteTitle"] <span class="muted small">(@T["Checkout.Optional"])</span></legend>
+@{
+    var noteOpen = !string.IsNullOrWhiteSpace(Model.Note);
+}
+<details class="note-fold" open="@noteOpen">
+    <summary>@T["Checkout.NoteAdd"]</summary>
     <div class="field">
         <label class="visually-hidden" asp-for="Note">@T["Checkout.NoteTitle"]</label>
         <textarea class="textarea" asp-for="Note" maxlength="500" rows="3"></textarea>
         <span class="field__hint">@T["Checkout.NoteHint"]</span>
         <span class="field__error" asp-validation-for="Note"></span>
     </div>
-</fieldset>
+</details>
 
 <div class="stack stack--sm">
     <label class="check check--top">

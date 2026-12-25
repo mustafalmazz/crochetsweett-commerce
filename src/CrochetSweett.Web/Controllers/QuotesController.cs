@@ -55,7 +55,9 @@ public sealed class QuotesController(
         CancellationToken cancellationToken)
     {
         var totals = await quotes.TotalsAsync(number, key, countryCode, cancellationToken);
-        return totals is null ? NotFound() : PartialView("_QuoteTotals", totals);
+        return totals is null
+            ? NotFound()
+            : PartialView("_OrderLive", new OrderLiveModel("_QuoteTotals", totals, totals.CountryCode, totals.Total, totals.ShipsToCountry, FoldSubtotal: null));
     }
 
     [HttpPost(EnPath)]
@@ -74,10 +76,7 @@ public sealed class QuotesController(
             return await PageAsync(quote, form, key!, cancellationToken);
         }
 
-        if (ModelState.IsValid && Countries.Find(form.CountryCode) is null)
-        {
-            ModelState.AddModelError(FormPrefix + "." + nameof(CheckoutForm.CountryCode), T("Validation.Country"));
-        }
+        OrderFormRules.Check(form, FormPrefix, ModelState, localizer);
 
         if (!ModelState.IsValid)
         {

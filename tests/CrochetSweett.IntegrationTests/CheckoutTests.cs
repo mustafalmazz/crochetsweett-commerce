@@ -76,6 +76,42 @@ public sealed partial class CheckoutTests(SiteFactory factory) : IClassFixture<S
         Assert.Matches($@"Total</dt>\s*<dd>\{total}</dd>", html);
     }
 
+    [Theory]
+    [InlineData("TR", ">İlçe</label>", "· ₺2.300")]
+    [InlineData("DE", ">Eyalet <span", "· ₺")]
+    public async Task Changing_the_country_refreshes_the_region_label_and_the_amount_on_the_button(string country, string label, string amount)
+    {
+        var seed = await StorefrontSeed.ProductAsync(factory);
+        var client = factory.CreateBrowser();
+        await AddToCartAsync(client, seed);
+
+        var html = await GetHtmlAsync(client, $"/tr/checkout/totals?Form.CountryCode={country}");
+
+        Assert.Contains(label, html, StringComparison.Ordinal);
+        Assert.Contains("<span id=\"pay-total\" hx-swap-oob=\"true\">" + amount, html, StringComparison.Ordinal);
+        Assert.Contains("<strong id=\"fold-total\" hx-swap-oob=\"true\">₺", html, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("TR", HttpStatusCode.OK)]
+    [InlineData("DE", HttpStatusCode.Redirect)]
+    public async Task District_is_required_only_for_turkey(string country, HttpStatusCode expected)
+    {
+        var seed = await StorefrontSeed.ProductAsync(factory);
+        var client = factory.CreateBrowser();
+        await AddToCartAsync(client, seed);
+        var form = ValidForm(country);
+        form["Form.Region"] = " ";
+
+        using var response = await PlaceAsync(client, form);
+
+        Assert.Equal(expected, response.StatusCode);
+        if (expected == HttpStatusCode.OK)
+        {
+            Assert.Matches("data-valmsg-for=\"Form.Region\"[^>]*>This field is required", await ReadHtmlAsync(response));
+        }
+    }
+
     [Fact]
     public async Task Unknown_country_shows_no_shipping()
     {
@@ -241,6 +277,7 @@ public sealed partial class CheckoutTests(SiteFactory factory) : IClassFixture<S
         ["Form.FullName"] = "Ada Lovelace",
         ["Form.Line1"] = "Baker Street 221b",
         ["Form.City"] = "Berlin",
+        ["Form.Region"] = "Mitte",
         ["Form.PostalCode"] = "10115",
         ["Form.Note"] = "Gift wrap please",
         ["Form.AcceptTerms"] = "true",

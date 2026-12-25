@@ -705,7 +705,52 @@
 
     /* Ödeme sayfası */
     .checkout-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-    .checkout-form legend { padding: 0; margin-bottom: var(--cs-space-4); font-family: var(--cs-font-display); font-weight: 700; }
+    .checkout-form legend { padding: 0; margin-bottom: var(--cs-space-3); font-family: var(--cs-font-display); font-size: var(--cs-fs-lg); font-weight: 700; }
+    .checkout-form fieldset, .checkout-form .fields-pair { gap: var(--cs-space-3); }
+    .checkout-form .btn--block { gap: 0.3em; }
+    .checkout-form #pay-total:empty { display: none; }
+    .checkout-wrap { max-width: 1080px; }
+    .checkout-layout.checkout-wrap { width: 100%; margin-inline: auto; }
+    .checkout-layout > .cart-summary { flex-basis: 320px; }
+
+    /* Etiketi kutunun içinde duran alan: boşken kutunun ortasında, dolunca ya da seçilince küçülüp üstte */
+    .field--float { position: relative; min-width: 0; }
+    .field--float .input, .field--float .select { min-height: 54px; padding: 1.3rem 0.9rem 0.3rem; }
+    .field--float .field__label {
+        position: absolute; top: 0; left: 1.5px; max-width: calc(100% - 3px); height: 54px; padding-inline: 0.9rem;
+        overflow: hidden; line-height: 54px; white-space: nowrap; text-overflow: ellipsis; pointer-events: none;
+        color: var(--cs-text-muted); font-size: 1rem; font-weight: 500;
+        transition: font-size 0.15s var(--cs-ease), line-height 0.15s var(--cs-ease);
+    }
+    .field--float .field__label .muted { font-size: 0.85em; }
+    .field--float .input:is(:focus, :not(:placeholder-shown), :autofill) ~ .field__label,
+    .field--float .select ~ .field__label { font-size: 0.75rem; font-weight: 600; line-height: 27px; }
+    .field--float .select {
+        appearance: none; padding-right: 2.4rem;
+        background: var(--cs-white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F2A44' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.8rem center / 18px;
+    }
+    .field--float .field__error:empty { display: none; }
+    .fields-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+    .fields-pair--first { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+
+    /* Sipariş notu: isteyen açar */
+    .note-fold > summary { display: inline-flex; align-items: center; gap: var(--cs-space-2); min-height: 44px; color: var(--cs-berry); font-weight: 600; list-style: none; cursor: pointer; }
+    .note-fold > summary::-webkit-details-marker { display: none; }
+    .note-fold > summary::before { content: "+"; width: 1ch; font-size: 1.25em; line-height: 1; text-align: center; }
+    .note-fold[open] > summary::before { content: "–"; }
+    .note-fold .textarea { min-height: 88px; }
+    .note-fold .field { margin-top: var(--cs-space-2); }
+
+    @media (max-width: 359px) {
+        .field--float .input, .field--float .select, .field--float .field__label { padding-inline: 0.7rem; }
+        .fields-pair--first { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+        .field--float .field__label { font-size: 0.9375rem; }
+        .field--float .field__label .muted { font-size: 0.75em; letter-spacing: -0.01em; }
+        .checkout-wrap .summary-fold { font-size: var(--cs-fs-sm); }
+    }
+
+    /* Telefonda tek satırlık özet (masaüstünde görünmez) */
+    .summary-fold, .summary-fold__box { display: none; }
     .fields-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cs-space-4); }
     .check--top { align-items: flex-start; line-height: 1.5; }
     .check--top input { flex: none; margin-top: 2px; }
@@ -734,6 +779,22 @@
     /* Ödeme sayfasında dar ekranda özet (toplam) formun üstünde: müşteri ne ödeyeceğini önce görür. */
     @media (max-width: 860px) {
         .checkout-layout > .cart-summary { order: -1; position: static; }
+        .fields-pair--wide { grid-template-columns: minmax(0, 1fr); }
+        .checkout-layout { gap: var(--cs-space-5); }
+        .checkout-wrap .steps-bar__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+        .checkout-layout > .cart-summary:has(> .summary-fold) { flex-basis: 100%; gap: 0; padding: 0; }
+        .summary-fold__box { display: block; }
+        .summary-fold { display: flex; align-items: center; justify-content: space-between; gap: var(--cs-space-3); min-height: 54px; padding-inline: var(--cs-space-4); border-radius: var(--cs-radius-lg); font-weight: 600; cursor: pointer; }
+        .summary-fold > strong { display: inline-flex; align-items: center; gap: var(--cs-space-2); white-space: nowrap; }
+        .summary-fold::after { content: ""; flex: none; width: 9px; height: 9px; margin: -4px 3px 0 0; border: solid var(--cs-ink); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform 0.2s var(--cs-ease); }
+        .summary-fold > strong { margin-left: auto; }
+        .summary-fold > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .summary-fold__box:checked + .summary-fold::after { margin-top: 5px; transform: rotate(225deg); }
+        .summary-fold__box:focus-visible + .summary-fold { box-shadow: var(--cs-focus); }
+        .summary-fold__body { display: none; padding: var(--cs-space-2) var(--cs-space-4) var(--cs-space-4); }
+        .summary-fold__box:checked ~ .summary-fold__body { display: flex; }
+        .summary-fold__body > h2 { display: none; }
     }
 
     /* Boş durum */

@@ -41,18 +41,18 @@ public sealed class CheckoutController(
 
     /// <summary>Ülke değişince kargo ve toplamı yeniler (htmx).</summary>
     [HttpGet("totals")]
-    public async Task<IActionResult> Totals([FromQuery(Name = FormPrefix + "." + nameof(CheckoutForm.CountryCode))] string? countryCode, CancellationToken cancellationToken) =>
-        PartialView("_Totals", await SummarizeAsync(countryCode, cancellationToken));
+    public async Task<IActionResult> Totals([FromQuery(Name = FormPrefix + "." + nameof(CheckoutForm.CountryCode))] string? countryCode, CancellationToken cancellationToken)
+    {
+        var summary = await SummarizeAsync(countryCode, cancellationToken);
+        return PartialView("_OrderLive", new OrderLiveModel("_Totals", summary, summary.CountryCode, summary.Total, summary.ShipsToCountry, summary.Cart.Subtotal));
+    }
 
     [HttpPost("")]
     public async Task<IActionResult> Index([Bind(Prefix = FormPrefix)] CheckoutForm form, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(form);
 
-        if (ModelState.IsValid && Countries.Find(form.CountryCode) is null)
-        {
-            ModelState.AddModelError(FormPrefix + "." + nameof(CheckoutForm.CountryCode), T("Validation.Country"));
-        }
+        OrderFormRules.Check(form, FormPrefix, ModelState, localizer);
 
         if (!ModelState.IsValid)
         {

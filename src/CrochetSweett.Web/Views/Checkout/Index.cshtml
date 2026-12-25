@@ -5,10 +5,11 @@
 @{
     var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     var cart = Model.Summary.Cart;
+    var pieces = cart.Lines.Sum(l => l.Quantity);
 }
 
 <section class="section section--tight">
-    <div class="container stack stack--lg">
+    <div class="container checkout-wrap stack">
         <partial name="_CheckoutSteps" model="2" />
         <h1>@T["Checkout.Title"]</h1>
 
@@ -26,12 +27,19 @@
                 <partial name="_OrderFields" for="Form" />
 
                 <div class="stack stack--sm">
-                    <button type="submit" class="btn btn--primary btn--lg btn--block">@T["Checkout.PlaceOrder"]</button>
+                    <button type="submit" class="btn btn--primary btn--lg btn--block">@T["Checkout.PlaceOrder"] <span id="pay-total">@(Model.Summary.Total is { } due ? "· " + MoneyFormatter.Format(due) : null)</span></button>
                     <p class="small muted">@T["Checkout.CardNote"]</p>
                 </div>
             </form>
 
             <aside class="cart-summary stack" aria-labelledby="checkout-summary-title">
+                @* Telefonda özet tek satırdır, dokununca açılır. JS gerekmez: gizli onay kutusu + CSS. Masaüstünde hep açık. *@
+                <input type="checkbox" class="visually-hidden summary-fold__box" id="summary-fold" autocomplete="off" />
+                <label class="summary-fold" for="summary-fold">
+                    <span>@T["Cart.Summary"] <span class="muted">· @T[pieces == 1 ? "Listing.CountOne" : "Listing.Count", pieces]</span></span>
+                    <strong id="fold-total">@MoneyFormatter.Format(Model.Summary.Total ?? cart.Subtotal)</strong>
+                </label>
+                <div class="summary-fold__body stack">
                 <h2 id="checkout-summary-title" class="h3">@T["Cart.Summary"]</h2>
                 <ul class="summary-lines" role="list">
                     @foreach (var line in cart.Lines)
@@ -57,6 +65,7 @@
                 </ul>
                 <partial name="_Totals" model="Model.Summary" />
                 <p><a class="link-arrow small" asp-controller="Cart" asp-action="Index" asp-route-culture="@lang">@T["Checkout.EditCart"]</a></p>
+                </div>
             </aside>
         </div>
     </div>

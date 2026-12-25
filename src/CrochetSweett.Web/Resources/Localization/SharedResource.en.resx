@@ -94,23 +94,24 @@
   <data name="Cart.ShippingAtCheckout" xml:space="preserve"><value>Calculated at checkout</value></data>
   <data name="Cart.Checkout" xml:space="preserve"><value>Go to checkout</value></data>
   <data name="Cart.RemoveUnavailableFirst" xml:space="preserve"><value>Remove the unavailable items to continue.</value></data>
-  <data name="Checkout.Title" xml:space="preserve"><value>Checkout</value></data>
+  <data name="Checkout.Title" xml:space="preserve"><value>Delivery details</value></data>
   <data name="Checkout.FixErrors" xml:space="preserve"><value>Please check the highlighted fields.</value></data>
   <data name="Checkout.Contact" xml:space="preserve"><value>Contact</value></data>
   <data name="Checkout.Email" xml:space="preserve"><value>Email</value></data>
   <data name="Checkout.EmailHint" xml:space="preserve"><value>We'll send your order confirmation and tracking link here.</value></data>
   <data name="Checkout.Phone" xml:space="preserve"><value>Phone</value></data>
-  <data name="Checkout.PhoneHint" xml:space="preserve"><value>For the courier, in case they need to reach you.</value></data>
   <data name="Checkout.Address" xml:space="preserve"><value>Shipping address</value></data>
   <data name="Checkout.Country" xml:space="preserve"><value>Country</value></data>
   <data name="Checkout.CountryPrompt" xml:space="preserve"><value>Select your country</value></data>
   <data name="Checkout.FullName" xml:space="preserve"><value>Full name</value></data>
   <data name="Checkout.Line1" xml:space="preserve"><value>Address</value></data>
-  <data name="Checkout.Line2" xml:space="preserve"><value>Apartment, suite, etc.</value></data>
+  <data name="Checkout.Line2" xml:space="preserve"><value>Apt, suite</value></data>
   <data name="Checkout.Optional" xml:space="preserve"><value>optional</value></data>
   <data name="Checkout.City" xml:space="preserve"><value>City</value></data>
-  <data name="Checkout.Region" xml:space="preserve"><value>State / Province</value></data>
+  <data name="Checkout.District" xml:space="preserve"><value>District</value></data>
+  <data name="Checkout.Region" xml:space="preserve"><value>State</value></data>
   <data name="Checkout.PostalCode" xml:space="preserve"><value>Postal code</value></data>
+  <data name="Checkout.NoteAdd" xml:space="preserve"><value>Add an order note</value></data>
   <data name="Checkout.NoteTitle" xml:space="preserve"><value>Order note</value></data>
   <data name="Checkout.NoteHint" xml:space="preserve"><value>A gift message or a wish about your order.</value></data>
   <data name="Checkout.AcceptTerms" xml:space="preserve"><value>I have read and accept the {0} and the {1}.</value></data>
