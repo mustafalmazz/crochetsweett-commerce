@@ -7,13 +7,15 @@
     'use strict';
 
     var lines = Array.prototype.slice.call(document.querySelectorAll('[data-chain]'));
-    if (lines.length === 0) {
+    if (lines.length === 0 || !window.csYarn) {
         return;
     }
 
     var still = window.matchMedia('(prefers-reduced-motion: reduce)');
     var TAU = Math.PI * 2;
-    var TONES = ['#6A3148', '#7C3B54', '#8E4861', '#9F566F', '#AF667E', '#BD788E', '#CA8C9F', '#D7A2B1', '#E4BAC6']; // ponponla aynı yün (pompom.js)
+    var yarn = window.csYarn;
+    var wool = yarn.wool(yarn.ROSE), shade = wool.shade, random = wool.random, rope = wool.rope; // ortak yün (yarn.js)
+    var smooth = yarn.smooth;
     var PITCH = 9;          // iki ilmek arası (px)
     var LOOP = 15.5;         // bir ilmeğin boyu; başı bir sonraki ilmeğin altında kalır
     var THICK = 1.65;       // ipin yarıçapı
@@ -26,105 +28,11 @@
     var CELL_W = 26, CELL_H = 16, KINDS = 5; // ilmek dokusu: hücre eni, boyu, çeşit sayısı
     var STRIP = 120, STRIP_H = 9;            // düz ip dokusu
 
-    var seed = 11;
-    function random() {
-        seed = (seed * 16807) % 2147483647;
-        return seed / 2147483647;
-    }
-
-    // Renk: 0 en koyu, 1 en açık; tonlar arası yumuşak.
-    var shades = [];
-    for (var n = 0; n <= 64; n++) {
-        shades.push(mixed(n / 64 * (TONES.length - 1)));
-    }
-
-    function mixed(at) {
-        var low = Math.min(TONES.length - 2, Math.floor(at)), mix = at - low;
-        return 'rgb(' + [1, 3, 5].map(function (from) {
-            return Math.round(parseInt(TONES[low].slice(from, from + 2), 16) * (1 - mix) + parseInt(TONES[low + 1].slice(from, from + 2), 16) * mix);
-        }).join(',') + ')';
-    }
-
-    function shade(value) {
-        return shades[Math.round(Math.max(0, Math.min(1, value)) * 64)];
-    }
-
-    function smooth(t) {
-        t = Math.max(0, Math.min(1, t));
-        return t * t * (3 - 2 * t);
-    }
-
     // ---- Dokular: bir kez hazırlanır, her karede yalnızca yerlerine konur.
     var scale = 0, detail = 0, strip = null, loops = null, knot = null, hook = null;
 
     function sheet(width, height) {
-        var c = document.createElement('canvas');
-        c.width = Math.ceil(width * detail);
-        c.height = Math.ceil(height * detail);
-        var g = c.getContext('2d');
-        g.scale(detail, detail);
-        g.lineCap = 'round';
-        g.lineJoin = 'round';
-        return g;
-    }
-
-    // Verilen yol boyunca bükülmüş ip: lifler ipin çevresinde döner, ışık sol üstten gelir.
-    function rope(g, at, length, radius, options) {
-        var fibres = options.fibres || 30, bits = [], step = 0.7, count = Math.ceil(length / step), points = [];
-        for (var p = 0; p <= count; p++) {
-            var here = at(p / count), next = at(Math.min(1, p / count + 0.01)), prev = at(Math.max(0, p / count - 0.01));
-            var dx = next.x - prev.x, dy = next.y - prev.y, far = Math.hypot(dx, dy) || 1;
-            points.push({ x: here.x, y: here.y, nx: -dy / far, ny: dx / far });
-        }
-        g.strokeStyle = shade(0.14);
-        g.lineWidth = radius * 2;
-        g.beginPath();
-        points.forEach(function (q, i) { if (i) { g.lineTo(q.x, q.y); } else { g.moveTo(q.x, q.y); } });
-        g.stroke();
-        for (var f = 0; f < fibres; f++) {
-            var ply = f % 2, off = Math.sqrt(random()) * 0.5, own = random() * TAU, tone = (random() - 0.5) * 0.2, width = 0.2 + random() * 0.16, last = null;
-            for (var i = 0; i <= count; i++) {
-                // İki kat birbirine sarılır; her katın içindeki lifler de kendi çevresinde döner.
-                var turn = i / count * length * TAU / options.pitch + ply * Math.PI + (options.phase || 0), inner = own - turn * 2;
-                var across = (Math.cos(turn) * 0.5 + Math.cos(inner) * off), depth = (Math.sin(turn) * 0.5 + Math.sin(inner) * off);
-                var q = points[i], spot = { x: q.x + q.nx * across * radius, y: q.y + q.ny * across * radius };
-                if (last && depth > -0.3) {
-                    var facing = -(q.nx * 0.35 + q.ny * 0.75) * across;
-                    bits.push({ z: depth, x0: last.x, y0: last.y, x1: spot.x, y1: spot.y, width: width, light: 0.47 + facing * 0.34 + depth * 0.24 + tone + (options.light ? options.light(i / count) : 0) });
-                }
-                last = spot;
-            }
-        }
-        bits.sort(function (a, b) { return a.z - b.z; });
-        bits.forEach(function (bit) {
-            g.strokeStyle = shade(bit.light);
-            g.lineWidth = bit.width;
-            g.beginPath();
-            g.moveTo(bit.x0, bit.y0);
-            g.lineTo(bit.x1, bit.y1);
-            g.stroke();
-        });
-        // Yüzeyden kopan kısa tüyler
-        for (var h = 0; h < length * (options.fluff || 0.5); h++) {
-            var root = points[Math.floor(random() * points.length)], side = random() < 0.5 ? -1 : 1, out = radius + 0.3 + random() * random() * 1.9, lean = (random() - 0.5) * 3;
-            g.globalAlpha = 0.25 + random() * 0.3;
-            g.strokeStyle = shade(0.5 + random() * 0.4);
-            g.lineWidth = 0.16 + random() * 0.12;
-            g.beginPath();
-            g.moveTo(root.x + root.nx * side * radius * 0.8, root.y + root.ny * side * radius * 0.8);
-            g.quadraticCurveTo(root.x + root.nx * side * out, root.y + root.ny * side * out, root.x + root.nx * side * out - root.ny * lean, root.y + root.ny * side * out + root.nx * lean);
-            g.stroke();
-            g.globalAlpha = 1;
-        }
-    }
-
-    // İlmek: dar ucu bir önceki ilmeğin içinden çıkar, iki kolu açılıp sağda yuvarlak bir başta birleşir.
-    function loopPath(open) {
-        return function (t) {
-            var side = t < 0.5 ? -1 : 1, u = 1 - Math.abs(t - 0.5) * 2; // 0 dipte, 1 başta
-            var angle = u * Math.PI / 2;
-            return { x: Math.sin(angle) * (LOOP - THICK * 2) + THICK, y: side * (0.75 + Math.pow(Math.sin(Math.pow(u, 1.12) * Math.PI), 0.8) * open) * (u > 0.985 ? (1 - u) / 0.015 : 1) };
-        };
+        return yarn.sheet(width, height, detail);
     }
 
     function prepare() {
@@ -134,7 +42,7 @@
         }
         scale = wanted;
         detail = Math.min(5, scale * 1.6);
-        seed = 11;
+        wool.reseed();
 
         strip = sheet(STRIP, STRIP_H);
         rope(strip, function (t) { return { x: t * (STRIP + 12) - 6, y: STRIP_H / 2 }; }, STRIP + 12, THICK, { pitch: 6, fluff: 0.7 });
@@ -151,7 +59,7 @@
             loops.shadowOffsetY = 0.6 * detail;
             loops.strokeStyle = shade(0.12);
             loops.lineWidth = THICK * 1.9;
-            var path = loopPath(1.95 + (random() - 0.5) * 0.25);
+            var path = yarn.loop(LOOP, THICK, 1.95 + (random() - 0.5) * 0.25);
             loops.beginPath();
             for (var s = 0; s <= 60; s++) { var q = path(s / 60); if (s) { loops.lineTo(q.x, q.y); } else { loops.moveTo(q.x, q.y); } }
             loops.stroke();
@@ -171,45 +79,7 @@
             knot.restore();
         });
         knot = knot.canvas;
-        hook = forge();
-    }
-
-    // Tığ: çelik uç ve boyun, lacivert yumuşak sap. Ucu solda, (6, 8) noktasında.
-    function forge() {
-        var g = sheet(HOOK + 12, 16);
-        g.translate(6, 8);
-        var steel = g.createLinearGradient(0, -2.1, 0, 2.1);
-        [[0, '#8C93A3'], [0.22, '#F4F6FA'], [0.45, '#C3C9D5'], [0.8, '#7C8496'], [1, '#596177']].forEach(function (stop) { steel.addColorStop(stop[0], stop[1]); });
-        g.fillStyle = steel;
-        g.beginPath();
-        g.moveTo(0, 0.1);
-        g.quadraticCurveTo(0.5, -1.75, 3.2, -1.95);
-        g.lineTo(46, -2);
-        g.lineTo(46, 2);
-        g.lineTo(11.5, 1.95);
-        g.quadraticCurveTo(8.4, 1.6, 6.9, 0.1);     // boyun
-        g.quadraticCurveTo(6, -0.5, 5.6, 0.7);      // ipin oturduğu çentik
-        g.quadraticCurveTo(4.9, 2.1, 2.9, 1.9);     // kanca
-        g.quadraticCurveTo(0.5, 1.7, 0, 0.1);
-        g.fill();
-        g.strokeStyle = 'rgba(52,60,82,0.55)';
-        g.lineWidth = 0.3;
-        g.stroke();
-
-        var grip = g.createLinearGradient(0, -3.2, 0, 3.2);
-        [[0, '#3A4869'], [0.25, '#5A6A90'], [0.5, '#2A3756'], [1, '#151D33']].forEach(function (stop) { grip.addColorStop(stop[0], stop[1]); });
-        g.fillStyle = grip;
-        g.beginPath();
-        g.moveTo(37, -2.1);
-        g.quadraticCurveTo(40, -3.3, 46, -3.1);
-        g.lineTo(HOOK - 3, -2.7);
-        g.quadraticCurveTo(HOOK, -2.5, HOOK, 0);
-        g.quadraticCurveTo(HOOK, 2.5, HOOK - 3, 2.7);
-        g.lineTo(46, 3.1);
-        g.quadraticCurveTo(40, 3.3, 37, 2.1);
-        g.quadraticCurveTo(36.2, 0, 37, -2.1);
-        g.fill();
-        return g.canvas;
+        hook = yarn.hook(HOOK, detail);
     }
 
     // ---- Bir ayraç
@@ -253,7 +123,7 @@
             lane.height = canvas.height;
             var g = lane.getContext('2d');
             g.scale(scale, scale);
-            yarn(g, 4, width - 5, slack);
+            lay(g, 4, width - 5, slack);
             fray(g, width - 5, slack(width - 5), 1);
             made = -1;
             aim();
@@ -326,7 +196,7 @@
         }
 
         // İp dokusu ince dikey dilimlerle verilen yüksekliğe oturtulur.
-        function yarn(g, from, to, height) {
+        function lay(g, from, to, height) {
             var step = 1 / scale;
             for (var x = Math.round(from * scale) / scale; x < to; x += step) {
                 g.drawImage(strip, x % (STRIP - 2) * detail, 0, step * detail, strip.height, x, height(x) - STRIP_H / 2, step, STRIP_H);
@@ -377,7 +247,7 @@
             var from = visible > 0 ? throat.x + 1 : end + LOOP - 3;
             var fromY = visible > 0 ? throat.y + 1.6 : level(from);
             var meet = Math.min(46, Math.max(8, width - from));
-            yarn(ctx, from, Math.min(from + meet, width - 5), function (x) {
+            lay(ctx, from, Math.min(from + meet, width - 5), function (x) {
                 var blend = smooth((x - from) / meet);
                 return fromY * (1 - blend) + slack(x) * blend + Math.sin(blend * Math.PI) * 2.2;
             });
@@ -387,7 +257,7 @@
                 ctx.drawImage(lane, cut, 0, lane.width - cut, lane.height, cut / scale, 0, (lane.width - cut) / scale, HEIGHT);
             }
 
-            yarn(ctx, 4, START, tail);
+            lay(ctx, 4, START, tail);
             fray(ctx, 4, tail(4), -1);
             for (var i = 0; i < done; i++) {
                 stitch(i, 1, i === done - 1 && visible > 0 ? 1.12 - part * 0.12 : 1);

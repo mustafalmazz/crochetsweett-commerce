@@ -276,3 +276,11 @@
         </div>
     </section>
 }
+
+@if (Model.Status is not (OrderStatus.Cancelled or OrderStatus.Refunded))
+{
+    @section Scripts {
+        <script src="~/js/yarn.js" asp-append-version="true" defer></script>
+        <script src="~/js/knit.js" asp-append-version="true" defer></script>
+    }
+}

@@ -1673,6 +1673,16 @@
     .knit__step.is-done .knit__label { color: var(--cs-text-body); }
     .knit__step.is-now .knit__label { color: var(--cs-ink); font-weight: 700; }
 
+    /* knit.js çalışınca: kumaş, ip, yumak ve tığ tuvale yünle çizilir (yarn.js); hareket aynı kalır. */
+    .knit { position: relative; }
+    .knit.is-yarn :is(.knit__defs, .knit__wool svg, .knit__hook, .knit__ball), .knit.is-yarn .knit__patch::before { display: none; }
+    .knit.is-yarn .knit__wool { overflow: visible; border-radius: 0; background: none; animation-name: knit-yarn-in; }
+    .knit canvas { position: absolute; max-width: none; pointer-events: none; }
+    .knit.is-yarn .knit__steps { position: relative; z-index: 1; }
+    .knit__tool { z-index: 1; left: var(--knit-edge); top: calc(50% - 8px); margin-left: -9px; transform: rotate(-11deg); transform-origin: 6px 50%; filter: drop-shadow(0 3px 2px rgb(40 34 58 / 0.22)); animation: knit-hook 0.55s steps(9) calc(0.25s + var(--knit-order) * 0.55s) both; }
+    .knit__tool--start { left: 8px; animation: none; }
+    @keyframes knit-yarn-in { from { clip-path: inset(-14px 100% -14px 0); } to { clip-path: inset(-14px -30px -14px -14px); } }
+
     @media (max-width: 560px) {
         .knit__patch { height: 42px; }
         .knit__hook { width: 20px; height: 60px; margin-left: -10px; }
@@ -1680,7 +1690,7 @@
         .knit__step:not(.is-done) .knit__patch::before { bottom: 9px; }
         .knit__label { font-size: var(--cs-fs-xs); }
     }
-    @media (prefers-reduced-motion: reduce) { .knit__wool, .knit__hook { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { .knit__wool, .knit.is-yarn .knit__wool, .knit__hook, .knit__tool { animation: none; } }
 }
 
 /* ---------- Favori kalbi: iplikle çizilir ---------- */
@@ -1865,7 +1875,7 @@
     @keyframes yarn-draw { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; } }
     @keyframes yarn-knot { from { transform: scale(0); } 65% { transform: scale(1.18); } to { transform: none; } }
     /* Fiyonk bağlanırken takip atkısı beklesin: aynı anda tek hareket. */
-    .order-head:has(.yarn-bow) ~ .knit .knit__wool, .order-head:has(.yarn-bow) ~ .knit .knit__hook { animation-delay: 1.7s; }
+    .order-head:has(.yarn-bow) ~ .knit .knit__wool, .order-head:has(.yarn-bow) ~ .knit :is(.knit__hook, .knit__tool) { animation-delay: 1.7s; }
 
     /* 404: ipi çekince sökülen örgü */
     .ravel { position: relative; display: grid; justify-items: center; gap: var(--cs-space-2); justify-self: center; color: var(--cs-ink); text-decoration: none; border-radius: var(--cs-radius-lg); -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }

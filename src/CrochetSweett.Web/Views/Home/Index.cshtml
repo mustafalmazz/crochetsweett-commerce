@@ -214,6 +214,7 @@ else
 <partial name="_HelpBand" model="await SiteContent.GetSiteInfoAsync(Context.RequestAborted)" />
 
 @section Scripts {
+    <script src="~/js/yarn.js" asp-append-version="true" defer></script>
     <script src="~/js/chain.js" asp-append-version="true" defer></script>
     @if (featured.Count > 1)
     {
