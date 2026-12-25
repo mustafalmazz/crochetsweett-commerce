@@ -11,3 +11,4 @@ Kaynak: https://www.etsy.com/shop/Crochetsweett (herkese açık sayfa). 104 ür�
 - **Bakım:** SSS'de makinede 30 derece.
 - **İptal:** kabul edilmiyor. Hediye paketi var. Özel sipariş her üründe var.
 - **Fiyatlar** (Türkiye'den görünen indirimli fiyat, kargo dahil; 51,28 TL kurla yaklaşık dolar): hırka 55–166 (çoğu 79), kazak 51–146, yelek 79–103, çanta 12–63 (çoğu 24–28), atkı 20–48, balaclava 8–65, bere 27–29, battaniye 79, bandana 28, footbag 20.
+- **İade:** örnek çantada "iade ve değişim kabul edilmez" yazıyor. Kendi sitemizde Türkiye için 14 gün cayma hakkı var; satıcıyla netleşecek. Çanta yıkama: makinede en fazla 30 derece, düz kurutma.
