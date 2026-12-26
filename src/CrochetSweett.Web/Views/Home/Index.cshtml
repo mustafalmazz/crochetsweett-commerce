@@ -10,7 +10,7 @@
     ViewData["Title"] = T["Home.Title"];
     var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     var categories = await Catalog.ListWithProductsAsync(lang, Context.RequestAborted); // sadece satışta ürünü olanlar, kapak fotoğrafıyla
-    var featured = await Products.ListFeaturedAsync(lang, Currencies.Current, 8, Context.RequestAborted);
+    var featured = await Products.ListFeaturedAsync(lang, Currencies.Current, CrochetSweett.Application.Catalog.FeaturedProducts.Max, Context.RequestAborted);
     // Vitrin görseli yoksa varsayılan karşılama: fotoğrafı olan ilk öne çıkan ürün. Fotoğraf yoksa renkli çerçeve kalır.
     var slides = await Slides.ListActiveAsync(lang, Context.RequestAborted);
     var heroImages = featured.Where(p => p.Cover is not null).Select(p => p.Cover!).Take(1).ToList();

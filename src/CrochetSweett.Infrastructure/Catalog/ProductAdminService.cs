@@ -38,6 +38,11 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
             query = query.Where(p => p.Status == status);
         }
 
+        if (filter.FeaturedOnly)
+        {
+            query = query.Where(p => p.IsFeatured && p.Status == ProductStatus.Published); // sayaçla aynı kural
+        }
+
         var text = filter.Query?.Trim();
         if (!string.IsNullOrEmpty(text))
         {
@@ -269,6 +274,11 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
         if (!await db.Categories.AnyAsync(c => c.Id == input.CategoryId, cancellationToken))
         {
             return OperationResult.Fail(nameof(ProductDetailsInput.CategoryId), "Bir kategori seçin.");
+        }
+
+        if (input.IsFeatured && !product.IsFeatured && await FeaturedIsFullAsync(cancellationToken))
+        {
+            return OperationResult.Fail(nameof(ProductDetailsInput.IsFeatured), FeaturedFullMessage);
         }
 
         var name = new LocalizedText(input.NameEn, input.NameTr);
@@ -686,6 +696,43 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
             },
             cancellationToken);
     }
+
+    // ---- Seçtiklerimiz (ana sayfa)
+
+    private static readonly string FeaturedFullMessage =
+        $"Seçtiklerimiz dolu ({FeaturedProducts.Max} ürün). Önce listeden bir ürünün yıldızını kaldırın.";
+
+    public Task<int> CountFeaturedAsync(CancellationToken cancellationToken = default) =>
+        db.Products.CountAsync(p => p.IsFeatured && p.Status == ProductStatus.Published, cancellationToken);
+
+    public async Task<OperationResult> SetFeaturedAsync(int id, bool featured, CancellationToken cancellationToken = default)
+    {
+        var product = await LoadAsync(id, cancellationToken);
+        if (product is null)
+        {
+            return OperationResult.NotFound();
+        }
+
+        if (product.IsFeatured == featured)
+        {
+            return OperationResult.Success(id); // çift dokunuş ya da eski sekme: istenen durum zaten var
+        }
+
+        if (featured && product.Status != ProductStatus.Published)
+        {
+            return OperationResult.Fail("Sadece satıştaki ürünler Seçtiklerimiz'e eklenebilir.");
+        }
+
+        if (featured && await FeaturedIsFullAsync(cancellationToken))
+        {
+            return OperationResult.Fail(FeaturedFullMessage);
+        }
+
+        return await ApplyAsync(product, () => product.SetFeatured(featured), cancellationToken);
+    }
+
+    private async Task<bool> FeaturedIsFullAsync(CancellationToken cancellationToken) =>
+        await CountFeaturedAsync(cancellationToken) >= FeaturedProducts.Max;
 
     // ---- Sıra (yukarı/aşağı)
 

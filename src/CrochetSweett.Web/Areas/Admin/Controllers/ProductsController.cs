@@ -31,7 +31,7 @@ public sealed partial class ProductsController(IProductAdminService products, IC
     private const string IntentPublish = "publish";
 
     [HttpGet]
-    public async Task<IActionResult> Index(int? categoryId, ProductStatus? status, string? query, CancellationToken cancellationToken)
+    public async Task<IActionResult> Index(int? categoryId, ProductStatus? status, string? query, bool featured, CancellationToken cancellationToken)
     {
         var text = string.IsNullOrWhiteSpace(query) ? null : query.Trim();
         if (text is { Length: > ProductListFilter.MaxQueryLength })
@@ -39,7 +39,7 @@ public sealed partial class ProductsController(IProductAdminService products, IC
             text = text[..ProductListFilter.MaxQueryLength];
         }
 
-        var items = await products.ListAsync(new ProductListFilter(categoryId, status, text), cancellationToken);
+        var items = await products.ListAsync(new ProductListFilter(categoryId, status, text, featured), cancellationToken);
         return View(new ProductIndexPage
         {
             Items = items,
@@ -47,7 +47,35 @@ public sealed partial class ProductsController(IProductAdminService products, IC
             CategoryId = categoryId,
             Status = status,
             Query = text,
+            FeaturedOnly = featured,
+            FeaturedCount = await products.CountFeaturedAsync(cancellationToken),
         });
+    }
+
+    /// <summary>
+    /// Listedeki yıldız: ürünü "Seçtiklerimiz"e ekler/çıkarır. admin.js fetch ile çağırır (JSON, sayfa yenilenmez, satır yerinde kalır);
+    /// JS yoksa form gönderilir ve liste aynı süzgeçle, aynı satırda yeniden açılır.
+    /// </summary>
+    [HttpPost]
+    public async Task<IActionResult> Feature(int id, bool on, int? categoryId, ProductStatus? status, string? query, bool featured, CancellationToken cancellationToken)
+    {
+        var result = await products.SetFeaturedAsync(id, on, cancellationToken);
+        if (result.IsNotFound)
+        {
+            return NotFound();
+        }
+
+        var message = result.Succeeded
+            ? (on ? "Seçtiklerimiz'e eklendi." : "Seçtiklerimiz'den çıkarıldı.")
+            : string.Join(" ", result.Errors.Values);
+
+        if (Request.Headers.XRequestedWith == "fetch")
+        {
+            return Json(new { ok = result.Succeeded, on = result.Succeeded == on, count = await products.CountFeaturedAsync(cancellationToken), message });
+        }
+
+        Flash(message);
+        return RedirectToAction(nameof(Index), null, new { categoryId, status, query, featured = featured ? true : (bool?)null }, $"urun-{id}");
     }
 
     /// <summary>Ürünü kategorisindeki sırada bir yukarı/aşağı taşır; liste aynı kategori filtresiyle yeniden açılır.</summary>
@@ -566,6 +594,11 @@ public sealed class ProductIndexPage
     public ProductStatus? Status { get; init; }
 
     public string? Query { get; init; }
+
+    public bool FeaturedOnly { get; init; }
+
+    /// <summary>"Seçtiklerimiz"deki satışta ürün sayısı (süzgeçten bağımsız).</summary>
+    public int FeaturedCount { get; init; }
 }
 
 /// <summary>"Sil" onay kutusu (JS'siz <c>details</c>). Sadece ilgili kimlikler dolu gönderilir.</summary>

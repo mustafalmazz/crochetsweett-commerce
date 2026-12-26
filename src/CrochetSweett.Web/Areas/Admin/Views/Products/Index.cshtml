@@ -1,12 +1,13 @@
 @using System.Globalization
+@using CrochetSweett.Application.Catalog
 @using CrochetSweett.Domain.Catalog
 @model ProductIndexPage
 @{
     ViewData["Title"] = "Ürünler";
     var tr = CultureInfo.GetCultureInfo("tr-TR");
-    var filtered = Model.CategoryId is not null || Model.Status is not null || !string.IsNullOrEmpty(Model.Query);
+    var filtered = Model.CategoryId is not null || Model.Status is not null || !string.IsNullOrEmpty(Model.Query) || Model.FeaturedOnly;
     // Sıra, kategorinin tüm ürünleri arasında değişir; durum/arama süzgeci varken komşular yanıltıcı olur.
-    var canReorder = Model.CategoryId is not null && Model.Status is null && string.IsNullOrEmpty(Model.Query);
+    var canReorder = Model.CategoryId is not null && Model.Status is null && string.IsNullOrEmpty(Model.Query) && !Model.FeaturedOnly;
     var moveFields = new Dictionary<string, string>
     {
         ["categoryId"] = (Model.CategoryId ?? 0).ToString(CultureInfo.InvariantCulture),
@@ -59,11 +60,29 @@
   </div>
 </form>
 
+@* "Seçtiklerimiz": ürünler satırdaki yıldızla seçilir. Sayaç ve bildirim admin.js ile güncellenir ([data-feature]). *@
+<div class="featured-bar">
+  <svg class="featured-bar__star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" /></svg>
+  <p class="featured-bar__text">
+    <strong>Seçtiklerimiz <span class="nowrap"><span data-feature-count>@Model.FeaturedCount</span> / @FeaturedProducts.Max</span></strong>
+    <span class="small muted">Yıldızladığınız ürünler ana sayfada en başta görünür. Boş yerleri en yeni ürünler doldurur.</span>
+  </p>
+  @if (Model.FeaturedOnly)
+  {
+    <a class="btn btn--outline btn--sm" asp-action="Index">Tüm ürünler</a>
+  }
+  else
+  {
+    <a class="btn btn--outline btn--sm" asp-action="Index" asp-route-featured="true">Seçilenleri göster</a>
+  }
+</div>
+<p class="admin-toast" role="status" data-feature-toast></p>
+
 @if (Model.Items.Count == 0)
 {
   if (filtered)
   {
-    <p class="empty">@(string.IsNullOrEmpty(Model.Query) ? "Bu filtreye uyan ürün yok." : "Aramanızla eşleşen ürün yok.")</p>
+    <p class="empty">@(Model.FeaturedOnly ? "Henüz ürün seçmediniz. Ürünler listesinde yıldıza dokunun." : string.IsNullOrEmpty(Model.Query) ? "Bu filtreye uyan ürün yok." : "Aramanızla eşleşen ürün yok.")</p>
   }
   else
   {
@@ -93,6 +112,7 @@ else
             <th scope="col">Sıra</th>
           }
           <th scope="col"><span class="visually-hidden">Görsel</span></th>
+          <th scope="col"><span class="visually-hidden">Seçtiklerimiz</span></th>
           <th scope="col">Ad</th>
           <th scope="col">Kategori</th>
           <th scope="col">Durum</th>
@@ -104,7 +124,7 @@ else
         @for (var i = 0; i < Model.Items.Count; i++)
         {
           var item = Model.Items[i];
-          <tr>
+          <tr id="urun-@item.Id">
             @if (canReorder)
             {
               <td data-label="Sıra"><partial name="_MoveButtons" model="new MoveButtonsModel(nameof(ProductsController.Move), item.Id, i > 0, i < Model.Items.Count - 1, moveFields)" /></td>
@@ -115,13 +135,22 @@ else
                 <img class="thumb" src="@item.ThumbUrl" alt="" width="48" height="48" loading="lazy" />
               }
             </td>
-            <td>
-              <strong>@item.NameTr</strong>
-              @if (item.IsFeatured)
+            <td class="table__star">
+              @if (item.Status == ProductStatus.Published)
               {
-                <span class="badge badge--sm badge--paper">Öne çıkan</span>
+                <form method="post" asp-action="Feature" asp-route-id="@item.Id" data-feature>
+                  <input type="hidden" name="on" value="@(item.IsFeatured ? "false" : "true")" />
+                  <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+                  <input type="hidden" name="status" value="@Model.Status" />
+                  <input type="hidden" name="query" value="@Model.Query" />
+                  <input type="hidden" name="featured" value="@(Model.FeaturedOnly ? "true" : "false")" />
+                  <button type="submit" class="star-toggle" aria-pressed="@(item.IsFeatured ? "true" : "false")" aria-label="Seçtiklerimiz: @item.NameTr" title="Ana sayfada göster">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" /></svg>
+                  </button>
+                </form>
               }
             </td>
+            <td class="table__name"><strong>@item.NameTr</strong></td>
             <td data-label="Kategori">@item.CategoryNameTr</td>
             <td data-label="Durum"><partial name="_StatusBadge" model="item.Status" /></td>
             <td class="nowrap" data-label="Fiyat">@(item.PriceTry is { } price ? CrochetSweett.Web.Pricing.MoneyFormatter.Format(new CrochetSweett.Domain.Common.Money(price, CrochetSweett.Domain.Common.Currency.TRY), tr) : "—")</td>

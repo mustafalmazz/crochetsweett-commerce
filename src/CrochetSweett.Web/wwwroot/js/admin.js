@@ -509,6 +509,53 @@
     });
 }());
 
+// Ürün listesindeki yıldız ("Seçtiklerimiz"): sayfa yenilenmeden kaydeder; satır yerinde kalır, sayaç ve kısa bildirim güncellenir.
+// İstek başarısız olursa (oturum kapanması, bağlantı) form normal gönderilir ve sunucu sonucu gösterir.
+(function () {
+    'use strict';
+    var toast = document.querySelector('[data-feature-toast]');
+    if (!toast || !window.fetch) {
+        return;
+    }
+
+    var timer = 0;
+    document.addEventListener('submit', function (event) {
+        var form = event.target;
+        if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-feature')) {
+            return;
+        }
+
+        event.preventDefault();
+        if (form.hasAttribute('data-busy')) {
+            return;
+        }
+
+        form.setAttribute('data-busy', '');
+        window.fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            credentials: 'same-origin',
+            redirect: 'error',
+            headers: { 'X-Requested-With': 'fetch' }
+        }).then(function (response) {
+            if (!response.ok) {
+                throw new Error(String(response.status));
+            }
+            return response.json();
+        }).then(function (result) {
+            form.querySelector('button').setAttribute('aria-pressed', String(result.on));
+            form.elements.namedItem('on').value = String(!result.on);
+            document.querySelector('[data-feature-count]').textContent = result.count;
+            toast.textContent = result.message;
+            toast.classList.toggle('is-error', !result.ok);
+            toast.classList.add('is-in');
+            window.clearTimeout(timer);
+            timer = window.setTimeout(function () { toast.classList.remove('is-in'); }, result.ok ? 2500 : 6000);
+            form.removeAttribute('data-busy');
+        }).catch(function () { form.submit(); });
+    });
+}());
+
 // Palet dışı (özel) renk noktaları: renk #RRGGBB olarak data-swatch-color'da; CSP yüzünden style="" yazılmaz.
 (function () {
     'use strict';

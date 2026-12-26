@@ -55,6 +55,12 @@ public interface IProductAdminService
     /// </summary>
     Task<OperationResult> MoveProductAsync(int id, MoveDirection direction, CancellationToken cancellationToken = default);
 
+    /// <summary>Ürünü ana sayfadaki "Seçtiklerimiz"e ekler ya da çıkarır. Eklemek için ürün satışta olmalı ve <see cref="FeaturedProducts.Max"/> dolmamış olmalı.</summary>
+    Task<OperationResult> SetFeaturedAsync(int id, bool featured, CancellationToken cancellationToken = default);
+
+    /// <summary>"Seçtiklerimiz"de olan, satıştaki ürün sayısı.</summary>
+    Task<int> CountFeaturedAsync(CancellationToken cancellationToken = default);
+
     Task<OperationResult> MoveOptionGroupAsync(int id, int groupId, MoveDirection direction, string version, CancellationToken cancellationToken = default);
 
     Task<OperationResult> MoveOptionValueAsync(int id, int groupId, int valueId, MoveDirection direction, string version, CancellationToken cancellationToken = default);
@@ -75,6 +81,13 @@ public interface IProductAdminService
     Task<OperationResult> ChangeStatusAsync(int id, ProductStatusChange change, string version, CancellationToken cancellationToken = default);
 }
 
+/// <summary>Ana sayfadaki "Seçtiklerimiz" sırası.</summary>
+public static class FeaturedProducts
+{
+    /// <summary>Sıradaki yer sayısı; satıcı en fazla bu kadar ürün seçer, boş kalanı en yeniler doldurur.</summary>
+    public const int Max = 8;
+}
+
 public enum ProductStatusChange
 {
     Publish,
@@ -88,8 +101,8 @@ public enum MoveDirection
     Down,
 }
 
-// Query: ad (TR/EN) veya adres içinde geçen metin; boşsa filtre yok. En fazla MaxQueryLength karakter.
-public sealed record ProductListFilter(int? CategoryId = null, ProductStatus? Status = null, string? Query = null)
+// Query: ad (TR/EN) veya adres içinde geçen metin; boşsa filtre yok. En fazla MaxQueryLength karakter. FeaturedOnly: sadece "Seçtiklerimiz".
+public sealed record ProductListFilter(int? CategoryId = null, ProductStatus? Status = null, string? Query = null, bool FeaturedOnly = false)
 {
     public const int MaxQueryLength = 100;
 }

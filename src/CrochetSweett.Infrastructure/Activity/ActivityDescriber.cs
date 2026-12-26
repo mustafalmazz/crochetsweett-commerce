@@ -197,7 +197,7 @@ internal static class ActivityDescriber
                     .Value(nameof(Product.ProductionDaysMin), "Üretim süresi, en az (gün)")
                     .Value(nameof(Product.ProductionDaysMax), "Üretim süresi, en çok (gün)")
                     .Value(nameof(Product.CraftHours), "El emeği (saat)")
-                    .Value(nameof(Product.IsFeatured), "Öne çıkan")
+                    .Value(nameof(Product.IsFeatured), "Seçtiklerimiz")
                     .List;
 
             case ProductPrice price:

@@ -193,6 +193,9 @@ public sealed class Product : Entity, IAuditable
         SortOrder = sortOrder;
     }
 
+    /// <summary>Ana sayfadaki "Seçtiklerimiz" sırasına alır ya da çıkarır.</summary>
+    public void SetFeatured(bool isFeatured) => IsFeatured = isFeatured;
+
     // ---- Fiyatlar
 
     public void SetPrice(Currency currency, decimal amount, decimal? compareAtAmount = null)
