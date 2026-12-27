@@ -16,13 +16,13 @@ namespace CrochetSweett.Infrastructure.Shopping;
 /// </summary>
 internal sealed class CartService(AppDbContext db, ICategoryCatalog categories, IImageService images) : ICartService
 {
-    public async Task<CartView> GetAsync(Guid? cartId, string culture, Currency currency, CancellationToken cancellationToken = default)
+    public async Task<CartView> GetAsync(Guid? cartId, string culture, Market market, CancellationToken cancellationToken = default)
     {
         var turkish = CategoryCatalog.IsTurkish(culture);
-        var priced = await PriceAsync(cartId, culture, currency, cancellationToken);
+        var priced = await PriceAsync(cartId, culture, market, cancellationToken);
 
         var lines = new List<CartLineView>(priced.Count);
-        var subtotal = Money.Zero(currency);
+        var subtotal = Money.Zero(market.Currency);
         var itemCount = 0;
         var productionDays = 0;
         foreach (var (item, product, unitPrice) in priced)
@@ -57,7 +57,7 @@ internal sealed class CartService(AppDbContext db, ICategoryCatalog categories, 
     /// Sepet satırları, güncel ürünleri ve o anki birim fiyatlarıyla (satılamıyorsa null). Sepet yoksa boş liste.
     /// Sepet sayfası ve sipariş oluşturma aynı hesabı kullanır.
     /// </summary>
-    internal async Task<List<PricedCartLine>> PriceAsync(Guid? cartId, string culture, Currency currency, CancellationToken cancellationToken)
+    internal async Task<List<PricedCartLine>> PriceAsync(Guid? cartId, string culture, Market market, CancellationToken cancellationToken)
     {
         if (cartId is not { } id)
         {
@@ -78,7 +78,7 @@ internal sealed class CartService(AppDbContext db, ICategoryCatalog categories, 
         {
             if (products.TryGetValue(item.ProductId, out var product)) // ürün tamamen silinmişse satır atlanır (normalde arşivlenir)
             {
-                lines.Add(new PricedCartLine(item, product, PriceOrNull(product, item, currency, visibleCategories)));
+                lines.Add(new PricedCartLine(item, product, PriceOrNull(product, item, market, visibleCategories)));
             }
         }
 
@@ -176,7 +176,7 @@ internal sealed class CartService(AppDbContext db, ICategoryCatalog categories, 
         return products.ToDictionary(p => p.Id);
     }
 
-    private static Money? PriceOrNull(Product product, CartItem item, Currency currency, HashSet<int> visibleCategories)
+    private static Money? PriceOrNull(Product product, CartItem item, Market market, HashSet<int> visibleCategories)
     {
         if (product.Status != ProductStatus.Published || !visibleCategories.Contains(product.CategoryId))
         {
@@ -185,7 +185,7 @@ internal sealed class CartService(AppDbContext db, ICategoryCatalog categories, 
 
         try
         {
-            return product.CalculateUnitPrice(currency, item.SelectedValueIds);
+            return product.CalculateUnitPrice(market, item.SelectedValueIds);
         }
         catch (DomainException)
         {

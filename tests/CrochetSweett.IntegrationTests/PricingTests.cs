@@ -38,7 +38,7 @@ public sealed class PricingTests(SiteFactory factory) : IClassFixture<SiteFactor
         Assert.Contains("$60.50", en, StringComparison.Ordinal);
 
         using var request = new HttpRequestMessage(HttpMethod.Get, $"/en/p/{seed.SlugEn}");
-        request.Headers.Add("Cookie", "cs_currency=EUR");
+        request.Headers.Add("Cookie", "cs_country=DE");
         using var euro = await client.SendAsync(request);
         var euroHtml = WebUtility.HtmlDecode(await euro.Content.ReadAsStringAsync());
         Assert.Contains("€55", euroHtml, StringComparison.Ordinal);
@@ -119,7 +119,7 @@ public sealed class PricingTests(SiteFactory factory) : IClassFixture<SiteFactor
         // Dünya bölgesi (id 4): 12,50 $ ücret, 100 $ üstü ücretsiz.
         using var saved = await ShopClient.PostAsync(admin, "/admin/shipping/save/4", token, new()
         {
-            ["AmountUSD"] = "12.5",
+            ["Amount"] = "12.5",
             ["AmountTRY"] = "1",
             ["AmountEUR"] = "1",
         });
@@ -144,8 +144,8 @@ public sealed class PricingTests(SiteFactory factory) : IClassFixture<SiteFactor
         Assert.Equal((500m, 4000m), (tryRate.Amount, tryRate.FreeAbove)); // 12,5 × 40 ; 100 × 40
         Assert.Equal((12m, 90m), (eur.Amount, eur.FreeAbove)); // 11,25 → 12 ; 90
 
-        // Yönetici sayfası TL/euro karşılığını yalnızca bilgi olarak gösterir.
+        // Yönetici sayfasında yazılan dolar tutarı görünür.
         var html = await GetHtmlAsync(admin, "/admin/shipping");
-        Assert.Contains("₺500", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"Amount\" value=\"12,5\"", html, StringComparison.Ordinal);
     }
 }

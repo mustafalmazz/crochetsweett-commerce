@@ -58,7 +58,8 @@ public sealed class AdminQuickProductTests(SiteFactory factory) : IClassFixture<
         Assert.Contains("Yayınla", html, StringComparison.Ordinal);
         Assert.Contains("Şimdilik gizli kaydet", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Taslak", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("name=\"NameEn\"", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"NameEn\"", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"PriceTry\"", html, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -276,11 +277,11 @@ public sealed class AdminQuickProductTests(SiteFactory factory) : IClassFixture<
         Assert.Contains($"data-tab-key=\"product-{productId}\"", html, StringComparison.Ordinal);
         Assert.Contains($"data-edit-url=\"/admin/Products/Edit/{productId}\"", html, StringComparison.OrdinalIgnoreCase);
 
-        // Gelişmiş: tek <details> (eski fiyat). Adres, sıra, bakım notu, ölçü ve el emeği alanları artık formda yok.
-        Assert.Equal(1, html.Split("class=\"advanced\"").Length - 1);
+        // Kapalı bölümler: bölge fiyatları ve eski fiyat. Adres, sıra, bakım notu, ölçü ve el emeği alanları artık formda yok.
+        Assert.Equal(2, html.Split("class=\"advanced\"").Length - 1);
         var advanced = html.IndexOf("class=\"advanced\"", StringComparison.Ordinal);
         Assert.True(html.IndexOf("name=\"Prices[0].CompareAtAmount\"", advanced, StringComparison.Ordinal) > advanced);
-        foreach (var gone in new[] { "SortOrder", "SlugTr", "SlugEn", "NameEn", "DescriptionEn", "CareNotesTr", "SizeInfoTr", "CraftHours", "ProductionDaysMin" })
+        foreach (var gone in new[] { "SortOrder", "SlugTr", "SlugEn", "CareNotesTr", "SizeInfoTr", "CraftHours", "ProductionDaysMin" })
         {
             Assert.DoesNotContain($"name=\"{gone}\"", html, StringComparison.Ordinal);
         }
@@ -463,7 +464,7 @@ public sealed class AdminQuickProductTests(SiteFactory factory) : IClassFixture<
         Assert.Contains("Müşteri seçmek zorunda", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Zorunlu<", html, StringComparison.Ordinal);
         Assert.DoesNotContain("Aktif", html, StringComparison.Ordinal);
-        Assert.DoesNotContain("name=\"LabelEn\"", html, StringComparison.Ordinal);
+        Assert.Matches("name=\"LabelEn\"[^>]*value=\"\"", html); // İngilizcesi Türkçesiyle aynıysa alan boş görünür
     }
 
     [Fact]

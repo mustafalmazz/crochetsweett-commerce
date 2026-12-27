@@ -60,10 +60,10 @@ public sealed partial class CheckoutTests(SiteFactory factory) : IClassFixture<S
     }
 
     [Theory]
-    [InlineData("DE", "$30", "$95")]
+    [InlineData("DE", "€28", "€87.50")] // 55 + 4,50 (beden farkı) + 28
     [InlineData("US", "$35", "$100")]
     [InlineData("JP", "$40", "$105")]
-    [InlineData("TR", "$5", "$70")]
+    [InlineData("TR", "₺150", "₺2,300")]
     public async Task Shipping_follows_the_zone_of_the_chosen_country(string country, string shipping, string total)
     {
         var seed = await StorefrontSeed.ProductAsync(factory);
@@ -77,9 +77,9 @@ public sealed partial class CheckoutTests(SiteFactory factory) : IClassFixture<S
     }
 
     [Theory]
-    [InlineData("TR", ">İlçe</label>", "· ₺2.300")]
-    [InlineData("US", ">Eyalet</label>", "· ₺")]
-    [InlineData("DE", ">Eyalet <span", "· ₺")]
+    [InlineData("TR", ">İlçe</label>", "₺2.300")]
+    [InlineData("US", ">Eyalet</label>", "$")]
+    [InlineData("DE", ">Eyalet <span", "€")]
     public async Task Changing_the_country_refreshes_the_place_fields_and_the_amount_on_the_button(string country, string label, string amount)
     {
         var seed = await StorefrontSeed.ProductAsync(factory);
@@ -91,8 +91,8 @@ public sealed partial class CheckoutTests(SiteFactory factory) : IClassFixture<S
         Assert.Contains(label, html, StringComparison.Ordinal);
         Assert.Contains("id=\"city-field\" hx-swap-oob=\"true\"", html, StringComparison.Ordinal);
         Assert.Equal(country == "TR", html.Contains("<option value=\"İzmir\">", StringComparison.Ordinal));
-        Assert.Contains("<span id=\"pay-total\" hx-swap-oob=\"true\">" + amount, html, StringComparison.Ordinal);
-        Assert.Contains("<strong id=\"fold-total\" hx-swap-oob=\"true\">₺", html, StringComparison.Ordinal);
+        Assert.Contains("<span id=\"pay-total\" hx-swap-oob=\"true\">· " + amount, html, StringComparison.Ordinal);
+        Assert.Contains("<strong id=\"fold-total\" hx-swap-oob=\"true\">" + amount, html, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -209,7 +209,7 @@ public sealed partial class CheckoutTests(SiteFactory factory) : IClassFixture<S
         Assert.Contains("Colour: Berry · Size: Large", html, StringComparison.Ordinal);
         Assert.Contains("Ada Lovelace", html, StringComparison.Ordinal);
         Assert.Contains("Germany", html, StringComparison.Ordinal);
-        Assert.Matches(@"Total</dt>\s*<dd>\$160</dd>", html); // 2 × 65 + 30
+        Assert.Matches(@"Total</dt>\s*<dd>€147</dd>", html); // 2 × 59,50 + 28
         Assert.Contains("<meta name=\"robots\" content=\"noindex", html, StringComparison.Ordinal);
 
         await using (var scope = factory.Services.CreateAsyncScope())
@@ -217,16 +217,16 @@ public sealed partial class CheckoutTests(SiteFactory factory) : IClassFixture<S
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             var order = await db.Orders.Include(o => o.Lines).SingleAsync(o => o.Number == number);
             Assert.Equal(OrderStatus.PendingPayment, order.Status);
-            Assert.Equal(Domain.Common.Currency.USD, order.Currency);
+            Assert.Equal(Domain.Common.Currency.EUR, order.Currency);
             Assert.Equal("en", order.Culture);
-            Assert.Equal(130m, order.Subtotal);
-            Assert.Equal(30m, order.ShippingTotal);
-            Assert.Equal(160m, order.Total);
+            Assert.Equal(119m, order.Subtotal);
+            Assert.Equal(28m, order.ShippingTotal);
+            Assert.Equal(147m, order.Total);
             Assert.NotEqual(key, order.AccessTokenHash);
             Assert.True(order.HasAccessToken(key));
             var line = Assert.Single(order.Lines);
             Assert.Equal(seed.NameEn, line.ProductName);
-            Assert.Equal(65m, line.UnitPrice);
+            Assert.Equal(59.5m, line.UnitPrice);
             Assert.Equal(2, line.Quantity);
             Assert.Equal("products/first", line.ImagePublicId);
             Assert.Equal("DE", order.ShippingAddress.CountryCode);

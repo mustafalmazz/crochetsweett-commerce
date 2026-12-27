@@ -12,6 +12,23 @@
         }
     });
 
+    // Ürün sayfasındaki "Ülkeyi değiştir": üst menüdeki dil ve ülke panelini açar. JS yoksa bağlantı sayfanın başına götürür.
+    document.addEventListener('click', function (event) {
+        var link = event.target instanceof Element ? event.target.closest('[data-open-preferences]') : null;
+        var panel = document.getElementById('preferences');
+        if (!link || !panel) {
+            return;
+        }
+
+        event.preventDefault();
+        window.setTimeout(function () { // dışarı tıklama kuralı bu tıklamayla paneli kapatmasın
+            panel.open = true;
+            panel.scrollIntoView({ block: 'nearest' });
+            var select = panel.querySelector('select');
+            if (select) { select.focus({ preventScroll: true }); }
+        }, 0);
+    });
+
     // <details class="disclosure"> açılır panelleri: dışarı tıklayınca ve Esc ile kapanır, aynı anda tek panel açık.
     function closeDisclosures(except) {
         document.querySelectorAll('details.disclosure[open]').forEach(function (d) {

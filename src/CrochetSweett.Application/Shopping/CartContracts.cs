@@ -10,7 +10,7 @@ namespace CrochetSweett.Application.Shopping;
 public interface ICartService
 {
     /// <summary>Sepeti güncel fiyatlarla çizer. Artık satılmayan satırlar listede kalır ama toplama girmez.</summary>
-    Task<CartView> GetAsync(Guid? cartId, string culture, Currency currency, CancellationToken cancellationToken = default);
+    Task<CartView> GetAsync(Guid? cartId, string culture, Market market, CancellationToken cancellationToken = default);
 
     /// <summary>Başlıktaki sepet rozeti için toplam adet (hızlı sorgu).</summary>
     Task<int> CountAsync(Guid? cartId, CancellationToken cancellationToken = default);

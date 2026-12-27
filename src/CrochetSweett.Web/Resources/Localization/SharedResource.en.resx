@@ -10,10 +10,15 @@
   <data name="Nav.Main" xml:space="preserve"><value>Main</value></data>
   <data name="Nav.Menu" xml:space="preserve"><value>Menu</value></data>
   <data name="Nav.Home" xml:space="preserve"><value>Home</value></data>
-  <data name="Nav.Preferences" xml:space="preserve"><value>Language and currency</value></data>
+  <data name="Nav.Preferences" xml:space="preserve"><value>Language and shipping country</value></data>
   <data name="Nav.Language" xml:space="preserve"><value>Language</value></data>
   <data name="Nav.OtherLanguage" xml:space="preserve"><value>Türkçe</value></data>
-  <data name="Nav.Currency" xml:space="preserve"><value>Currency</value></data>
+  <data name="Nav.ShipTo" xml:space="preserve"><value>Where should we ship?</value></data>
+  <data name="Nav.ShipToHint" xml:space="preserve"><value>Prices and shipping are shown for this country.</value></data>
+  <data name="Product.ShipsTo" xml:space="preserve"><value>Ships to {0}</value></data>
+  <data name="Product.ChangeCountry" xml:space="preserve"><value>Change country</value></data>
+  <data name="Checkout.PricesFor" xml:space="preserve"><value>Prices updated for {0}</value></data>
+  <data name="Checkout.TotalChanged" xml:space="preserve"><value>The total was updated for your country: {0}. If that looks right, press the button again.</value></data>
   <data name="Nav.Shop" xml:space="preserve"><value>Shop</value></data>
   <data name="Nav.ShopAll" xml:space="preserve"><value>Shop all</value></data>
   <data name="Nav.Close" xml:space="preserve"><value>Close menu</value></data>

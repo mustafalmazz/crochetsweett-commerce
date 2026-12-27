@@ -32,6 +32,17 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             b.HasKey("ProductId", nameof(ProductPrice.Currency));
             b.Ignore(x => x.Price);
         });
+        // Kargo bölgeleri silinmez; bölge bağı bilerek ilişki değil (değişiklik günlüğü sahibi olarak ürünü bulsun).
+        builder.OwnsMany(p => p.RegionPrices, b =>
+        {
+            b.ToTable("ProductRegionPrices");
+            b.WithOwner().HasForeignKey("ProductId");
+            b.HasKey("ProductId", nameof(ProductRegionPrice.ShippingZoneId));
+            b.Property(x => x.ShippingZoneId).ValueGeneratedNever();
+            b.Ignore(x => x.Price);
+        });
+        builder.Navigation(p => p.RegionPrices).HasField("_regionPrices").UsePropertyAccessMode(PropertyAccessMode.Field);
+
         builder.Navigation(p => p.Prices).HasField("_prices").UsePropertyAccessMode(PropertyAccessMode.Field);
 
         builder.HasMany(p => p.Images).WithOne().HasForeignKey("ProductId").OnDelete(DeleteBehavior.Cascade);

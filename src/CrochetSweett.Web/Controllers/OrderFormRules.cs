@@ -77,6 +77,9 @@ public sealed record OrderLiveModel(string TotalsView, object Totals, string? Co
 {
     private string Kind => PlaceFieldModel.KindOf(CountryCode);
 
+    /// <summary>Ödeme sayfasındaki ürün satırları: ülkeyle fiyatlar da değişir. Teklif sayfasında null (fiyatı satıcı belirler).</summary>
+    public SummaryLinesModel? Lines { get; init; }
+
     public bool RegionChanges => !string.Equals(Place, Kind, StringComparison.Ordinal);
 
     /// <summary>Şehir yalnızca Türkiye'ye geçerken ya da Türkiye'den çıkarken değişir (liste ile yazı alanı arasında).</summary>

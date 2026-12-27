@@ -52,7 +52,7 @@ public sealed class StorefrontCatalogTests(SiteFactory factory) : IClassFixture<
             HandleCookies = false,
         });
         using var request = new HttpRequestMessage(HttpMethod.Get, $"/en/p/{seed.SlugEn}");
-        request.Headers.Add("Cookie", "cs_currency=EUR");
+        request.Headers.Add("Cookie", "cs_country=DE");
         using var response = await client.SendAsync(request);
         var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
 

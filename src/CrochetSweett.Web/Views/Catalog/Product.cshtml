@@ -7,6 +7,7 @@
 @using CrochetSweett.Web.Pricing
 @using CrochetSweett.Web.Seo
 @inject TimeProvider Clock
+@inject IMarketContext Markets
 @{
     var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     var preview = ViewData["Preview"] is true;
@@ -57,6 +58,7 @@
         jsonLd = System.Text.Json.JsonSerializer.Serialize(product);
     }
 
+    var visitor = await Markets.GetAsync(Context.RequestAborted);
     var shipBy = ShipBy.Text(Clock.GetUtcNow(), Model.ProductionDaysMax, culture);
 }
 
@@ -203,6 +205,14 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" /><circle cx="7.5" cy="17.5" r="1.8" /><circle cx="17" cy="17.5" r="1.8" /></svg>
                     <strong>@T["Product.ShipBy", shipBy]</strong>
                 </li>
+                @if (!preview)
+                {
+                    @* Fiyat gönderim ülkesine göredir; değiştirmek için üst menüdeki ülke seçimi açılır (site.js, JS yoksa sayfa başına gider). *@
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.200-7-11a7 7 0 0 1 14 0c0 4.800-7 11-7 11Z" /><circle cx="12" cy="10" r="2.500" /></svg>
+                        <span>@T["Product.ShipsTo", visitor.Country.Name(lang == "tr")] · <a class="link-quiet" href="#preferences" data-open-preferences>@T["Product.ChangeCountry"]</a></span>
+                    </li>
+                }
                 @if (Model.CraftHours is { } hours)
                 {
                     <li>

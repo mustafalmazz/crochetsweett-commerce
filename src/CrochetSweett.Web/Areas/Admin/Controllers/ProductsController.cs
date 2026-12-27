@@ -154,6 +154,16 @@ public sealed partial class ProductsController(IProductAdminService products, IC
             ModelState.AddModelError(nameof(ProductQuickInput.PriceUsd), "Fiyat sıfırdan büyük olmalı.");
         }
 
+        if (ModelState.TryGetValue(nameof(ProductQuickInput.PriceTry), out var tryEntry) && tryEntry.Errors.Count > 0)
+        {
+            tryEntry.Errors.Clear();
+            ModelState.AddModelError(nameof(ProductQuickInput.PriceTry), "Türkiye fiyatını rakamla yazın ya da boş bırakın.");
+        }
+        else if (input.PriceTry <= 0)
+        {
+            ModelState.AddModelError(nameof(ProductQuickInput.PriceTry), "Türkiye fiyatı sıfırdan büyük olmalı; istemiyorsanız boş bırakın.");
+        }
+
         if (name.Length == 0)
         {
             ModelState.AddModelError(nameof(ProductQuickInput.Name), "Ürünün adını yazın.");
@@ -170,8 +180,8 @@ public sealed partial class ProductsController(IProductAdminService products, IC
             return await QuickPageAsync(input, files.Count > 0, cancellationToken);
         }
 
-        // Tek dil: girilen ad hem Türkçe hem İngilizce tarafa yazılır (adres de aynı addan üretilir).
-        var created = await products.CreateDraftAsync(new ProductCreateInput { CategoryId = input.CategoryId!.Value, NameTr = name, NameEn = name }, cancellationToken);
+        // İngilizcesi yazılmayan metinde Türkçesi iki dilde de kullanılır.
+        var created = await products.CreateDraftAsync(new ProductCreateInput { CategoryId = input.CategoryId!.Value, NameTr = name, NameEn = English(input.NameEn, name) }, cancellationToken);
         if (!created.Succeeded)
         {
             // Ad çakışması "NameEn"/"NameTr" alanlarında döner; sihirbazda tek "Name" alanı var.
@@ -202,7 +212,7 @@ public sealed partial class ProductsController(IProductAdminService products, IC
         {
             var details = forDescription.Details;
             details.DescriptionTr = description;
-            details.DescriptionEn = description;
+            details.DescriptionEn = English(input.DescriptionEn, description);
             ClearRemovedFields(details);
             (details.ProductionDaysMin, details.ProductionDaysMax) = (1, 3); // varsayılan "1–3 gün"
             var described = await products.UpdateDetailsAsync(id, details, cancellationToken);
@@ -216,7 +226,12 @@ public sealed partial class ProductsController(IProductAdminService products, IC
         {
             var priced = await products.SetPricesAsync(
                 id,
-                new ProductPricesInput { Version = forPrice.Version, Prices = [new PriceInput { Currency = Currency.USD, Amount = price }] },
+                new ProductPricesInput
+                {
+                    Version = forPrice.Version,
+                    Prices = [new PriceInput { Currency = Currency.USD, Amount = price }],
+                    Regional = new RegionPricesInput { Turkey = input.PriceTry },
+                },
                 cancellationToken);
             if (!priced.Succeeded)
             {
@@ -339,9 +354,9 @@ public sealed partial class ProductsController(IProductAdminService products, IC
         {
             CategoryId = input.CategoryId,
             NameTr = name,
-            NameEn = name,
+            NameEn = English(input.NameEn, name),
             DescriptionTr = description,
-            DescriptionEn = description,
+            DescriptionEn = English(input.DescriptionEn, description),
             ProductionDaysMin = minDays,
             ProductionDaysMax = maxDays,
             IsFeatured = input.IsFeatured,
@@ -372,7 +387,7 @@ public sealed partial class ProductsController(IProductAdminService products, IC
                 var fresh = await products.GetAsync(id, cancellationToken);
                 return await products.SetPricesAsync(
                     id,
-                    new ProductPricesInput { Version = fresh?.Version ?? string.Empty, Prices = input.Prices },
+                    new ProductPricesInput { Version = fresh?.Version ?? string.Empty, Prices = input.Prices, Regional = input.Regional },
                     cancellationToken);
             },
             cancellationToken,
@@ -455,14 +470,13 @@ public sealed partial class ProductsController(IProductAdminService products, IC
     public Task<IActionResult> MoveValue(int id, int groupId, int valueId, MoveDirection direction, string? version, CancellationToken cancellationToken) =>
         RunAsync(id, "Seçenek değeri sırası değişti.", () => products.MoveOptionValueAsync(id, groupId, valueId, direction, version ?? string.Empty, cancellationToken), cancellationToken);
 
-    // Seçenek adı/etiketi tek dilde girilir ("name"/"label" alanı) ve iki dile de yazılır. Eski NameTr/NameEn/LabelTr/LabelEn
-    // alanları gönderilirse olduğu gibi kullanılır (alanlar boşsa tek alan geçerli olur).
+    // Seçenek adı/etiketi "name"/"label" (Türkçe) ve isteğe bağlı NameEn/LabelEn alanlarıyla gelir; İngilizcesi boşsa Türkçesi yazılır.
 
     [HttpPost]
     public Task<IActionResult> AddGroup(int id, OptionGroupInput input, string? name, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
-        SingleLanguage(name, v => (input.NameTr, input.NameEn) = (v, v));
+        TurkishFirst(name, v => (input.NameTr, input.NameEn) = (v, English(input.NameEn, v)));
         return RunAsync(id, "Seçenek grubu eklendi.", () => products.AddOptionGroupAsync(id, input, cancellationToken), cancellationToken);
     }
 
@@ -470,7 +484,7 @@ public sealed partial class ProductsController(IProductAdminService products, IC
     public Task<IActionResult> UpdateGroup(int id, int groupId, OptionGroupInput input, string? name, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
-        SingleLanguage(name, v => (input.NameTr, input.NameEn) = (v, v));
+        TurkishFirst(name, v => (input.NameTr, input.NameEn) = (v, English(input.NameEn, v)));
         return RunAsync(id, "Seçenek grubu kaydedildi.", () => products.UpdateOptionGroupAsync(id, groupId, input, cancellationToken), cancellationToken);
     }
 
@@ -482,7 +496,7 @@ public sealed partial class ProductsController(IProductAdminService products, IC
     public Task<IActionResult> AddValue(int id, int groupId, OptionValueInput input, string? label, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
-        SingleLanguage(label, v => (input.LabelTr, input.LabelEn) = (v, v));
+        TurkishFirst(label, v => (input.LabelTr, input.LabelEn) = (v, English(input.LabelEn, v)));
         return RunAsync(id, "Seçenek değeri eklendi.", () => products.AddOptionValueAsync(id, groupId, input, cancellationToken), cancellationToken);
     }
 
@@ -490,11 +504,14 @@ public sealed partial class ProductsController(IProductAdminService products, IC
     public Task<IActionResult> UpdateValue(int id, int groupId, int valueId, OptionValueInput input, string? label, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(input);
-        SingleLanguage(label, v => (input.LabelTr, input.LabelEn) = (v, v));
+        TurkishFirst(label, v => (input.LabelTr, input.LabelEn) = (v, English(input.LabelEn, v)));
         return RunAsync(id, "Seçenek değeri kaydedildi.", () => products.UpdateOptionValueAsync(id, groupId, valueId, input, cancellationToken), cancellationToken);
     }
 
-    private static void SingleLanguage(string? text, Action<string> apply)
+    /// <summary>İngilizcesi yazılmamışsa Türkçe metin iki dilde de kullanılır.</summary>
+    private static string English(string? english, string turkish) => string.IsNullOrWhiteSpace(english) ? turkish : english.Trim();
+
+    private static void TurkishFirst(string? text, Action<string> apply)
     {
         if (!string.IsNullOrWhiteSpace(text))
         {
@@ -569,7 +586,7 @@ public sealed partial class ProductsController(IProductAdminService products, IC
         {
             var action = RouteData.Values["action"] as string;
             ViewData["ErrorSection"] = string.Equals(action, nameof(Save), StringComparison.OrdinalIgnoreCase)
-                ? (ModelState.Keys.Any(k => k.StartsWith("Prices", StringComparison.Ordinal) && ModelState[k]!.Errors.Count > 0) ? ProductSections.Prices : ProductSections.Details)
+                ? (ModelState.Keys.Any(k => (k.StartsWith("Prices", StringComparison.Ordinal) || k.StartsWith("Regional", StringComparison.Ordinal)) && ModelState[k]!.Errors.Count > 0) ? ProductSections.Prices : ProductSections.Details)
                 : ProductSections.ForAction(action);
         }
 
@@ -609,14 +626,23 @@ public sealed class ProductQuickInput
 {
     public int? CategoryId { get; set; }
 
-    /// <summary>Tek dilde girilir; iki dile de yazılır.</summary>
+    /// <summary>Türkçe ad.</summary>
     public string? Name { get; set; }
+
+    /// <summary>İngilizce ad; boşsa Türkçesi kullanılır.</summary>
+    public string? NameEn { get; set; }
 
     /// <summary>Dolar fiyatı; "25", "24,50", "24.50" gibi yazımlar kabul edilir. TL ve euro fiyatı kurla hesaplanır.</summary>
     public decimal? PriceUsd { get; set; }
 
-    /// <summary>Tek dilde girilir; iki dile de yazılır.</summary>
+    /// <summary>Türkiye fiyatı (TL); boşsa dolardan hesaplanır.</summary>
+    public decimal? PriceTry { get; set; }
+
+    /// <summary>Türkçe açıklama.</summary>
     public string? Description { get; set; }
+
+    /// <summary>İngilizce açıklama; boşsa Türkçesi kullanılır.</summary>
+    public string? DescriptionEn { get; set; }
 
     /// <summary>"publish" = ürünü satışa aç; başka/boş = gizli kaydet.</summary>
     public string? Intent { get; set; }
@@ -629,7 +655,11 @@ public sealed class ProductSaveInput
 
     public string? Name { get; set; }
 
+    public string? NameEn { get; set; }
+
     public string? Description { get; set; }
+
+    public string? DescriptionEn { get; set; }
 
     /// <summary>"1-3" gibi en az-en çok gün; <see cref="ProductionChoices"/>.</summary>
     public string? Production { get; set; }
@@ -637,6 +667,9 @@ public sealed class ProductSaveInput
     public bool IsFeatured { get; set; }
 
     public List<PriceInput> Prices { get; set; } = [];
+
+    /// <summary>Türkiye (TL) ve bölge fiyatları; form göndermezse mevcutlar değişmez.</summary>
+    public RegionPricesInput? Regional { get; set; }
 
     public string? Version { get; set; }
 }

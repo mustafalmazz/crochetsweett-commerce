@@ -1,0 +1,13 @@
+@model string
+@using CrochetSweett.Application.Shopping
+@using CrochetSweett.Domain.Common
+@{
+    var turkish = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "tr";
+    var comparer = StringComparer.Create(System.Globalization.CultureInfo.GetCultureInfo(turkish ? "tr-TR" : "en-US"), ignoreCase: true);
+}
+<select class="select" id="ship-country" name="country" autocomplete="country">
+    @foreach (var country in Countries.All.OrderBy(c => c.Name(turkish), comparer))
+    {
+        <option value="@country.Code" selected="@(country.Code == Model)">@country.Name(turkish)</option>
+    }
+</select>

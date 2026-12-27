@@ -126,7 +126,17 @@ public sealed record ProductEditView(
     IReadOnlyList<PriceRow> Prices,
     IReadOnlyList<ImageRow> Images,
     IReadOnlyList<OptionGroupRow> OptionGroups,
-    IReadOnlyList<string> PublishProblems);
+    IReadOnlyList<string> PublishProblems)
+{
+    /// <summary>Türkiye için satıcının yazdığı TL fiyatı; null ise dolardan hesaplanır.</summary>
+    public decimal? TurkeyPrice { get; init; }
+
+    /// <summary>Türkiye dışındaki bölgeler: müşterinin gördüğü fiyat ve varsa bu ürüne özel yazılan fiyat.</summary>
+    public IReadOnlyList<RegionPriceRow> Regions { get; init; } = [];
+}
+
+/// <summary>Shown: vitrindeki fiyat (dolar fiyatı girilmemişse null). Own: satıcının bu bölge için yazdığı fiyat (yoksa null).</summary>
+public sealed record RegionPriceRow(int ZoneId, string Name, decimal Percent, Currency Currency, Money? Shown, decimal? Own);
 
 /// <summary>Her para birimi için bir satır (fiyat girilmemişse Amount null).</summary>
 public sealed record PriceRow(Currency Currency, decimal? Amount, decimal? CompareAtAmount);
@@ -212,7 +222,26 @@ public sealed class ProductPricesInput
 {
     public List<PriceInput> Prices { get; set; } = [];
 
+    /// <summary>Türkiye (TL) ve bölge fiyatları birlikte; null ise mevcut bölge fiyatları değişmez.</summary>
+    public RegionPricesInput? Regional { get; set; }
+
     public string Version { get; set; } = string.Empty;
+}
+
+public sealed class RegionPricesInput
+{
+    /// <summary>Türkiye fiyatı (TL). Boşsa dolar fiyatından kurla hesaplanır.</summary>
+    public decimal? Turkey { get; set; }
+
+    /// <summary>Bölgeye özel fiyatlar, bölgenin para biriminde. Tutarı boş olan bölge kendi fiyat farkını kullanır.</summary>
+    public List<RegionPriceInput> Zones { get; set; } = [];
+}
+
+public sealed class RegionPriceInput
+{
+    public int ZoneId { get; set; }
+
+    public decimal? Amount { get; set; }
 }
 
 public sealed class PriceInput

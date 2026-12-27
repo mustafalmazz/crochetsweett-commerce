@@ -47,7 +47,7 @@ public sealed class AdminSimplePanelTests(SiteFactory factory) : IClassFixture<S
         foreach (var (href, title) in new[]
         {
             ("/admin/SiteContent", "Mağaza bilgileri"), ("/admin/HomeSlides", "Ana sayfa"), ("/admin/Categories", "Kategoriler"),
-            ("/admin/Shipping", "Kargo"), ("/admin/Faq", "SSS"),
+            ("/admin/Shipping", "Bölgeler ve kargo"), ("/admin/Faq", "SSS"),
         })
         {
             Assert.Matches($@"class=""hub-card"" href=""{href}"">\s*<span class=""hub-card__title"">{title}<", main);

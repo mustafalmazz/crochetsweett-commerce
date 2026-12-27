@@ -11,6 +11,10 @@
     var nameError = ErrorOf("Name");
     var categoryError = ErrorOf("CategoryId");
     var priceError = ErrorOf("PriceUsd");
+    var tryError = ErrorOf("PriceTry");
+    var tryText = ViewData.ModelState.TryGetValue("PriceTry", out var tryEntry) && tryEntry.AttemptedValue is { } triedTry
+        ? triedTry
+        : Model.Input.PriceTry?.ToString("0.##", tr) ?? string.Empty;
     var priceText = ViewData.ModelState.TryGetValue("PriceUsd", out var priceEntry) && priceEntry.AttemptedValue is { } attempted
         ? attempted
         : Model.Input.PriceUsd?.ToString("0.##", tr) ?? string.Empty;
@@ -89,9 +93,14 @@ else
       <h2 id="wizard-step-2" class="wizard__title" tabindex="-1">2. Ad ve açıklama</h2>
 
       <div class="field">
-        <label class="field__label" for="Name">Ürünün adı</label>
+        <label class="field__label" for="Name">Ürünün adı (Türkçe)</label>
         <input class="input@(nameError is null ? "" : " input-validation-error")" id="Name" name="Name" value="@Model.Input.Name" maxlength="160" autocomplete="off" data-required="Ürünün adını yazın." aria-invalid="@(nameError is null ? "false" : "true")" />
         <span class="field__error" role="alert" data-wizard-error hidden="@(nameError is null)">@nameError</span>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="NameEn">Ürünün adı (İngilizce)</label>
+        <input class="input" id="NameEn" name="NameEn" lang="en" value="@Model.Input.NameEn" maxlength="160" autocomplete="off" placeholder="Boşsa Türkçesi görünür" />
       </div>
 
       <div class="field">
@@ -107,10 +116,15 @@ else
       </div>
 
       <div class="field">
-        <label class="field__label" for="Description">Açıklama</label>
+        <label class="field__label" for="Description">Açıklama (Türkçe)</label>
         <textarea class="textarea" id="Description" name="Description" rows="5" data-required="Ürünün açıklamasını yazın.">@Model.Input.Description</textarea>
-        <span class="field__hint">Ürünü kısaca anlatın: malzeme, ölçü, kullanım. Tek dilde yazmanız yeterli.</span>
+        <span class="field__hint">Ürünü kısaca anlatın: malzeme, ölçü, kullanım.</span>
         <span class="field__error" role="alert" data-wizard-error hidden></span>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="DescriptionEn">Açıklama (İngilizce)</label>
+        <textarea class="textarea" id="DescriptionEn" name="DescriptionEn" lang="en" rows="4" placeholder="Boşsa Türkçesi görünür">@Model.Input.DescriptionEn</textarea>
       </div>
 
       <div class="wizard__nav" data-wizard-nav hidden>
@@ -124,10 +138,16 @@ else
       <h2 id="wizard-step-3" class="wizard__title" tabindex="-1">3. Fiyat</h2>
 
       <div class="field">
-        <label class="field__label" for="PriceUsd">Fiyatı (dolar, $)</label>
+        <label class="field__label" for="PriceUsd">Yurt dışı fiyatı (dolar, $)</label>
         <input class="input@(priceError is null ? "" : " input-validation-error")" id="PriceUsd" name="PriceUsd" type="text" inputmode="decimal" value="@priceText" placeholder="ör. 25" autocomplete="off" data-usd-price data-required="Fiyatı yazın." data-positive-number="Fiyatı rakamla yazın, örneğin 25 ya da 24,50." aria-invalid="@(priceError is null ? "false" : "true")" />
         <partial name="_UsdHint" />
         <span class="field__error" role="alert" data-wizard-error hidden="@(priceError is null)">@priceError</span>
+      </div>
+
+      <div class="field">
+        <label class="field__label" for="PriceTry">Türkiye fiyatı (TL, ₺)</label>
+        <input class="input@(tryError is null ? "" : " input-validation-error")" id="PriceTry" name="PriceTry" type="text" inputmode="decimal" value="@tryText" placeholder="Boşsa dolardan hesaplanır" autocomplete="off" aria-invalid="@(tryError is null ? "false" : "true")" />
+        <span class="field__error" role="alert" hidden="@(tryError is null)">@tryError</span>
       </div>
 
       <div class="wizard__nav" data-wizard-nav hidden>

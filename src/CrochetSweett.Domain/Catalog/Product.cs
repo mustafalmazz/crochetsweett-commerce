@@ -13,6 +13,7 @@ public sealed class Product : Entity, IAuditable
     public const int MaxCraftHours = 500;
 
     private readonly List<ProductPrice> _prices = [];
+    private readonly List<ProductRegionPrice> _regionPrices = [];
     private readonly List<ProductImage> _images = [];
     private readonly List<OptionGroup> _optionGroups = [];
 
@@ -56,6 +57,9 @@ public sealed class Product : Entity, IAuditable
     public DateTimeOffset UpdatedAt { get; set; }
 
     public IReadOnlyList<ProductPrice> Prices => _prices;
+
+    /// <summary>Bölgeye özel fiyatlar (sadece satıcının yazdıkları).</summary>
+    public IReadOnlyList<ProductRegionPrice> RegionPrices => _regionPrices;
 
     /// <summary>Görseller sıralı (ilk görsel kapak). Veritabanından gelen sıra garanti olmadığı için her erişimde sıralanır.</summary>
     public IReadOnlyList<ProductImage> Images => [.. _images.OrderBy(i => i.SortOrder)];
@@ -115,7 +119,12 @@ public sealed class Product : Entity, IAuditable
 
         foreach (var price in source._prices)
         {
-            copy.SetPrice(price.Currency, price.Price.Amount, price.CompareAtAmount);
+            copy.SetPrice(price.Currency, price.Price.Amount, price.CompareAtAmount, price.IsManual);
+        }
+
+        foreach (var region in source._regionPrices)
+        {
+            copy.SetRegionPrice(region.ShippingZoneId, region.Price);
         }
 
         foreach (var group in source.OptionGroups)
@@ -198,17 +207,68 @@ public sealed class Product : Entity, IAuditable
 
     // ---- Fiyatlar
 
-    public void SetPrice(Currency currency, decimal amount, decimal? compareAtAmount = null)
+    public void SetPrice(Currency currency, decimal amount, decimal? compareAtAmount = null, bool isManual = false)
     {
         var existing = _prices.FirstOrDefault(p => p.Currency == currency);
         if (existing is null)
         {
-            _prices.Add(new ProductPrice(currency, amount, compareAtAmount));
+            existing = new ProductPrice(currency, amount, compareAtAmount);
+            _prices.Add(existing);
+        }
+
+        existing.Set(amount, compareAtAmount, isManual);
+    }
+
+    /// <summary>TL fiyatını yeniden dolardan hesaplanır yapar; tutar sonraki <see cref="ApplyUsdPricing"/> ile güncellenir.</summary>
+    public void UseConvertedPrice(Currency currency)
+    {
+        if (_prices.FirstOrDefault(p => p.Currency == currency) is { IsManual: true } price)
+        {
+            price.Set(price.Amount, price.CompareAtAmount);
+        }
+    }
+
+    /// <summary>Bölgeye özel fiyat; null ise kaldırır (bölgenin yüzde farkına döner).</summary>
+    public void SetRegionPrice(int shippingZoneId, Money? price)
+    {
+        var existing = _regionPrices.FirstOrDefault(p => p.ShippingZoneId == shippingZoneId);
+        if (price is not { } value)
+        {
+            _regionPrices.RemoveAll(p => p.ShippingZoneId == shippingZoneId);
+        }
+        else if (existing is null)
+        {
+            _regionPrices.Add(new ProductRegionPrice(shippingZoneId, value));
         }
         else
         {
-            existing.Set(amount, compareAtAmount);
+            existing.Set(value);
         }
+    }
+
+    /// <summary>
+    /// Bölgedeki taban fiyat (seçenek farkları hariç) ve varsa eski fiyat: ürünün o bölgeye özel fiyatı, yoksa para birimi fiyatı + bölge farkı.
+    /// O para biriminde fiyat yoksa null.
+    /// </summary>
+    public (Money Price, Money? CompareAt)? PriceIn(Market market)
+    {
+        ArgumentNullException.ThrowIfNull(market);
+        if (_prices.FirstOrDefault(p => p.Currency == market.Currency) is not { } basePrice)
+        {
+            return null;
+        }
+
+        var own = _regionPrices.FirstOrDefault(p => p.ShippingZoneId == market.ZoneId && p.Currency == market.Currency);
+        return ResolvePrice(market, basePrice.Amount, basePrice.CompareAtAmount, own?.Amount);
+    }
+
+    /// <summary><see cref="PriceIn"/> ile aynı kural; vitrin listeleri tutarları doğrudan veritabanından okur.</summary>
+    public static (Money Price, Money? CompareAt) ResolvePrice(Market market, decimal baseAmount, decimal? compareAt, decimal? regionAmount)
+    {
+        ArgumentNullException.ThrowIfNull(market);
+        var price = regionAmount is { } own ? new Money(own, market.Currency) : market.Adjust(new Money(baseAmount, market.Currency));
+        Money? old = compareAt is { } compare && market.Adjust(new Money(compare, market.Currency)) is var adjusted && adjusted > price ? adjusted : null;
+        return (price, old);
     }
 
     public void RemovePrice(Currency currency)
@@ -233,7 +293,7 @@ public sealed class Product : Entity, IAuditable
             var existing = _prices.FirstOrDefault(p => p.Currency == currency);
             if (usd is null)
             {
-                if (existing is not null)
+                if (existing is { IsManual: false })
                 {
                     _prices.Remove(existing);
                     changed = true;
@@ -243,13 +303,19 @@ public sealed class Product : Entity, IAuditable
             }
 
             var amount = UsdPricing.Convert(usd.Amount, currency, rates);
+            var manual = existing is { IsManual: true };
+            if (manual)
+            {
+                amount = existing!.Amount; // satıcının yazdığı TL fiyatı kurla değişmez
+            }
+
             var compare = UsdPricing.ConvertCompareAt(usd.CompareAtAmount, amount, currency, rates);
             if (existing is not null && existing.Amount == amount && existing.CompareAtAmount == compare)
             {
                 continue;
             }
 
-            SetPrice(currency, amount, compare);
+            SetPrice(currency, amount, compare, manual);
             changed = true;
         }
 
@@ -474,11 +540,12 @@ public sealed class Product : Entity, IAuditable
     /// Seçilen değerlerle birim fiyatı hesaplar: temel fiyat + seçilen değerlerin farkları.
     /// Her zorunlu gruptan tam bir, opsiyonel gruptan en fazla bir değer seçilmeli; değerler aktif olmalı.
     /// </summary>
-    public Money CalculateUnitPrice(Currency currency, IReadOnlyCollection<int> selectedValueIds)
+    public Money CalculateUnitPrice(Market market, IReadOnlyCollection<int> selectedValueIds)
     {
+        ArgumentNullException.ThrowIfNull(market);
         ArgumentNullException.ThrowIfNull(selectedValueIds);
 
-        var price = BasePriceIn(currency) ?? throw new DomainException($"Ürünün {currency} fiyatı yok.");
+        var price = PriceIn(market)?.Price ?? throw new DomainException($"Ürünün {market.Currency} fiyatı yok.");
         var remaining = selectedValueIds.ToHashSet();
         if (remaining.Count != selectedValueIds.Count)
         {
@@ -509,7 +576,7 @@ public sealed class Product : Entity, IAuditable
                 throw new DomainException($"\"{value.Label.Tr}\" şu an sunulmuyor.");
             }
 
-            price += value.AdjustmentIn(currency);
+            price += market.Adjust(value.AdjustmentIn(market.Currency));
             remaining.Remove(value.Id);
         }
 

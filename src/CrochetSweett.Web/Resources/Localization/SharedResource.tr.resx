@@ -10,10 +10,15 @@
   <data name="Nav.Main" xml:space="preserve"><value>Ana menü</value></data>
   <data name="Nav.Menu" xml:space="preserve"><value>Menü</value></data>
   <data name="Nav.Home" xml:space="preserve"><value>Ana sayfa</value></data>
-  <data name="Nav.Preferences" xml:space="preserve"><value>Dil ve para birimi</value></data>
+  <data name="Nav.Preferences" xml:space="preserve"><value>Dil ve gönderim ülkesi</value></data>
   <data name="Nav.Language" xml:space="preserve"><value>Dil</value></data>
   <data name="Nav.OtherLanguage" xml:space="preserve"><value>English</value></data>
-  <data name="Nav.Currency" xml:space="preserve"><value>Para birimi</value></data>
+  <data name="Nav.ShipTo" xml:space="preserve"><value>Nereye gönderelim?</value></data>
+  <data name="Nav.ShipToHint" xml:space="preserve"><value>Fiyatlar ve kargo bu ülkeye göre gösterilir.</value></data>
+  <data name="Product.ShipsTo" xml:space="preserve"><value>Gönderim: {0}</value></data>
+  <data name="Product.ChangeCountry" xml:space="preserve"><value>Ülkeyi değiştir</value></data>
+  <data name="Checkout.PricesFor" xml:space="preserve"><value>Fiyatlar {0} için güncellendi</value></data>
+  <data name="Checkout.TotalChanged" xml:space="preserve"><value>Toplam seçtiğiniz ülkeye göre güncellendi: {0}. Uygunsa düğmeye yeniden basın.</value></data>
   <data name="Nav.Shop" xml:space="preserve"><value>Mağaza</value></data>
   <data name="Nav.ShopAll" xml:space="preserve"><value>Tüm ürünler</value></data>
   <data name="Nav.Close" xml:space="preserve"><value>Menüyü kapat</value></data>

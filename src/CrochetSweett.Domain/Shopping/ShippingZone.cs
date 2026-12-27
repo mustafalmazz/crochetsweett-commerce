@@ -25,6 +25,17 @@ public sealed class ShippingZone : Entity, IAuditable
 
     public int SortOrder { get; private set; }
 
+    /// <summary>Bu bölgeye gönderimde fiyatların gösterildiği ve ödemenin alındığı para birimi.</summary>
+    public Currency Currency { get; private set; } = Currency.USD;
+
+    /// <summary>Ürün fiyatlarına bu bölgede eklenen yüzde (ör. 20 = %20 daha pahalı, -10 = %10 daha ucuz). Kargoyu etkilemez.</summary>
+    public decimal PricePercent { get; private set; }
+
+    /// <summary>Satıcının kargo ücretini yazdığı para birimi: Türkiye'de TL, diğer bölgelerde dolar.</summary>
+    public Currency InputCurrency => Currency == Currency.TRY ? Currency.TRY : Currency.USD;
+
+    public Market Market => new(Id, Currency, PricePercent);
+
     public IReadOnlyList<ShippingRate> Rates => _rates;
 
     public bool IsRestOfWorld => CountryCodes.Length == 0;
@@ -33,7 +44,7 @@ public sealed class ShippingZone : Entity, IAuditable
 
     public DateTimeOffset UpdatedAt { get; set; }
 
-    public static ShippingZone Create(string name, IEnumerable<string> countryCodes, int sortOrder)
+    public static ShippingZone Create(string name, IEnumerable<string> countryCodes, int sortOrder, Currency currency = Currency.USD)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentNullException.ThrowIfNull(countryCodes);
@@ -42,7 +53,23 @@ public sealed class ShippingZone : Entity, IAuditable
             Name = name.Trim(),
             CountryCodes = string.Join(',', countryCodes.Select(Normalize).Distinct().Order(StringComparer.Ordinal)),
             SortOrder = sortOrder,
+            Currency = currency,
         };
+    }
+
+    public void SetPricePercent(decimal percent)
+    {
+        if (!Market.IsValidPercent(percent))
+        {
+            throw new DomainException($"Fiyat farkı %{Market.MinPercent:0} ile %{Market.MaxPercent:0} arasında olmalı.");
+        }
+
+        if (Currency == Currency.TRY && percent != 0m)
+        {
+            throw new DomainException("Türkiye fiyatı ürünlerde TL olarak yazılır; fark girilmez.");
+        }
+
+        PricePercent = percent;
     }
 
     /// <summary>
@@ -101,21 +128,24 @@ public sealed class ShippingZone : Entity, IAuditable
         }
     }
 
-    /// <summary>Bu ara toplam için kargo ücreti. Bu para biriminde ücret girilmemişse null.</summary>
-    /// <summary>TL ve euro kargo ücretlerini (ve ücretsiz kargo sınırlarını) dolar ücretinden kurla hesaplar. Değiştiyse true.</summary>
+    /// <summary>Diğer para birimlerindeki kargo ücretlerini (ve ücretsiz kargo sınırlarını) satıcının yazdığı ücretten kurla hesaplar. Değiştiyse true.</summary>
     public bool ApplyUsdPricing(ExchangeRates rates)
     {
         ArgumentNullException.ThrowIfNull(rates);
-        if (RateIn(Currency.USD) is not { } usd)
+        if (RateIn(InputCurrency) is not { } source)
         {
             return false;
         }
 
+        decimal ConvertTo(decimal amount, Currency target) => InputCurrency == Currency.TRY
+            ? UsdPricing.ConvertFromTry(amount, target, rates)
+            : UsdPricing.Convert(amount, target, rates);
+
         var changed = false;
-        foreach (var currency in UsdPricing.Derived)
+        foreach (var currency in Enum.GetValues<Currency>().Where(c => c != InputCurrency))
         {
-            var amount = UsdPricing.Convert(usd.Amount, currency, rates);
-            decimal? freeAbove = usd.FreeAbove is { } limit ? UsdPricing.Convert(limit, currency, rates) : null;
+            var amount = ConvertTo(source.Amount, currency);
+            decimal? freeAbove = source.FreeAbove is { } limit ? ConvertTo(limit, currency) : null;
             if (RateIn(currency) is { } existing && existing.Amount == amount && existing.FreeAbove == freeAbove)
             {
                 continue;
@@ -128,6 +158,7 @@ public sealed class ShippingZone : Entity, IAuditable
         return changed;
     }
 
+    /// <summary>Bu ara toplam için kargo ücreti. Bu para biriminde ücret girilmemişse null.</summary>
     public Money? Quote(Money subtotal)
     {
         var rate = RateIn(subtotal.Currency);

@@ -509,6 +509,23 @@
     });
 }());
 
+// Bölge fiyat farkı: yazarken "50 dolarlık ürün … dolar görünür" örneği. Yuvarlama Market.Adjust ile aynı (fark varsa yukarı, tam dolara).
+(function () {
+    'use strict';
+    document.addEventListener('input', function (event) {
+        var input = event.target;
+        if (!(input instanceof HTMLInputElement) || !input.hasAttribute('data-percent')) {
+            return;
+        }
+
+        var preview = input.closest('.field').querySelector('[data-percent-preview]');
+        var percent = input.value.trim() === '' ? 0 : Number(input.value.trim().replace(',', '.').replace('%', ''));
+        preview.textContent = isNaN(percent) || percent < -50 || percent > 200
+            ? 'Farkı -50 ile 200 arasında yazın.'
+            : '50 dolarlık ürün ' + (percent === 0 ? 50 : Math.ceil(Math.round(50 * (100 + percent) * 100) / 10000)) + ' dolar görünür.';
+    });
+}());
+
 // Ürün listesindeki yıldız ("Seçtiklerimiz"): sayfa yenilenmeden kaydeder; satır yerinde kalır, sayaç ve kısa bildirim güncellenir.
 // İstek başarısız olursa (oturum kapanması, bağlantı) form normal gönderilir ve sunucu sonucu gösterir.
 (function () {

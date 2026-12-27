@@ -33,42 +33,43 @@ public sealed class SiteSmokeTests(SiteFactory factory) : IClassFixture<SiteFact
     }
 
     [Theory]
-    [InlineData("/tr", "TRY")]
-    [InlineData("/en", "USD")]
-    public async Task Default_currency_follows_language(string url, string currency)
+    [InlineData("/tr", "TR", "TRY")]
+    [InlineData("/en", "US", "USD")]
+    public async Task Default_country_and_currency_follow_the_language(string url, string country, string currency)
     {
         var html = await factory.CreateBrowser().GetStringAsync(url);
 
-        Assert.Contains($"name=\"currency\" value=\"{currency}\" checked=\"checked\"", html, StringComparison.Ordinal);
+        Assert.Contains($"<option value=\"{country}\" selected=\"selected\">", html, StringComparison.Ordinal);
+        Assert.Contains($"<span>{country} · {currency}</span>", System.Net.WebUtility.HtmlDecode(html), StringComparison.Ordinal);
     }
 
     [Fact]
-    public async Task Chosen_currency_is_remembered_and_redirect_stays_local()
+    public async Task Chosen_country_is_remembered_and_redirect_stays_local()
     {
         var client = factory.CreateBrowser();
         var token = await Forms.GetAntiforgeryTokenAsync(client, "/tr");
 
         using var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            ["currency"] = "EUR",
+            ["country"] = "DE",
             ["returnUrl"] = "https://evil.example/phish",
             ["__RequestVerificationToken"] = token,
         });
-        using var response = await client.PostAsync("/tr/Currency/Set", form);
+        using var response = await client.PostAsync("/tr/Country/Set", form);
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.DoesNotContain("evil.example", response.Headers.Location?.OriginalString ?? string.Empty, StringComparison.Ordinal);
 
         var html = await client.GetStringAsync("/tr");
-        Assert.Contains("name=\"currency\" value=\"EUR\" checked=\"checked\"", html, StringComparison.Ordinal);
+        Assert.Contains("<span>DE · EUR</span>", System.Net.WebUtility.HtmlDecode(html), StringComparison.Ordinal);
     }
 
     [Fact]
     public async Task Post_without_antiforgery_token_is_rejected()
     {
-        using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["currency"] = "EUR" });
+        using var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["country"] = "DE" });
 
-        using var response = await factory.CreateBrowser().PostAsync("/en/Currency/Set", form);
+        using var response = await factory.CreateBrowser().PostAsync("/en/Country/Set", form);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }

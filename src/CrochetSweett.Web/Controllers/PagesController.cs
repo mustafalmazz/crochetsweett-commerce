@@ -49,7 +49,7 @@ public sealed class PagesController(
     IContactService contact,
     ICustomRequestService customRequests,
     IProductCatalog products,
-    ICurrencyContext currencies,
+    IMarketContext markets,
     IStringLocalizer<SharedResource> localizer) : Controller
 {
     /// <summary>Gerçek kullanıcının göremediği alan; doluysa gönderen bottur.</summary>
@@ -73,7 +73,7 @@ public sealed class PagesController(
             return View(Array.Empty<ProductCard>());
         }
 
-        var all = await products.ListAllAsync(Culture, currencies.Current, cancellationToken);
+        var all = await products.ListAllAsync(Culture, (await markets.GetAsync(cancellationToken)).Market, cancellationToken);
         var byId = all.ToDictionary(p => p.Id);
         return View(ids.Where(byId.ContainsKey).Select(id => byId[id]).ToList());
     }
@@ -246,7 +246,7 @@ public sealed class PagesController(
             return null;
         }
 
-        var detail = await products.FindBySlugAsync(Culture, slug, currencies.Current, cancellationToken);
+        var detail = await products.FindBySlugAsync(Culture, slug, (await markets.GetAsync(cancellationToken)).Market, cancellationToken);
         return detail is null
             ? null
             : new ProductCard(detail.Id, detail.Name, detail.Slug, detail.Price, detail.CompareAtPrice, detail.Images.Count > 0 ? detail.Images[0] : null, detail.ProductionDaysMax);

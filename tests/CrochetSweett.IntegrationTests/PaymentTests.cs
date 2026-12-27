@@ -34,9 +34,9 @@ public sealed class PaymentTests : IClassFixture<PaymentSiteFactory>
         Assert.StartsWith("https://sandbox-cpp.iyzipay.com/?token=tok-", response.Headers.Location!.AbsoluteUri, StringComparison.Ordinal);
 
         var request = _factory.Gateway.Initialized.Last();
-        Assert.Equal(new Money(160m, Currency.USD), request.Total); // 2 × 65 + 30 kargo
+        Assert.Equal(new Money(147m, Currency.EUR), request.Total); // Almanya: 2 × 59,50 + 28 kargo
         Assert.Equal(request.Total.Amount, request.Items.Sum(i => i.Price.Amount));
-        Assert.Contains(request.Items, i => i.Id == "SHIPPING" && i.Price == new Money(30m, Currency.USD));
+        Assert.Contains(request.Items, i => i.Id == "SHIPPING" && i.Price == new Money(28m, Currency.EUR));
         Assert.Equal("en", request.Culture);
         Assert.Equal("ada@example.com", request.Buyer.Email);
         Assert.Equal("DE", request.Buyer.Address.CountryCode);

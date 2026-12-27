@@ -3,6 +3,10 @@
 @using CrochetSweett.Web.Pricing
 @* Ödeme sayfasındaki toplamlar. Ülke değişince htmx ile (outerHTML) yenilenir. *@
 <div id="checkout-totals" class="stack" aria-live="polite">
+    @if (ViewData[CrochetSweett.Web.Controllers.CheckoutController.PricesChangedKey] is string pricedFor)
+    {
+        <p class="small badge badge--sun">@T["Checkout.PricesFor", pricedFor]</p>
+    }
     @if (Model.FreeShipping is { } free)
     {
         <partial name="_FreeShipping" model="new CrochetSweett.Web.Controllers.FreeShippingModel(free, null)" />

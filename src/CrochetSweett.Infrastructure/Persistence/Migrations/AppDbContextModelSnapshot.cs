@@ -1271,10 +1271,19 @@ namespace CrochetSweett.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<decimal>("PricePercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
 
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
@@ -1698,6 +1707,9 @@ namespace CrochetSweett.Infrastructure.Persistence.Migrations
                                 .HasPrecision(18, 2)
                                 .HasColumnType("decimal(18,2)");
 
+                            b1.Property<bool>("IsManual")
+                                .HasColumnType("bit");
+
                             b1.HasKey("ProductId", "Currency");
 
                             b1.ToTable("ProductPrices", (string)null);
@@ -1706,7 +1718,34 @@ namespace CrochetSweett.Infrastructure.Persistence.Migrations
                                 .HasForeignKey("ProductId");
                         });
 
+                    b.OwnsMany("CrochetSweett.Domain.Catalog.ProductRegionPrice", "RegionPrices", b1 =>
+                        {
+                            b1.Property<int>("ProductId")
+                                .HasColumnType("int");
+
+                            b1.Property<int>("ShippingZoneId")
+                                .HasColumnType("int");
+
+                            b1.Property<decimal>("Amount")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("decimal(18,2)");
+
+                            b1.Property<string>("Currency")
+                                .IsRequired()
+                                .HasMaxLength(32)
+                                .HasColumnType("nvarchar(32)");
+
+                            b1.HasKey("ProductId", "ShippingZoneId");
+
+                            b1.ToTable("ProductRegionPrices", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("ProductId");
+                        });
+
                     b.Navigation("Prices");
+
+                    b.Navigation("RegionPrices");
                 });
 
             modelBuilder.Entity("CrochetSweett.Domain.Catalog.ProductImage", b =>

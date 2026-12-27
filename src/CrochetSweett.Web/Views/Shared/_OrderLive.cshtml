@@ -13,6 +13,11 @@
 }
 <span id="pay-total" hx-swap-oob="true">@(Model.Total is { } total ? "· " + MoneyFormatter.Format(total) : null)</span>
 <span class="field__error" id="country-error" role="status" hx-swap-oob="true">@(Model.ShipsToCountry ? null : T["Checkout.NoShipping"].Value)</span>
+@if (Model.Lines is { } lines)
+{
+    <partial name="~/Views/Checkout/_SummaryLines.cshtml" model="lines" />
+    <input type="hidden" name="Form.SeenTotal" id="seen-total" value="@SeenTotals.Text(Model.Total)" hx-swap-oob="true" />
+}
 @if (Model.FoldSubtotal is { } subtotal)
 {
     <strong id="fold-total" hx-swap-oob="true">@MoneyFormatter.Format(Model.Total ?? subtotal)</strong>

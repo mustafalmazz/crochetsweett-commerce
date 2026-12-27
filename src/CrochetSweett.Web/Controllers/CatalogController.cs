@@ -27,7 +27,7 @@ public sealed record PriceModel(Money Price, Money? CompareAt);
 public sealed class CatalogController(
     ICategoryCatalog categories,
     IProductCatalog products,
-    ICurrencyContext currencies,
+    IMarketContext markets,
     IReviewService reviews,
     ISiteContentService content,
     IStringLocalizer<SharedResource> localizer) : Controller
@@ -50,7 +50,7 @@ public sealed class CatalogController(
         ViewData["Canonical"] = HttpContext.Absolute(Url.Action(nameof(All), new { culture }));
 
         var order = ProductListing.Parse(sort);
-        var cards = await products.ListAllAsync(culture, currencies.Current, cancellationToken);
+        var cards = await products.ListAllAsync(culture, (await markets.GetAsync(cancellationToken)).Market, cancellationToken);
         var visible = await categories.ListVisibleAsync(culture, cancellationToken);
         SetShareImage(cards);
         return View(new ListingModel(ProductListing.Apply(cards, order), order, visible, null));
@@ -67,7 +67,7 @@ public sealed class CatalogController(
         ViewData["HeaderRule"] = true;
         ViewData["AlternateUrl"] = Url.Action(nameof(Search), new { culture = OtherCulture(culture), q = query.Length == 0 ? null : query });
 
-        var cards = await products.SearchAsync(culture, query, currencies.Current, SearchPageSize, cancellationToken);
+        var cards = await products.SearchAsync(culture, query, (await markets.GetAsync(cancellationToken)).Market, SearchPageSize, cancellationToken);
         return View(new SearchPageModel(query, cards));
     }
 
@@ -77,7 +77,7 @@ public sealed class CatalogController(
     {
         var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         var query = Clean(q);
-        var cards = await products.SearchAsync(culture, query, currencies.Current, SuggestSize, cancellationToken);
+        var cards = await products.SearchAsync(culture, query, (await markets.GetAsync(cancellationToken)).Market, SuggestSize, cancellationToken);
         Response.Headers.CacheControl = "no-store";
         return PartialView("_SearchSuggest", new SearchPageModel(query, cards));
     }
@@ -101,7 +101,7 @@ public sealed class CatalogController(
         ViewData["Canonical"] = HttpContext.Absolute(Url.Action(nameof(Category), new { culture, slug = category.Slug }));
 
         var order = ProductListing.Parse(sort);
-        var cards = await products.ListByCategoryAsync(culture, category.Id, currencies.Current, cancellationToken);
+        var cards = await products.ListByCategoryAsync(culture, category.Id, (await markets.GetAsync(cancellationToken)).Market, cancellationToken);
         var visible = await categories.ListVisibleAsync(culture, cancellationToken);
         SetShareImage(cards);
         return View(new CategoryPageModel(category, new ListingModel(ProductListing.Apply(cards, order), order, visible, category.Slug)));
@@ -120,8 +120,8 @@ public sealed class CatalogController(
     public async Task<IActionResult> Product(string slug, CancellationToken cancellationToken)
     {
         var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        var currency = currencies.Current;
-        var product = await products.FindBySlugAsync(culture, slug, currency, cancellationToken);
+        var market = (await markets.GetAsync(cancellationToken)).Market;
+        var product = await products.FindBySlugAsync(culture, slug, market, cancellationToken);
         if (product is null)
         {
             return NotFound();
@@ -145,10 +145,10 @@ public sealed class CatalogController(
             .Select(g => g.Values.FirstOrDefault(v => v.IsAvailable)?.Id)
             .OfType<int>()
             .ToList();
-        var quote = await products.QuoteAsync(product.Id, currency, defaults, cancellationToken);
+        var quote = await products.QuoteAsync(product.Id, market, defaults, cancellationToken);
         ViewData["InitialPrice"] = BuildPriceModel(product, quote);
         ViewData["Reviews"] = await reviews.ListForProductAsync(product.Id, cancellationToken);
-        ViewData["Related"] = await products.ListRelatedAsync(culture, product.Id, product.Category.Id, currency, RelatedCount, cancellationToken);
+        ViewData["Related"] = await products.ListRelatedAsync(culture, product.Id, product.Category.Id, market, RelatedCount, cancellationToken);
         ViewData["Site"] = await content.GetSiteInfoAsync(cancellationToken);
 
         return View(product);
@@ -159,15 +159,15 @@ public sealed class CatalogController(
     public async Task<IActionResult> Price(string slug, CancellationToken cancellationToken)
     {
         var culture = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        var currency = currencies.Current;
-        var product = await products.FindBySlugAsync(culture, slug, currency, cancellationToken);
+        var market = (await markets.GetAsync(cancellationToken)).Market;
+        var product = await products.FindBySlugAsync(culture, slug, market, cancellationToken);
         if (product is null)
         {
             return NotFound();
         }
 
         var ids = OptionSelection.Parse(Request.Query);
-        var quote = ids is not null ? await products.QuoteAsync(product.Id, currency, ids, cancellationToken) : null;
+        var quote = ids is not null ? await products.QuoteAsync(product.Id, market, ids, cancellationToken) : null;
         return PartialView("_Price", BuildPriceModel(product, quote));
     }
 

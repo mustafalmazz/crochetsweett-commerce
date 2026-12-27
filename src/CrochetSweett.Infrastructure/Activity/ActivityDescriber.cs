@@ -69,7 +69,7 @@ internal static class ActivityDescriber
     {
         Product or Category or Order or Payment or ShippingZone or SiteProfile or LegalDocument or FaqItem or HomeSlide
             or ContactMessage or CustomRequest or ProductReview or OutboxEmail => entry,
-        ProductPrice or ProductImage or OptionGroup or OptionValue or OptionValuePrice or ShippingRate => EntityRoots.Find(entry, all),
+        ProductPrice or ProductRegionPrice or ProductImage or OptionGroup or OptionValue or OptionValuePrice or ShippingRate => EntityRoots.Find(entry, all),
         _ => null,
     };
 
@@ -205,6 +205,12 @@ internal static class ActivityDescriber
                     .Value(nameof(ProductPrice.Amount), $"Fiyat ({price.Currency})")
                     .Value(nameof(ProductPrice.CompareAtAmount), $"Eski fiyat ({price.Currency})")
                     .List;
+
+            case ProductRegionPrice region:
+                return fields.Value(nameof(ProductRegionPrice.Amount), $"Bölgeye özel fiyat ({region.Currency})").List;
+
+            case ShippingZone:
+                return fields.Value(nameof(ShippingZone.PricePercent), "Fiyat farkı (%)").List;
 
             case ProductImage when entry.State == EntityState.Added:
                 return [new ActivityChange("Fotoğraf", null, "eklendi")];

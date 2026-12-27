@@ -4,7 +4,7 @@
 @using CrochetSweett.Web.Areas.Admin.Controllers
 @model ShippingPageModel
 @{
-    ViewData["Title"] = "Kargo";
+    ViewData["Title"] = "Bölgeler ve kargo";
     var tr = CultureInfo.GetCultureInfo("tr-TR");
     var symbols = new Dictionary<string, string> { ["TRY"] = "₺", ["USD"] = "$", ["EUR"] = "€" };
 
@@ -17,13 +17,17 @@
     // Ülke seçim listesi Türkçe ada göre sıralı (kodlar kullanıcıya gösterilmez).
     var countriesByName = Countries.All.OrderBy(c => c.Tr, StringComparer.Create(tr, ignoreCase: true)).ToList();
 
-    decimal? Usd(ShippingZoneAdminView zone) => zone.Rates.FirstOrDefault(r => r.Currency == Currency.USD)?.Amount;
+    // Satıcı Türkiye ücretini TL, diğer bölgeleri dolar yazar.
+    ShippingRateInput? Own(ShippingZoneAdminView zone) => zone.Rates.FirstOrDefault(r => r.Currency == zone.InputCurrency);
+    string Unit(ShippingZoneAdminView zone) => zone.InputCurrency == Currency.TRY ? "TL" : "dolar";
+    string Example(decimal percent) => $"50 dolarlık ürün {new Market(null, Currency.USD, percent).Adjust(new Money(50m, Currency.USD)).Amount.ToString("0.##", tr)} dolar görünür.";
+    string Symbol(Currency currency) => symbols[currency.ToString()];
 }
 
 <div class="admin-page-head">
     <div>
-        <h1>Kargo</h1>
-        <p class="muted">Tutarları dolar olarak girin; TL ve euro karşılığı günlük kurla otomatik hesaplanır.</p>
+        <h1>Bölgeler ve kargo</h1>
+        <p class="muted">Her bölgenin fiyat farkını ve kargo ücretini buradan belirleyin. Türkiye için TL, diğer bölgeler için dolar yazın.</p>
     </div>
 </div>
 
@@ -45,10 +49,10 @@
         {
             var zone = Model.Zones[i];
             var posted = Model.FailedLimits?.FirstOrDefault(l => l.ZoneId == zone.Id);
-            var saved = zone.Rates.FirstOrDefault(r => r.Currency == Currency.USD)?.FreeAbove;
+            var saved = Own(zone)?.FreeAbove;
             var key = $"limits[{i}].AmountUsd";
             var error = Model.FailedLimits is null || !ViewData.ModelState.TryGetValue(key, out var state) ? null : state.Errors.FirstOrDefault()?.ErrorMessage;
-            var fee = Usd(zone);
+            var fee = Own(zone)?.Amount;
             <div class="free-limit">
                 <input type="hidden" name="limits[@i].ZoneId" value="@zone.Id" />
                 <label class="switch">
@@ -56,12 +60,12 @@
                     <span class="switch__track" aria-hidden="true"></span>
                     <span class="switch__text">
                         <strong>@zone.Name</strong>
-                        <span class="field__hint">@(fee is null ? "Kargo ücreti girilmemiş" : fee == 0 ? "Kargo zaten ücretsiz" : "Kargo ücreti $" + fee.Value.ToString("0.##", tr))</span>
+                        <span class="field__hint">@(fee is null ? "Kargo ücreti girilmemiş" : fee == 0 ? "Kargo zaten ücretsiz" : "Kargo ücreti " + Symbol(zone.InputCurrency) + fee.Value.ToString("0.##", tr))</span>
                     </span>
                 </label>
                 <div class="field free-limit__amount">
-                    <label class="field__label" for="limit-@zone.Id">Kaç dolar ve üstü ücretsiz?</label>
-                    <input class="input@(error is null ? null : " input-validation-error")" id="limit-@zone.Id" type="text" inputmode="decimal" name="@key" value="@Text(posted is not null, key, posted is null ? saved : posted.AmountUsd)" autocomplete="off" placeholder="Örneğin 100" data-usd-price aria-describedby="limit-hint-@zone.Id" aria-invalid="@(error is null ? null : "true")" />
+                    <label class="field__label" for="limit-@zone.Id">Kaç @Unit(zone) ve üstü ücretsiz?</label>
+                    <input class="input@(error is null ? null : " input-validation-error")" id="limit-@zone.Id" type="text" inputmode="decimal" name="@key" value="@Text(posted is not null, key, posted is null ? saved : posted.AmountUsd)" autocomplete="off" placeholder="@(zone.InputCurrency == Currency.TRY ? "Örneğin 1500" : "Örneğin 100")" data-usd-price="@(zone.InputCurrency == Currency.USD ? "" : null)" aria-describedby="limit-hint-@zone.Id" aria-invalid="@(error is null ? null : "true")" />
                     <span class="field__hint" id="limit-hint-@zone.Id">
                         @if (error is not null)
                         {
@@ -80,8 +84,8 @@
 </form>
 
 <div class="stack stack--sm">
-    <h2 class="h3">Kargo ücretleri</h2>
-    <p class="muted">Müşteri ödeme sayfasında ülkesini seçince o bölgenin ücreti eklenir.</p>
+    <h2 class="h3">Bölgeler</h2>
+    <p class="muted">Müşteri ülkesini seçince o bölgenin fiyatlarını ve kargo ücretini görür.</p>
 </div>
 
 @foreach (var zone in Model.Zones)
@@ -112,18 +116,25 @@
             </div>
         }
 
-        @* Satıcı dolar girer; TL ve euro ücretleri kurla hesaplanır. *@
         <div class="form-grid">
             <div class="field">
-                <label class="field__label" for="amount-@zone.Id">Kargo ücreti (dolar, $)</label>
-                <input class="input" id="amount-@zone.Id" type="text" inputmode="decimal" name="AmountUSD" value="@Text(failed, "AmountUSD", failed ? Model.FailedForm?.AmountUSD : Usd(zone))" autocomplete="off" required data-usd-price />
-                <partial name="_UsdHint" />
+                <label class="field__label" for="amount-@zone.Id">Kargo ücreti (@Unit(zone), @Symbol(zone.InputCurrency))</label>
+                <input class="input" id="amount-@zone.Id" type="text" inputmode="decimal" name="Amount" value="@Text(failed, "Amount", failed ? Model.FailedForm?.Amount : Own(zone)?.Amount)" autocomplete="off" required />
+                <span class="field__hint">@(zone.Currency != zone.InputCurrency && zone.Rates.FirstOrDefault(r => r.Currency == zone.Currency)?.Amount is { } seen ? "Müşteri " + Symbol(zone.Currency) + seen.ToString("#,0", tr) + " görür. " : null)Ücretsizse 0 yazın.</span>
             </div>
+            @if (zone.Currency != Currency.TRY)
+            {
+                <div class="field">
+                    <label class="field__label" for="percent-@zone.Id">Fiyat farkı (%)</label>
+                    <input class="input" id="percent-@zone.Id" type="text" inputmode="text" name="PricePercent" value="@Text(failed, "PricePercent", failed ? Model.FailedForm?.PricePercent : zone.PricePercent)" autocomplete="off" data-percent />
+                    <span class="field__hint">Bu bölgede bütün ürünlere eklenir (gümrük, vergi gibi). <strong data-percent-preview aria-live="polite">@Example(zone.PricePercent)</strong></span>
+                </div>
+            }
+            else
+            {
+                <p class="field__hint">Türkiye fiyatlarını her ürünün kendi sayfasında TL olarak yazarsınız.</p>
+            }
         </div>
-        @if (zone.Rates.Where(r => r.Currency != Currency.USD && r.Amount is not null).ToList() is { Count: > 0 } derivedRates)
-        {
-            <p class="small muted">Şu an: @string.Join(" · ", derivedRates.Select(r => symbols[r.Currency.ToString()] + r.Amount!.Value.ToString("#,0", tr)))</p>
-        }
 
         <div class="cluster form-actions">
             <button type="submit" class="btn btn--primary">Kaydet</button>
@@ -148,7 +159,7 @@
                             }
                         </div>
                     }
-                    <p class="field__hint">Bu bölgeye ücret uygulanacak ülkeleri işaretleyin. Bir ülke aynı anda tek bölgede olabilir; başka bölgede olan ülkeler soluk görünür (önce o bölgeden çıkarın). Hiçbir bölgede olmayan ülkeler "Diğer ülkeler" ücretini öder.</p>
+                    <p class="field__hint">Bu bölgenin fiyatını ve kargo ücretini kullanacak ülkeleri işaretleyin. Bir ülke aynı anda tek bölgede olabilir; başka bölgede olan ülkeler soluk görünür (önce o bölgeden çıkarın). Hiçbir bölgede olmayan ülkeler "@Model.Zones.FirstOrDefault(z => z.CountryCodes.Count == 0)?.Name" bölgesine girer.</p>
                     <label class="field">
                         <span class="field__label">Ülke ara</span>
                         <input class="input" type="search" data-filter-input="#countries-@zone.Id" autocomplete="off" placeholder="Ülke adı yazın…" />

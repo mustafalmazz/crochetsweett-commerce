@@ -155,7 +155,18 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
                     [.. v.Prices.Select(p => new AdjustmentInput { Currency = p.Currency, Amount = p.Amount })]))]))
             .ToList();
 
-        return new ProductEditView(product.Id, version, product.Status, details, prices, imageRows, groups, product.GetPublishProblems());
+        var zones = await db.ShippingZones.AsNoTracking().OrderBy(z => z.SortOrder).ToListAsync(cancellationToken);
+        return new ProductEditView(product.Id, version, product.Status, details, prices, imageRows, groups, product.GetPublishProblems())
+        {
+            TurkeyPrice = product.Prices.FirstOrDefault(p => p is { Currency: Currency.TRY, IsManual: true })?.Amount,
+            Regions = [.. zones.Where(z => z.Currency != Currency.TRY).Select(z => new RegionPriceRow(
+                z.Id,
+                z.Name,
+                z.PricePercent,
+                z.Currency,
+                product.PriceIn(z.Market)?.Price,
+                product.RegionPrices.FirstOrDefault(p => p.ShippingZoneId == z.Id && p.Currency == z.Currency)?.Amount))],
+        };
     }
 
     // ---- Oluşturma ve bilgiler
@@ -371,6 +382,11 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
             {
                 return OperationResult.Fail(amountField, ex.Message);
             }
+        }
+
+        if (input.Regional is { } regional && await ApplyRegionalAsync(product, regional, cancellationToken) is { } problem)
+        {
+            return problem;
         }
 
         if (rates is not null)
@@ -697,6 +713,42 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
             cancellationToken);
     }
 
+    /// <summary>Türkiye'nin TL fiyatı ve bölgeye özel fiyatlar. Hata varsa alanıyla döner; yoksa null.</summary>
+    private async Task<OperationResult?> ApplyRegionalAsync(Product product, RegionPricesInput input, CancellationToken cancellationToken)
+    {
+        if (input.Turkey is not { } turkey)
+        {
+            product.UseConvertedPrice(Currency.TRY);
+        }
+        else if (PriceProblem(turkey, Currency.TRY) is { } turkeyProblem)
+        {
+            return OperationResult.Fail("Regional.Turkey", turkeyProblem);
+        }
+        else
+        {
+            product.SetPrice(Currency.TRY, turkey, null, isManual: true); // eski fiyat kurla ApplyUsdPricing'de eklenir
+        }
+
+        var zones = await db.ShippingZones.AsNoTracking().ToDictionaryAsync(z => z.Id, cancellationToken);
+        for (var i = 0; i < input.Zones.Count; i++)
+        {
+            var row = input.Zones[i];
+            if (!zones.TryGetValue(row.ZoneId, out var zone) || zone.Currency == Currency.TRY)
+            {
+                return OperationResult.Fail("Bölge bulunamadı; sayfayı yenileyip tekrar deneyin.");
+            }
+
+            if (row.Amount is { } amount && PriceProblem(amount, zone.Currency) is { } amountProblem)
+            {
+                return OperationResult.Fail($"Regional.Zones[{i}].Amount", amountProblem);
+            }
+
+            product.SetRegionPrice(zone.Id, row.Amount is { } own ? new Money(own, zone.Currency) : null);
+        }
+
+        return null;
+    }
+
     // ---- Seçtiklerimiz (ana sayfa)
 
     private static readonly string FeaturedFullMessage =
@@ -961,6 +1013,9 @@ internal sealed partial class ProductAdminService(AppDbContext db, IImageService
             LogImageDeleteFailed(ex, publicId);
         }
     }
+
+    private static string? PriceProblem(decimal amount, Currency currency) =>
+        amount <= 0 ? "Fiyat sıfırdan büyük olmalı; kullanmıyorsanız boş bırakın." : AmountProblem(amount, currency);
 
     private static string? AmountProblem(decimal amount, Currency currency)
     {

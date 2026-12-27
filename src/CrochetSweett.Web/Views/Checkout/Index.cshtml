@@ -26,7 +26,12 @@
                 }
                 <partial name="_OrderFields" for="Form" />
 
+                <input type="hidden" name="Form.SeenTotal" id="seen-total" value="@CrochetSweett.Web.Controllers.SeenTotals.Text(Model.Summary.Total)" />
                 <div class="stack stack--sm">
+                    @if (ViewData[CrochetSweett.Web.Controllers.CheckoutController.TotalChangedKey] is true && Model.Summary.Total is { } updated)
+                    {
+                        <p class="alert" role="alert">@T["Checkout.TotalChanged", MoneyFormatter.Format(updated)]</p>
+                    }
                     <button type="submit" class="btn btn--primary btn--lg btn--block">@T["Checkout.PlaceOrder"] <span id="pay-total">@(Model.Summary.Total is { } due ? "· " + MoneyFormatter.Format(due) : null)</span></button>
                     <p class="small muted">@T["Checkout.CardNote"]</p>
                 </div>
@@ -41,28 +46,7 @@
                 </label>
                 <div class="summary-fold__body stack">
                 <h2 id="checkout-summary-title" class="h3">@T["Cart.Summary"]</h2>
-                <ul class="summary-lines" role="list">
-                    @foreach (var line in cart.Lines)
-                    {
-                        <li>
-                            <span class="summary-lines__image frame frame--square">
-                                @if (line.Image is { } image)
-                                {
-                                    <img src="@image.ThumbUrl" alt="" width="@image.Width" height="@image.Height" loading="lazy" decoding="async" />
-                                }
-                                <span class="summary-lines__qty" aria-label="@T["Cart.Quantity"]">@line.Quantity</span>
-                            </span>
-                            <span class="stack stack--sm">
-                                <strong>@line.Name</strong>
-                                @if (line.Options.Count > 0)
-                                {
-                                    <span class="small muted">@string.Join(" · ", line.Options)</span>
-                                }
-                            </span>
-                            <span class="nowrap">@(line.LineTotal is { } total ? MoneyFormatter.Format(total) : "—")</span>
-                        </li>
-                    }
-                </ul>
+                <partial name="_SummaryLines" model="new CrochetSweett.Web.Controllers.SummaryLinesModel(cart, OutOfBand: false)" />
                 <partial name="_Totals" model="Model.Summary" />
                 <p><a class="link-arrow small" asp-controller="Cart" asp-action="Index" asp-route-culture="@lang">@T["Checkout.EditCart"]</a></p>
                 </div>

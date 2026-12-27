@@ -13,6 +13,9 @@ internal sealed class ShippingZoneConfiguration : IEntityTypeConfiguration<Shipp
         builder.Property(z => z.Name).HasMaxLength(100);
         builder.Property(z => z.CountryCodes).HasMaxLength(1000).IsUnicode(false);
         builder.Ignore(z => z.IsRestOfWorld);
+        builder.Ignore(z => z.InputCurrency);
+        builder.Ignore(z => z.Market);
+        builder.Property(z => z.PricePercent).HasPrecision(5, 2);
 
         builder.OwnsMany(z => z.Rates, b =>
         {

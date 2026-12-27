@@ -60,7 +60,7 @@ builder.Services.Configure<WebEncoderOptions>(options =>
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton<IActivityActor, HttpActivityActor>();
 builder.Services.AddExceptionHandler<ErrorActivityHandler>();
-builder.Services.AddScoped<ICurrencyContext, CurrencyContext>();
+builder.Services.AddScoped<IMarketContext, MarketContext>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {

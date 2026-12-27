@@ -475,7 +475,7 @@ public sealed class SimpleEditorsTests(SiteFactory factory) : IClassFixture<Site
         var countries = scope.ServiceProvider.GetRequiredService<IShippingZoneCountryService>();
         var zones = await shipping.ListAsync();
         var europe = zones.Single(z => z.Name == "Avrupa");
-        var america = zones.Single(z => z.Name == "ABD ve Kanada");
+        var america = zones.Single(z => z.Name == "ABD");
         var rest = zones.Single(z => z.CountryCodes.Count == 0);
 
         // Başka bölgedeki ülke reddedilir; mesajda ülke ve bölge adı olur.

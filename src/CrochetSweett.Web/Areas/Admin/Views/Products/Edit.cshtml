@@ -9,7 +9,8 @@
     var details = Model.Details;
     var tr = CultureInfo.GetCultureInfo("tr-TR");
 
-    // Tek dilde girilen metin iki dile de yazılır; form açılırken Türkçe doluysa o, değilse İngilizce gösterilir.
+    // İngilizcesi yazılmayan metin Türkçesiyle aynı saklanır; formda o alan boş görünür (Eng). Türkçe boşsa İngilizcesi gösterilir (Pick).
+    string Eng(string? turkish, string? english) => string.Equals(turkish?.Trim(), english?.Trim(), StringComparison.Ordinal) || string.IsNullOrWhiteSpace(turkish) ? string.Empty : english ?? string.Empty;
     string Pick(string? turkish, string? english) => string.IsNullOrWhiteSpace(turkish) ? english ?? string.Empty : turkish;
 
     var productName = Pick(product.Details.NameTr, product.Details.NameEn);
@@ -166,8 +167,20 @@
 
     <div class="form-grid">
       <label class="field">
-        <span class="field__label">Ürünün adı</span>
+        <span class="field__label">Ürünün adı (Türkçe)</span>
         <input class="input" name="Name" value="@Pick(details.NameTr, details.NameEn)" maxlength="160" />
+      </label>
+      <label class="field">
+        <span class="field__label">Ürünün adı (İngilizce)</span>
+        <input class="input" name="NameEn" lang="en" value="@Eng(details.NameTr, details.NameEn)" maxlength="160" placeholder="Boşsa Türkçesi görünür" />
+      </label>
+      <label class="field">
+        <span class="field__label">Açıklama (Türkçe)</span>
+        <textarea class="textarea" name="Description" rows="6">@Pick(details.DescriptionTr, details.DescriptionEn)</textarea>
+      </label>
+      <label class="field">
+        <span class="field__label">Açıklama (İngilizce)</span>
+        <textarea class="textarea" name="DescriptionEn" lang="en" rows="6" placeholder="Boşsa Türkçesi görünür">@Eng(details.DescriptionTr, details.DescriptionEn)</textarea>
       </label>
       <label class="field">
         <span class="field__label">Kategori</span>
@@ -177,11 +190,6 @@
             <option value="@category.Id" selected="@(details.CategoryId == category.Id)">@category.NameTr</option>
           }
         </select>
-      </label>
-      <label class="field">
-        <span class="field__label">Açıklama</span>
-        <textarea class="textarea" name="Description" rows="5">@Pick(details.DescriptionTr, details.DescriptionEn)</textarea>
-        <span class="field__hint">Tek dilde yazmanız yeterli.</span>
       </label>
       <label class="field">
         <span class="field__label">Üretim süresi</span>
@@ -203,24 +211,52 @@
   <section id="prices" class="panel stack stack--lg" aria-labelledby="prices-title" data-tab-panel>
     <h2 id="prices-title" class="small eyebrow">Fiyat</h2>
     @{
-      // Satıcı sadece dolar girer; TL ve euro fiyatları kurla hesaplanıp saklanır (UsdPricing).
+      // Yurt dışı dolar, Türkiye TL (boşsa dolardan). Bölge farkı ve bölgeye özel fiyat: Product.PriceIn.
       var usdRow = Model.Prices.FirstOrDefault(p => p.Currency == Currency.USD);
-      var derived = Model.Prices.Where(p => p.Currency != Currency.USD && p.Amount is not null).ToList();
+      string Shown(Money money) => CrochetSweett.Web.Pricing.MoneyFormatter.Format(money, tr);
+      Money? automaticTry = product.TurkeyPrice is null && product.Prices.FirstOrDefault(p => p.Currency == Currency.TRY)?.Amount is { } lira ? new Money(lira, Currency.TRY) : null;
+      var regionsOpen = product.Regions.Any(r => r.Own is not null)
+          || ViewData.ModelState.Any(e => e.Key.StartsWith("Regional.Zones", StringComparison.Ordinal) && e.Value!.Errors.Count > 0);
     }
-    <p class="field__hint">Fiyatı dolar olarak girin. TL ve euro fiyatı Merkez Bankası kuruyla otomatik hesaplanır ve kur değiştikçe kendiliğinden güncellenir.</p>
+    <p class="field__hint">Yurt dışı fiyatını dolar, Türkiye fiyatını TL yazın. Müşteri, gönderim ülkesinin fiyatını görür.</p>
     <input type="hidden" name="Prices[0].Currency" value="@Currency.USD" />
 
     <div class="field">
-      <label class="field__label" for="price-usd">Fiyat (dolar, $)</label>
+      <label class="field__label" for="price-usd">Yurt dışı fiyatı (dolar, $)</label>
       <input class="input" id="price-usd" type="text" inputmode="decimal" name="Prices[0].Amount" value="@AmountText("Prices[0].Amount", usdRow?.Amount)" placeholder="ör. 25" autocomplete="off" data-usd-price />
       <partial name="_UsdHint" />
     </div>
-    @if (derived.Count > 0)
-    {
-      <p class="small muted">Şu an vitrinde:
-        @string.Join(" · ", derived.Select(p => CrochetSweett.Web.Pricing.MoneyFormatter.Format(new Money(p.Amount!.Value, p.Currency), tr)))
-      </p>
-    }
+    <div class="field">
+      <label class="field__label" for="price-try">Türkiye fiyatı (TL, ₺)</label>
+      <input class="input" id="price-try" type="text" inputmode="decimal" name="Regional.Turkey" value="@AmountText("Regional.Turkey", product.TurkeyPrice)" placeholder="@(automaticTry is { } auto ? "Boşsa " + Shown(auto) : "Boşsa dolardan hesaplanır")" autocomplete="off" />
+      <span class="field__hint">Boş bırakırsanız dolar fiyatından günlük kurla hesaplanır. Yazarsanız siz değiştirene kadar sabit kalır.</span>
+    </div>
+
+    @* Bölgeler: müşterinin gördüğü fiyat + isteğe bağlı ürüne özel fiyat. Kapalı <details> içindeki alanlar yine gönderilir. *@
+    <details class="advanced" open="@regionsOpen">
+      <summary class="advanced__summary">Bölgelere göre fiyatlar</summary>
+      <div class="advanced__body stack">
+        <p class="field__hint">Her bölgenin fiyat farkını <a asp-controller="Shipping" asp-action="Index">Bölgeler ve kargo</a> sayfasında bir kez belirlersiniz. Bu üründe farklı bir fiyat isterseniz buraya yazın.</p>
+        <ul class="region-prices" role="list">
+          @for (var r = 0; r < product.Regions.Count; r++)
+          {
+            var region = product.Regions[r];
+            var symbol = region.Currency == Currency.EUR ? "€" : "$";
+            <li class="region-price">
+              <input type="hidden" name="Regional.Zones[@r].ZoneId" value="@region.ZoneId" />
+              <label for="region-@region.ZoneId">
+                <strong>@region.Name</strong>
+                <span class="field__hint">@(region.Shown is { } shown ? "Müşteri " + Shown(shown) + " görür" : "Önce dolar fiyatını yazın")@(region.Own is not null ? " (özel fiyat)" : region.Percent != 0 ? " (fark %" + region.Percent.ToString("0.##", tr) + ")" : null)</span>
+              </label>
+              <span class="region-price__input">
+                <span aria-hidden="true">@symbol</span>
+                <input class="input" id="region-@region.ZoneId" type="text" inputmode="decimal" name="Regional.Zones[@r].Amount" value="@AmountText($"Regional.Zones[{r}].Amount", region.Own)" placeholder="Otomatik" autocomplete="off" />
+              </span>
+            </li>
+          }
+        </ul>
+      </div>
+    </details>
 
     @* Eski fiyat (indirim gösterimi) seyrek kullanılır; kapalı <details> içindeki alan yine gönderilir. *@
     <details class="advanced" open="@CompareAtOpen()">
@@ -363,8 +399,12 @@
           <input type="hidden" name="groupId" value="@group.Id" />
           <div class="form-grid">
             <label class="field">
-              <span class="field__label">Seçenek adı</span>
+              <span class="field__label">Seçenek adı (Türkçe)</span>
               <input class="input" name="name" value="@Pick(group.NameTr, group.NameEn)" maxlength="80" />
+            </label>
+            <label class="field">
+              <span class="field__label">Seçenek adı (İngilizce)</span>
+              <input class="input" name="NameEn" lang="en" value="@Eng(group.NameTr, group.NameEn)" maxlength="80" placeholder="Boşsa Türkçesi görünür" />
             </label>
             <div class="field field--end">
               <label class="check"><input type="checkbox" name="IsRequired" value="true" checked="@group.IsRequired" /> Müşteri seçmek zorunda</label>
@@ -420,8 +460,12 @@
                   <input type="hidden" name="valueId" value="@value.Id" />
                   <div class="form-grid form-grid--dense">
                     <label class="field">
-                      <span class="field__label">Adı</span>
+                      <span class="field__label">Adı (Türkçe)</span>
                       <input class="input" name="label" value="@Pick(value.LabelTr, value.LabelEn)" maxlength="80" />
+                    </label>
+                    <label class="field">
+                      <span class="field__label">Adı (İngilizce)</span>
+                      <input class="input" name="LabelEn" lang="en" value="@Eng(value.LabelTr, value.LabelEn)" maxlength="80" placeholder="Boşsa Türkçesi görünür" />
                     </label>
                     @* Renk her değerde seçilebilir (renksiz de olabilir); grubun görünümü renklere göre kendiliğinden belirlenir. *@
                     @await Html.PartialAsync("_SwatchPicker", new SwatchPickerModel("swatch-" + value.Id.ToString(CultureInfo.InvariantCulture), value.SwatchHex))
@@ -455,8 +499,12 @@
               <input type="hidden" name="groupId" value="@group.Id" />
               <div class="form-grid form-grid--dense">
                 <label class="field">
-                  <span class="field__label">Adı</span>
+                  <span class="field__label">Adı (Türkçe)</span>
                   <input class="input" name="label" maxlength="80" />
+                </label>
+                <label class="field">
+                  <span class="field__label">Adı (İngilizce)</span>
+                  <input class="input" name="LabelEn" lang="en" maxlength="80" placeholder="Boşsa Türkçesi görünür" />
                 </label>
                 @await Html.PartialAsync("_SwatchPicker", new SwatchPickerModel("swatch-new-" + group.Id.ToString(CultureInfo.InvariantCulture), null))
                 <input type="hidden" name="Adjustments[0].Currency" value="@Currency.USD" />
@@ -483,8 +531,12 @@
     <input type="hidden" name="Version" value="@product.Version" />
     <div class="form-grid">
       <label class="field">
-        <span class="field__label">Seçenek adı</span>
+        <span class="field__label">Seçenek adı (Türkçe)</span>
         <input class="input" name="name" maxlength="80" placeholder="ör. Renk" />
+      </label>
+      <label class="field">
+        <span class="field__label">Seçenek adı (İngilizce)</span>
+        <input class="input" name="NameEn" lang="en" maxlength="80" placeholder="ör. Colour" />
       </label>
     </div>
     <p class="field__hint">Önce seçeneği ekleyin, sonra değerlerini (ör. Kırmızı, Mavi) girin. Müşteri seçmek zorunda olsun istiyorsanız en az bir değer ekledikten sonra işaretleyin.</p>

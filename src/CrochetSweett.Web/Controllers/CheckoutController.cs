@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using CrochetSweett.Application.Payments;
 using CrochetSweett.Application.Shopping;
+using CrochetSweett.Domain.Common;
 using CrochetSweett.Domain.Ordering;
 using CrochetSweett.Web.Localization;
 using CrochetSweett.Web.Pricing;
@@ -20,16 +21,24 @@ namespace CrochetSweett.Web.Controllers;
 public sealed class CheckoutController(
     ICheckoutService checkout,
     IPaymentService payments,
-    ICurrencyContext currencies,
+    IMarketContext markets,
+    IMarketResolver resolver,
     IStringLocalizer<SharedResource> localizer) : Controller
 {
+    /// <summary>Ülke değişince fiyatlar da değiştiyse ülkenin adı (toplamların üstündeki bilgi satırı).</summary>
+    public const string PricesChangedKey = "PricesChangedFor";
+
+    /// <summary>Gönderilen toplam güncel değildi; sayfa yeni toplam ve açıklamayla yeniden çizilir.</summary>
+    public const string TotalChangedKey = "TotalChanged";
+
     /// <summary>Form alanları sayfa modelinde "Form.*" adıyla basılır.</summary>
     private const string FormPrefix = nameof(CheckoutPageModel.Form);
 
     [HttpGet("")]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        var form = new CheckoutForm { CountryCode = IsTurkish ? "TR" : null };
+        var visitor = await markets.GetAsync(cancellationToken);
+        var form = new CheckoutForm { CountryCode = visitor.IsKnown ? visitor.Country.Code : null };
         var summary = await SummarizeAsync(form.CountryCode, cancellationToken);
         if (!summary.CanOrder)
         {
@@ -39,12 +48,20 @@ public sealed class CheckoutController(
         return Page(form, summary);
     }
 
-    /// <summary>Ülke değişince kargo ve toplamı yeniler (htmx).</summary>
+    /// <summary>Ülke değişince fiyatları, kargoyu ve toplamı yeniler (htmx). Seçim hatırlanır: müşteri mağazaya dönerse aynı fiyatları görür.</summary>
     [HttpGet("totals")]
     public async Task<IActionResult> Totals([FromQuery(Name = FormPrefix + "." + nameof(CheckoutForm.CountryCode))] string? countryCode, [FromQuery] string? place, CancellationToken cancellationToken)
     {
+        var before = (await markets.GetAsync(cancellationToken)).Market;
         var summary = await SummarizeAsync(countryCode, cancellationToken);
-        return PartialView("_OrderLive", new OrderLiveModel("_Totals", summary, summary.CountryCode, summary.Total, summary.ShipsToCountry, summary.Cart.Subtotal, place));
+        MarketContext.Remember(Response, summary.CountryCode);
+        ViewData[PricesChangedKey] = summary.CountryCode is { } code && before != await resolver.ForCountryAsync(code, cancellationToken)
+            ? MarketContext.Find(code)?.Name(IsTurkish)
+            : null;
+        return PartialView("_OrderLive", new OrderLiveModel("_Totals", summary, summary.CountryCode, summary.Total, summary.ShipsToCountry, summary.Cart.Subtotal, place)
+        {
+            Lines = new SummaryLinesModel(summary.Cart, OutOfBand: true),
+        });
     }
 
     /// <summary>Türkiye'de il seçilince o ilin ilçe listesi (htmx). Teklif sayfası da burayı kullanır.</summary>
@@ -65,12 +82,17 @@ public sealed class CheckoutController(
             return current.CanOrder ? Page(form, current) : BackToCart();
         }
 
-        var input = new CheckoutInput(form.Email!, form.FullName!, form.Phone!, form.CountryCode!, form.Line1!, form.Line2, form.City!, form.Region, form.PostalCode ?? string.Empty, form.Note);
-        var result = await checkout.PlaceOrderAsync(CartCookie.Read(HttpContext), input, CurrentCulture, currencies.Current, cancellationToken);
+        var input = new CheckoutInput(form.Email!, form.FullName!, form.Phone!, form.CountryCode!, form.Line1!, form.Line2, form.City!, form.Region, form.PostalCode ?? string.Empty, form.Note) { SeenTotal = form.SeenTotal };
+        var result = await checkout.PlaceOrderAsync(CartCookie.Read(HttpContext), input, CurrentCulture, cancellationToken);
         switch (result.Problem)
         {
             case CheckoutProblem.None:
                 return await PaymentFlow.StartAsync(this, payments, CurrentCulture, result.OrderNumber!, result.AccessToken!, cancellationToken);
+            case CheckoutProblem.TotalChanged:
+                ModelState.Remove(FormPrefix + "." + nameof(CheckoutForm.SeenTotal)); // sayfa yeni toplamı yazsın
+                MarketContext.Remember(Response, form.CountryCode);
+                ViewData[TotalChangedKey] = true;
+                return Page(form, await SummarizeAsync(form.CountryCode, cancellationToken));
             case CheckoutProblem.CountryNotShipped:
                 ModelState.AddModelError(FormPrefix + "." + nameof(CheckoutForm.CountryCode), T("Checkout.NoShipping"));
                 return Page(form, await SummarizeAsync(form.CountryCode, cancellationToken));
@@ -93,8 +115,8 @@ public sealed class CheckoutController(
     private RedirectToActionResult BackToCart() =>
         RedirectToAction(nameof(CartController.Index), "Cart", new { culture = CurrentCulture });
 
-    private Task<CheckoutSummary> SummarizeAsync(string? countryCode, CancellationToken cancellationToken) =>
-        checkout.SummarizeAsync(CartCookie.Read(HttpContext), countryCode, CurrentCulture, currencies.Current, cancellationToken);
+    private async Task<CheckoutSummary> SummarizeAsync(string? countryCode, CancellationToken cancellationToken) =>
+        await checkout.SummarizeAsync(CartCookie.Read(HttpContext), countryCode, CurrentCulture, (await markets.GetAsync(cancellationToken)).Market, cancellationToken);
 
     private static string CurrentCulture => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
@@ -142,8 +164,20 @@ public sealed class CheckoutForm
     [StringLength(Order.NoteMaxLength, ErrorMessage = "Validation.TooLong")]
     public string? Note { get; set; }
 
+    /// <summary>Düğmede gösterilen toplam (gizli alan). Fiyat hesabında kullanılmaz; sadece müşterinin gördüğü tutarla karşılaştırılır.</summary>
+    public string? SeenTotal { get; set; }
+
     [Range(typeof(bool), "true", "true", ErrorMessage = "Validation.AcceptTerms")]
     public bool AcceptTerms { get; set; }
 }
 
 public sealed record CheckoutPageModel(CheckoutForm Form, CheckoutSummary Summary);
+
+/// <summary>Özetteki ürün satırları (Views/Checkout/_SummaryLines.cshtml).</summary>
+public sealed record SummaryLinesModel(CartView Cart, bool OutOfBand);
+
+/// <summary>Müşterinin gördüğü toplamı forma yazar; toplam henüz hesaplanamadıysa "-" (ülke seçilmemiş).</summary>
+public static class SeenTotals
+{
+    public static string Text(Money? total) => total?.ToString() ?? "-";
+}

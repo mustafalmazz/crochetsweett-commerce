@@ -11,8 +11,14 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CrochetSweett.Infrastructure.Shopping;
 
-internal sealed class ShippingCalculator(AppDbContext db) : IShippingCalculator
+internal sealed class ShippingCalculator(AppDbContext db) : IShippingCalculator, IMarketResolver
 {
+    public async Task<Market> ForCountryAsync(string? countryCode, CancellationToken cancellationToken = default)
+    {
+        var code = Countries.Find(countryCode?.Trim().ToUpperInvariant())?.Code ?? string.Empty;
+        return (await ZoneForAsync(code, cancellationToken))?.Market ?? Market.FromCurrency(Currency.USD);
+    }
+
     public async Task<Money?> QuoteAsync(string countryCode, Money subtotal, CancellationToken cancellationToken = default)
     {
         var country = Countries.Find(countryCode?.Trim().ToUpperInvariant());
@@ -46,18 +52,19 @@ internal sealed class ShippingCalculator(AppDbContext db) : IShippingCalculator
     {
         // Birkaç satırlık tablo: hepsini okuyup bellekte eşlemek, virgüllü listeyi SQL'de aramaktan basit ve güvenli.
         var zones = await db.ShippingZones.AsNoTracking().OrderBy(z => z.SortOrder).ToListAsync(cancellationToken);
-        return zones.FirstOrDefault(z => z.Lists(countryCode)) ?? zones.FirstOrDefault(z => z.IsRestOfWorld);
+        return (countryCode.Length == 0 ? null : zones.FirstOrDefault(z => z.Lists(countryCode))) ?? zones.FirstOrDefault(z => z.IsRestOfWorld);
     }
 }
 
-internal sealed class CheckoutService(AppDbContext db, CartService carts, IShippingCalculator shipping, AccessKeyProtector keys, TimeProvider time) : ICheckoutService
+internal sealed class CheckoutService(AppDbContext db, CartService carts, IShippingCalculator shipping, IMarketResolver markets, AccessKeyProtector keys, TimeProvider time) : ICheckoutService
 {
     private const int NumberAttempts = 3;
 
-    public async Task<CheckoutSummary> SummarizeAsync(Guid? cartId, string? countryCode, string culture, Currency currency, CancellationToken cancellationToken = default)
+    public async Task<CheckoutSummary> SummarizeAsync(Guid? cartId, string? countryCode, string culture, Market browsing, CancellationToken cancellationToken = default)
     {
-        var cart = await carts.GetAsync(cartId, culture, currency, cancellationToken);
         var country = Countries.Find(countryCode?.Trim().ToUpperInvariant());
+        var market = country is null ? browsing : await markets.ForCountryAsync(country.Code, cancellationToken);
+        var cart = await carts.GetAsync(cartId, culture, market, cancellationToken);
         if (cart.IsEmpty || country is null)
         {
             return new CheckoutSummary(cart, country?.Code, null, null, ShipsToCountry: true);
@@ -68,11 +75,13 @@ internal sealed class CheckoutService(AppDbContext db, CartService carts, IShipp
         return new CheckoutSummary(cart, country.Code, fee, fee is { } f ? cart.Subtotal + f : null, fee is not null) { FreeShipping = free };
     }
 
-    public async Task<PlaceOrderResult> PlaceOrderAsync(Guid? cartId, CheckoutInput input, string culture, Currency currency, CancellationToken cancellationToken = default)
+    public async Task<PlaceOrderResult> PlaceOrderAsync(Guid? cartId, CheckoutInput input, string culture, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(input);
 
-        var priced = await carts.PriceAsync(cartId, culture, currency, cancellationToken);
+        var country = Countries.Find(input.CountryCode?.Trim().ToUpperInvariant());
+        var market = await markets.ForCountryAsync(country?.Code, cancellationToken);
+        var priced = await carts.PriceAsync(cartId, culture, market, cancellationToken);
         if (priced.Count == 0)
         {
             return new PlaceOrderResult(CheckoutProblem.CartEmpty);
@@ -83,7 +92,6 @@ internal sealed class CheckoutService(AppDbContext db, CartService carts, IShipp
             return new PlaceOrderResult(CheckoutProblem.CartChanged);
         }
 
-        var country = Countries.Find(input.CountryCode?.Trim().ToUpperInvariant());
         if (country is null)
         {
             return new PlaceOrderResult(CheckoutProblem.CountryNotShipped);
@@ -101,10 +109,16 @@ internal sealed class CheckoutService(AppDbContext db, CartService carts, IShipp
                 l.Product.ProductionDaysMax))
             .ToList();
 
-        var subtotal = priced.Aggregate(Money.Zero(currency), (sum, l) => sum + (l.UnitPrice!.Value * l.Item.Quantity));
+        var subtotal = priced.Aggregate(Money.Zero(market.Currency), (sum, l) => sum + (l.UnitPrice!.Value * l.Item.Quantity));
         if (await shipping.QuoteAsync(country.Code, subtotal, cancellationToken) is not { } fee)
         {
             return new PlaceOrderResult(CheckoutProblem.CountryNotShipped);
+        }
+
+        // Müşteri onaylamadığı bir tutarı ödemesin: ülke değişip toplam yenilenmeden gönderildiyse önce yeni toplam gösterilir.
+        if (input.SeenTotal is { } seen && !string.Equals(seen, (subtotal + fee).ToString(), StringComparison.Ordinal))
+        {
+            return new PlaceOrderResult(CheckoutProblem.TotalChanged);
         }
 
         var address = new Address(
@@ -198,10 +212,15 @@ internal sealed class ShippingAdminService(AppDbContext db, IExchangeRateService
             z.Id,
             z.Name,
             z.IsRestOfWorld ? [] : z.CountryCodes.Split(','),
-            [.. Offered.Select(c => z.RateIn(c) is { } r ? new ShippingRateInput(c, r.Amount, r.FreeAbove) : new ShippingRateInput(c, null, null))]))];
+            [.. Offered.Select(c => z.RateIn(c) is { } r ? new ShippingRateInput(c, r.Amount, r.FreeAbove) : new ShippingRateInput(c, null, null))])
+        {
+            Currency = z.Currency,
+            InputCurrency = z.InputCurrency,
+            PricePercent = z.PricePercent,
+        })];
     }
 
-    public async Task<OperationResult> SaveRateAsync(int zoneId, decimal? amountUsd, CancellationToken cancellationToken = default)
+    public async Task<OperationResult> SaveRateAsync(int zoneId, decimal? amount, decimal? pricePercent = null, CancellationToken cancellationToken = default)
     {
         // Kur, değişiklikten ÖNCE alınır: ilk alımda kur servisi aynı DbContext ile (işlem kaydı susturulmuş) kaydeder.
         var current = await exchangeRates.EnsureAsync(cancellationToken);
@@ -211,15 +230,19 @@ internal sealed class ShippingAdminService(AppDbContext db, IExchangeRateService
             return OperationResult.NotFound();
         }
 
-        // Satıcı dolar girer; TL ve euro ücretleri (ve ücretsiz kargo sınırları) kurla hesaplanır.
-        if (amountUsd is not { } amount)
+        // Satıcı tek para biriminde girer; diğer ücretler (ve ücretsiz kargo sınırları) kurla hesaplanır.
+        if (amount is not { } fee)
         {
-            return OperationResult.Fail("Amount_USD", "Kargo ücretini dolar olarak girin (ücretsizse 0).");
+            return OperationResult.Fail("Amount_USD", $"Kargo ücretini {(zone.InputCurrency == Currency.TRY ? "TL" : "dolar")} olarak girin (ücretsizse 0).");
         }
 
         try
         {
-            zone.SetRate(Currency.USD, amount, zone.RateIn(Currency.USD)?.FreeAbove);
+            zone.SetRate(zone.InputCurrency, fee, zone.RateIn(zone.InputCurrency)?.FreeAbove);
+            if (pricePercent is { } percent)
+            {
+                zone.SetPricePercent(percent);
+            }
         }
         catch (Exception ex) when (ex is DomainException or ArgumentException)
         {
@@ -232,7 +255,7 @@ internal sealed class ShippingAdminService(AppDbContext db, IExchangeRateService
         }
         else if (Offered.Any(c => zone.RateIn(c) is null))
         {
-            return OperationResult.Fail("Amount_USD", "Döviz kuru şu an alınamadı; TL ve euro ücretleri hesaplanamadı. Biraz sonra tekrar kaydedin.");
+            return OperationResult.Fail("Amount_USD", "Döviz kuru şu an alınamadı; diğer para birimlerindeki ücretler hesaplanamadı. Biraz sonra tekrar kaydedin.");
         }
 
         db.Entry(zone).Property(z => z.UpdatedAt).IsModified = true;
@@ -240,20 +263,20 @@ internal sealed class ShippingAdminService(AppDbContext db, IExchangeRateService
         return OperationResult.Success(zone.Id);
     }
 
-    public async Task<OperationResult> SaveFreeLimitsAsync(IReadOnlyDictionary<int, decimal?> limitsUsd, CancellationToken cancellationToken = default)
+    public async Task<OperationResult> SaveFreeLimitsAsync(IReadOnlyDictionary<int, decimal?> limits, CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(limitsUsd);
+        ArgumentNullException.ThrowIfNull(limits);
 
         var current = await exchangeRates.EnsureAsync(cancellationToken);
-        var zones = await db.ShippingZones.Where(z => limitsUsd.Keys.Contains(z.Id)).ToListAsync(cancellationToken);
-        if (zones.Count != limitsUsd.Count)
+        var zones = await db.ShippingZones.Where(z => limits.Keys.Contains(z.Id)).ToListAsync(cancellationToken);
+        if (zones.Count != limits.Count)
         {
             return OperationResult.NotFound();
         }
 
         foreach (var zone in zones)
         {
-            var limit = limitsUsd[zone.Id];
+            var limit = limits[zone.Id];
             var key = zone.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
             if (limit is null)
             {
@@ -266,19 +289,19 @@ internal sealed class ShippingAdminService(AppDbContext db, IExchangeRateService
                 continue;
             }
 
-            if (zone.RateIn(Currency.USD) is not { } usd)
+            if (zone.RateIn(zone.InputCurrency) is not { } own)
             {
                 return OperationResult.Fail(key, "Önce bu bölgenin kargo ücretini girin.");
             }
 
             if (current is null)
             {
-                return OperationResult.Fail(key, "Döviz kuru şu an alınamadı; TL ve euro sınırları hesaplanamadı. Biraz sonra tekrar kaydedin.");
+                return OperationResult.Fail(key, "Döviz kuru şu an alınamadı; diğer para birimlerindeki sınırlar hesaplanamadı. Biraz sonra tekrar kaydedin.");
             }
 
             try
             {
-                zone.SetRate(Currency.USD, usd.Amount, limit);
+                zone.SetRate(zone.InputCurrency, own.Amount, limit);
             }
             catch (Exception ex) when (ex is DomainException or ArgumentException)
             {

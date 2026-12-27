@@ -12,7 +12,7 @@ namespace CrochetSweett.Infrastructure.Catalog;
 /// <summary>Vitrin ürün okuma. Sadece yayındaki ürünler ve görünür kategoriler; tüm okumalar izlemesiz.</summary>
 internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categories, IImageService images, TimeProvider time) : IProductCatalog
 {
-    public async Task<IReadOnlyList<ProductCard>> ListByCategoryAsync(string culture, int categoryId, Currency currency, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ProductCard>> ListByCategoryAsync(string culture, int categoryId, Market market, CancellationToken cancellationToken = default)
     {
         var visible = await categories.ListVisibleAsync(culture, cancellationToken);
         if (!visible.Any(c => c.Id == categoryId))
@@ -22,15 +22,15 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
 
         var turkish = CategoryCatalog.IsTurkish(culture);
         var rows = await Project(
-                Published(currency).Where(p => p.CategoryId == categoryId).OrderBy(p => p.SortOrder).ThenBy(p => p.Id),
+                Published(market).Where(p => p.CategoryId == categoryId).OrderBy(p => p.SortOrder).ThenBy(p => p.Id),
                 turkish,
-                currency)
+                market)
             .ToListAsync(cancellationToken);
 
-        return [.. rows.Select(r => ToCard(r, currency))];
+        return [.. rows.Select(r => ToCard(r, market))];
     }
 
-    public async Task<IReadOnlyList<ProductCard>> ListFeaturedAsync(string culture, Currency currency, int take, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ProductCard>> ListFeaturedAsync(string culture, Market market, int take, CancellationToken cancellationToken = default)
     {
         if (take <= 0)
         {
@@ -45,12 +45,12 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         }
 
         var turkish = CategoryCatalog.IsTurkish(culture);
-        var baseQuery = Published(currency).Where(p => visibleIds.Contains(p.CategoryId));
+        var baseQuery = Published(market).Where(p => visibleIds.Contains(p.CategoryId));
 
         var featured = await Project(
                 baseQuery.Where(p => p.IsFeatured).OrderBy(p => p.SortOrder).ThenBy(p => p.Id).Take(take),
                 turkish,
-                currency)
+                market)
             .ToListAsync(cancellationToken);
 
         var rows = featured;
@@ -60,18 +60,18 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
             var newest = await Project(
                     baseQuery.Where(p => !p.IsFeatured).OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id).Take(remaining),
                     turkish,
-                    currency)
+                    market)
                 .ToListAsync(cancellationToken);
             rows = [.. rows, .. newest];
         }
 
-        return [.. rows.Select(r => ToCard(r, currency))];
+        return [.. rows.Select(r => ToCard(r, market))];
     }
 
     /// <summary>En çok satanlarda bakılan en fazla ürün (küçük katalog; hepsi bellekte süzülür).</summary>
     private const int BestsellerScan = 60;
 
-    public async Task<HomeShelf> GetHomeShelfAsync(string culture, Currency currency, IReadOnlyCollection<int> excludeIds, int take, CancellationToken cancellationToken = default)
+    public async Task<HomeShelf> GetHomeShelfAsync(string culture, Market market, IReadOnlyCollection<int> excludeIds, int take, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(excludeIds);
         if (take <= 0)
@@ -87,7 +87,7 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         }
 
         var turkish = CategoryCatalog.IsTurkish(culture);
-        var candidates = Published(currency).Where(p => visibleIds.Contains(p.CategoryId));
+        var candidates = Published(market).Where(p => visibleIds.Contains(p.CategoryId));
         var excluded = excludeIds.ToList();
 
         // En çok satanlar: ödenmiş (iptal/iade edilmemiş) siparişlerdeki adet. "Satılan ürün" sayısı ilk sıradakiler dahil sayılır.
@@ -111,22 +111,22 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         if (rankedIds.Count >= HomeShelf.MinBestsellers)
         {
             var ids = rankedIds.Where(id => !excluded.Contains(id)).Take(take).ToList();
-            var rows = await Project(candidates.Where(p => ids.Contains(p.Id)), turkish, currency).ToListAsync(cancellationToken);
-            var ordered = rows.OrderBy(r => ids.IndexOf(r.Id)).Select(r => ToCard(r, currency)).ToList();
+            var rows = await Project(candidates.Where(p => ids.Contains(p.Id)), turkish, market).ToListAsync(cancellationToken);
+            var ordered = rows.OrderBy(r => ids.IndexOf(r.Id)).Select(r => ToCard(r, market)).ToList();
             return ordered.Count >= HomeShelf.MinProducts ? new HomeShelf(HomeShelfKind.Bestsellers, ordered) : HomeShelf.Empty;
         }
 
         var newest = await Project(
                 candidates.Where(p => !excluded.Contains(p.Id)).OrderByDescending(p => p.CreatedAt).ThenByDescending(p => p.Id).Take(take),
                 turkish,
-                currency)
+                market)
             .ToListAsync(cancellationToken);
         return newest.Count >= HomeShelf.MinProducts
-            ? new HomeShelf(HomeShelfKind.NewArrivals, [.. newest.Select(r => ToCard(r, currency))])
+            ? new HomeShelf(HomeShelfKind.NewArrivals, [.. newest.Select(r => ToCard(r, market))])
             : HomeShelf.Empty;
     }
 
-    public async Task<IReadOnlyList<ProductCard>> ListRelatedAsync(string culture, int productId, int categoryId, Currency currency, int take, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ProductCard>> ListRelatedAsync(string culture, int productId, int categoryId, Market market, int take, CancellationToken cancellationToken = default)
     {
         if (take <= 0)
         {
@@ -141,11 +141,11 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         }
 
         var turkish = CategoryCatalog.IsTurkish(culture);
-        var others = Published(currency).Where(p => p.Id != productId && visibleIds.Contains(p.CategoryId));
+        var others = Published(market).Where(p => p.Id != productId && visibleIds.Contains(p.CategoryId));
         var rows = await Project(
                 others.Where(p => p.CategoryId == categoryId).OrderByDescending(p => p.IsFeatured).ThenBy(p => p.SortOrder).ThenBy(p => p.Id).Take(take),
                 turkish,
-                currency)
+                market)
             .ToListAsync(cancellationToken);
 
         if (rows.Count < take)
@@ -153,15 +153,15 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
             var more = await Project(
                     others.Where(p => p.CategoryId != categoryId).OrderByDescending(p => p.IsFeatured).ThenByDescending(p => p.CreatedAt).ThenBy(p => p.Id).Take(take - rows.Count),
                     turkish,
-                    currency)
+                    market)
                 .ToListAsync(cancellationToken);
             rows = [.. rows, .. more];
         }
 
-        return [.. rows.Select(r => ToCard(r, currency))];
+        return [.. rows.Select(r => ToCard(r, market))];
     }
 
-    public async Task<ProductDetail?> FindBySlugAsync(string culture, string slug, Currency currency, CancellationToken cancellationToken = default)
+    public async Task<ProductDetail?> FindBySlugAsync(string culture, string slug, Market market, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(slug))
         {
@@ -169,7 +169,7 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         }
 
         var turkish = CategoryCatalog.IsTurkish(culture);
-        var query = Published(currency);
+        var query = Published(market);
         query = turkish ? query.Where(p => p.Slug.Tr == slug) : query.Where(p => p.Slug.En == slug);
 
         var product = await query
@@ -185,16 +185,15 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
 
         var visible = await categories.ListVisibleAsync(culture, cancellationToken);
         var category = visible.FirstOrDefault(c => c.Id == product.CategoryId);
-        var basePrice = product.Prices.FirstOrDefault(p => p.Currency == currency);
-        if (category is null || basePrice is null)
+        if (category is null || product.PriceIn(market) is not { } price)
         {
             return null;
         }
 
-        return BuildDetail(product, turkish, currency, category, basePrice.Price, basePrice.CompareAtAmount is { } compare ? new Money(compare, currency) : null);
+        return BuildDetail(product, turkish, market, category, price.Price, price.CompareAt);
     }
 
-    private ProductDetail BuildDetail(Product product, bool turkish, Currency currency, CategoryView category, Money price, Money? compareAt)
+    private ProductDetail BuildDetail(Product product, bool turkish, Market market, CategoryView category, Money price, Money? compareAt)
     {
         var name = Pick(product.Name, turkish);
         var imageViews = product.Images
@@ -217,7 +216,7 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
                 Pick(g.Name, turkish),
                 g.Display,
                 g.IsRequired,
-                [.. g.Values.Select(v => new OptionValueView(v.Id, Pick(v.Label, turkish), v.SwatchHex, v.IsAvailable, v.AdjustmentIn(currency)))]))
+                [.. g.Values.Select(v => new OptionValueView(v.Id, Pick(v.Label, turkish), v.SwatchHex, v.IsAvailable, market.Adjust(v.AdjustmentIn(market.Currency))))]))
             .ToList();
 
         return new ProductDetail(
@@ -240,7 +239,7 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         };
     }
 
-    public async Task<Money?> QuoteAsync(int productId, Currency currency, IReadOnlyCollection<int> selectedValueIds, CancellationToken cancellationToken = default)
+    public async Task<Money?> QuoteAsync(int productId, Market market, IReadOnlyCollection<int> selectedValueIds, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(selectedValueIds);
 
@@ -256,7 +255,7 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
 
         try
         {
-            return product.CalculateUnitPrice(currency, selectedValueIds);
+            return product.CalculateUnitPrice(market, selectedValueIds);
         }
         catch (DomainException)
         {
@@ -264,7 +263,7 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         }
     }
 
-    public async Task<IReadOnlyList<ProductCard>> ListAllAsync(string culture, Currency currency, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ProductCard>> ListAllAsync(string culture, Market market, CancellationToken cancellationToken = default)
     {
         var visible = await categories.ListVisibleAsync(culture, cancellationToken);
         var visibleIds = visible.Select(c => c.Id).ToList();
@@ -274,7 +273,7 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         }
 
         var categoryOrder = visible.Select((c, index) => (c.Id, index)).ToDictionary(x => x.Id, x => x.index);
-        var keys = await Published(currency)
+        var keys = await Published(market)
             .Where(p => visibleIds.Contains(p.CategoryId))
             .Select(p => new { p.Id, p.CategoryId, p.IsFeatured, p.SortOrder })
             .ToListAsync(cancellationToken);
@@ -291,14 +290,14 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         }
 
         var turkish = CategoryCatalog.IsTurkish(culture);
-        var rows = await Project(Published(currency).Where(p => orderedIds.Contains(p.Id)), turkish, currency)
+        var rows = await Project(Published(market).Where(p => orderedIds.Contains(p.Id)), turkish, market)
             .ToListAsync(cancellationToken);
         var byId = rows.ToDictionary(r => r.Id);
 
-        return [.. orderedIds.Where(byId.ContainsKey).Select(id => ToCard(byId[id], currency))];
+        return [.. orderedIds.Where(byId.ContainsKey).Select(id => ToCard(byId[id], market))];
     }
 
-    public async Task<IReadOnlyList<ProductCard>> SearchAsync(string culture, string? query, Currency currency, int take, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ProductCard>> SearchAsync(string culture, string? query, Market market, int take, CancellationToken cancellationToken = default)
     {
         var tokens = SearchText.Tokens(query);
         if (tokens.Count == 0 || take <= 0)
@@ -317,7 +316,7 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         var categoryNames = visible.ToDictionary(c => c.Id, c => SearchText.Fold(c.Name));
         var visibleIds = categoryNames.Keys.ToList();
         var turkish = CategoryCatalog.IsTurkish(culture);
-        var candidates = await Published(currency)
+        var candidates = await Published(market)
             .Where(p => visibleIds.Contains(p.CategoryId))
             .Select(p => new { p.Id, p.CategoryId, p.IsFeatured, p.SortOrder, Primary = turkish ? p.Name.Tr : p.Name.En, Other = turkish ? p.Name.En : p.Name.Tr })
             .ToListAsync(cancellationToken);
@@ -345,9 +344,9 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
             return [];
         }
 
-        var rows = await Project(Published(currency).Where(p => ranked.Contains(p.Id)), turkish, currency).ToListAsync(cancellationToken);
+        var rows = await Project(Published(market).Where(p => ranked.Contains(p.Id)), turkish, market).ToListAsync(cancellationToken);
         var byId = rows.ToDictionary(r => r.Id);
-        return [.. ranked.Where(byId.ContainsKey).Select(id => ToCard(byId[id], currency))];
+        return [.. ranked.Where(byId.ContainsKey).Select(id => ToCard(byId[id], market))];
     }
 
     public async Task<IReadOnlyList<ProductSitemapEntry>> ListForSitemapAsync(CancellationToken cancellationToken = default)
@@ -368,7 +367,7 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         return rows;
     }
 
-    public async Task<ProductPreview?> FindForPreviewAsync(int productId, string culture, Currency currency, CancellationToken cancellationToken = default)
+    public async Task<ProductPreview?> FindForPreviewAsync(int productId, string culture, Market market, CancellationToken cancellationToken = default)
     {
         var turkish = CategoryCatalog.IsTurkish(culture);
         var product = await db.Products
@@ -396,23 +395,27 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
             return null;
         }
 
-        var basePrice = product.Prices.FirstOrDefault(p => p.Currency == currency);
-        var price = basePrice?.Price ?? new Money(0m, currency);
-        Money? compareAt = basePrice?.CompareAtAmount is { } compare ? new Money(compare, currency) : null;
-
-        return new ProductPreview(BuildDetail(product, turkish, currency, categoryRow, price, compareAt), basePrice is not null);
+        var price = product.PriceIn(market);
+        return new ProductPreview(BuildDetail(product, turkish, market, categoryRow, price?.Price ?? Money.Zero(market.Currency), price?.CompareAt), price is not null);
     }
 
-    private IQueryable<Product> Published(Currency currency) =>
-        db.Products.AsNoTracking().Where(p => p.Status == ProductStatus.Published && p.Prices.Any(x => x.Currency == currency));
+    private IQueryable<Product> Published(Market market)
+    {
+        var currency = market.Currency;
+        return db.Products.AsNoTracking().Where(p => p.Status == ProductStatus.Published && p.Prices.Any(x => x.Currency == currency));
+    }
 
-    private IQueryable<CardRow> Project(IQueryable<Product> query, bool turkish, Currency currency) =>
-        query.Select(p => new CardRow(
+    private IQueryable<CardRow> Project(IQueryable<Product> query, bool turkish, Market market)
+    {
+        var currency = market.Currency;
+        var zoneId = market.ZoneId ?? 0; // 0: bölge yok, özel fiyat aranmaz
+        return query.Select(p => new CardRow(
             p.Id,
             turkish ? p.Name.Tr : p.Name.En,
             turkish ? p.Slug.Tr : p.Slug.En,
             p.Prices.Where(x => x.Currency == currency).Select(x => x.Amount).FirstOrDefault(),
             p.Prices.Where(x => x.Currency == currency).Select(x => x.CompareAtAmount).FirstOrDefault(),
+            p.RegionPrices.Where(x => x.ShippingZoneId == zoneId && x.Currency == currency).Select(x => (decimal?)x.Amount).FirstOrDefault(),
             p.Images.OrderBy(i => i.SortOrder)
                 .Select(i => new CardImageRow(i.PublicId, i.Width, i.Height, turkish ? i.Alt.Tr : i.Alt.En, i.CropX, i.CropY, i.CropWidth, i.CropHeight))
                 .FirstOrDefault(),
@@ -422,8 +425,9 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
             p.ProductionDaysMax,
             db.ProductReviews.Where(r => r.ProductId == p.Id && r.Status == ReviewStatus.Approved).Average(r => (double?)r.Rating),
             db.ProductReviews.Count(r => r.ProductId == p.Id && r.Status == ReviewStatus.Approved)));
+    }
 
-    private ProductCard ToCard(CardRow row, Currency currency)
+    private ProductCard ToCard(CardRow row, Market market)
     {
         ProductImageView? cover = null;
         if (row.Cover is { } first)
@@ -444,12 +448,13 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
             ? null
             : new ProductImageView(images.GetUrl(second.PublicId, ImageSize.Card, second.Crop), images.GetUrl(second.PublicId, ImageSize.Thumb, second.Crop), cover.Width, cover.Height, string.Empty);
 
+        var (price, compareAt) = Product.ResolvePrice(market, row.Amount, row.CompareAtAmount, row.RegionAmount);
         return new ProductCard(
             row.Id,
             row.Name,
             row.Slug,
-            new Money(row.Amount, currency),
-            row.CompareAtAmount is { } compare ? new Money(compare, currency) : null,
+            price,
+            compareAt,
             cover,
             row.ProductionDaysMax)
         {
@@ -469,6 +474,7 @@ internal sealed class ProductCatalog(AppDbContext db, ICategoryCatalog categorie
         string Slug,
         decimal Amount,
         decimal? CompareAtAmount,
+        decimal? RegionAmount,
         CardImageRow? Cover,
         CardImageRow? Hover,
         int ProductionDaysMax,

@@ -36,9 +36,12 @@ public sealed class ProductPrice
     /// <summary>İndirim gösterimi için eski fiyat; varsa Amount'tan büyük olmalı.</summary>
     public decimal? CompareAtAmount { get; private set; }
 
+    /// <summary>Satıcı bu fiyatı kendisi yazdı (Türkiye için TL); kur değişince yeniden hesaplanmaz.</summary>
+    public bool IsManual { get; private set; }
+
     public Money Price => new(Amount, Currency);
 
-    internal void Set(decimal amount, decimal? compareAtAmount)
+    internal void Set(decimal amount, decimal? compareAtAmount, bool isManual = false)
     {
         _ = new Money(amount, Currency); // ondalık basamak kontrolü
         if (amount <= 0)
@@ -57,6 +60,40 @@ public sealed class ProductPrice
 
         Amount = amount;
         CompareAtAmount = compareAtAmount;
+        IsManual = isManual;
+    }
+}
+
+/// <summary>Satıcının bu ürün için bir bölgeye özel yazdığı fiyat; varsa bölgenin yüzde farkı yerine bu geçerlidir.</summary>
+public sealed class ProductRegionPrice
+{
+    private ProductRegionPrice()
+    {
+    }
+
+    internal ProductRegionPrice(int shippingZoneId, Money price)
+    {
+        ShippingZoneId = shippingZoneId;
+        Set(price);
+    }
+
+    public int ShippingZoneId { get; private set; }
+
+    public Currency Currency { get; private set; }
+
+    public decimal Amount { get; private set; }
+
+    public Money Price => new(Amount, Currency);
+
+    internal void Set(Money price)
+    {
+        if (price.Amount <= 0)
+        {
+            throw new DomainException("Bölge fiyatı sıfırdan büyük olmalı.");
+        }
+
+        Currency = price.Currency;
+        Amount = price.Amount;
     }
 }
 

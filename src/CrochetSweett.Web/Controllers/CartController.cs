@@ -1,6 +1,5 @@
 using System.Globalization;
 using CrochetSweett.Application.Shopping;
-using CrochetSweett.Domain.Common;
 using CrochetSweett.Domain.Shopping;
 using CrochetSweett.Web.Localization;
 using CrochetSweett.Web.Pricing;
@@ -18,7 +17,7 @@ namespace CrochetSweett.Web.Controllers;
 public sealed class CartController(
     ICartService carts,
     IShippingCalculator shipping,
-    ICurrencyContext currencies,
+    IMarketContext markets,
     IStringLocalizer<SharedResource> localizer) : Controller
 {
     private const string NoticeKey = "CartNotice";
@@ -96,28 +95,20 @@ public sealed class CartController(
 
     private async Task<CartPageModel> LoadAsync(CancellationToken cancellationToken, bool oobCartLink = false, Guid? cartId = null)
     {
-        var view = await carts.GetAsync(cartId ?? CartCookie.Read(HttpContext), CurrentCulture, currencies.Current, cancellationToken);
+        var view = await carts.GetAsync(cartId ?? CartCookie.Read(HttpContext), CurrentCulture, (await markets.GetAsync(cancellationToken)).Market, cancellationToken);
         if (view.IsEmpty)
         {
             return new CartPageModel(view, oobCartLink);
         }
 
-        // Ülke ödeme adımında seçilir; sepette para birimine göre en olası ülkenin sınırı gösterilir (ülke adıyla birlikte).
-        var country = FreeShippingCountry(view.Subtotal.Currency);
-        var progress = await shipping.FreeShippingAsync(country, view.Subtotal, cancellationToken);
+        var country = (await markets.GetAsync(cancellationToken)).Country;
+        var progress = await shipping.FreeShippingAsync(country.Code, view.Subtotal, cancellationToken);
         return new CartPageModel(view, oobCartLink)
         {
             FreeShipping = progress,
-            FreeShippingCountry = progress is null ? null : Countries.Find(country)?.Name(CurrentCulture == SiteCultures.Turkish),
+            FreeShippingCountry = progress is null ? null : country.Name(CurrentCulture == SiteCultures.Turkish),
         };
     }
-
-    private static string FreeShippingCountry(Currency currency) => currency switch
-    {
-        Currency.TRY => "TR",
-        Currency.EUR => "DE",
-        _ => "US",
-    };
 
     private bool IsHtmx => Request.Headers["HX-Request"] == "true";
 
@@ -141,5 +132,5 @@ public sealed record CartAddedModel(bool Added, string Message, int Count)
     public CartPageModel? MiniCart { get; init; }
 }
 
-/// <summary>Ücretsiz kargo çubuğu. Country: sepette tahmini ülke adı (ödeme adımında null; seçili ülke zaten belli).</summary>
+/// <summary>Ücretsiz kargo çubuğu. Country: sepette müşterinin seçtiği ülkenin adı (ödeme adımında null; seçili ülke zaten belli).</summary>
 public sealed record FreeShippingModel(FreeShippingProgress Progress, string? Country);

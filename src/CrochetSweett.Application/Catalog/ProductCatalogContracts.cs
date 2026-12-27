@@ -5,42 +5,42 @@ namespace CrochetSweett.Application.Catalog;
 
 /// <summary>
 /// Vitrin ürün okuma. Sadece yayındaki ürünler ve görünür kategoriler. Metinler istenen dilde,
-/// fiyatlar istenen para biriminde (o para biriminde fiyatı olmayan ürün listelenmez; yayın kuralı bunu zaten engeller).
+/// fiyatlar istenen bölgede (<see cref="Market"/>: para birimi + bölge farkı; o para biriminde fiyatı olmayan ürün listelenmez; yayın kuralı bunu zaten engeller).
 /// Görsel URL'leri IImageService.GetUrl ile üretilir.
 /// </summary>
 public interface IProductCatalog
 {
-    Task<IReadOnlyList<ProductCard>> ListByCategoryAsync(string culture, int categoryId, Currency currency, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ProductCard>> ListByCategoryAsync(string culture, int categoryId, Market market, CancellationToken cancellationToken = default);
 
     /// <summary>Ana sayfa: öne çıkanlar (IsFeatured), yoksa en yeniler.</summary>
-    Task<IReadOnlyList<ProductCard>> ListFeaturedAsync(string culture, Currency currency, int take, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ProductCard>> ListFeaturedAsync(string culture, Market market, int take, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Ana sayfanın ikinci ürün sırası. Son <see cref="HomeShelf.BestsellerDays"/> günde ödenmiş siparişlerde en az
     /// <see cref="HomeShelf.MinBestsellers"/> farklı ürün satıldıysa en çok satanlar (adet), yoksa en yeni ürünler.
     /// <paramref name="excludeIds"/> (ilk sırada zaten gösterilenler) dışarıda kalır; <see cref="HomeShelf.MinProducts"/>'tan azsa sıra boştur.
     /// </summary>
-    Task<HomeShelf> GetHomeShelfAsync(string culture, Currency currency, IReadOnlyCollection<int> excludeIds, int take, CancellationToken cancellationToken = default);
+    Task<HomeShelf> GetHomeShelfAsync(string culture, Market market, IReadOnlyCollection<int> excludeIds, int take, CancellationToken cancellationToken = default);
 
-    Task<ProductDetail?> FindBySlugAsync(string culture, string slug, Currency currency, CancellationToken cancellationToken = default);
+    Task<ProductDetail?> FindBySlugAsync(string culture, string slug, Market market, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Seçilen seçeneklerle birim fiyat (Product.CalculateUnitPrice). Ürün yayında değilse veya seçim geçersizse
     /// (eksik zorunlu seçim dahil) null: vitrin o durumda taban fiyatı gösterir.
     /// </summary>
-    Task<Money?> QuoteAsync(int productId, Currency currency, IReadOnlyCollection<int> selectedValueIds, CancellationToken cancellationToken = default);
+    Task<Money?> QuoteAsync(int productId, Market market, IReadOnlyCollection<int> selectedValueIds, CancellationToken cancellationToken = default);
 
     /// <summary>Ürün sayfası "Bunları da beğenebilirsiniz": önce aynı kategori, eksik kalırsa diğer yayındaki ürünler; bu ürün hariç.</summary>
-    Task<IReadOnlyList<ProductCard>> ListRelatedAsync(string culture, int productId, int categoryId, Currency currency, int take, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ProductCard>> ListRelatedAsync(string culture, int productId, int categoryId, Market market, int take, CancellationToken cancellationToken = default);
 
     /// <summary>"Tüm ürünler" sayfası: görünür kategorilerdeki yayındaki ürünler; önce IsFeatured, sonra kategori sırası, ürün sırası, Id.</summary>
-    Task<IReadOnlyList<ProductCard>> ListAllAsync(string culture, Currency currency, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ProductCard>> ListAllAsync(string culture, Market market, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Yayındaki ürünlerde arama (ad iki dilde ve kategori adı; Türkçe harf/aksan duyarsız, bkz. <see cref="SearchText"/>).
     /// En iyi eşleşen önce; en fazla <paramref name="take"/> ürün.
     /// </summary>
-    Task<IReadOnlyList<ProductCard>> SearchAsync(string culture, string? query, Currency currency, int take, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ProductCard>> SearchAsync(string culture, string? query, Market market, int take, CancellationToken cancellationToken = default);
 
     /// <summary>sitemap.xml: görünür kategorilerdeki yayındaki ürünlerin iki dildeki adresi.</summary>
     Task<IReadOnlyList<ProductSitemapEntry>> ListForSitemapAsync(CancellationToken cancellationToken = default);
@@ -49,7 +49,7 @@ public interface IProductCatalog
     /// SADECE admin önizlemesi: durumdan ve kategori görünürlüğünden bağımsız, Id ile. Taslakta eksik olabilenler:
     /// boş metinler boş string kalır; o para biriminde fiyat yoksa Price = 0 ve <see cref="ProductPreview.HasPrice"/> false.
     /// </summary>
-    Task<ProductPreview?> FindForPreviewAsync(int productId, string culture, Currency currency, CancellationToken cancellationToken = default);
+    Task<ProductPreview?> FindForPreviewAsync(int productId, string culture, Market market, CancellationToken cancellationToken = default);
 }
 
 public enum HomeShelfKind

@@ -20,7 +20,7 @@ public sealed class AdminShippingTests(SiteFactory factory) : IClassFixture<Site
     }
 
     [Fact]
-    public async Task Lists_the_four_seeded_zones_without_inline_styles()
+    public async Task Lists_the_seven_zones_without_inline_styles()
     {
         var client = await LoggedInAsync();
 
@@ -28,14 +28,21 @@ public sealed class AdminShippingTests(SiteFactory factory) : IClassFixture<Site
 
         Assert.Contains("Türkiye", html, StringComparison.Ordinal);
         Assert.Contains("Avrupa", html, StringComparison.Ordinal);
-        Assert.Contains("ABD ve Kanada", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("ABD ve Kanada", html, StringComparison.Ordinal);
+        foreach (var zone in new[] { "ABD", "Kanada", "İngiltere", "Avustralya" })
+        {
+            Assert.Contains($"class=\"h3\">{zone}</h3>", html, StringComparison.Ordinal);
+        }
+
         Assert.Contains("Dünyanın geri kalanı", html, StringComparison.Ordinal);
         Assert.Contains("Almanya", html, StringComparison.Ordinal);
-        // Avrupa: satıcı yalnız dolar ücretini (30 $) görür/düzenler; TL ve euro karşılığı bilgi olarak yazılır.
-        Assert.Contains("name=\"AmountUSD\" value=\"30\"", html, StringComparison.Ordinal);
+        // Avrupa: satıcı dolar yazar (30 $), müşteri euro görür. Türkiye: TL yazılır, fiyat farkı alanı yoktur.
+        Assert.Contains("name=\"Amount\" value=\"30\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"AmountTRY\"", html, StringComparison.Ordinal);
         Assert.DoesNotContain("name=\"AmountEUR\"", html, StringComparison.Ordinal);
-        Assert.Contains("₺1.200", html, StringComparison.Ordinal);
+        Assert.Matches("Müşteri €2[78] görür", html); // 28 başlangıç verisi; sınıftaki başka bir kayıttan sonra kurla 27
+        Assert.Contains("name=\"Amount\" value=\"150\"", html, StringComparison.Ordinal);
+        Assert.Equal(6, html.Split("name=\"PricePercent\"").Length - 1);
         Assert.DoesNotContain(" style=\"", html, StringComparison.Ordinal);
     }
 
@@ -49,7 +56,7 @@ public sealed class AdminShippingTests(SiteFactory factory) : IClassFixture<Site
         using var saved = await ShopClient.PostAsync(admin, "/admin/shipping/save/4", token, new()
         {
             ["AmountTRY"] = "99,90",
-            ["AmountUSD"] = "12.5",
+            ["Amount"] = "12.5",
             ["AmountEUR"] = "11",
         });
         Assert.Equal(HttpStatusCode.Redirect, saved.StatusCode);
@@ -78,7 +85,7 @@ public sealed class AdminShippingTests(SiteFactory factory) : IClassFixture<Site
 
         using var missing = await ShopClient.PostAsync(admin, "/admin/shipping/save/2", token, new()
         {
-            ["AmountUSD"] = "",
+            ["Amount"] = "",
             ["AmountTRY"] = "1300", // eski alanlar artık yok sayılır; dolar boşken TL tek başına yetmez
             ["AmountEUR"] = "28",
         });
@@ -88,14 +95,13 @@ public sealed class AdminShippingTests(SiteFactory factory) : IClassFixture<Site
 
         using var negative = await ShopClient.PostAsync(admin, "/admin/shipping/save/2", token, new()
         {
-            ["AmountUSD"] = "-5",
+            ["Amount"] = "-5",
         });
         Assert.Contains("negatif olamaz", await ReadHtmlAsync(negative), StringComparison.Ordinal);
 
         // Hiçbiri kaydedilmedi.
         var after = await GetHtmlAsync(admin, "/admin/shipping");
-        Assert.Contains("name=\"AmountUSD\" value=\"30\"", after, StringComparison.Ordinal);
-        Assert.Contains("₺1.200", after, StringComparison.Ordinal);
+        Assert.Contains("name=\"Amount\" value=\"30\"", after, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -105,22 +111,22 @@ public sealed class AdminShippingTests(SiteFactory factory) : IClassFixture<Site
         var token = await Forms.GetAntiforgeryTokenAsync(admin, "/admin/shipping");
 
         // Kapalı satırda kalan yazı ("abc") kaydı engellemez.
-        using var saved = await SaveLimitsAsync(admin, token, (1, true, "82,5"), (2, true, "150"), (3, false, "abc"));
+        using var saved = await SaveLimitsAsync(admin, token, (1, true, "3300"), (2, true, "150"), (3, false, "abc"));
         Assert.Equal(HttpStatusCode.Redirect, saved.StatusCode);
-        Assert.Equal((82.5m, 3300m), await LimitAsync(1)); // 1 $ = 40 ₺
+        Assert.Equal((83m, 3300m), await LimitAsync(1)); // Türkiye TL yazılır; 3300 / 40 = 82,5 → 83 $
         Assert.Equal((150m, 6000m), await LimitAsync(2));
         Assert.Equal((null, null), await LimitAsync(3));
 
         var html = await GetHtmlAsync(admin, "/admin/shipping");
-        Assert.Contains("name=\"limits[0].AmountUsd\" value=\"82,5\"", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"limits[0].AmountUsd\" value=\"3300\"", html, StringComparison.Ordinal);
         Assert.Contains("Ücretsiz kargo sınırları kaydedildi.", html, StringComparison.Ordinal);
 
         // Ücret kaydı sınırı silmez.
-        using var rate = await ShopClient.PostAsync(admin, "/admin/shipping/save/1", token, new() { ["AmountUSD"] = "6" });
+        using var rate = await ShopClient.PostAsync(admin, "/admin/shipping/save/1", token, new() { ["Amount"] = "240" });
         Assert.Equal(HttpStatusCode.Redirect, rate.StatusCode);
-        Assert.Equal((82.5m, 3300m), await LimitAsync(1));
+        Assert.Equal((83m, 3300m), await LimitAsync(1));
 
-        using var closed = await SaveLimitsAsync(admin, token, (1, false, "82,5"), (2, false, ""));
+        using var closed = await SaveLimitsAsync(admin, token, (1, false, "3300"), (2, false, ""));
         Assert.Equal(HttpStatusCode.Redirect, closed.StatusCode);
         Assert.Equal((null, null), await LimitAsync(1));
         Assert.Equal((null, null), await LimitAsync(2));

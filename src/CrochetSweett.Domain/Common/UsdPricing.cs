@@ -30,8 +30,22 @@ public static class UsdPricing
             return usdAmount;
         }
 
-        var raw = usdAmount * rates.PerUsd(target);
-        var step = target == Currency.TRY && raw >= 100 ? 10m : 1m;
+        return RoundUp(usdAmount * rates.PerUsd(target), target);
+    }
+
+    /// <summary>TL olarak girilen tutarın (Türkiye kargosu) dolar ve euro karşılığı.</summary>
+    public static decimal ConvertFromTry(decimal tryAmount, Currency target, ExchangeRates rates)
+    {
+        ArgumentNullException.ThrowIfNull(rates);
+        return target == Currency.TRY || tryAmount == 0
+            ? tryAmount
+            : RoundUp(tryAmount / rates.UsdTry * rates.PerUsd(target), target);
+    }
+
+    /// <summary>Sade fiyata yukarı yuvarlar: TL 100 ve üstünde 10'un katına, diğer durumlarda tam sayıya.</summary>
+    public static decimal RoundUp(decimal raw, Currency currency)
+    {
+        var step = currency == Currency.TRY && raw >= 100 ? 10m : 1m;
         return Math.Ceiling(raw / step) * step;
     }
 

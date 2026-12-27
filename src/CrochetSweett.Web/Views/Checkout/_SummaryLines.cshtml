@@ -1,0 +1,25 @@
+@model CrochetSweett.Web.Controllers.SummaryLinesModel
+@using CrochetSweett.Web.Pricing
+@* Özetteki ürünler. Ülke değişince fiyatlar da değişebildiği için toplamlarla birlikte yenilenir (hx-swap-oob). *@
+<ul class="summary-lines" role="list" id="summary-lines" hx-swap-oob="@(Model.OutOfBand ? "true" : null)">
+    @foreach (var line in Model.Cart.Lines)
+    {
+        <li>
+            <span class="summary-lines__image frame frame--square">
+                @if (line.Image is { } image)
+                {
+                    <img src="@image.ThumbUrl" alt="" width="@image.Width" height="@image.Height" loading="lazy" decoding="async" />
+                }
+                <span class="summary-lines__qty" aria-label="@T["Cart.Quantity"]">@line.Quantity</span>
+            </span>
+            <span class="stack stack--sm">
+                <strong>@line.Name</strong>
+                @if (line.Options.Count > 0)
+                {
+                    <span class="small muted">@string.Join(" · ", line.Options)</span>
+                }
+            </span>
+            <span class="nowrap">@(line.LineTotal is { } total ? MoneyFormatter.Format(total) : "—")</span>
+        </li>
+    }
+</ul>

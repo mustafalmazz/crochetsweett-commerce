@@ -6,8 +6,8 @@ using Microsoft.AspNetCore.Mvc.ModelBinding;
 namespace CrochetSweett.Web.Areas.Admin.Controllers;
 
 /// <summary>
-/// Kargo: üstte bütün bölgelerin ücretsiz kargo sınırı tek formda, altında her bölgenin ücreti ve ülkeleri.
-/// Bölgeler (Türkiye, Avrupa, ABD-Kanada, dünya) sabittir; satıcı sadece ücretleri düzenler.
+/// Bölgeler ve kargo: üstte bütün bölgelerin ücretsiz kargo sınırı tek formda, altında her bölgenin fiyat farkı, ücreti ve ülkeleri.
+/// Bölgeler (Türkiye, ABD, Kanada, İngiltere, Avrupa, Avustralya, dünya) sabittir.
 /// </summary>
 public sealed class ShippingController(IShippingAdminService shipping, IShippingZoneCountryService zoneCountries) : AdminControllerBase
 {
@@ -88,7 +88,7 @@ public sealed class ShippingController(IShippingAdminService shipping, IShipping
         ArgumentNullException.ThrowIfNull(form);
 
         var result = ModelState.IsValid
-            ? await shipping.SaveRateAsync(id, form.AmountUSD, cancellationToken)
+            ? await shipping.SaveRateAsync(id, form.Amount, form.PricePercent, cancellationToken)
             : null;
         if (result?.IsNotFound == true)
         {
@@ -101,7 +101,7 @@ public sealed class ShippingController(IShippingAdminService shipping, IShipping
         }
 
         var zones = await shipping.ListAsync(cancellationToken);
-        Flash($"\"{zones.First(z => z.Id == id).Name}\" kargo ücreti kaydedildi.");
+        Flash($"\"{zones.First(z => z.Id == id).Name}\" bölgesi kaydedildi.");
         return RedirectToAction(nameof(Index));
     }
 }
@@ -109,10 +109,14 @@ public sealed class ShippingController(IShippingAdminService shipping, IShipping
 /// <summary>Bir bölgenin ücret formu. Boş ücret kaydedilmez (servis "girilmeli" der).</summary>
 public sealed class ShippingRateForm
 {
-    public decimal? AmountUSD { get; set; }
+    /// <summary>Türkiye'de TL, diğer bölgelerde dolar.</summary>
+    public decimal? Amount { get; set; }
+
+    /// <summary>Fiyat farkı (%); Türkiye formunda yoktur.</summary>
+    public decimal? PricePercent { get; set; }
 }
 
-/// <summary>"Ücretsiz kargo" kartının bir satırı: bölge, anahtar ve dolar sınırı. Anahtar kapalıysa tutar yok sayılır.</summary>
+/// <summary>"Ücretsiz kargo" kartının bir satırı: bölge, anahtar ve sınır (Türkiye'de TL, diğerlerinde dolar). Anahtar kapalıysa tutar yok sayılır.</summary>
 public sealed class FreeLimitRow
 {
     public int ZoneId { get; set; }

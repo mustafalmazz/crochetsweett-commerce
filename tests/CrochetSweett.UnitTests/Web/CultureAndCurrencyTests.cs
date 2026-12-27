@@ -1,3 +1,5 @@
+using System.Globalization;
+using CrochetSweett.Application.Shopping;
 using CrochetSweett.Domain.Common;
 using CrochetSweett.Web.Localization;
 using CrochetSweett.Web.Pricing;
@@ -27,19 +29,40 @@ public sealed class CultureAndCurrencyTests
     }
 
     [Theory]
-    [InlineData("USD", true, Currency.USD)]
-    [InlineData("eur", true, Currency.EUR)]
-    [InlineData("TRY", true, Currency.TRY)]
-    [InlineData("1", false, default(Currency))]
-    [InlineData("GBP", false, default(Currency))]
-    [InlineData("", false, default(Currency))]
-    [InlineData(null, false, default(Currency))]
-    public void Currency_TryParse_accepts_only_offered_codes(string? value, bool ok, Currency expected)
+    [InlineData("de", null, null, "DE")] // seçilen ülke her şeyden önce gelir
+    [InlineData("XX", null, "en-GB,en;q=0.8", "GB")] // geçersiz çerez yok sayılır, tarayıcının ülkesi kullanılır
+    [InlineData(null, "tr", "de-DE", "TR")]
+    [InlineData("DE", "tr", null, "DE")]
+    [InlineData(null, "en", "en;q=0.9,fr-CA;q=0.5", "CA")]
+    [InlineData(null, "en", null, "US")]
+    public async Task Visitor_country_comes_from_the_choice_then_language_then_browser(string? cookie, string? culture, string? acceptLanguage, string expected)
     {
-        Assert.Equal(ok, CurrencyContext.TryParse(value, out var parsed));
-        if (ok)
+        var before = CultureInfo.CurrentUICulture;
+        try
         {
-            Assert.Equal(expected, parsed);
+            CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture ?? "en");
+            var context = new DefaultHttpContext();
+            if (cookie is not null)
+            {
+                context.Request.Headers.Cookie = $"{MarketContext.CookieName}={cookie}";
+            }
+
+            if (acceptLanguage is not null)
+            {
+                context.Request.Headers.AcceptLanguage = acceptLanguage;
+            }
+
+            var visitor = await new MarketContext(new HttpContextAccessor { HttpContext = context }, new FixedMarkets()).GetAsync();
+            Assert.Equal(expected, visitor.Country.Code);
         }
+        finally
+        {
+            CultureInfo.CurrentUICulture = before;
+        }
+    }
+
+    private sealed class FixedMarkets : IMarketResolver
+    {
+        public Task<Market> ForCountryAsync(string? countryCode, CancellationToken cancellationToken = default) => Task.FromResult(Market.FromCurrency(Currency.USD));
     }
 }
