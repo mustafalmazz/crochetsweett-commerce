@@ -7,6 +7,7 @@ using CrochetSweett.Infrastructure.Identity;
 using CrochetSweett.Infrastructure.Persistence;
 using CrochetSweett.Web.Activity;
 using CrochetSweett.Web.Areas.Admin.Controllers;
+using CrochetSweett.Web.Content;
 using CrochetSweett.Web.Email;
 using CrochetSweett.Web.Localization;
 using CrochetSweett.Web.ModelBinding;
@@ -163,6 +164,7 @@ else
 app.UseStatusCodePagesWithReExecute("/error/{0}");
 app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseHttpsRedirection();
+app.UseLongCacheForVersionedFiles();
 app.UseRequestLog();
 app.UseMiddleware<EmailFlushMiddleware>();
 
