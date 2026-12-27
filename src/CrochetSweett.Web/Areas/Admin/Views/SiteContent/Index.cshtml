@@ -11,7 +11,7 @@
     <div>
         <h1>Site içeriği</h1>
         <p class="muted">
-            Hakkımızda sayfası ve iletişim bilgileri.
+            Hakkımızda sayfası, iletişim ve işletme bilgileri.
             @if (profile.UpdatedAt is { } updated)
             {
                 <span>Son güncelleme: @updated.ToOffset(TimeSpan.FromHours(3)).ToString("d MMM yyyy HH:mm", tr)</span>
@@ -111,5 +111,62 @@
 
     <div class="cluster form-actions">
         <button type="submit" class="btn btn--primary">İletişim bilgilerini kaydet</button>
+    </div>
+</form>
+
+@* d) İşletme bilgileri: iletişim sayfası + yasal metinlerdeki işaretler (LegalMarks) *@
+<form method="post" asp-action="Business" class="panel stack stack--lg" id="business" novalidate aria-labelledby="business-title">
+    <h2 id="business-title" class="small eyebrow">İşletme bilgileri</h2>
+    <p class="field__hint">Kanun gereği iletişim sayfasında görünür. Sözleşme ve iade gibi yasal metinlere de kendiliğinden yerleşir, orada ayrıca yazmazsınız.</p>
+    <input type="hidden" name="version" value="@profile.Version" />
+
+    <div class="form-grid">
+        <label class="field">
+            <span class="field__label">Ad soyad ya da şirket unvanı</span>
+            <input class="input" name="LegalName" value="@Model.Business.LegalName" maxlength="200" autocomplete="off" />
+        </label>
+        <label class="field">
+            <span class="field__label">Telefon</span>
+            <input class="input" name="Phone" value="@Model.Business.Phone" maxlength="30" autocomplete="off" />
+            <span class="field__hint">Ör. 0532 123 45 67</span>
+        </label>
+        <label class="field">
+            <span class="field__label">Açık adres</span>
+            <textarea class="textarea" name="Address" rows="3" maxlength="500">@Model.Business.Address</textarea>
+            <span class="field__hint">Mahalle, sokak, numara, ilçe, il ve posta kodu.</span>
+        </label>
+        <label class="field">
+            <span class="field__label">Vergi dairesi</span>
+            <input class="input" name="TaxOffice" value="@Model.Business.TaxOffice" maxlength="100" autocomplete="off" />
+        </label>
+        <label class="field">
+            <span class="field__label">Vergi numarası</span>
+            <input class="input" name="TaxNumber" value="@Model.Business.TaxNumber" maxlength="20" autocomplete="off" inputmode="numeric" />
+            <span class="field__hint">10 hane.</span>
+        </label>
+        <label class="field">
+            <span class="field__label">KEP adresi</span>
+            <input class="input" name="KepAddress" value="@Model.Business.KepAddress" maxlength="254" autocomplete="off" />
+            <span class="field__hint">Kayıtlı e-posta; iyzico başvurusunda istenir.</span>
+        </label>
+        <label class="field">
+            <span class="field__label">MERSİS numarası</span>
+            <input class="input" name="MersisNumber" value="@Model.Business.MersisNumber" maxlength="30" autocomplete="off" inputmode="numeric" />
+            <span class="field__hint">Şahıs şirketinde yoksa boş bırakın.</span>
+        </label>
+        <label class="field">
+            <span class="field__label">İade kargo firması</span>
+            <input class="input" name="ReturnCarrier" value="@Model.Business.ReturnCarrier" maxlength="100" autocomplete="off" />
+            <span class="field__hint">Türkiye içi iadelerde müşterinin kullanacağı firma; ücretini siz ödersiniz. Ör. Aras Kargo</span>
+        </label>
+        <label class="field">
+            <span class="field__label">Hosting firması</span>
+            <input class="input" name="HostingCompany" value="@Model.Business.HostingCompany" maxlength="100" autocomplete="off" />
+            <span class="field__hint">Sitenin durduğu firma ve ülke; siteyi kuran kişi yazar.</span>
+        </label>
+    </div>
+
+    <div class="cluster form-actions">
+        <button type="submit" class="btn btn--primary">İşletme bilgilerini kaydet</button>
     </div>
 </form>

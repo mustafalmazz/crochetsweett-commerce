@@ -1,5 +1,6 @@
 using CrochetSweett.Application.Catalog;
 using CrochetSweett.Application.Common;
+using CrochetSweett.Domain.Content;
 
 namespace CrochetSweett.Application.Content;
 
@@ -39,6 +40,9 @@ public interface ISiteContentService
     /// <summary>WhatsApp numarası, e-posta ve Instagram; boş bırakılan kanal sitede gösterilmez.</summary>
     Task<OperationResult> SaveContactAsync(string? whatsApp, string? email, string? instagram, string? version, CancellationToken cancellationToken = default);
 
+    /// <summary>İşletme bilgileri: iletişim sayfasında ve yasal metinlerde kullanılır.</summary>
+    Task<OperationResult> SaveBusinessAsync(BusinessInfo business, string? version, CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<FaqAdminItem>> ListFaqForAdminAsync(CancellationToken cancellationToken = default);
 
     Task<FaqAdminItem?> GetFaqAsync(int id, CancellationToken cancellationToken = default);
@@ -56,6 +60,8 @@ public interface ISiteContentService
 public sealed record SiteInfo(bool HasAbout, bool HasFaq, string? WhatsAppNumber, string? ContactEmail, string? InstagramHandle)
 {
     public static SiteInfo Empty { get; } = new(false, false, null, null, null);
+
+    public BusinessInfo Business { get; init; } = BusinessInfo.Empty;
 
     public string? InstagramUrl => InstagramHandle is null ? null : "https://www.instagram.com/" + InstagramHandle + "/";
 }
@@ -86,6 +92,8 @@ public sealed record SiteProfileAdminView(
     public int AboutFocusX { get; init; } = 50;
 
     public int AboutFocusY { get; init; } = 50;
+
+    public BusinessInfo Business { get; init; } = BusinessInfo.Empty;
 
     public bool HasContact => WhatsAppNumber is not null || ContactEmail is not null;
 }

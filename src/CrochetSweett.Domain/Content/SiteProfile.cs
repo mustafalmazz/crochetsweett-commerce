@@ -37,6 +37,9 @@ public sealed class SiteProfile : Entity, IAuditable
     /// <summary>Instagram kullanıcı adı, @ olmadan.</summary>
     public string? InstagramHandle { get; private set; }
 
+    /// <summary>İletişim sayfasında ve yasal metinlerde geçen işletme bilgileri.</summary>
+    public BusinessInfo Business { get; private set; } = BusinessInfo.Empty;
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public DateTimeOffset UpdatedAt { get; set; }
@@ -86,6 +89,12 @@ public sealed class SiteProfile : Entity, IAuditable
         WhatsAppNumber = NormalizeWhatsApp(whatsApp);
         ContactEmail = NormalizeEmail(email);
         InstagramHandle = NormalizeInstagram(instagram);
+    }
+
+    public void UpdateBusiness(BusinessInfo business)
+    {
+        ArgumentNullException.ThrowIfNull(business);
+        Business = business.Normalize();
     }
 
     /// <summary>"+90 532 123 45 67", "0090...", "0532..." gibi yazımları 905321234567 biçimine çevirir.</summary>

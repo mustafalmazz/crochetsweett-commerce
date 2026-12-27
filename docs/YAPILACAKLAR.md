@@ -5,8 +5,8 @@ Kim: **K** = kod, **S** = satıcının bilgisi/kararı, **Y** = yayın işi.
 
 ## 1. Satıştan önce şart
 
-- [ ] **S** Yasal sayfalarda doldurulmamış işaretler müşteriye görünüyor (`{{SATICI_ADI}}`, `{{VERGI_DAIRESI_NO}}`, `{{KARGO_FIRMASI}}`, `{{IADE_KARGO_KOSULU}}`…).
-- [ ] **K** Panelin hazırlık listesi bu işaretleri ve örnek iletişim bilgilerini "tamam" sayıyor; işaret varsa eksik demeli.
+- [x] **S** Yasal sayfalarda doldurulmamış işaretler müşteriye görünüyor (`{{SATICI_ADI}}`, `{{VERGI_DAIRESI_NO}}`, `{{KARGO_FIRMASI}}`, `{{IADE_KARGO_KOSULU}}`…).
+- [x] **K** Panelin hazırlık listesi bu işaretleri ve örnek iletişim bilgilerini "tamam" sayıyor; işaret varsa eksik demeli.
 - [ ] **S** WhatsApp numarası örnek (0532 123 45 67), e-posta ve Hakkımızda hikâyesi yer tutucu; Hakkımızda fotoğrafı yok (bilgisayarda boş yeşil kutu).
 - [ ] **S** Beden, ölçü ve malzeme: ön bilgilendirme formu "ürün sayfasında yer alır" diyor, ürünlerin ölçü alanı boş.
 - [ ] **K+S** Renk ve boy seçimi: "sipariş notuna yazın" denen ürünler gerçek seçenekle satılmalı (not alanı ödeme sayfasında kapalı duruyor).
@@ -16,10 +16,10 @@ Kim: **K** = kod, **S** = satıcının bilgisi/kararı, **Y** = yayın işi.
 
 ## 2. Hatalar
 
-- [ ] **K** Ana sayfa başlığı sadece "CrochetSweett" (`Home/Index.cshtml:10` `T[...]` metin değil, `.Value` eksik); Google ve paylaşım başlığı da öyle.
-- [ ] **K** Sekme simgesi hazır şablondan kalma; telefon ana ekranı simgesi (`apple-touch-icon`) yok.
-- [ ] **K** Posta kodu ABD ve Avrupa'da da boş geçilebiliyor.
-- [ ] **K** Bilgisayar menüsünde Atkılar ve Bereler yok (en fazla 4 kategori kuralı); geniş ekranda altısı da sığıyor.
+- [x] **K** Ana sayfa başlığı sadece "CrochetSweett" (`Home/Index.cshtml:10` `T[...]` metin değil, `.Value` eksik); Google ve paylaşım başlığı da öyle.
+- [x] **K** Sekme simgesi hazır şablondan kalma; telefon ana ekranı simgesi (`apple-touch-icon`) yok.
+- [x] **K** Posta kodu ABD ve Avrupa'da da boş geçilebiliyor.
+- [x] **K** Bilgisayar menüsünde Atkılar ve Bereler yok (en fazla 4 kategori kuralı); geniş ekranda altısı da sığıyor.
 - [ ] **K** SSS ile ürün sayfaları çelişiyor (3–10 gün / 1–3 gün, 30 derece makine / elde yıkama).
 - [ ] **K** Önceki denemede görülenler: telefonda sipariş sayfasının yorum bölümü, panelde takip no kutusunun sıkışması, panel oturumu açıkken yorum gönderince 400.
 

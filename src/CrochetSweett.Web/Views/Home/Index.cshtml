@@ -7,7 +7,7 @@
 @inject CrochetSweett.Application.Engagement.IReviewService Reviews
 @inject CrochetSweett.Application.Content.IHomeSlideService Slides
 @{
-    ViewData["Title"] = T["Home.Title"];
+    ViewData["Title"] = T["Home.Title"].Value;
     var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
     var categories = await Catalog.ListWithProductsAsync(lang, Context.RequestAborted); // sadece satışta ürünü olanlar, kapak fotoğrafıyla
     var market = (await Markets.GetAsync(Context.RequestAborted)).Market;

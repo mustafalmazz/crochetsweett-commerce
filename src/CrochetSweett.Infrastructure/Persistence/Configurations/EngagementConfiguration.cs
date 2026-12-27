@@ -18,6 +18,18 @@ internal sealed class SiteProfileConfiguration : IEntityTypeConfiguration<SitePr
         builder.Property(s => s.WhatsAppNumber).HasMaxLength(15).IsUnicode(false);
         builder.Property(s => s.ContactEmail).HasMaxLength(SiteProfile.EmailMaxLength);
         builder.Property(s => s.InstagramHandle).HasMaxLength(SiteProfile.InstagramMaxLength).IsUnicode(false);
+        builder.ComplexProperty(s => s.Business, b =>
+        {
+            b.Property(x => x.LegalName).HasColumnName("LegalName").HasMaxLength(BusinessInfo.NameMaxLength);
+            b.Property(x => x.TaxOffice).HasColumnName("TaxOffice").HasMaxLength(BusinessInfo.ShortMaxLength);
+            b.Property(x => x.TaxNumber).HasColumnName("TaxNumber").HasMaxLength(11).IsUnicode(false);
+            b.Property(x => x.MersisNumber).HasColumnName("MersisNumber").HasMaxLength(16).IsUnicode(false);
+            b.Property(x => x.Address).HasColumnName("BusinessAddress").HasMaxLength(BusinessInfo.AddressMaxLength);
+            b.Property(x => x.Phone).HasColumnName("BusinessPhone").HasMaxLength(30);
+            b.Property(x => x.KepAddress).HasColumnName("KepAddress").HasMaxLength(BusinessInfo.KepMaxLength);
+            b.Property(x => x.ReturnCarrier).HasColumnName("ReturnCarrier").HasMaxLength(BusinessInfo.ShortMaxLength);
+            b.Property(x => x.HostingCompany).HasColumnName("HostingCompany").HasMaxLength(BusinessInfo.ShortMaxLength);
+        });
         builder.Ignore(s => s.HasAbout);
         builder.Property<byte[]>(RowVersions.PropertyName).IsRowVersion();
     }

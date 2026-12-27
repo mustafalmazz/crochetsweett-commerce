@@ -1,11 +1,12 @@
 using CrochetSweett.Application.Common;
 using CrochetSweett.Application.Content;
+using CrochetSweett.Domain.Content;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CrochetSweett.Web.Areas.Admin.Controllers;
 
 /// <summary>
-/// Site içeriği: Hakkımızda metni, Hakkımızda fotoğrafı ve iletişim bilgileri tek sayfada, üç ayrı formda.
+/// Site içeriği: Hakkımızda metni, Hakkımızda fotoğrafı iletişim ve işletme bilgileri tek sayfada, ayrı formlarda.
 /// Her form profilin güncel Version'ını gönderir. Başarısız POST'ta sayfa yeniden gösterilir; doğrulama hatasında
 /// kullanıcının girdisi korunur, çakışmada güncel veri gösterilir (başkasının değişikliği sessizce ezilmesin).
 /// </summary>
@@ -66,6 +67,20 @@ public sealed class SiteContentController(ISiteContentService content) : AdminCo
             (whatsApp ?? string.Empty, email ?? string.Empty, instagram ?? string.Empty),
             cancellationToken);
 
+    [HttpPost]
+    public async Task<IActionResult> Business(BusinessInfo business, string? version, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(business);
+        var result = await content.SaveBusinessAsync(business, version, cancellationToken);
+        if (AdminMessages.Apply(ModelState, result))
+        {
+            Flash("İşletme bilgileri kaydedildi.");
+            return RedirectToAction(nameof(Index));
+        }
+
+        return await PageAsync(null, null, cancellationToken, result.IsConcurrencyConflict ? null : business);
+    }
+
     private async Task<IActionResult> RunAsync(
         string successMessage,
         Func<Task<OperationResult>> operation,
@@ -89,7 +104,8 @@ public sealed class SiteContentController(ISiteContentService content) : AdminCo
     private async Task<IActionResult> PageAsync(
         (string Tr, string En)? about,
         (string WhatsApp, string Email, string Instagram)? contact,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        BusinessInfo? business = null)
     {
         var profile = await content.GetProfileAsync(cancellationToken);
         return View("Index", new SiteContentPage(
@@ -98,7 +114,8 @@ public sealed class SiteContentController(ISiteContentService content) : AdminCo
             about?.En ?? profile.AboutEn,
             contact?.WhatsApp ?? profile.WhatsAppNumber ?? string.Empty,
             contact?.Email ?? profile.ContactEmail ?? string.Empty,
-            contact?.Instagram ?? profile.InstagramHandle ?? string.Empty));
+            contact?.Instagram ?? profile.InstagramHandle ?? string.Empty,
+            business ?? profile.Business));
     }
 }
 
@@ -109,4 +126,5 @@ public sealed record SiteContentPage(
     string AboutEn,
     string WhatsApp,
     string Email,
-    string Instagram);
+    string Instagram,
+    BusinessInfo Business);

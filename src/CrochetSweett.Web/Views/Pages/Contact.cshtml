@@ -117,6 +117,28 @@
                 <span class="contact-card__arrow" aria-hidden="true">→</span>
             </a>
 
+            @if (site.Business.LegalName is not null)
+            {
+                @* Kanun gereği satıcının künyesi (Ayarlar > Mağaza bilgileri > İşletme bilgileri). *@
+                <section class="note-card" aria-labelledby="business-title">
+                    <strong id="business-title">@T["Contact.Business"]</strong>
+                    <dl class="business-info small">
+                        @foreach (var (label, value) in new[]
+                        {
+                            (T["Business.Seller"].Value, site.Business.LegalName),
+                            (T["Business.Address"].Value, site.Business.Address),
+                            (T["Business.Phone"].Value, site.Business.Phone),
+                            (T["Business.Tax"].Value, site.Business.TaxNumber is null ? null : string.Join(" / ", new[] { site.Business.TaxOffice, site.Business.TaxNumber }.OfType<string>())),
+                            (T["Business.Mersis"].Value, site.Business.MersisNumber),
+                            (T["Business.Kep"].Value, site.Business.KepAddress),
+                        }.Where(row => row.Item2 is not null))
+                        {
+                            <div><dt>@label</dt><dd>@value</dd></div>
+                        }
+                    </dl>
+                </section>
+            }
+
             <div class="note-card">
                 <strong>@T["Contact.ReplyTitle"]</strong>
                 <p class="small muted">@T["Contact.ReplyText"]</p>

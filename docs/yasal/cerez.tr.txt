@@ -9,7 +9,7 @@ Bu politika, {{SITE_ADRESI}} sitesinde hangi çerezlerin neden kullanıldığın
 Sitemizde yalnızca sitenin çalışması için zorunlu olan ve sizin açıkça istediğiniz bir özelliği (sepet, para birimi seçimi, favoriler) sağlayan çerezler kullanılır. Reklam, pazarlama, izleme veya ziyaretçi istatistiği (analitik) çerezi kullanmıyoruz ve çerezlerimizi üçüncü taraflarla paylaşmıyoruz. Bu çerezler sitenin işleyişi için gerekli olduğundan ayrıca onayınız alınmaz.
 
 - cs_cart: Sepetinizi hatırlar. Ürünü sepete eklediğinizde oluşturulur. Süre: 30 gün.
-- cs_currency: Seçtiğiniz para birimini (TL, USD, EUR) hatırlar. Para birimini değiştirdiğinizde oluşturulur. Süre: 1 yıl.
+- cs_country: Seçtiğiniz gönderim ülkesini hatırlar; fiyatlar ve kargo buna göre gösterilir. Ülkeyi değiştirdiğinizde oluşturulur. Süre: 1 yıl.
 - cs_fav: Favorilere eklediğiniz ürünleri hatırlar; yalnızca ürün numaralarını içerir. Kalp simgesine dokunduğunuzda oluşturulur. Süre: 1 yıl.
 - cs_af: Formların sizin tarafınızdan gönderildiğini doğrulayarak sahte istekleri engeller (güvenlik). Süre: tarayıcı kapanana kadar.
 - cs_tmp: "Sepete eklendi" gibi tek seferlik bildirimleri bir sonraki sayfaya taşır. Süre: tarayıcı kapanana kadar.

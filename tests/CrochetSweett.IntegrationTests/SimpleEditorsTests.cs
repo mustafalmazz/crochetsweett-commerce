@@ -461,9 +461,11 @@ public sealed class SimpleEditorsTests(SiteFactory factory) : IClassFixture<Site
         Assert.DoesNotContain("DE, FR", html, StringComparison.Ordinal);
         Assert.Contains("data-filter-input", html, StringComparison.Ordinal);
         Assert.Matches("name=\"countries\" value=\"DE\"[^>]*checked", html);
-        // Başka bölgedeki ülke, o bölgenin adıyla soluk (pasif) gelir.
-        Assert.Matches("value=\"DE\"[^>]*disabled", html);
-        Assert.Contains("(Avrupa)", html, StringComparison.Ordinal);
+        // Başka bölgedeki ülke, o bölgenin adıyla soluk (pasif) gelir. Tek ülkeli bölgelerde liste yoktur.
+        Assert.Matches("value=\"CA\"[^>]*disabled", html);
+        Assert.Contains("(Kanada)", html, StringComparison.Ordinal);
+        Assert.Contains("Avrupa: ülkeleri düzenle", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("ABD: ülkeleri düzenle", html, StringComparison.Ordinal);
         Assert.DoesNotContain(" style=\"", html, StringComparison.Ordinal);
     }
 

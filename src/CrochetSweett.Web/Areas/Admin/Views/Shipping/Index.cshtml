@@ -141,12 +141,13 @@
         </div>
     </form>
 
-    @if (zone.CountryCodes.Count > 0)
+    @* Tek ülkeli bölgede (ABD, Kanada…) düzenlenecek liste yok; çok ülkeli bölgede kapalı kutu. *@
+    @if (zone.CountryCodes.Count > 1 || Model.FailedCountriesZoneId == zone.Id)
     {
         // Başarısız kayıtta seçilenler korunur; yoksa bölgenin ülkeleri işaretli gelir.
         var failedCountries = Model.FailedCountriesZoneId == zone.Id;
         var chosen = failedCountries && Model.FailedCountries is { } postedCountries ? postedCountries : zone.CountryCodes;
-        <form method="post" asp-action="SaveCountries" asp-route-id="@zone.Id" class="panel stack" novalidate aria-labelledby="zone-countries-@zone.Id">
+        <form method="post" asp-action="SaveCountries" asp-route-id="@zone.Id" class="stack" novalidate aria-labelledby="zone-countries-@zone.Id">
             <details class="advanced" open="@failedCountries">
                 <summary class="advanced__summary" id="zone-countries-@zone.Id">@zone.Name: ülkeleri düzenle</summary>
                 <div class="stack advanced__body">
@@ -174,11 +175,11 @@
                             </label>
                         }
                     </div>
+                    <div class="cluster form-actions">
+                        <button type="submit" class="btn btn--primary">Ülkeleri kaydet</button>
+                    </div>
                 </div>
             </details>
-            <div class="cluster form-actions">
-                <button type="submit" class="btn btn--primary">Ülkeleri kaydet</button>
-            </div>
         </form>
     }
 }

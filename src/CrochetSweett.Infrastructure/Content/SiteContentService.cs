@@ -33,7 +33,7 @@ internal sealed partial class SiteContentService(
         var hasFaq = await db.FaqItems.AnyAsync(cancellationToken);
         var info = profile is null
             ? SiteInfo.Empty with { HasFaq = hasFaq }
-            : new SiteInfo(profile.HasAbout, hasFaq, profile.WhatsAppNumber, profile.ContactEmail, profile.InstagramHandle);
+            : new SiteInfo(profile.HasAbout, hasFaq, profile.WhatsAppNumber, profile.ContactEmail, profile.InstagramHandle) { Business = profile.Business };
         cache.Set(InfoCacheKey, info, CacheFor);
         return info;
     }
@@ -84,6 +84,7 @@ internal sealed partial class SiteContentService(
             {
                 AboutFocusX = profile.AboutFocusX,
                 AboutFocusY = profile.AboutFocusY,
+                Business = profile.Business,
             };
     }
 
@@ -92,6 +93,9 @@ internal sealed partial class SiteContentService(
 
     public Task<OperationResult> SaveContactAsync(string? whatsApp, string? email, string? instagram, string? version, CancellationToken cancellationToken = default) =>
         MutateProfileAsync(version, p => p.UpdateContact(whatsApp, email, instagram), cancellationToken);
+
+    public Task<OperationResult> SaveBusinessAsync(BusinessInfo business, string? version, CancellationToken cancellationToken = default) =>
+        MutateProfileAsync(version, p => p.UpdateBusiness(business), cancellationToken);
 
     public Task<OperationResult> SetAboutImageAsync(Stream content, string fileName, string? version, CancellationToken cancellationToken = default) =>
         SetAboutImageAsync(content, fileName, version, 50, 50, cancellationToken);

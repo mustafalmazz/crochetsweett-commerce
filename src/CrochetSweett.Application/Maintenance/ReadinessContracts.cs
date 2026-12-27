@@ -28,6 +28,9 @@ public sealed record ReadinessReport(
     /// <summary>WhatsApp ya da iletişim e-postası girilmiş.</summary>
     public bool HasContact { get; init; }
 
+    /// <summary>Yasal metinlerde geçen ama panelde girilmemiş işletme bilgileri; KEP de satış için gerektiğinden listeye girer.</summary>
+    public IReadOnlyList<string> MissingBusiness { get; init; } = [];
+
     /// <summary>Gerçek SMTP ayarlı (müşteri e-postaları gidiyor).</summary>
     public bool EmailLive { get; init; }
 

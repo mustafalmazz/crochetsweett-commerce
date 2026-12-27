@@ -642,6 +642,58 @@ namespace CrochetSweett.Infrastructure.Persistence.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(15)");
 
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Business", "CrochetSweett.Domain.Content.SiteProfile.Business#BusinessInfo", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<string>("Address")
+                                .HasMaxLength(500)
+                                .HasColumnType("nvarchar(500)")
+                                .HasColumnName("BusinessAddress");
+
+                            b1.Property<string>("HostingCompany")
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)")
+                                .HasColumnName("HostingCompany");
+
+                            b1.Property<string>("KepAddress")
+                                .HasMaxLength(254)
+                                .HasColumnType("nvarchar(254)")
+                                .HasColumnName("KepAddress");
+
+                            b1.Property<string>("LegalName")
+                                .HasMaxLength(200)
+                                .HasColumnType("nvarchar(200)")
+                                .HasColumnName("LegalName");
+
+                            b1.Property<string>("MersisNumber")
+                                .HasMaxLength(16)
+                                .IsUnicode(false)
+                                .HasColumnType("varchar(16)")
+                                .HasColumnName("MersisNumber");
+
+                            b1.Property<string>("Phone")
+                                .HasMaxLength(30)
+                                .HasColumnType("nvarchar(30)")
+                                .HasColumnName("BusinessPhone");
+
+                            b1.Property<string>("ReturnCarrier")
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)")
+                                .HasColumnName("ReturnCarrier");
+
+                            b1.Property<string>("TaxNumber")
+                                .HasMaxLength(11)
+                                .IsUnicode(false)
+                                .HasColumnType("varchar(11)")
+                                .HasColumnName("TaxNumber");
+
+                            b1.Property<string>("TaxOffice")
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)")
+                                .HasColumnName("TaxOffice");
+                        });
+
                     b.HasKey("Id");
 
                     b.ToTable("SiteProfile", (string)null);

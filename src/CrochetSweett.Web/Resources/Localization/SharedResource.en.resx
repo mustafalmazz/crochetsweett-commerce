@@ -197,6 +197,13 @@
   <data name="Contact.Quick" xml:space="preserve"><value>Quick contact</value></data>
   <data name="Contact.WhatsAppText" xml:space="preserve"><value>The fastest way: message us and let's chat.</value></data>
   <data name="Contact.EmailTitle" xml:space="preserve"><value>Email</value></data>
+  <data name="Contact.Business" xml:space="preserve"><value>Business details</value></data>
+  <data name="Business.Seller" xml:space="preserve"><value>Seller</value></data>
+  <data name="Business.Address" xml:space="preserve"><value>Address</value></data>
+  <data name="Business.Phone" xml:space="preserve"><value>Phone</value></data>
+  <data name="Business.Tax" xml:space="preserve"><value>Tax office / number</value></data>
+  <data name="Business.Mersis" xml:space="preserve"><value>MERSIS number</value></data>
+  <data name="Business.Kep" xml:space="preserve"><value>Registered e-mail (KEP)</value></data>
   <data name="Contact.ReplyTitle" xml:space="preserve"><value>When will we reply?</value></data>
   <data name="Contact.ReplyText" xml:space="preserve"><value>On weekdays we usually reply the same day, at most within one business day.</value></data>
   <data name="Contact.SeeFaq" xml:space="preserve"><value>Browse frequently asked questions</value></data>

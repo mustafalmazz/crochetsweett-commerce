@@ -2,6 +2,7 @@ using System.Globalization;
 using CrochetSweett.Application.Content;
 using CrochetSweett.Web.Content;
 using CrochetSweett.Web.Localization;
+using CrochetSweett.Web.Seo;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 
@@ -14,6 +15,7 @@ public sealed record LegalPageModel(string Title, string Body, DateTimeOffset? U
 [Route("{" + SiteCultures.RouteKey + ":" + SiteCultures.RouteConstraint + "}/legal")]
 public sealed class LegalController(
     ILegalContentService legal,
+    ISiteContentService content,
     IStringLocalizer<SharedResource> localizer) : Controller
 {
     [HttpGet("{slug}")]
@@ -33,7 +35,9 @@ public sealed class LegalController(
         var turkish = string.Equals(culture, SiteCultures.Turkish, StringComparison.Ordinal);
         var otherCulture = turkish ? SiteCultures.English : SiteCultures.Turkish;
         var document = await legal.GetAsync(page.Kind, cancellationToken);
-        var body = document.BodyIn(turkish);
+        var site = await content.GetSiteInfoAsync(cancellationToken);
+        var host = new Uri(PublicUrl.BaseUrl(HttpContext)).Authority;
+        var body = LegalMarks.Fill(document.BodyIn(turkish), site.Business, site.ContactEmail, host, turkish);
 
         var title = localizer[page.TitleKey].Value;
         ViewData["Title"] = title;

@@ -146,6 +146,14 @@ public static class ReadinessChecklist
                 "Yasal metinlere git",
                 Technical: true),
             new(
+                "İşletme bilgileri",
+                report.MissingBusiness.Count == 0,
+                report.MissingBusiness.Count == 0
+                    ? "Yasal metinlerde ve iletişim sayfasında kullanılıyor."
+                    : "Eksik: " + string.Join(", ", report.MissingBusiness) + ". Bir kez yazmanız yeterli, bütün metinlere kendiliğinden yerleşir.",
+                "SiteContent",
+                "İşletme bilgilerine git"),
+            new(
                 "Kargo ücretleri",
                 report.UneditedShippingZones.Count == 0,
                 report.UneditedShippingZones.Count == 0

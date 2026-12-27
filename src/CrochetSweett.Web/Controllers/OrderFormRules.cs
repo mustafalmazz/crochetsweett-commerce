@@ -12,8 +12,17 @@ internal static class OrderFormRules
     public static bool IsTurkey(string? countryCode) =>
         string.Equals(countryCode?.Trim(), "TR", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>Kargonun posta kodu olmadan teslim edemediği ülkeler. Türkiye'de ve posta kodu kullanmayan ülkelerde alan isteğe bağlıdır.</summary>
+    private static readonly HashSet<string> PostalCodeCountries = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "US", "CA", "GB", "AU", "NZ", "JP", "KR", "SG", "IL", "IN", "BR", "MX",
+        "AT", "BE", "BG", "CH", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IS", "IT", "LI", "LT", "LU", "LV", "MT", "NL", "NO", "PL", "PT", "RO", "SE", "SI", "SK",
+    };
+
+    public static bool NeedsPostalCode(string? countryCode) => PostalCodeCountries.Contains(countryCode?.Trim() ?? string.Empty);
+
     /// <summary>
-    /// Alan kurallarından sonra çalışır: ülke listede olmalı; Türkiye'de il ve ilçe, ABD ve Kanada'da eyalet listeden olmalı.
+    /// Alan kurallarından sonra çalışır: ülke listede olmalı; Türkiye'de il ve ilçe, ABD ve Kanada'da eyalet listeden olmalı; posta kodu kullanan ülkelerde posta kodu dolu olmalı.
     /// Listede bulunan değerler listedeki yazımına çevrilir ("istanbul" → "İstanbul", "california" → "CA").
     /// </summary>
     public static void Check(CheckoutForm form, string prefix, ModelStateDictionary modelState, IStringLocalizer localizer)
@@ -23,6 +32,11 @@ internal static class OrderFormRules
         if (!string.IsNullOrWhiteSpace(form.CountryCode) && Countries.Find(form.CountryCode) is null)
         {
             Fail(nameof(CheckoutForm.CountryCode), "Validation.Country");
+        }
+
+        if (string.IsNullOrWhiteSpace(form.PostalCode) && NeedsPostalCode(form.CountryCode))
+        {
+            Fail(nameof(CheckoutForm.PostalCode), "Validation.Required");
         }
 
         if (IsTurkey(form.CountryCode))

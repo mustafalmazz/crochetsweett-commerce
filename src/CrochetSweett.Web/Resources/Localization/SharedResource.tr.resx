@@ -197,6 +197,13 @@
   <data name="Contact.Quick" xml:space="preserve"><value>Hızlı iletişim</value></data>
   <data name="Contact.WhatsAppText" xml:space="preserve"><value>En hızlı yol: hemen yazın, sohbet edelim.</value></data>
   <data name="Contact.EmailTitle" xml:space="preserve"><value>E-posta</value></data>
+  <data name="Contact.Business" xml:space="preserve"><value>İşletme bilgileri</value></data>
+  <data name="Business.Seller" xml:space="preserve"><value>Satıcı</value></data>
+  <data name="Business.Address" xml:space="preserve"><value>Adres</value></data>
+  <data name="Business.Phone" xml:space="preserve"><value>Telefon</value></data>
+  <data name="Business.Tax" xml:space="preserve"><value>Vergi dairesi / no</value></data>
+  <data name="Business.Mersis" xml:space="preserve"><value>MERSİS no</value></data>
+  <data name="Business.Kep" xml:space="preserve"><value>KEP adresi</value></data>
   <data name="Contact.ReplyTitle" xml:space="preserve"><value>Ne zaman dönüyoruz?</value></data>
   <data name="Contact.ReplyText" xml:space="preserve"><value>Hafta içi genellikle aynı gün, en geç bir iş günü içinde yanıt veriyoruz.</value></data>
   <data name="Contact.SeeFaq" xml:space="preserve"><value>Sık sorulan sorulara göz atın</value></data>

@@ -3,6 +3,7 @@ using CrochetSweett.Application.Maintenance;
 using CrochetSweett.Application.Notifications;
 using CrochetSweett.Application.Payments;
 using CrochetSweett.Domain.Catalog;
+using CrochetSweett.Domain.Content;
 using CrochetSweett.Infrastructure.Images;
 using CrochetSweett.Infrastructure.Payments;
 using CrochetSweett.Infrastructure.Persistence;
@@ -40,6 +41,11 @@ internal sealed class SiteReadiness(
         {
             HasAbout = profile?.HasAbout ?? false,
             HasContact = profile is not null && (profile.WhatsAppNumber is not null || profile.ContactEmail is not null),
+            MissingBusiness =
+            [
+                .. LegalMarks.Missing(legalDocuments.SelectMany(d => new[] { d.BodyTr, d.BodyEn }), profile?.Business ?? BusinessInfo.Empty, profile?.ContactEmail),
+                .. profile?.Business.KepAddress is null ? ["KEP adresi"] : Array.Empty<string>(),
+            ],
             EmailLive = email.IsLive,
             HasSellerEmail = !string.IsNullOrWhiteSpace(await email.SellerAddressAsync(cancellationToken)),
         };

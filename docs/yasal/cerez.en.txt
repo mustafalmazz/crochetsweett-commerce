@@ -9,7 +9,7 @@ Cookies are small text files that a website saves in your browser. They let the 
 We only use cookies that are necessary for the website to work or that provide a feature you have explicitly asked for (cart, currency choice, favourites). We do not use advertising, marketing, tracking or analytics cookies, and we do not share our cookies with third parties. Because these cookies are necessary for the website to work, we do not ask for separate consent.
 
 - cs_cart: remembers your cart. Created when you add a product to your cart. Lasts 30 days.
-- cs_currency: remembers the currency you chose (TRY, USD, EUR). Created when you change the currency. Lasts 1 year.
+- cs_country: remembers the shipping country you chose, so prices and shipping are shown for it. Created when you change the country. Lasts 1 year.
 - cs_fav: remembers the products you saved to your favourites; it only contains product numbers. Created when you tap the heart. Lasts 1 year.
 - cs_af: protects forms against forged requests by checking that they were sent by you (security). Lasts until you close your browser.
 - cs_tmp: carries one-off messages such as "added to cart" to the next page. Lasts until you close your browser.

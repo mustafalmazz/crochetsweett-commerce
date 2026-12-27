@@ -341,8 +341,10 @@
        taşmasın diye ana menü sığmayanı gizler (kaydırma çubuğu göstermeden yatay kayar). */
     .main-nav { min-width: 0; overflow-x: auto; scrollbar-width: none; }
     .main-nav::-webkit-scrollbar { display: none; }
-    /* Masaüstü menüsü en fazla dört kategori gösterir ("Özel sipariş" kesilmesin); hepsi "Tüm ürünler"de ve telefon menüsünde. */
-    .main-nav__category:nth-child(n + 6) { display: none; }
+    /* Dar masaüstünde menü dört, geniş ekranda sekiz kategori gösterir ("Özel sipariş" kesilmesin); hepsi "Tüm ürünler"de ve telefon menüsünde. */
+    .main-nav__category:nth-child(n + 10) { display: none; }
+    @media (max-width: 1320px) { .main-nav__category:nth-child(n + 6) { display: none; } }
+    @media (min-width: 1321px) { .main-nav:has(.main-nav__category:nth-child(n + 6)) { column-gap: 0.875rem; } }
 
     @media (max-width: 1080px) {
         .site-header__bar { gap: var(--cs-space-2); }
@@ -415,6 +417,9 @@
     .badge--sm { padding: 0.375rem 0.625rem; font-size: 0.75rem; }
     .badge--sage { background: var(--cs-sage-soft); color: var(--cs-sage-on); }
     .link-quiet { color: inherit; text-underline-offset: 3px; }
+    .business-info { display: grid; gap: var(--cs-space-2); margin: 0; }
+    .business-info dt { color: var(--cs-text-muted); }
+    .business-info dd { margin: 0; overflow-wrap: anywhere; }
     .badge--sun { background: var(--cs-sun-soft); color: var(--cs-sun-on); }
     .badge--berry { background: var(--cs-berry-soft); color: var(--cs-berry-on); }
     .badge--paper { background: var(--cs-paper); color: var(--cs-sage-on); }
